@@ -691,6 +691,35 @@ assert r.returncode != 0
 PY
 pass "doc_van_ban.py tach (muc luc, ***, ky hieu, doan van, cach doc chi ap vao scenes.json, bao cao, thieu nguon)"
 
+# 5e. doc_van_ban.py: so chuong trung (moi quyen dem lai) va La Ma, tach theo dot giu muc luc, doc bao chuong chua tach, srt chu goc
+python3 -I - "$S/doc_van_ban.py" "$P" <<'PY'
+import importlib.util, json, subprocess, sys
+from pathlib import Path
+script, p = sys.argv[1], Path(sys.argv[2]) / "dv2"
+p.mkdir()
+body = "Nội dung đủ dài để không bị coi là mục lục của truyện. " * 6
+(p / "q.txt").write_text("".join(f"Chương {c}: Q{q} C{c}\n{body}\n" for q in (1, 2) for c in (1, 2)), encoding="utf-8")
+run = lambda *a: subprocess.run([sys.executable, script, *a], capture_output=True, text=True)
+out = p / "du-an"
+assert run("tach", str(p / "q.txt"), str(out), "--chuong", "1").returncode == 0
+assert run("tach", str(p / "q.txt"), str(out), "--chuong", "3").returncode == 0
+muc = json.loads((out / "muc-luc.json").read_text(encoding="utf-8"))
+assert [(m["so"], m["so_goc"], m["da_tach"]) for m in muc] == [(1, "1", True), (2, "2", False), (3, "1", True), (4, "2", False)], muc
+assert (out / "chuong-0001").exists() and (out / "chuong-0003").exists() and not (out / "chuong-0002").exists()
+r = run("doc", str(out), "--chuong", "2")
+assert r.returncode != 0 and "chua tach" in r.stderr, r.stderr
+r = run("doc", str(out), "--chuong", "9")
+assert r.returncode != 0 and "khong co chuong" in r.stderr, r.stderr
+(p / "r.txt").write_text(f"Chương I: A\n{body}\nChương XIV: B\n{body}\n", encoding="utf-8")
+assert run("tach", str(p / "r.txt"), str(p / "rr")).returncode == 0
+assert [m["so"] for m in json.loads((p / "rr" / "muc-luc.json").read_text(encoding="utf-8"))] == [1, 14]
+spec = importlib.util.spec_from_file_location("dvb", script); d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
+assert d.ts(5.9996) == "00:00:06,000" and d.ts(3725.5) == "01:02:05,500"
+d.ghi_srt({"scenes": [{"id": "s1", "start": 0, "duration": 2, "narration": "viu niu đi."}]}, p / "x.srt", {"s1": "VieNeu đi."})
+assert "VieNeu đi." in (p / "x.srt").read_text(encoding="utf-8")
+PY
+pass "doc_van_ban.py (so chuong trung va La Ma, tach theo dot, doc bao chuong chua tach, moc srt, srt chu goc)"
+
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"

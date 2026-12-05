@@ -11,11 +11,14 @@ Dung:
   chuong-NNNN/scenes.json   kich ban long tieng cua chuong (mo dau bang tieu de chuong)
   chuong-NNNN/van-ban.txt   van ban chuong da lam sach (chua ap cach doc)
   cach-doc.md               bao cao: da bo gi, cho chua chac cach doc (ky hieu, chu Han, viet tat), de nguoi dung sua
-  muc-luc.json              danh sach chuong
+  muc-luc.json              danh sach moi chuong trong nguon (ca chuong chua tach); `da_tach` = da co scenes.json
 `doc` chay tts.py cho tung chuong (giu van tay: chay lai chi doc canh da doi), ra:
   ra/NNNN-ten-chuong.mp3    tieng doc cua chuong (mono, loudnorm -16 LUFS)
   ra/danh-sach.m3u          danh sach phat theo thu tu chuong
-  ra/NNNN-ten-chuong.srt    neu co --srt (moc theo cau, chia theo so ky tu trong canh: uoc luong)
+  ra/NNNN-ten-chuong.srt    neu co --srt (chu goc, moc theo cau, chia theo so ky tu trong canh: uoc luong)
+
+So chuong: lay so trong tieu de (so La Ma doi ra so thuong). Neu so trung lap (truyen chia quyen, moi quyen
+dem lai tu 1) thi ca quyen dung so thu tu 1..N; --chuong va ten thu muc theo so nay, xem muc-luc.json.
 
 Sua cach doc: ghi `tu => cach doc` moi dong vao cach-doc.txt (khop nguyen tu, phan biet hoa thuong),
 chay lai `tach` roi `doc`; chi canh co chu doi moi bi doc lai.
@@ -24,6 +27,7 @@ Chi doi cach phat am, khong doi loi van: van-ban.txt giu nguyen chu goc, cach do
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -47,6 +51,8 @@ def log(msg):
 def trich(nguon: Path) -> str:
     ext = nguon.suffix.lower()
     if ext == ".pdf":
+        if not shutil.which("pdftotext"):
+            sys.exit("[LOI] can pdftotext (goi poppler-utils) de doc PDF")
         r = subprocess.run(["pdftotext", str(nguon), "-"], capture_output=True, text=True, check=True)
         return r.stdout
     if ext in (".txt", ".md"):
@@ -101,6 +107,28 @@ def tach_chuong(dong):
             continue
         out.append((m.group(1), m.group(2).strip(" :.-"), than))
     return out
+
+
+ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+
+
+def so_chuong(s):
+    """'12' -> 12, 'XIV' -> 14."""
+    if s.isdigit():
+        return int(s)
+    n = 0
+    for i, ch in enumerate(s):
+        v = ROMAN[ch]
+        n += -v if i + 1 < len(s) and ROMAN[s[i + 1]] > v else v
+    return n
+
+
+def danh_so(chuong):
+    """So dung cho --chuong va ten thu muc. So trong tieu de trung lap thi dung so thu tu 1..N."""
+    goc = [so_chuong(so) for so, _, _ in chuong]
+    if len(set(goc)) == len(goc):
+        return goc, False
+    return list(range(1, len(chuong) + 1)), True
 
 
 def dung_doan(than):
@@ -215,41 +243,50 @@ def cmd_tach(a):
     (du_an / "van-ban-sach.txt").write_text("\n".join(dong), encoding="utf-8")
     quy = doc_cach_doc(a.cach_doc or (du_an / "cach-doc.txt"))
     chuong = tach_chuong(dong)
+    so_dung, thu_tu = danh_so(chuong)
     log(f"Tim thay {len(chuong)} chuong.")
-    muc, chua_chac = [], Counter()
-    for k, (so, tieu_de, than) in enumerate(chuong, 1):
-        idx = int(so) if so.isdigit() else k
-        if not chon_khoang(a.chuong, idx):
-            continue
+    if thu_tu:
+        log("So chuong trong tieu de bi trung (vd moi quyen dem lai tu 1): dung so thu tu 1..N, xem muc-luc.json.")
+    muc, chua_chac, n_tach = [], Counter(), 0
+    for idx, (so, tieu_de, than) in zip(so_dung, chuong):
         ten = f"Chương {so}. {tieu_de}." if so != "0" else "Toàn văn."
+        d = du_an / f"chuong-{idx:04d}"
         doan = dung_doan(than)
         van = "\n\n".join(doan)
-        chua_chac.update(cho_chua_chac(van))
         canh = gom_canh(doan, a.toi_da)
-        scenes = [{"id": "s0000", "narration": ap_cach_doc(ten, quy)}]
+        muc.append({"so": idx, "so_goc": so, "tieu_de": ten, "thu_muc": d.name, "ky_tu": len(van),
+                    "canh": len(canh) + 1, "da_tach": (d / "scenes.json").exists()})
+        if not chon_khoang(a.chuong, idx):
+            continue
+        chua_chac.update(cho_chua_chac(van))
+        # "goc": chu goc chua ap cach doc, tts.py bo qua truong nay; ghi_srt dung de phu de hien chu goc
+        scenes = [{"id": "s0000", "narration": ap_cach_doc(ten, quy), "goc": ten}]
         for i, c in enumerate(canh, 1):
-            sc = {"id": f"s{i:04d}", "narration": ap_cach_doc(c, quy)}
+            sc = {"id": f"s{i:04d}", "narration": ap_cach_doc(c, quy), "goc": c}
             if i == 1:
                 sc["pause_before"] = 0.8       # nghi sau tieu de chuong
             scenes.append(sc)
-        d = du_an / f"chuong-{idx:04d}"
         d.mkdir(exist_ok=True)
         (d / "van-ban.txt").write_text(van, encoding="utf-8")
         (d / "scenes.json").write_text(json.dumps(
             {"voice": a.giong, "speed": a.toc, "scenes": scenes}, ensure_ascii=False, indent=1), encoding="utf-8")
-        muc.append({"so": idx, "tieu_de": ten, "thu_muc": d.name, "ky_tu": len(van), "canh": len(scenes)})
+        muc[-1]["da_tach"] = True
+        n_tach += 1
     (du_an / "muc-luc.json").write_text(json.dumps(muc, ensure_ascii=False, indent=1), encoding="utf-8")
     # bao cao
-    rows = ["# Báo cáo cách đọc", "", f"Nguồn: {nguon.name}. {len(muc)} chương được tách.", "",
-            "## Đã bỏ khi làm sạch", ""]
+    rows = ["# Báo cáo cách đọc", "", f"Nguồn: {nguon.name}. {len(muc)} chương trong nguồn, lần này tách {n_tach}.", ""]
+    if thu_tu:
+        rows += ["Số chương trong tiêu đề bị trùng (ví dụ mỗi quyển đếm lại từ 1), nên thư mục và `--chuong` "
+                 "dùng số thứ tự 1..N. Đối chiếu `so` và `so_goc` trong `muc-luc.json`.", ""]
+    rows += ["## Đã bỏ khi làm sạch", ""]
     rows += [f"- {k} (x{v})" for k, v in bao.most_common(40)] or ["- không có"]
     rows += ["", "## Chỗ chưa chắc cách đọc", "",
              "Mỗi dòng: loại, chữ, số lần. Muốn đổi cách đọc thì thêm `chữ => cách đọc` vào `cach-doc.txt`, "
              "chạy lại `tach` rồi `doc`.", ""]
     rows += [f"- {k} (x{v})" for k, v in chua_chac.most_common(80)] or ["- không có"]
     (du_an / "cach-doc.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
-    tong = sum(m["ky_tu"] for m in muc)
-    log(f"Da tach {len(muc)} chuong, {tong} ky tu. Bao cao: {du_an / 'cach-doc.md'}")
+    tong = sum(m["ky_tu"] for m in muc if chon_khoang(a.chuong, m["so"]))
+    log(f"Da tach {n_tach} chuong, {tong} ky tu. Bao cao: {du_an / 'cach-doc.md'}")
 
 
 def cat_srt_cau(narr):
@@ -258,14 +295,17 @@ def cat_srt_cau(narr):
 
 
 def ts(t):
-    h, r = divmod(t, 3600); m, s = divmod(r, 60)
-    return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}"
+    ms = int(round(t * 1000))
+    h, r = divmod(ms, 3600000); m, r = divmod(r, 60000); s, ms = divmod(r, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def ghi_srt(timeline, out):
+def ghi_srt(timeline, out, goc=None):
+    """goc: {id canh: chu goc}; phu de hien chu goc, khong hien cach doc da thay."""
+    goc = goc or {}
     cues, n = [], 0
     for sc in timeline["scenes"]:
-        cau = cat_srt_cau(sc["narration"])
+        cau = cat_srt_cau(goc.get(sc["id"]) or sc["narration"])
         tong = sum(len(c) for c in cau) or 1
         t = sc["start"]
         for c in cau:
@@ -284,10 +324,15 @@ def cmd_doc(a):
     muc = json.loads(mp.read_text(encoding="utf-8"))
     ra = du_an / "ra"
     ra.mkdir(exist_ok=True)
+    chon = [m for m in muc if chon_khoang(a.chuong, m["so"])]
+    if not chon:
+        sys.exit(f"[LOI] khong co chuong nao trong khoang {a.chuong} (muc-luc.json co {len(muc)} chuong)")
+    thieu = [m["so"] for m in chon if not (du_an / m["thu_muc"] / "scenes.json").exists()]
+    if thieu:
+        sys.exit(f"[LOI] chuong chua tach: {thieu[:10]}{' ...' if len(thieu) > 10 else ''}. "
+                 f"Chay `tach NGUON {du_an} --chuong {a.chuong or 'KHOANG'}` truoc")
     ds = []
-    for m in muc:
-        if not chon_khoang(a.chuong, m["so"]):
-            continue
+    for m in chon:
         d = du_an / m["thu_muc"]
         log(f"== {m['tieu_de']}")
         r = subprocess.run([sys.executable, str(HERE / "tts.py"), str(d / "scenes.json"), str(d)])
@@ -301,7 +346,9 @@ def cmd_doc(a):
                             "-metadata", f"title={m['tieu_de']}", "-metadata", f"track={m['so']}",
                             str(mp3)], check=True)
         if a.srt:
-            ghi_srt(json.loads((d / "timeline.json").read_text(encoding="utf-8")), mp3.with_suffix(".srt"))
+            sj = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
+            goc = {sc["id"]: sc.get("goc") for sc in sj["scenes"]}
+            ghi_srt(json.loads((d / "timeline.json").read_text(encoding="utf-8")), mp3.with_suffix(".srt"), goc)
         ds.append(mp3.name)
     allm3u = sorted(p.name for p in ra.glob("*.mp3"))
     (ra / "danh-sach.m3u").write_text("#EXTM3U\n" + "\n".join(allm3u) + "\n", encoding="utf-8")
