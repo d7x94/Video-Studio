@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.24.0] - 2026-12-05
+
+Kiểu `ve-net`: ba sửa đổi rút ra từ một video thật 8 cảnh khổ dọc, nơi QA thấy chữ bị nét đè, nét cuối vừa vẽ xong đã mờ và khung đầu gần như giấy trắng. Không đổi lịch vẽ của composition cũ, không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật.
+
+- `ve_net_kiem_tra.sh` thêm dòng `[GOI Y]` (không làm thoát mã 1): hình vẽ xong đứng yên dưới 0,8 giây trước khi cảnh mờ hoặc chuyển; chữ `S.text` bị nét cùng cảnh chạy ngang qua.
+- `venet.js`: báo cáo thêm `giu` (giây đứng yên) và `de_chu`; thêm `S.san(fn)` cho nét, chữ có sẵn từ khung đầu của cảnh.
+- `references/ve-net.md`, `agents/dung-canh.md`.
+- Đã chạy thử (2026-12-05, 2 lõi CPU): video mẫu 2 cảnh khổ dọc 8,2 giây: `setup.sh`, `tts.py`, `new_project.sh ... venet`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh preview` 25 giây, `check_output.py` ĐẠT; khung 0 có tiêu đề. Trên composition của video thật: 3 gợi ý đứng yên ngắn; trả nhãn bị đè về vị trí cũ thì script báo đúng nhãn đó. `tools/smoke_test.sh` đạt (chưa có ca riêng cho venet vì cần trình duyệt).
+- Chưa chạy: khổ ngang, render bản final. Chưa bắt chữ viết tay `S.write` và chữ đè chữ.
+
 ## [1.23.0] - 2026-11-20
 
 Chế độ dịch: rà lại khâu dịch và phụ đề bằng chạy thật trên hai clip, sửa ba lỗi và gọn quy trình. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
