@@ -128,6 +128,29 @@ grep -q 'class="w k" data-t=' "$PK/build/portrait/index.html" || loi "tu khoa kh
 grep -q 'class="k"' "$P/build/portrait/index.html" && loi "du an khong co tu_khoa ma van to"
 pass "inject.py tu khoa (to do, vat dong, phu de thuong va --tung-tu)"
 
+# 2b. Khuon canh (khuon_canh.py, khuon-canh.js): sinh composition chibi tu tools/canh.js
+node --check "$ROOT/video-studio/assets/boi-canh/khuon-canh.js" || loi "khuon-canh.js loi cu phap"
+KC="$P/kc"; mkdir -p "$KC/tools" "$KC/build/portrait"
+cp -r "$P/audio" "$P/scenes.json" "$P/timeline.json" "$P/voiceover.wav" "$KC/"
+echo '{"vai": [{"role": "Thu", "character": "can-bo-thu", "tinh_cach": "tan-tam", "skin_theo_canh": {"s01": "goc", "s02": "can-bo-kiem-dich"}}]}' > "$KC/casting.json"
+cat > "$KC/tools/canh.js" <<'JS'
+{ const id = "s01"; const { bk, fr } = lop(id);
+  const v = vatLuat(bk, { x: 300, y: 600, rong: 480, so: 100 });
+  v.dem(at(id, 0.5), 200, 0.4);
+  hien(nhan(fr, 540, 1100, "THỬ", { co: 50 }), at(id, 0.3));
+  nv(id, "can-bo-thu", 540, 1690, 1.8, 1).luc(0.2, (c) => c.walkTo(600));
+  cam(id, [[0, 1.0], [0.6, 1.6, 300, 500]]); }
+JS
+expect_fail python3 -I "$S/khuon_canh.py" "$P/khong-co"
+python3 -I "$S/khuon_canh.py" "$KC" --que >/dev/null || loi "khuon_canh.py that bai"
+grep -q 'id="sc-s02" class="clip scene"' "$KC/build/portrait/index.html" || loi "khuon_canh.py thieu section canh"
+grep -q 'K.dungNhanVat(C);' "$KC/build/portrait/index.html" || loi "khuon_canh.py thieu dungNhanVat trong SETUP"
+grep -q 'sticker: 0' "$KC/build/portrait/index.html" || loi "khuon_canh.py --que khong tat vien sticker"
+grep -q '"skinTheoCanh": {"s01": "goc"' "$KC/build/portrait/index.html" || loi "khuon_canh.py thieu casting"
+[ -f "$KC/build/portrait/khuon-canh.js" ] || loi "khuon_canh.py khong chep khuon-canh.js"
+python3 -I "$S/inject.py" "$KC/timeline.json" "$KC/build/portrait/index.html" --tung-tu >/dev/null || loi "inject.py tren composition khuon canh"
+pass "khuon_canh.py sinh composition chibi, inject.py chay duoc"
+
 # 3. Ma khang dinh va bang kiem chung
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null   # chay lai khong doi gi

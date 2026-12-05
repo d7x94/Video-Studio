@@ -98,6 +98,35 @@ K.hien(tl, p, T.s09);
 - Chữ tiếng Việt có dấu, gõ thẳng trong chuỗi; biển tự xuống dòng ở dấu cách, `\n` để ngắt dòng chủ ý.
 - Đã chạy thử trên video mẫu chibi khổ dọc 30,6 giây (2026-12-05): `hyperframes check` 0 lỗi, render final 137 giây, `check_output.py` ĐẠT; số chạy, chữ rơi, tít báo hiện đúng khi xem ảnh khung hình.
 
+## Khuôn cảnh (biến thể "quy luật kỳ lạ", kiểu chibi)
+
+Với biến thể này, không viết `index.html` bằng tay và không tự viết lại tiện ích (tìm mốc từ, hiện, ẩn, máy quay). Video loại này có 30 đến 45 cảnh đổi khung liên tục; tự viết từng thứ làm tốn nhiều lượt và dễ lỗi bố cục (chữ đè tiêu đề, vật và người bị mép khung cắt khi zoom). Dùng khuôn có sẵn:
+
+1. Viết `<PROJECT>/tools/canh.js`: mỗi cảnh một khối `{ const id = "s05"; ... }`. Hàm vẽ riêng của video (bối cảnh, đồ vật) để ở `<PROJECT>/tools/do-hoa.js`, không để ở `/tmp`.
+2. Sinh composition: `python3 SKILL/scripts/khuon_canh.py <PROJECT> --kho portrait --que` (`--que` khi brief chọn tay chân que). Chạy lại bao nhiêu lần cũng được: `index.html` luôn sinh lại từ template, nên chỉ sửa `canh.js`, `do-hoa.js`.
+3. Rồi `inject.py ... --tung-tu`, `hyperframes check`, `kiem_bo_cuc.py` như thường.
+
+Trong `canh.js` có sẵn (chi tiết ở chú thích đầu `assets/boi-canh/khuon-canh.js`):
+
+```js
+{ const id = "s30"; const { bk, fr } = lop(id);          // bk: sau nhân vật, fr: trước nhân vật
+  box(bk, 0, 0, 1080, 1920, { background: "#cfe3ee" }); // nền
+  const da = vatLuat(bk, { x: 140, y: 560, rong: 800, so: 6400 });   // vật mang luật kèm bảng số "6.400 KÝ"
+  da.vo(at(id, m(id, "bụp")));                         // vỡ một góc đúng lúc đọc "bụp"
+  da.dem(at(id, m(id, "còn")), 6336, 0.5);             // số chạy tới 6.336
+  hien(nhan(fr, 540, 420, "VỠ 1 PHẦN!", { co: 52, rong: 420, nen: "#ffe14d" }), at(id, m(id, "vỡ")));
+  const khoa = nv(id, "anh-khoa", 1200, 1690, 1.8, -1); // nhân vật theo casting.json, chỉ có trong cảnh này
+  khoa.luc(0, (c) => c.walkTo(760));                    // giây tính từ đầu cảnh
+  cam(id, [[0, 1.0], [m(id, "con số"), 1.4, 540, 900]]); // máy quay: [giây, zoom, điểm đưa về giữa]
+}
+```
+
+- `m(id, "cụm từ")` là mốc của cụm từ trong phụ đề của cảnh (giây tính từ đầu cảnh); `at(id, giây)` đổi sang giây trên cả video.
+- `nhan` và `vatLuat` tự đánh dấu `data-giu`. `cam` tự giữ mọi phần tử `data-giu` của cảnh trong vùng an toàn (dưới dải tiêu đề, trên dải phụ đề, cách mép 40 px), tự dời khung và giảm zoom khi cần; thêm vật khác bằng `{ giu: [phần tử hoặc [x, y, w, h]] }`. Nhân vật chưa được máy tự giữ: đặt người đứng yên trong khung, `kiem_bo_cuc.py` báo LỖI `NGUOI-BI-CAT` khi người đứng yên bị cắt.
+- Đặt nhãn và bảng số trong khoảng y 360 đến 1360 (khổ dọc). Trên 360 là tiêu đề, dưới 1360 là phụ đề và mặt nhân vật.
+- Biến `K` trong khối này là khuôn cảnh; thư viện chữ trong bối cảnh gọi bằng `window.ChuBoiCanh`.
+- Đã chạy thử trên video mẫu chibi tay chân que khổ dọc 4 cảnh, 17,1 giây (2026-12-05): `hyperframes check` 0 lỗi, `kiem_bo_cuc.py` ĐẠT, render final và `check_output.py` ĐẠT.
+
 ## Hai khổ, một phong cách
 
 Nếu làm cả hai khổ, viết cùng cấu trúc cảnh và cùng ngôn ngữ chuyển động; chỉ bố cục khác (khổ dọc xếp dọc, khổ ngang có thể chia cột). Làm xong một khổ, kiểm tra, rồi chuyển sang khổ kia.
