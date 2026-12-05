@@ -624,6 +624,14 @@ export function createStage(svg, opts = {}) {
         return out[0];
       },
 
+      // Hien san: moi net, chu tao trong fn co du tren hinh ngay tu khung dau cua canh (khong ve dan, khong co ban tay,
+      // khong tinh vao lich ve). Dung cho khung mo dau video de khong bat dau bang to giay trang.
+      san(fn) {
+        const n = s.items.length;
+        fn();
+        for (let i = n; i < s.items.length; i++) s.items[i].san = true;
+      },
+
       // Dung but nghi (ban tay giu nguyen) mot luc, de khop nhip loi doc
       wait(sec) { return add({ kind: "wait", dur: sec, nat: sec, explicit: true, set() {}, pt: null }); },
     };
@@ -645,16 +653,18 @@ export function createStage(svg, opts = {}) {
     });
     const life = s.end - s.start;
     const last = scenes[scenes.length - 1] === s;
-    const real = s.items.filter((it) => it.kind !== "wait");
+    s.items.forEach((it) => { if (it.san) { it.start = -1; it.dur = 0.5; } });
+    const real = s.items.filter((it) => it.kind !== "wait" && !it.san);
     const tail = s.fo + 0.3;
     if (s.draw == null) s.draw = Math.max(1.2, life - s.delay - tail - T_OUT);
     const hasAt = s.items.some((it) => it.at != null);
     const travel = real.length ? T_IN + (real.length - 1) * T_MOVE : 0;
-    const fixed = s.items.reduce((a, it) => a + (it.explicit ? it.dur : 0), 0);
-    const flow = s.items.reduce((a, it) => a + (it.explicit ? 0 : it.nat), 0);
+    const fixed = s.items.reduce((a, it) => a + (!it.san && it.explicit ? it.dur : 0), 0);
+    const flow = s.items.reduce((a, it) => a + (it.san || it.explicit ? 0 : it.nat), 0);
     const f = hasAt || flow === 0 ? 1 : clamp((s.draw - travel - fixed) / flow, 0.35, 2.0);
     let cur = s.delay, first = true;
     for (const it of s.items) {
+      if (it.san) continue;
       if (it.kind === "wait") { it.start = cur; cur += it.dur; continue; }
       it.tr = first ? T_IN : T_MOVE;
       first = false;
@@ -696,7 +706,35 @@ export function createStage(svg, opts = {}) {
     scenes.forEach(resolve);
     finalized = true;
     // Bao cao thoi gian de scripts/ve_net_kiem_tra.sh doc ra (khong anh huong hinh)
-    svg.setAttribute("data-venet-report", JSON.stringify({ scenes: report(), warnings }));
+    writeReport();
+  }
+
+  function writeReport() {
+    svg.setAttribute("data-venet-report", JSON.stringify({ scenes: report(), warnings, de_chu: textOverlaps() }));
+  }
+
+  // Chu (S.text) bi net khac cua cung canh chay ngang qua: lay diem doc theo net, dem diem roi vao loi hop chu.
+  // Chi la goi y (khung bao co the co chu dich). Khong xet net gach chan cua chinh chu, S.write va chu de len chu.
+  function textOverlaps() {
+    const found = [];
+    for (const s of scenes) {
+      const texts = s.items.filter((it) => it.kind === "wipe" && it.el.tagName === "text");
+      const lines = s.items.filter((it) => it.kind === "stroke" && !it.lazy && it.len > 0);
+      for (const tx of texts) {
+        const b = tx.el.getBBox();
+        const x0 = b.x + 4, x1 = b.x + b.width - 4, y0 = b.y + b.height * 0.22, y1 = b.y + b.height * 0.8;
+        const hit = lines.some((ln) => {
+          let n = 0;
+          for (let L = 0; L <= ln.len; L += 6) {
+            const p = ln.el.getPointAtLength(L);
+            if (p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1 && ++n >= 2) return true;
+          }
+          return false;
+        });
+        if (hit) found.push({ canh: s.id, chu: tx.el.textContent });
+      }
+    }
+    return found;
   }
 
   const toScreen = (s, p) => [s.ox + p[0] * s.k, s.oy + p[1] * s.k];
@@ -715,7 +753,7 @@ export function createStage(svg, opts = {}) {
 
   function handAt(s, lt) {
     const out = [W * 1.08, H * 1.12];
-    const real = s.items.filter((it) => it.kind !== "wait");
+    const real = s.items.filter((it) => it.kind !== "wait" && !it.san);
     if (!s.hand || !real.length) return null;
     let prev = out;
     const arc = (p, q, e) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); const up = Math.min(60, dd * 0.18) * Math.sin(Math.PI * e); return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e - up]; };
@@ -783,7 +821,8 @@ export function createStage(svg, opts = {}) {
     // ev: thoi diem (giay, tinh tu dau video) va do dai tung net, de scripts/tieng_but.py dung tieng but
     return scenes.map((s) => ({
       id: s.id, start: s.start, end: s.end, drawEnd: +(s.start + s.drawEnd).toFixed(2), items: s.items.length,
-      ev: s.items.filter((it) => it.kind !== "wait").map((it) => ({ t: +(s.start + it.start).toFixed(3), d: +it.dur.toFixed(3), k: it.kind })),
+      giu: +Math.max(0, s.end - s.fo - s.start - s.drawEnd).toFixed(2),
+      ev: s.items.filter((it) => it.kind !== "wait" && !it.san).map((it) => ({ t: +(s.start + it.start).toFixed(3), d: +it.dur.toFixed(3), k: it.kind })),
     }));
   }
 
@@ -796,7 +835,7 @@ export function createStage(svg, opts = {}) {
     pick: (p, l) => (portrait ? p : l),
   };
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { if (finalized) stage.render(lastT); });
+    document.fonts.ready.then(() => { if (finalized) { stage.render(lastT); writeReport(); } });
   }
   return stage;
 }
