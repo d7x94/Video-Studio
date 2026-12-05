@@ -20,6 +20,74 @@
 4. **Ví dụ hoặc làm thử** (1 đến 3 cảnh): với mẹo công nghệ, mỗi thao tác một cảnh, ghi rõ đường đi menu.
 5. **Tóm lại** (1 cảnh): 2 đến 3 ý cần nhớ.
 
+## Biến thể tùy chọn: "Bạn làm ra" (thử thách công trình)
+
+Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("bạn làm ra", "nếu bạn phải xây...", "đâu ra cái hầm này", "làm sao người ta làm ra X", series công trình, cây cầu, đường hầm, tòa nhà, con đập, máy móc); không phải mặc định. Hợp với chủ đề là một vật thật làm ra bằng chuỗi vấn đề kỹ thuật: công trình, phương tiện, sản phẩm, quy trình sản xuất.
+
+Rút từ phân tích 3 video TikTok cùng kiểu do người dùng gửi (2026-12-05; khoảng 95 đến 115 giây lời; một người kể đọc khoảng 3,8 đến 3,9 tiếng mỗi giây tính cả nghỉ ngắn, đo bằng faster-whisper medium, là ước lượng). Chỉ học cách dẫn dắt, không lấy chủ đề, câu chữ, nhân vật, hình của các video đó.
+
+Cốt lõi: người xem được đặt vào ghế người làm. Không kể "người ta đã xây", mà cho người xem gặp từng vấn đề theo đúng thứ tự thật và tự tìm cách giải; tên công trình chỉ lộ ra ở cuối như phần thưởng.
+
+### Mặc định riêng của biến thể
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 100 giây (dao động 75 đến 125) |
+| Giọng | Hải Đăng, tốc độ 1.0 |
+| Ngân sách lời | Theo mục Độ dài của `agents/bien-kich.md`; 100 giây khoảng 25 đến 30 cảnh |
+| Kiểm chứng | **Mức vừa**, nhưng gần như mọi câu là một khẳng định (số đo, mốc, sự cố, cách thi công): mỗi câu có số hoặc sự kiện là một `claims` |
+
+### Khung 7 nhịp
+
+| Nhịp | Mốc | Nội dung |
+|---|---|---|
+| 1. Nhu cầu | câu đầu, khoảng 5 giây | "Nếu bạn phải <việc đời thường cần làm>, mà <trở ngại vật lý>, thì bắt đầu bằng <cách ngây thơ nhất>." Chưa nói tên công trình |
+| 2. Cách cũ thất bại | đến khoảng 20% | Cách ngây thơ được thử và lộ giá phải trả, bằng con số đời thường (mất bao lâu, bao nhiêu người chờ, tai nạn). Kết bằng quyết định đổi cách: "Thế là thôi, không ... nữa" |
+| 3. Chuỗi vấn đề và cách giải | khoảng 20% đến 70% | 5 đến 8 mắt xích. Mỗi mắt xích: vấn đề nảy ra từ chính cách giải trước, nói bằng câu hỏi tự hỏi ("Đất mềm thế, đứng vào đâu?", "Dài thế, chở bằng gì?"), rồi cách giải mở bằng "Thì...", "Thế là...". Cách giải này lại sinh vấn đề kế tiếp |
+| 4. Trục trặc thật | trong nhịp 3, 1 đến 2 lần | Sự cố đã xảy ra có nguồn (sập, nước rỉ, gió, chậm tiến độ) và cách đội thi công xử lý. Không bịa kịch tính; không có sự cố có nguồn thì bỏ nhịp này |
+| 5. Con số chính xác | khoảng 75% | Một con số nhỏ đến bất ngờ hoặc lớn đến choáng, đọc chậm, có `pause_before` dài: sai số khi hai phần ghép vào nhau, khối lượng làm liền một lần không nghỉ |
+| 6. Lộ tên | khoảng 80% | "Chúc mừng, bạn vừa làm ra <tên>." Ngay sau đó là một cặp trước và sau đo được (trước phải chờ nửa tiếng, giờ chạy qua trong ba phút) |
+| 7. Neo về đời thường | câu cuối | "Lần tới <đi qua, nhìn thấy> <tên>, nhớ rằng <thứ ta không thấy>." Câu cuối dẫn người xem nhìn lại một trải nghiệm họ sẽ gặp |
+
+### Lối nói của biến thể
+
+- Ngôi thứ hai "bạn" suốt video ở nhịp 1 và 7; nhịp 3 có thể chuyển "người ta", "đội thi công" khi kể việc thật đã làm. Không gán lời nói cho người thật.
+- Mỗi con số lớn đi kèm một vật đời thường để so: "dài bằng ba toa tàu", "nặng bằng hai trăm con voi", "lún như chiếc cốc đặt lên bánh bông lan". Phép so phải đúng bậc độ lớn; số gốc vẫn nằm trong `claims`.
+- Câu ngắn, nối bằng "thế là", "thì", "mà", "nhưng", "rồi lại". Lặp "thế là" là chủ ý của kiểu này (nhịp đếm của chuỗi), không coi là lỗi mục 7 của "Soát giọng văn máy"; nhưng không quá ba lần liền.
+- Không mở bằng lịch sử, năm khởi công, chủ đầu tư. Các mốc đó chỉ vào khi chúng là một vấn đề phải giải.
+- Không có cảnh tóm tắt cuối (khác cấu trúc mặc định của hồ sơ này). Không lời kêu gọi theo dõi trong lời đọc.
+
+### Hình của biến thể
+
+- Một nhân vật dẫn đường suốt video (vai trong dàn đã khóa hoặc nhân vật SVG tối giản), đổi đạo cụ theo việc (mũ bảo hộ, đèn pin, ống nhòm), luôn đứng trong hình để người xem có thước đo cỡ người.
+- Mặt cắt là hình chính: lòng núi, đáy sông, các lớp đất, cọc dưới móng. Máy quay đi dọc mặt cắt theo tiến độ thi công.
+- Mỗi con số then chốt hiện thành vật trong bối cảnh: thước đo, đồng hồ quay, bảng đếm (`demSo` của `chu-boi-canh.js`), lịch lật. Từ khóa trong phụ đề tô màu theo `tu_khoa`.
+- Khung hình đầu (giây 0): câu hỏi lớn trên hình dạng "Đâu ra <vật> <ở chỗ lạ>?" cùng hình vật cản. Đổi hình khoảng 2 đến 3 giây một lần (ngoại lệ của "Ít cảnh cắt", như biến thể "quy luật kỳ lạ" của `ke-chuyen`).
+- Lộ tên ở nhịp 6 có thể hiện một ảnh thật của công trình trong khung ảnh, chỉ khi người dùng gửi ảnh hoặc ảnh có giấy phép rõ (ví dụ CC BY-SA, ghi tác giả, giấy phép, nơi lấy ngay dưới ảnh và trong credits). Không có ảnh hợp lệ thì dùng hình vẽ.
+- Dòng nguồn nhỏ ở góc trên các cảnh có số liệu: chỉ là nguồn đã đối chiếu ở `kiem-chung.md`, điều phối viên điền vào `on_screen.source` như quy tắc chung.
+
+### Bảng kiểm trước khi trình duyệt kịch bản
+
+Biên kịch ghi bảng này vào `kich-ban.md` dưới mục "Phương án cấu trúc", mỗi dòng ghi đạt hay chưa và số cảnh.
+
+1. Câu đầu là nhu cầu đời thường cộng trở ngại, chưa nói tên công trình.
+2. Cách cũ có giá phải trả bằng số đời thường.
+3. Chuỗi có 5 đến 8 mắt xích; mỗi vấn đề sinh ra từ cách giải trước, không phải liệt kê hạng mục.
+4. Mỗi con số lớn có một vật đời thường để so.
+5. Có một con số chính xác đọc chậm trước khi lộ tên.
+6. Tên lộ ra ở khoảng 80%, kèm cặp trước và sau.
+7. Câu cuối neo về một trải nghiệm người xem sẽ gặp.
+8. Sự cố, độ lệch, số liệu đều có `claims`; không có tình tiết bịa.
+
+### Trường riêng trong `scenes.json`
+
+- Cấp đầu file: `"bien_the": "ban-lam-ra"` (ghi nhận; `soat_canh.py` chưa kiểm khung 7 nhịp).
+- Mỗi cảnh: `"nhip"` (1 đến 7). Cảnh có con số then chốt thêm `"tu_khoa"`.
+
+### Làm thành series
+
+Người dùng muốn làm nhiều tập: cảnh cuối có thể thêm thẻ "Tập sau: <tên>" chỉ khi người dùng đã chọn chủ đề tập sau; studio không hứa nội dung chưa có. Giữ cùng nhân vật dẫn đường, câu mở, câu "Chúc mừng, bạn vừa làm ra..." và bảng màu giữa các tập. Agent ý tưởng (bước 0a) có thể đề xuất danh sách tập theo kiểu này.
+
 ## Giọng văn
 
 Thân thiện, tò mò, như người bạn giỏi đang giải thích. Không giả định người xem biết thuật ngữ; giải thích thuật ngữ ngay lần đầu dùng.

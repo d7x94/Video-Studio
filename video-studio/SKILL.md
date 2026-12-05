@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.29.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.30.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -51,10 +51,10 @@ Chủ đề video thì vô hạn, nhưng **thể loại** quyết định cách 
 |---|---|
 | `suc-khoe.md` | Truyền thông giáo dục sức khỏe, khuyến cáo phòng bệnh |
 | `thu-tuc.md` | Hướng dẫn thủ tục hành chính, quy trình (kiểm dịch y tế...) |
-| `kien-thuc.md` | Giải thích kiến thức, mẹo công nghệ |
+| `kien-thuc.md` | Giải thích kiến thức, mẹo công nghệ; có biến thể tùy chọn "Bạn làm ra" (gọi bằng "bạn làm ra", "nếu bạn phải xây...", "làm sao người ta làm ra X": người xem tự giải chuỗi vấn đề, tên công trình lộ ở cuối, khung 7 nhịp, khoảng 100 giây) |
 | `review.md` | Review, giới thiệu sản phẩm |
 | `unbox.md` | Mở hộp sản phẩm từ góc nhìn người tiêu dùng, trên cảnh quay thật của người dùng |
-| `ke-chuyen.md` | Kể chuyện, hoạt hình đồ họa; có biến thể tùy chọn "quy luật kỳ lạ" (gọi bằng "thị trấn luật lạ", "Ở thị trấn này...": khung 8 nhịp, khoảng 150 giây, Hải Đăng tốc độ 1.05) |
+| `ke-chuyen.md` | Kể chuyện, hoạt hình đồ họa; có biến thể tùy chọn "quy luật kỳ lạ" (gọi bằng "thị trấn luật lạ", "Ở thị trấn này...": khung 8 nhịp, khoảng 150 giây, Hải Đăng tốc độ 1.05) và "chuyện phát minh bị chê" (chuyện có thật, khung 6 nhịp) |
 | `dich.md` | Dịch video tiếng nước ngoài sang tiếng Việt (phụ đề), trên video người dùng gửi |
 | `doc-van-ban.md` | Đọc văn bản (truyện, tài liệu) người dùng gửi thành tiếng, mỗi chương một MP3 |
 | `chi-tieu.md` | Video "tiền bay" theo hóa đơn thật (đi chợ, mua sắm): thẻ giá bay vào ô tiền, biên lai ở cuối, không lời đọc |
