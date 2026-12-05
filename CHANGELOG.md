@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.30.0] - 2026-12-05
+
+Lối kể rút từ phân tích 4 video TikTok người dùng thích (3 video kiểu "bạn làm ra" công trình, 100 đến 135 giây; 1 video chuyện phát minh bị chê, khoảng 104 giây). Đo bằng ffmpeg (khung hình mỗi 2 giây) và faster-whisper medium: một người kể đọc khoảng 3,5 đến 3,9 tiếng mỗi giây tính cả nghỉ ngắn, hình đổi khoảng 2 giây một lần; là ước lượng. Chỉ học cách dẫn dắt, không lấy chủ đề, câu chữ, nhân vật, hình của các video đó. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `profiles/kien-thuc.md`: biến thể tùy chọn "Bạn làm ra": mặc định riêng (100 giây, Hải Đăng 1.0), khung 7 nhịp (nhu cầu, cách cũ thất bại, chuỗi vấn đề và cách giải, trục trặc thật có nguồn, con số chính xác, lộ tên kèm cặp trước và sau, neo về đời thường), lối nói, hình (nhân vật dẫn đường làm thước đo, mặt cắt, con số thành vật đo, ảnh thật chỉ khi người dùng gửi hoặc có giấy phép rõ, dòng nguồn đã đối chiếu), bảng kiểm 8 điểm, trường `bien_the`, `nhip`, cách làm series.
+- `profiles/ke-chuyen.md`: biến thể tùy chọn "chuyện phát minh bị chê": khung 6 nhịp (vật lạ, bị chê và cài thói quen, đối thủ thắng trước, điều kiện khắc nghiệt, lật, kết quả đo được); xung đột và lời chê chỉ dùng khi có nguồn, câu minh họa gán cho nhân vật không tên và ghi mục "Tình tiết minh họa".
+- `agents/bien-kich.md`: mục "Lối kể giữ người xem" (5 điểm: thước đo đời thường cho số, vấn đề trước đáp án sau, giấu tên đến khi xứng đáng, cài trước dùng sau, kết bằng cách nhìn mới); biến thể "Bạn làm ra" được lặp "thế là", "thì"; ba phương án cấu trúc giữ khung của hai biến thể mới.
+- `agents/dung-canh.md`: nhịp hình của biến thể "Bạn làm ra". `SKILL.md`: bảng hồ sơ.
+- Chưa chạy thử video theo khung mới. `soat_canh.py` chưa kiểm khung 7 nhịp và 6 nhịp (PR sau nếu dùng nhiều).
+
 ## [1.29.0] - 2026-12-05
 
 Giảm token và thời gian cho video dài nhiều cảnh, rút từ video "Thị trấn Để Mai" (175 giây, 43 cảnh chibi, chạy thẳng): dựng cảnh tốn khoảng 294 nghìn token và 82 phút, QA trên bản cuối báo 1 lỗi Chặn và 21 lỗi Nên sửa (phần lớn chữ đè tiêu đề, vật và người bị mép khung cắt khi zoom), phải render bản cuối 17 phút thêm một lần. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật.

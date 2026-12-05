@@ -61,7 +61,7 @@ Nếu brief là kiểu `ve-net`, `visual` của cảnh giải thích một ý tr
 
 Trước khi viết cảnh, nghĩ ra ba cách dẫn dắt khác nhau cho cùng một nội dung, chọn một, rồi mới viết `scenes.json` theo cách đã chọn. Ba cách khác nhau ở **cách mở và thứ tự ý**, không khác ở dữ kiện: cả ba dùng cùng tập `claims`, không phương án nào được thêm số liệu hay khuyến cáo mà phương án khác không có. Ví dụ các hướng: mở bằng tình huống đời thường, mở bằng con số hoặc câu hỏi, đi từ kết luận rồi giải thích, đi theo thứ tự thời gian hoặc từng bước.
 
-Cả ba phải nằm trong khung của hồ sơ thể loại (số cảnh, cảnh kết, dòng nguồn, quy ước riêng). Biến thể "quy luật kỳ lạ" của `ke-chuyen` giữ nguyên khung 8 nhịp và ghi thêm bảng kiểm 9 điểm của hồ sơ vào `kich-ban.md`. Hồ sơ đã ấn định rất chặt thì ba phương án chỉ khác ở cách mở cảnh 1 và thứ tự các ý ở giữa.
+Cả ba phải nằm trong khung của hồ sơ thể loại (số cảnh, cảnh kết, dòng nguồn, quy ước riêng). Biến thể "quy luật kỳ lạ" của `ke-chuyen` giữ nguyên khung 8 nhịp và ghi thêm bảng kiểm 9 điểm của hồ sơ vào `kich-ban.md`; biến thể "Bạn làm ra" của `kien-thuc` giữ khung 7 nhịp và bảng kiểm 8 điểm; biến thể "chuyện phát minh bị chê" giữ khung 6 nhịp. Hồ sơ đã ấn định rất chặt thì ba phương án chỉ khác ở cách mở cảnh 1 và thứ tự các ý ở giữa.
 
 Ghi vào `kich-ban.md`, ngay dưới phần đầu file, mỗi phương án tối đa hai dòng: tên, cảnh mở nói gì, thứ tự ý, hợp với ai, rủi ro chính. Đánh dấu phương án đã chọn và một câu lý do theo đối tượng và nền tảng trong brief (TikTok cần mở thật nhanh, YouTube cho phép dẫn dắt dài hơn). Không viết ba kịch bản đầy đủ. Video dưới 30 giây thì mỗi phương án một dòng.
 
@@ -100,7 +100,21 @@ Mỗi câu giữ lại phải cho người xem thêm một điều họ chưa c�
 11. **Viện dẫn chung chung**: "các chuyên gia khuyên", "nghiên cứu cho thấy", "theo nhiều nguồn". Viết thành khẳng định có chủ thể rõ để kiểm chứng đối chiếu, hoặc bỏ. Quy tắc nguồn và `on_screen.source` ở trên không đổi.
 12. **Giải thích lại điều người xem vừa nghe**: cảnh sau nhắc lại ý cảnh trước bằng lời khác. Mỗi cảnh thêm một ý mới; phần tóm tắt cuối chỉ có khi hồ sơ thể loại yêu cầu.
 
+Biến thể "Bạn làm ra" của `kien-thuc` cố ý lặp "thế là", "thì" để nối chuỗi vấn đề và cách giải; không sửa các chữ này theo mục 7, trừ khi quá ba lần liền.
+
 **Không sửa**: lời trích nguyên văn, tên riêng, tên văn bản, thoại của vai theo tính cách (`loi_thoai`, câu cửa miệng), câu cố định do hồ sơ thể loại hoặc brief quy định. Đây là lời nói, nên một chút lặp và từ đệm làm câu tự nhiên khi đọc; đừng cắt đến mức câu cụt. Sửa xong, đọc to trong đầu: câu phải nghe như người thật nói, và vẫn theo các quy tắc ở mục "Viết lời đọc cho máy đọc".
+
+## Lối kể giữ người xem
+
+Rút từ các video mẫu người dùng thích (biến thể "Bạn làm ra" của `kien-thuc`, "chuyện phát minh bị chê" của `ke-chuyen`). Dùng cho `kien-thuc`, `ke-chuyen`, `review`; với `suc-khoe`, `thu-tuc` chỉ dùng mục 1 và 2, giọng văn vẫn theo hồ sơ.
+
+1. **Mỗi con số có thước đo đời thường**: số lớn, số nhỏ đi kèm một vật người xem đã thấy (sân bóng, nhà ba tầng, sợi tóc). Phép so phải đúng bậc độ lớn; số gốc vẫn nằm trong `claims`.
+2. **Vấn đề trước, đáp án sau**: đặt câu hỏi người xem sẽ tự hỏi rồi mới trả lời, mỗi câu trả lời mở ra câu hỏi tiếp theo. Không liệt kê các ý song song khi chúng có quan hệ nhân quả.
+3. **Giấu tên đến khi xứng đáng**: khi chủ đề là một vật, công trình, phát minh có tên, cân nhắc để tên lộ ra muộn như phần thưởng.
+4. **Cài trước, dùng sau**: một chi tiết nhỏ ở phần đầu (đồ vật, thói quen, con số) quay lại ở cao trào.
+5. **Kết bằng cách nhìn mới**: câu cuối đưa người xem về một lúc họ sẽ gặp lại chủ đề ("lần tới bạn ..."), không tóm tắt, không khen.
+
+Ba phương án cấu trúc nên có ít nhất một phương án dùng mục 2 và 3.
 
 ## Độ dài
 

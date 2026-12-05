@@ -92,6 +92,31 @@ Dùng thư viện `chu-boi-canh.js` (`new_project.sh` chép sẵn vào thư mụ
 
 Kiểu chibi dựng bằng khuôn cảnh (`scripts/khuon_canh.py`, `assets/boi-canh/khuon-canh.js`): vật mang luật kèm bảng số, nhãn, nhân vật theo casting, máy quay tự giữ vật trong vùng an toàn. Cách dùng ở mục "Khuôn cảnh" của `agents/dung-canh.md`.
 
+## Biến thể tùy chọn: chuyện phát minh bị chê
+
+Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("bị chê rồi thắng", "chuyện phát minh", "học từ thiên nhiên", "ý tưởng kỳ quặc hóa ra đúng"); không phải mặc định. Chuyện có thật: kiểm chứng **mức vừa**, mọi chi tiết đời thực (người, nơi, năm, số đo, kết quả) là `claims`.
+
+Rút từ một video TikTok do người dùng gửi (2026-12-05, khoảng 100 giây, một người kể, khoảng 3,5 tiếng mỗi giây tính cả nghỉ; đo bằng faster-whisper medium, là ước lượng). Chỉ học cách dựng truyện.
+
+### Khung 6 nhịp
+
+| Nhịp | Mốc | Nội dung |
+|---|---|---|
+| 1. Vật lạ | câu đầu | Mở ngay trên vật bị chê, đặt cạnh vật "đẹp" của đối thủ. Không giới thiệu tiểu sử |
+| 2. Bị chê | đến khoảng 25% | Cái giá thấy được của ý tưởng (tốn chỗ, xấu, đắt) và lời chê. Cài **một thói quen lạ** của nhân vật (đồ nghề, sở thích) mà người xem tưởng là chi tiết vui |
+| 3. Đối thủ thắng trước | khoảng 25% đến 45% | Cách thông thường chạy tốt trong điều kiện thường; con số hiện lên |
+| 4. Điều kiện khắc nghiệt | khoảng 45% đến 60% | Môi trường thật lộ ra điểm yếu của cách thông thường; giải thích cơ chế bằng một phép so đời thường |
+| 5. Lật | khoảng 60% đến 80% | Vật bị chê vượt qua đúng chỗ đó. Lộ nguồn cảm hứng: chính thói quen đã cài ở nhịp 2 |
+| 6. Kết quả đo được | phần còn lại | Một hai con số trước và sau có nguồn, rồi một câu về vật bị chê trở thành gì |
+
+### Quy tắc riêng
+
+- Xung đột, lời chê, đối thủ chỉ dùng khi có nguồn. Nguồn chỉ nói chung (ví dụ thiết kế mới gặp nghi ngờ) thì kể chung, gán cho nhân vật không tên ("có người bảo..."), không dựng thành lời thoại của người thật có tên và không thêm hình phạt, mâu thuẫn không có nguồn. Ghi các câu minh họa này vào `kich-ban.md` mục "Tình tiết minh họa" để người duyệt thấy.
+- Lời chê nên là một câu ngắn, cụ thể, buồn cười, tách thành cảnh riêng; một người kể đọc (kể lại lời) hay giọng riêng theo mục Giọng văn dưới đây.
+- Thói quen cài ở nhịp 2 phải hiện lên hình ít nhất một lần trước nhịp 5.
+- Hình: cơ chế khoa học vẽ thành sơ đồ ngay trong cảnh (luồng khí, sóng, lực), con số hiện thành bảng đo trong bối cảnh (`chu-boi-canh.js`), cảnh lật có một khoảnh khắc đứng hình.
+- Không tôn sùng hay bôi xấu doanh nghiệp, quốc gia của đối thủ.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.
