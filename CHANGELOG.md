@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.27.0] - 2026-12-05
+
+Biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: thay khung 3 phần bằng khung 8 nhịp và bảng kiểm, rút từ phân tích 3 video TikTok cùng kiểu do người dùng gửi (156 đến 168 giây, khoảng 1,6 đến 1,9 giây mỗi cảnh, một người kể đọc khoảng 4,5 đến 4,8 tiếng mỗi giây; đo bằng ffmpeg và faster-whisper small, là ước lượng). Chỉ học cách dựng truyện, không lấy cốt truyện, nhân vật, hình của các video đó. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật.
+
+- `profiles/ke-chuyen.md`: mặc định riêng của biến thể (150 giây, dao động 120 đến 165; giọng Hải Đăng tốc độ 1.05; ngân sách lời khoảng 4,4 tiếng mỗi giây, là ước tính cần đo lại); khung 8 nhịp có mốc phần trăm (luật chính, luật phụ có luật chìa khóa, ví dụ hài, "Tôi là...", thang leo 3 nấc, cú lật 65 đến 75%, luật cắn ngược, câu chốt); bảng kiểm 9 điểm ghi vào `kich-ban.md`; quy tắc nhân vật chính không thắng bằng lừa dối; khung hình đầu là hình mạnh nhất của luật; luật hiện thành chữ hoặc số trong bối cảnh; thêm cách gọi biến thể ("thị trấn luật lạ", "Ở thị trấn này...").
+- `agents/bien-kich.md`: ngân sách lời theo hồ sơ khi hồ sơ ghi riêng; biến thể giữ khung 8 nhịp ở ba phương án cấu trúc.
+- `agents/dung-canh.md`: nhắc khung hình đầu và chữ trong bối cảnh của biến thể.
+- `SKILL.md`: bảng hồ sơ ghi cách gọi và mặc định của biến thể.
+- Chưa chạy thử video theo khung mới. Tốc độ đọc 4,4 tiếng mỗi giây ở tốc độ 1.05 là tính từ số đo 4,2 ở tốc độ 1.0, chưa đo.
+- Chưa làm (PR sau): màu đỏ cố định cho từ khóa trong phụ đề từng từ, mẫu chữ trong bối cảnh dùng lại được, cảnh báo của `soat_canh.py` cho vị trí luật chìa khóa và cú lật.
+
 ## [1.26.0] - 2026-12-05
 
 Hồ sơ `ke-chuyen` thêm biến thể tùy chọn "quy luật kỳ lạ", rút từ một video chibi khổ dọc 88 giây. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật.
