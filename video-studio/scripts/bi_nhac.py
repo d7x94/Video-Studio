@@ -135,15 +135,18 @@ def doc_cau_hinh(project):
         loi(f"bi-nhac.json sai cu phap: {e}")
     c.setdefault("kho", "portrait")
     c.setdefault("bang_mau", "den-neon")
-    c.setdefault("tieng", "marimba")
+    c.setdefault("vat_lieu", "ong")
+    c.setdefault("tieng", "da" if c["vat_lieu"] == "dan-da" else "marimba")
     c.setdefault("seed", 1)
     c.setdefault("bpm", 100)
     if c["kho"] not in KHO:
         loi(f"kho phai la: {', '.join(KHO)}")
     if c["bang_mau"] not in BANG:
         loi(f"bang_mau phai la: {', '.join(BANG)}")
-    if c["tieng"] not in ("marimba", "chuong"):
-        loi("tieng phai la marimba hoac chuong")
+    if c["vat_lieu"] not in ("ong", "dan-da"):
+        loi("vat_lieu phai la ong hoac dan-da")
+    if c["tieng"] not in ("marimba", "chuong", "da"):
+        loi("tieng phai la marimba, chuong hoac da")
     if not 50 <= c["bpm"] <= 200:
         loi("bpm phai tu 50 den 200")
     if c.get("diem"):
@@ -174,10 +177,25 @@ def doc_cau_hinh(project):
     return c, moc, total
 
 
-def dung_duong(moc, seed, rong):
+def hinh_vat(cum, nhip, diem, vat_lieu):
+    """Vat go tai diem cham: (tam, nua chieu dai, cac hinh tron xap xi, ban kinh). Ong: 1 hinh tron; thanh: chuoi tron."""
+    if cum == (0,):
+        nua, day = 78.0, 16.0                        # thanh go
+    elif vat_lieu == "dan-da":
+        cao = min(1.0, max(0.0, (min(cum) - 55) / 30.0))
+        nua, day = 98.0 - 38.0 * cao, 28.0           # not tram: phien dai hon
+    else:
+        tam = diem - nhip * (R_BI + R_ONG)
+        return tam, 0.0, tam[None, :], R_ONG
+    tam = diem - nhip * (R_BI + day)
+    tt = np.array([-nhip[1], nhip[0]])
+    k = np.linspace(-(nua - day), nua - day, 5)
+    return tam, nua, tam + np.outer(k, tt), day
+
+
+def dung_duong(moc, seed, rong, vat_lieu="ong"):
     """Chon van toc nay cho tung doan, dat ong duoi moi diem cham (tim kiem co quay lui)."""
     n = len(moc)
-    cham = R_BI + R_ONG
     nua = rong * 0.30
 
     def thu(rnd):
@@ -185,6 +203,7 @@ def dung_duong(moc, seed, rong):
         t0 = moc[0][0]
         v_den = np.array([0.0, G * t0])            # roi tu do tu tren xuong
         ong, mau_bi, doan = [], np.zeros((0, 2)), []
+        tron, bk = np.zeros((0, 2)), np.zeros(0)      # cac hinh tron cua vat da dat
         dem_thu = [0] * n
         i, huong = 0, 1
         lich = []
@@ -198,7 +217,7 @@ def dung_duong(moc, seed, rong):
                 dem_thu[i] = 0
                 if not lich:
                     return None
-                p, v_den, ong, mau_bi, doan, huong = lich.pop()
+                p, v_den, ong, mau_bi, doan, huong, tron, bk = lich.pop()
                 i -= 1
                 continue
             dt = (moc[i + 1][0] - moc[i][0]) if i + 1 < n else DUOI
@@ -218,20 +237,23 @@ def dung_duong(moc, seed, rong):
             if np.linalg.norm(dv) < 200:
                 continue
             nhip = dv / np.linalg.norm(dv)
-            tam = p[-1] - nhip * cham
-            if len(mau_bi) and np.min(np.linalg.norm(mau_bi - tam, axis=1)) < cham - 3:
-                continue                            # ong moi chan duong bi da di
-            if ong and np.min(np.linalg.norm(np.array(ong) - tam, axis=1)) < 2 * R_ONG + 6:
-                continue                            # hai ong chong nhau
+            tam, dai, vong, rv = hinh_vat(moc[i][1], nhip, p[-1], vat_lieu)
+            if len(mau_bi) and np.linalg.norm(mau_bi[:, None, :] - vong[None, :, :], axis=2).min() < R_BI + rv - 3:
+                continue                            # vat moi chan duong bi da di
+            if len(tron) and (np.linalg.norm(tron[:, None, :] - vong[None, :, :], axis=2)
+                              - bk[:, None]).min() < rv + 6:
+                continue                            # hai vat chong nhau
             s = np.linspace(0, dt, max(8, int(dt * 120)))[1:]
             qd = p[-1] + np.outer(s, v_ra) + np.outer(0.5 * s * s, [0, G])
-            moi = np.array(ong + [tam])
-            kc = np.linalg.norm(qd[:, None, :] - moi[None, :, :], axis=2)
-            kc[s < 0.05, -1] = 1e9                  # vua roi ong hien tai
-            if kc.min() < cham - 3:
-                continue                            # duong moi dam vao ong
-            lich.append((list(p), v_den, list(ong), mau_bi, list(doan), huong))
+            moi = np.vstack([tron, vong])
+            ban = np.concatenate([bk, np.full(len(vong), rv)])
+            ho = np.linalg.norm(qd[:, None, :] - moi[None, :, :], axis=2) - ban[None, :] - R_BI
+            ho[np.ix_(s < 0.05, range(len(tron), len(moi)))] = 1e9   # vua roi vat hien tai
+            if ho.min() < -3:
+                continue                            # duong moi dam vao vat
+            lich.append((list(p), v_den, list(ong), mau_bi, list(doan), huong, tron, bk))
             ong.append(tam)
+            tron, bk = moi, ban
             doan.append((moc[i][0], p[-1].copy(), v_ra))
             mau_bi = np.vstack([mau_bi, qd])
             p.append(qd[-1].copy())
@@ -240,7 +262,7 @@ def dung_duong(moc, seed, rong):
             i += 1
         return ong, doan
 
-    for lan in range(25):
+    for lan in range(60):
         kq = thu(random.Random(seed * 1000 + lan))
         if kq:
             return kq
@@ -280,6 +302,7 @@ class Canh:
         self.mau = BANG[c["bang_mau"]]
         self.moc, self.doan, self.ong = moc, doan, ong
         self.diem = [d[1] for d in doan]
+        self.vat_lieu = c["vat_lieu"]
         self.bi, self.cam = may_quay(moc, doan, total)
         self.S = min(self.W, self.H) / 1080.0
         yy = np.linspace(1.08, 0.76, self.H)[:, None]
@@ -321,6 +344,9 @@ class Canh:
             rr = r * (1 + 0.14 * nay)
             if self.moc[i][1] == (0,):
                 self.ve_thanh(im, i, q, chan, sang, nay)
+                continue
+            if self.vat_lieu == "dan-da":
+                self.ve_da(im, quang, i, q, chan, sang, nay, mau)
                 continue
             u = q - chan
             L = max(1.0, float(np.linalg.norm(u)))
@@ -366,6 +392,39 @@ class Canh:
         cv2.line(im, tuple(dau.astype(int)), tuple(cuoi.astype(int)), bgr(mau, 1 + 0.35 * nay),
                  max(4, int(28 * S * (1 + 0.25 * nay))), cv2.LINE_AA)
 
+    def ve_da(self, im, quang, i, q, chan, sang, nay, mau):
+        """Phien da deo: da giac go ghe, co canh ben va vet deo; sang len theo mau not."""
+        S = self.S
+        nhip = self.diem[i] - self.ong[i]
+        nhip = nhip / np.linalg.norm(nhip)
+        tt = np.array([-nhip[1], nhip[0]])
+        nua = hinh_vat(self.moc[i][1], nhip, self.diem[i], "dan-da")[1]
+        rnd = random.Random(i * 7919 + 13)           # hinh co dinh cho tung phien
+        k = np.linspace(-1, 1, 9)
+        day = [28 * (0.62 + 0.38 * math.sqrt(max(0.0, 1 - x * x))) for x in k]
+        tren = [(x * nua, d * rnd.uniform(0.82, 1.0)) for x, d in zip(k, day)]       # mat huong ve bi
+        duoi = [(x * nua, -d * rnd.uniform(0.85, 1.2)) for x, d in zip(k, day)]
+        da = np.array([q + (tt * x + nhip * y) * S * (1 + 0.08 * nay) for x, y in tren + duoi[::-1]])
+        goc = np.array(mau if sang else (128, 124, 118), np.float32)
+        nen_da = np.array((150, 140, 128), np.float32)
+        than = goc * 0.45 + nen_da * 0.55 if sang else goc
+        than = np.clip(than * (1 + 0.5 * nay), 0, 255)
+        cv2.line(im, (int(chan[0]), int(chan[1])), (int(q[0]), int(q[1])), (30, 30, 34), max(2, int(10 * S)), cv2.LINE_AA)
+        lech = (chan - q) / max(1.0, float(np.linalg.norm(chan - q))) * 16 * S
+        cv2.fillPoly(im, [(da + lech).astype(np.int32)], bgr(than, 0.52), cv2.LINE_AA)
+        cv2.fillPoly(im, [da.astype(np.int32)], bgr(than), cv2.LINE_AA)
+        for _ in range(14):                          # vet deo
+            x, y = rnd.uniform(-0.8, 0.8) * nua, rnd.uniform(-15, 12)
+            p0 = q + (tt * x + nhip * y) * S
+            p1 = p0 + (tt * rnd.uniform(5, 18) + nhip * rnd.uniform(-5, 5)) * S
+            cv2.line(im, tuple(p0.astype(int)), tuple(p1.astype(int)), bgr(than, rnd.choice((0.74, 1.18))),
+                     max(1, int(3 * S)), cv2.LINE_AA)
+        cv2.polylines(im, [da.astype(np.int32)], True, bgr(mau if sang else than, 1.1 if sang else 0.6),
+                      max(2, int(3 * S)), cv2.LINE_AA)
+        if sang:
+            cv2.polylines(quang, [(da / 4).astype(np.int32)], True, bgr(mau, 0.35 + 0.65 * nay),
+                          max(3, int(7 * S)), cv2.LINE_AA)
+
     def ve_bi(self, im, f):
         q = self.man(self.bi[f], f)
         r = R_BI * self.S
@@ -391,8 +450,10 @@ class Canh:
 def tieng(moc, total, loai):
     """Tong hop tieng go (marimba) hoac chuong bang cong cac bo phan tat dan."""
     ra = np.zeros(int(total * SR) + SR, np.float64)
-    bo = ([(1, 1.0, 5.0), (3.93, 0.28, 16.0), (9.2, 0.08, 30.0)] if loai == "marimba"
-          else [(1, 1.0, 2.6), (2.76, 0.45, 5.0), (5.40, 0.2, 9.0)])
+    bo = {"marimba": [(1, 1.0, 5.0), (3.93, 0.28, 16.0), (9.2, 0.08, 30.0)],
+          "chuong": [(1, 1.0, 2.6), (2.76, 0.45, 5.0), (5.40, 0.2, 9.0)],
+          # da: boi am cua thanh dao dong tu do, tat nhanh hon chuong, hai tan so sat nhau cho tieng "leng keng"
+          "da": [(1, 1.0, 6.5), (1.006, 0.35, 8.0), (2.76, 0.55, 13.0), (5.40, 0.3, 26.0)]}[loai]
     s = np.arange(int(1.4 * SR)) / SR
     go = np.random.default_rng(0).standard_normal(len(s))
     for t, cum in moc:
@@ -406,6 +467,8 @@ def tieng(moc, total, loai):
                 continue
             f0 = 440.0 * 2 ** ((midi - 69) / 12)
             w = sum(a * np.sin(2 * np.pi * f0 * h * s) * np.exp(-s * d) for h, a, d in bo if f0 * h < SR / 2.2)
+            if loai == "da":
+                w = w + 0.35 * go * np.exp(-s * 420)   # tieng dui cham da
             w *= np.minimum(1, s / 0.002) * np.minimum(1, (s[-1] - s) / 0.05)
             i = int(round(t * SR))
             j = min(len(ra), i + len(w))
@@ -426,7 +489,7 @@ def main():
     a = ap.parse_args()
     project = Path(a.project).expanduser()
     c, moc, total = doc_cau_hinh(project)
-    ong, doan = dung_duong(moc, c["seed"], KHO[c["kho"]][0] / (min(KHO[c["kho"]]) / 1080.0))
+    ong, doan = dung_duong(moc, c["seed"], KHO[c["kho"]][0] / (min(KHO[c["kho"]]) / 1080.0), c["vat_lieu"])
     qa = project / "qa" / "bi-nhac"
     qa.mkdir(parents=True, exist_ok=True)
     (qa / "duong.json").write_text(json.dumps(

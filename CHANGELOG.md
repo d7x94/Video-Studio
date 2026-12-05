@@ -6,6 +6,7 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 Chế độ "bi nhạc", rút từ một clip TikTok người dùng gửi (576x1024, phần nội dung khoảng 22 giây). Đo trên clip: các cú gõ nằm trên lưới khoảng 0,163 giây, ống sáng ngay sau tiếng, bi giữ gần giữa khung, máy quay bám theo. Chỉ học cách làm: không dùng giai điệu, hình, tên kênh, tạo hình đồ vật của clip.
 
+- Vật liệu `dan-da` (người dùng yêu cầu): phiến đá đẽo, tiếng `da` tổng hợp bằng code. Va chạm tính theo hình thật của thanh dài (chuỗi hình tròn), sửa luôn thanh gỗ có thể đè nhau.
 - `scripts/bi_nhac.py` (mới), `profiles/bi-nhac.md`, `references/che-do-bi-nhac.md` (mới); `SKILL.md`: bảng hồ sơ, mục chế độ.
 - `tools/smoke_test.sh`: ca đọc cấu hình và dựng đường bi. `README.md`: ghi công.
 - Chạy thử đầu cuối khổ dọc và khổ ngang: `bi_nhac.py dung`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT. Số đo ghi trong tài liệu chế độ. Chế độ này không đi qua `tts.py`, `inject.py`, HyperFrames nên không chạy các bước đó.

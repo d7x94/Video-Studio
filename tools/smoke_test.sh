@@ -813,6 +813,8 @@ if python3 -c "import cv2" 2>/dev/null; then
   BN="$(mktemp -d)"
   echo '{"bpm":120,"seed":3,"diem":"C4 E4:.5 G4:.5 x -  C4+E4:2 A4"}' > "$BN/bi-nhac.json"
   python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null
+  echo '{"vat_lieu":"dan-da","bpm":92,"seed":1,"tu_soan":{"giay":20}}' > "$BN/bi-nhac.json"
+  python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null
   echo '{"bpm":160,"seed":1,"tu_soan":{"giay":30}}' > "$BN/bi-nhac.json"
   python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null
   echo '{"diem":"C4:.2 C4:.2 C4 C4","bpm":200}' > "$BN/bi-nhac.json"

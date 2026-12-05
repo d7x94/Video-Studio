@@ -13,7 +13,8 @@ Nguyên tắc: **nhạc trước, hình sau**. Mốc từng nốt có trước; 
 |---|---|
 | `kho` | `portrait` (mặc định), `landscape` |
 | `bang_mau` | `den-neon` (mặc định), `dem-xanh`, `giay-am` |
-| `tieng` | `marimba` (mặc định), `chuong` |
+| `vat_lieu` | `ong` (mặc định), `dan-da` (phiến đá đẽo, nốt trầm phiến dài hơn) |
+| `tieng` | `marimba` (mặc định), `chuong`, `da` (mặc định khi `vat_lieu` là `dan-da`) |
 | `bpm` | 50 đến 200, mặc định 100 (hồ sơ dùng 92) |
 | `seed` | đổi để ra đường bi khác (và giai điệu khác khi tự soạn) |
 | `tu_soan` | `giay` 8 đến 180, `giong` là tên chủ âm (`C`, `G`, `Bb`); giai điệu ngũ cung |
@@ -40,11 +41,13 @@ python3 SKILL/scripts/check_output.py PROJECT/timeline.json PROJECT/renders/fina
 
 Báo `khong dat duoc ong`: đổi `seed` hoặc giảm `bpm`.
 
+Đàn đá: hình và tiếng là mô phỏng bằng code, không phải bản ghi hay bản sao một bộ đàn đá có thật, thang âm không theo bộ đàn nào. Video và chú thích không gọi đây là tiếng đàn đá thật, không gắn địa danh, niên đại, dân tộc khi chưa kiểm chứng.
+
 ## Số đo (2026-12-06, 2 lõi CPU)
 
 - Khổ 1080x1920, 16 giây: render khoảng 37 giây (khoảng 2,3 giây máy cho 1 giây video).
 - Tiếng so với mốc nốt (video mẫu, đo trên MP4): lệch trung vị 3,5 ms, lớn nhất 20,2 ms. Hình đổi ở khung đầu tiên sau mốc (trễ tối đa 1 khung, 33 ms).
-- Đường bi: nhạc tự soạn 30 và 60 giây, 60 đến 160 bpm, 6 seed mỗi mức: dựng được 84/84.
+- Đường bi: nhạc tự soạn 30 và 60 giây, 60 đến 160 bpm, 6 seed mỗi mức: dựng được 84/84 (vật liệu `ong`, đo trước khi thêm `dan-da`). `dan-da`, 60 giây, 6 seed mỗi mức: 60, 92, 120 bpm dựng được hết; 160 bpm chỉ 3/6.
 
 ## Giới hạn
 

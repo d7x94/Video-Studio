@@ -14,6 +14,7 @@ Công cụ riêng: `scripts/bi_nhac.py`, quy trình ở `references/che-do-bi-nh
 | Lời đọc, phụ đề | Không có |
 | Nhạc | Tiếng gõ studio tự tổng hợp; mặc định studio tự soạn giai điệu |
 | Bảng màu, tiếng | `den-neon`, `marimba` |
+| Vật liệu | `ong`; người dùng nói "đàn đá" thì `dan-da` (nhịp không quá 140 bpm) |
 | Kiểm chứng | Không áp dụng (không có khẳng định); chữ trên hình có số liệu thì quy tắc kiểm chứng chung vẫn áp dụng |
 
 ## Bản quyền (bắt buộc)
