@@ -808,6 +808,21 @@ assert "VieNeu đi." in (p / "x.srt").read_text(encoding="utf-8")
 PY
 pass "doc_van_ban.py (so chuong trung va La Ma, tach theo dot, doc bao chuong chua tach, moc srt, srt chu goc)"
 
+# 5b. Bi nhac: doc diem, tu soan, dung duong bi khong cham ong ngoai moc (bo qua neu thieu cv2)
+if python3 -c "import cv2" 2>/dev/null; then
+  BN="$(mktemp -d)"
+  echo '{"bpm":120,"seed":3,"diem":"C4 E4:.5 G4:.5 x -  C4+E4:2 A4"}' > "$BN/bi-nhac.json"
+  python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null
+  echo '{"bpm":160,"seed":1,"tu_soan":{"giay":30}}' > "$BN/bi-nhac.json"
+  python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null
+  echo '{"diem":"C4:.2 C4:.2 C4 C4","bpm":200}' > "$BN/bi-nhac.json"
+  if python3 "$S/bi_nhac.py" "$BN" kiem > /dev/null 2>&1; then echo "bi_nhac.py phai tu choi not qua sat"; exit 1; fi
+  rm -rf "$BN"
+  pass "bi_nhac.py (diem, tu soan, tu choi not qua sat)"
+else
+  echo "[BO QUA] bi_nhac.py: may khong co cv2"
+fi
+
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"

@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.31.0] - 2026-12-06
+
+Chế độ "bi nhạc", rút từ một clip TikTok người dùng gửi (576x1024, phần nội dung khoảng 22 giây). Đo trên clip: các cú gõ nằm trên lưới khoảng 0,163 giây, ống sáng ngay sau tiếng, bi giữ gần giữa khung, máy quay bám theo. Chỉ học cách làm: không dùng giai điệu, hình, tên kênh, tạo hình đồ vật của clip.
+
+- `scripts/bi_nhac.py` (mới), `profiles/bi-nhac.md`, `references/che-do-bi-nhac.md` (mới); `SKILL.md`: bảng hồ sơ, mục chế độ.
+- `tools/smoke_test.sh`: ca đọc cấu hình và dựng đường bi. `README.md`: ghi công.
+- Chạy thử đầu cuối khổ dọc và khổ ngang: `bi_nhac.py dung`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT. Số đo ghi trong tài liệu chế độ. Chế độ này không đi qua `tts.py`, `inject.py`, HyperFrames nên không chạy các bước đó.
+
 ## [1.30.0] - 2026-12-05
 
 Lối kể rút từ phân tích 4 video TikTok người dùng thích (3 video kiểu "bạn làm ra" công trình, 100 đến 135 giây; 1 video chuyện phát minh bị chê, khoảng 104 giây). Đo bằng ffmpeg (khung hình mỗi 2 giây) và faster-whisper medium: một người kể đọc khoảng 3,5 đến 3,9 tiếng mỗi giây tính cả nghỉ ngắn, hình đổi khoảng 2 giây một lần; là ước lượng. Chỉ học cách dẫn dắt, không lấy chủ đề, câu chữ, nhân vật, hình của các video đó. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
