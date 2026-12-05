@@ -4,6 +4,7 @@
 #   --json FILE: ghi them bao cao day du (moi canh co thoi diem tung net) ra FILE, de tieng_but.py dung tieng but.
 # In ra tung canh: thoi diem ve xong (drawEnd) so voi thoi diem canh ket thuc (end), va danh sach canh bao.
 # Thoat 1 neu co canh bao (net khong kip ve truoc khi canh ket thuc).
+# Dong [GOI Y] (hinh dung yen qua ngan, chu bi net de) khong lam thoat 1.
 set -euo pipefail
 source "${STUDIO_HOME:-$HOME/studio}/studio.env"
 BUILD="$(cd "$1" && pwd)"
@@ -27,6 +28,10 @@ if os.environ.get("JSON_OUT"):
 for s in r["scenes"]:
     flag = "  <-- KHONG KIP (net cuoi phai ve xong truoc khi canh ket thuc 0,5 giay de ban tay kip roi khung)" if s["drawEnd"] + 0.5 > s["end"] + 0.05 and s["items"] else ""
     print("%s: %d net, ve xong luc %.2fs, canh ket thuc %.2fs%s" % (s["id"], s["items"], s["drawEnd"], s["end"], flag))
+    if not flag and s["items"] and s.get("giu", 9) < 0.8:
+        print("[GOI Y] %s: hinh ve xong chi dung yen %.2fs truoc khi mo/chuyen canh (nen tu 0,8s): giam at/dur, bot net hoac keo dai canh" % (s["id"], s["giu"]))
+for d in r.get("de_chu", []):
+    print("[GOI Y] %s: chu \"%s\" bi net ve chay ngang qua: xem anh khung hinh, doi cho chu hoac net" % (d["canh"], d["chu"]))
 for w in r["warnings"]:
     print("[CANH BAO]", w)
 sys.exit(1 if r["warnings"] else 0)

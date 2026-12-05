@@ -136,6 +136,21 @@ bash SKILL/scripts/ve_net_kiem_tra.sh build/<khổ>
 
 In mỗi cảnh một dòng: số nét, thời điểm vẽ xong và thời điểm cảnh kết thúc. Dòng có `KHONG KIP` hay mục `[CANH BAO]` nghĩa là nét cuối bị cắt khi cảnh kết thúc: bớt nét, bớt chữ, hoặc nhờ biên kịch kéo dài lời đọc. Script thoát mã 1 khi có cảnh báo.
 
+Hai dòng `[GOI Y]` không làm script thoát mã 1 nhưng phải xem:
+
+- **Đứng yên quá ngắn** (dưới 0,8 giây trước khi cảnh mờ đi): người xem không kịp đọc nét cuối. Giảm `at`/`dur`, bớt nét hoặc tăng `pause_before` của cảnh sau. Ngưỡng 0,8 giây lấy từ một lần soát QA (nét cuối đứng 0,1 đến 0,54 giây bị đánh là quá ngắn), chưa đo trên người xem.
+- **Chữ bị nét đè**: một nét chạy ngang qua lòng chữ `S.text`. Có thể là chủ ý (khung, gạch bỏ); xem ảnh khung hình rồi quyết. Chưa bắt chữ viết tay `S.write` và chữ đè lên chữ.
+
+## Khung mở đầu: `S.san`
+
+Cảnh đầu video không nên bắt đầu bằng tờ giấy trắng. Bọc tiêu đề (và hình chính nếu muốn) trong `S.san`: các nét, chữ tạo bên trong có đủ ngay từ khung đầu của cảnh, không có bàn tay, không tính vào lịch vẽ. Bút vẽ tiếp những nét gọi sau đó.
+
+```js
+const S = V.scene("s01", { start: T.s01 });
+S.san(() => { S.text("Ly bị rỉ nước?", 500, 90, { size: 96, anchor: "middle" }); });
+S.circle(500, 500, 160);                               // vẽ dần như thường
+```
+
 ## Tiếng bút (tùy chọn)
 
 Mỗi nét có tiếng bút ma sát trên giấy, chữ viết thành từng đợt ngắn, vệt dạ quang êm và trầm hơn, mỗi cảnh mới có tiếng lật giấy nhẹ. Mọi tiếng tổng hợp bằng numpy (nhiễu trắng lọc dải), không dùng mẫu âm thanh bên ngoài. Mốc thời gian lấy đúng từ composition, nên tiếng khớp nét vẽ.

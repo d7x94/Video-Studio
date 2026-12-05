@@ -2,7 +2,7 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
-## [1.24.0] - 2026-11-20
+## [1.25.0] - 2026-12-05
 
 Chế độ đọc văn bản: người dùng gửi văn bản (trước mắt là truyện, nghe riêng), studio tách chương, làm sạch, lồng tiếng VieNeu và giao MP3 mỗi chương. Loại job riêng trong cùng skill (hồ sơ `doc-van-ban.md`). Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
 
@@ -14,6 +14,16 @@ Chế độ đọc văn bản: người dùng gửi văn bản (trước mắt l
 - Giới hạn: nhiều giọng theo nhân vật và video chữ chạy theo lời chưa làm; quyển dài phải đọc theo khoảng chương; ngưỡng nối đoạn (dòng ngắn hơn 0,8 độ dài dòng dài nhất, tính theo phân vị 90) chỉnh trên một quyển truyện, chưa thử `.docx` thật và văn bản không ngắt dòng cứng; `cach-doc.md` chỉ liệt kê chỗ nghi ngờ, không tự sửa.
 - Chưa chạy: `new_project.sh`, `inject.py`, `hyperframes check`, `render.sh`, `check_output.py` (không chạm các bước này).
 - `tools/smoke_test.sh`: sửa lỗi có sẵn trên `main` làm ca `goi-y-gop` dừng sớm. Nguyên nhân: `lệnh | grep -q` cho `grep` thoát ngay khi khớp, Python in tiếp vào ống đã đóng nên báo `BrokenPipeError`, `pipefail` biến cả dòng thành lỗi. Sáu dòng cùng kiểu (`liet-ke`, hai dòng `goi-y-gop`, `ap_sua_srt`, `kiem_loi_doc`, `check_output --help`) nay lấy hết đầu ra vào biến rồi mới `grep`; dòng `goi-y-gop ... d005` trước đây `grep -q ... && loi` có thể lọt im lặng, nay là `! grep -q`. Chạy cả bộ: `Tat ca dat.`
+
+## [1.24.0] - 2026-12-05
+
+Kiểu `ve-net`: ba sửa đổi rút ra từ một video thật 8 cảnh khổ dọc, nơi QA thấy chữ bị nét đè, nét cuối vừa vẽ xong đã mờ và khung đầu gần như giấy trắng. Không đổi lịch vẽ của composition cũ, không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật.
+
+- `ve_net_kiem_tra.sh` thêm dòng `[GOI Y]` (không làm thoát mã 1): hình vẽ xong đứng yên dưới 0,8 giây trước khi cảnh mờ hoặc chuyển; chữ `S.text` bị nét cùng cảnh chạy ngang qua.
+- `venet.js`: báo cáo thêm `giu` (giây đứng yên) và `de_chu`; thêm `S.san(fn)` cho nét, chữ có sẵn từ khung đầu của cảnh.
+- `references/ve-net.md`, `agents/dung-canh.md`.
+- Đã chạy thử (2026-12-05, 2 lõi CPU): video mẫu 2 cảnh khổ dọc 8,2 giây: `setup.sh`, `tts.py`, `new_project.sh ... venet`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh preview` 25 giây, `check_output.py` ĐẠT; khung 0 có tiêu đề. Trên composition của video thật: 3 gợi ý đứng yên ngắn; trả nhãn bị đè về vị trí cũ thì script báo đúng nhãn đó. `tools/smoke_test.sh` đạt (chưa có ca riêng cho venet vì cần trình duyệt).
+- Chưa chạy: khổ ngang, render bản final. Chưa bắt chữ viết tay `S.write` và chữ đè chữ.
 
 ## [1.23.0] - 2026-11-20
 
