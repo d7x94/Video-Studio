@@ -56,6 +56,8 @@ else
   cp "$STUDIO_SKILL/templates/$FORMAT.html" "$OUT/index.html"
 fi
 cp "$STUDIO_TOOLS/node_modules/gsap/dist/gsap.min.js" "$OUT/"
+# Chu trong boi canh (bien, man hinh so, tit bao): chi dung khi agent them <script src="chu-boi-canh.js"> sau gsap
+cp "$STUDIO_SKILL/assets/boi-canh/chu-boi-canh.js" "$OUT/"
 FS="$STUDIO_TOOLS/node_modules/@fontsource/be-vietnam-pro"
 cp "$FS"/400.css "$FS"/600.css "$FS"/800.css "$OUT/fonts/"
 mkdir -p "$OUT/fonts/files"

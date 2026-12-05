@@ -99,6 +99,35 @@ assert [c["text"] for c in caps] == ["Rửa tay —", "Xong"], caps
 PY
 pass "inject.py --tung-tu voi dong chi co dau cau"
 
+# Tu khoa (truong tu_khoa): to do co dinh, cum vat qua hai dong, khong phan biet hoa thuong, bo dau cau; cum khong co thi canh bao
+python3 -I - "$S" <<'PY'
+import sys, io, contextlib; sys.path.insert(0, sys.argv[1])
+import inject
+caps = [{"sid": "s01", "text": "Giá vọt lên", "words": [["Giá", 1.0], ["vọt", 1.2], ["lên", 1.4]]},
+        {"sid": "s01", "text": "100 triệu.", "words": [["100", 1.6], ["triệu.", 1.8]]},
+        {"sid": "s02", "text": "Cấm đổ rác", "words": None}]
+err = io.StringIO()
+with contextlib.redirect_stderr(err):
+    n = inject.danh_dau_tu_khoa(caps, {"s01": ["lên 100 Triệu", "không có"], "s02": ["RÁC"]})
+assert n == 4, n
+assert caps[0]["k"] == [False, False, True] and caps[1]["k"] == [True, True] and caps[2]["k"] == [False, False, True], caps
+assert "khong co" in err.getvalue() and "s01" in err.getvalue(), err.getvalue()
+assert inject.doc_tu_khoa("/khong/co") == {}
+PY
+PK="$(mktemp -d)"; trap 'rm -rf "$P" "$PK"' EXIT; cp -r "$P"/. "$PK"/
+python3 -I - "$PK/scenes.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); d["scenes"][1]["tu_khoa"] = ["nước đọng sạch"]
+json.dump(d, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False)
+PY
+python3 "$S/inject.py" "$PK/timeline.json" "$PK/build/portrait/index.html" >/dev/null
+grep -q '<b class="k">đọng</b>' "$PK/build/portrait/index.html" || loi "tu khoa khong duoc to (phu de thuong)"
+grep -q -- '--cap-key' "$PK/build/portrait/index.html" || loi "thieu CSS tu khoa"
+python3 "$S/inject.py" "$PK/timeline.json" "$PK/build/portrait/index.html" --tung-tu >/dev/null 2>/dev/null
+grep -q 'class="w k" data-t=' "$PK/build/portrait/index.html" || loi "tu khoa khong duoc to (--tung-tu)"
+grep -q 'class="k"' "$P/build/portrait/index.html" && loi "du an khong co tu_khoa ma van to"
+pass "inject.py tu khoa (to do, vat dong, phu de thuong va --tung-tu)"
+
 # 3. Ma khang dinh va bang kiem chung
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null   # chay lai khong doi gi
@@ -128,6 +157,42 @@ python3 "$S/trang_thai.py" ghi "$P" 2 xong --tep scenes.json >/dev/null
 python3 "$S/trang_thai.py" xem "$P" --json | python3 -c "import json,sys; json.load(sys.stdin)"
 python3 "$S/vai.py" kiem >/dev/null
 pass "soat_canh.py, trang_thai.py, vai.py kiem"
+
+# Soat canh bien the quy luat ky la: khung dung khong co NEN SUA quy luat; thieu chia khoa, nhip lui, cu lat som thi NEN SUA
+python3 -I - "$S" "$P" <<'PY'
+import json, subprocess, sys
+from pathlib import Path
+S, d = sys.argv[1], Path(sys.argv[2])
+loi = "Mot hai ba bon nam sau bay tam chin muoi mot hai ba bon nam sau bay tam chin muoi."   # 20 tieng
+def canh(i, nhip, **k):
+    return dict({"id": f"s{i:02d}", "nhip": nhip, "narration": loi, "claims": [],
+                 "visual": f"Canh so {i}: nhan vat dung giua khung, man hinh so chay len khi doc tu mot"}, **k)
+def chay(scenes):
+    f = d / "ql.json"
+    f.write_text(json.dumps({"voice": "Hải Đăng", "bien_the": "quy-luat-ky-la", "scenes": scenes}, ensure_ascii=False), encoding="utf-8")
+    r = subprocess.run([sys.executable, f"{S}/soat_canh.py", str(f), "--toc-do", "4"], capture_output=True, text=True)
+    return [l for l in r.stdout.splitlines() if "quy luat" in l]
+# 20 canh bang nhau: canh i bat dau o khoang i/20 thoi luong
+nhip = [1, 2, 2, 3, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 7, 7, 7, 7, 7, 8]
+tot = [canh(i + 1, n, **({"chia_khoa": True} if i == 1 else {})) for i, n in enumerate(nhip)]
+tot[0]["narration"] = "Ở thị trấn này, khen thật lòng rơi ra xu."
+tot[-1]["narration"] = "Còn tôi được đúng một xu."
+r = chay(tot)
+assert not [l for l in r if "NEN SUA" in l], r
+assert not any("Toi la" in l for l in r), r   # nhip 4 o canh 5, bat dau khoang 21 phan tram
+muon = [dict(c) for c in tot]; muon[4]["nhip"] = 3; muon[5]["nhip"] = 4
+assert any("Toi la" in l and "GOI Y" in l for l in chay(muon))
+khong_ck = [dict(c) for c in tot]; khong_ck[1].pop("chia_khoa")
+assert any("chia khoa" in l and "NEN SUA" in l for l in chay(khong_ck))
+lui = [dict(c) for c in tot]; lui[3]["nhip"] = 1
+assert any("dung sau nhip" in l for l in chay(lui))
+som = [dict(c) for c in tot]; som[8]["nhip"] = 6
+for c in som[9:12]: c["nhip"] = 6
+assert any("cu lat" in l and "NEN SUA" in l for l in chay(som))
+thieu = [{k: v for k, v in c.items() if k != "nhip"} for c in tot]
+assert any("thieu truong nhip" in l for l in chay(thieu))
+PY
+pass "soat_canh.py bien the quy luat ky la"
 
 # 5b. Che do dich: ban dich, kiem, srt (khong can Whisper hay video)
 D="$P/dich-thu"; mkdir -p "$D/dich"

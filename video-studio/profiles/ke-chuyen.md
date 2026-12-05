@@ -35,7 +35,7 @@ Cốt lõi: lấy một chuyện xã hội (cảm xúc, lời nói, tin đồn, 
 | Thời lượng | 150 giây (dao động 120 đến 165) |
 | Giọng | Hải Đăng (quyết định giọng mặc định của người dùng, 2026-11-14) |
 | Tốc độ | 1.05 |
-| Ngân sách lời | Thời lượng x khoảng 4,4 tiếng mỗi giây (150 giây là khoảng 650 tiếng), ±10%. Đây là ước tính từ số đo Hải Đăng tốc độ 1.0 (khoảng 4,2 tiếng mỗi giây, `references/giong-doc.md`); đo lại sau video đầu tiên làm theo biến thể này và sửa con số ở đây |
+| Ngân sách lời | Hải Đăng tốc độ 1.05 đọc khoảng 4,3 tiếng mỗi giây lời (đo trên video mẫu 10 cảnh: 113 tiếng trong 26,1 giây tiếng của các cảnh), cộng khoảng nghỉ 0,35 giây giữa cảnh. Video 150 giây chia khoảng 35 cảnh thì khoảng 590 tiếng lời. Kiểm bằng `soat_canh.py --muc-tieu` (đã tính khoảng nghỉ), ±10% |
 
 Tốc độ 1.05 nằm trong khoảng 0.85 đến 1.15 mà `tts.py` cho phép. Người dùng chọn giọng hay thời lượng khác thì theo người dùng.
 
@@ -78,7 +78,17 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Luật phải hiện thành chữ hoặc số trong bối cảnh khi có thể (biển, màn hình, tít báo, bảng hiệu), viết tiếng Việt có dấu; `visual` ghi rõ chữ, số đó ở cảnh nào.
 - Hình đổi (cỡ khung, cận vật, bố cục) khoảng 1,6 đến 2 giây một lần. Đây là ngoại lệ của mục "Ít cảnh cắt" trong `references/phu-de-tieng-dong-bo-cuc.md`. `visual` ghi từng nhịp và từ được đọc.
 - Soát trạng thái: lập bảng theo cảnh cho vật mang quy luật (ai đang có, cỡ nào) và thời điểm trong ngày; hình mọi cảnh phải khớp, kể cả cận cảnh và hồi tưởng.
-- Phụ đề `--tung-tu` cỡ lớn, giữ màu nhấn mặc định (vàng). Từ đã đọc giữ màu nhấn đến hết dòng nên màu nhấn đỏ dễ chìm vào nền.
+- Phụ đề `--tung-tu` cỡ lớn, từ đang đọc giữ màu nhấn mặc định (vàng). Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện màu đỏ cố định suốt dòng (`inject.py`, xem `references/phu-de-tieng-dong-bo-cuc.md`). Mỗi cảnh tối đa một hai cụm; tô đỏ nhiều thì mất tác dụng.
+
+### Trường riêng trong `scenes.json`
+
+- Cấp đầu file: `"bien_the": "quy-luat-ky-la"` (để `soat_canh.py` kiểm khung 8 nhịp).
+- Mỗi cảnh: `"nhip"` (số 1 đến 8 theo khung), cảnh nói luật chìa khóa thêm `"chia_khoa": true`, cảnh có từ khóa thêm `"tu_khoa": ["cụm chữ đúng như trong phụ đề"]` (cảnh có `subtitle` thì viết theo `subtitle`, vd "500" chứ không "năm trăm").
+- Viết xong chạy `python3 <SKILL>/scripts/soat_canh.py <PROJECT>/scenes.json --kieu <kiểu hình> --muc-tieu <giây>`; sửa hết dòng `[NEN SUA]` trước khi trình duyệt. Mốc phần trăm là ước tính theo lời đọc, thời lượng thật do `tts.py` đo.
+
+### Chữ trong bối cảnh
+
+Dùng thư viện `chu-boi-canh.js` (`new_project.sh` chép sẵn vào thư mục build ở mọi kiểu hình): biển cấm hay bảng hiệu (`bien`, làm rơi từng chữ bằng `roiChu`), màn hình số chạy (`manHinh`, `demSo`, `rung`), tít báo (`titBao`), nảy vào (`hien`). Cách dùng ở mục "Chữ trong bối cảnh" của `agents/dung-canh.md`.
 
 ## Giọng văn
 

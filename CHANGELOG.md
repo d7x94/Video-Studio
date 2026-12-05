@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.28.0] - 2026-12-05
+
+Phần mã cho biến thể "quy luật kỳ lạ" (tiếp 1.27.0): tô màu từ khóa trong phụ đề, thư viện chữ trong bối cảnh, kiểm khung 8 nhịp. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/inject.py`: trường `tu_khoa` của cảnh trong `scenes.json` (danh sách cụm chữ như trong phụ đề); các chữ của cụm có màu cố định `--cap-key` (mặc định `#ff4b3e`) suốt dòng, đè lên màu từ đang đọc; chạy cả có và không có `--tung-tu`; cụm vắt qua hai dòng của cùng cảnh vẫn khớp; cụm không thấy thì `[CANH BAO]`. Dự án không có `tu_khoa` thì đầu ra như cũ. `.srt` không đổi. `phu_de_tung_tu.py` (video có sẵn) chưa đọc trường này.
+- `assets/boi-canh/chu-boi-canh.js` (mới): `bien` (biển cấm, bảng hiệu; tự xuống dòng ở dấu cách), `roiChu` (các chữ của một cụm rơi xuống), `manHinh` và `demSo` (số chạy, dấu chấm nghìn kiểu Việt), `rung`, `titBao`, `hien`. Tween dùng `fromTo` với `immediateRender: false` nên render từng khung cho cùng kết quả. `scripts/new_project.sh` chép file vào thư mục build ở mọi kiểu hình; composition chỉ nạp khi agent thêm thẻ `<script>`.
+- `scripts/soat_canh.py`: khi `scenes.json` có `"bien_the": "quy-luat-ky-la"` (hoặc `--bien-the quy-luat`) thì kiểm trường `nhip` (1 đến 8, không lùi, đủ 8 nhịp), `chia_khoa` (có và nằm trong 20% đầu), cú lật (cảnh đầu nhịp 6) trong 60 đến 80% là `[NEN SUA]`; câu đầu quá khoảng 3,5 giây, "Tôi là..." sau 23%, thang leo dưới 3 cảnh, câu chốt quá 15 tiếng là `[GOI Y]`. Mốc phần trăm theo ước tính lời đọc.
+- Tài liệu: `profiles/ke-chuyen.md` (trường riêng của biến thể, từ khóa thay cho quy tắc chỉ dùng màu vàng, chữ trong bối cảnh, ngân sách lời theo số đo mới), `agents/dung-canh.md` (mục "Chữ trong bối cảnh"), `agents/bien-kich.md` (`tu_khoa`), `references/phu-de-tieng-dong-bo-cuc.md`, `SKILL.md`.
+- `tools/smoke_test.sh`: ca từ khóa (vắt dòng, hoa thường, dấu câu, cảnh báo, phụ đề thường và `--tung-tu`, dự án không có `tu_khoa` không bị tô) và ca kiểm khung 8 nhịp. Chạy cả bộ: `Tat ca dat.`
+- Đã chạy thử đầu cuối (2026-12-05, 2 lõi CPU): video mẫu chibi khổ dọc 10 cảnh, giọng Hải Đăng tốc độ 1.05: `setup.sh`, `tts.py` (16 giây), `new_project.sh ... portrait chibi`, `inject.py --tung-tu` (12 chữ tô từ khóa), `hyperframes check` 0 lỗi (1 cảnh báo `nested_structure_needs_subcomposition` có sẵn của template chibi), `render.sh final` 137 giây cho 30,6 giây video (khoảng 4,5 giây máy cho 1 giây video, như số cũ của chibi), `check_output.py` ĐẠT. Xem ảnh khung hình: biển hiện từ đầu, chữ rơi, số chạy (283 giữa chừng, 1.000 cuối), tít báo, từ khóa đỏ đúng chỗ. Lần render đầu thấy hai lỗi của chính thư viện, đã sửa trước khi commit: `hien` làm phần tử ẩn mãi (tween `set` đè), biển ngắt dòng giữa chữ.
+- Số đo giọng: Hải Đăng tốc độ 1.05 đọc 113 tiếng trong 26,1 giây tiếng của 10 cảnh (khoảng 4,3 tiếng mỗi giây, chưa tính khoảng nghỉ); thay con số ước tính 4,4 của 1.27.0.
+- Chưa chạy: khổ ngang, kiểu hình khác chibi với `chu-boi-canh.js`; chưa nghe bằng tai.
+
 ## [1.27.0] - 2026-12-05
 
 Biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: thay khung 3 phần bằng khung 8 nhịp và bảng kiểm, rút từ phân tích 3 video TikTok cùng kiểu do người dùng gửi (156 đến 168 giây, khoảng 1,6 đến 1,9 giây mỗi cảnh, một người kể đọc khoảng 4,5 đến 4,8 tiếng mỗi giây; đo bằng ffmpeg và faster-whisper small, là ước lượng). Chỉ học cách dựng truyện, không lấy cốt truyện, nhân vật, hình của các video đó. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật.

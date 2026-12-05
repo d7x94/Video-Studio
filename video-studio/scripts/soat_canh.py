@@ -16,6 +16,12 @@ khong thay duoc mat nguoi. Bao:
     chua do thi dung 3,5 va nhac la uoc luong tho). Canh uoc duoi 2 giay hoac tren 10 giay: GOI Y.
     Co --muc-tieu: tong thoi luong uoc (cong khoang nghi cua tts.py) lech qua 10 phan tram so voi muc tieu: NEN SUA.
     Day la uoc luong, thoi luong that do tts.py doc ra (timeline.json).
+  - bien the "quy luat ky la" (ho so ke-chuyen): bat khi scenes.json co "bien_the": "quy-luat-ky-la" hoac --bien-the quy-luat.
+    Moi canh ghi "nhip" (1 den 8, theo khung 8 nhip cua ho so), canh noi luat chia khoa ghi "chia_khoa": true.
+    NEN SUA: canh thieu nhip, nhip lui (thu tu sai), thieu nhip nao trong 1 den 8, khong co canh chia_khoa,
+    luat chia khoa noi sau 20 phan tram thoi luong, cu lat (canh dau nhip 6) ngoai khoang 60 den 80 phan tram.
+    GOI Y: cau dau dai qua khoang 3 giay, "Toi la..." (nhip 4) bat dau sau 23 phan tram, thang leo (nhip 5) duoi 3 canh,
+    cau chot (nhip 8) qua 15 tieng.
 Ma thoat 1 khi co muc "Nen sua"; muc "Goi y" khong lam that bai.
 """
 import argparse
@@ -64,12 +70,61 @@ def has_any(text, keys):
     return any(re.search(rf"(?<!\w){re.escape(k)}(?!\w)", text) for k in keys)
 
 
+def kiem_quy_luat(scenes, bat_dau, toc_canh, tong, fix, hint):
+    """Khung 8 nhip cua bien the quy luat ky la (profiles/ke-chuyen.md). Moc theo uoc tinh loi doc."""
+    if not scenes or tong <= 0:
+        return
+    pt = [round(b / tong, 2) for b in bat_dau]   # phan tram thoi luong luc canh bat dau (lam tron nhu khi in)
+    nhip = []
+    for sc in scenes:
+        try:
+            nhip.append(int(sc.get("nhip")))
+        except (TypeError, ValueError):
+            nhip.append(None)
+    thieu = [sc["id"] for sc, n in zip(scenes, nhip) if n is None or not 1 <= n <= 8]
+    if thieu:
+        fix.append(f"quy luat: canh thieu truong nhip (1 den 8): {', '.join(thieu)}")
+        return
+    for i in range(1, len(scenes)):
+        if nhip[i] < nhip[i - 1]:
+            fix.append(f"quy luat: {scenes[i]['id']} nhip {nhip[i]} dung sau nhip {nhip[i - 1]} ({scenes[i - 1]['id']}): "
+                       "giu thu tu 1 den 8")
+    vang = [str(n) for n in range(1, 9) if n not in nhip]
+    if vang:
+        fix.append(f"quy luat: thieu nhip {', '.join(vang)}")
+    ck = [i for i, sc in enumerate(scenes) if sc.get("chia_khoa") is True]
+    if not ck:
+        fix.append("quy luat: chua danh dau canh noi luat chia khoa (\"chia_khoa\": true)")
+    elif pt[ck[0]] > 0.20:
+        fix.append(f"quy luat: luat chia khoa ({scenes[ck[0]]['id']}) noi luc khoang {pt[ck[0]]:.0%} thoi luong, "
+                   "can trong 20 phan tram dau")
+    if 6 in nhip:
+        i6 = nhip.index(6)
+        if not 0.60 <= pt[i6] <= 0.80:
+            fix.append(f"quy luat: cu lat ({scenes[i6]['id']}) bat dau khoang {pt[i6]:.0%} thoi luong, can 60 den 80 phan tram")
+    if 4 in nhip:
+        i4 = nhip.index(4)
+        if pt[i4] > 0.23:
+            hint.append(f"quy luat: 'Toi la...' ({scenes[i4]['id']}) bat dau khoang {pt[i4]:.0%}, nen truoc 23 phan tram")
+    if 0 < nhip.count(5) < 3:
+        hint.append(f"quy luat: thang leo (nhip 5) chi co {nhip.count(5)} canh: can du 3 nac, moi nac co dau hieu tren hinh")
+    cau_dau = re.split(r"(?<=[.!?])\s+", (scenes[0].get("narration") or "").strip())[0]
+    giay = dem_tieng(cau_dau) / toc_canh[0]
+    if giay > 3.5:
+        hint.append(f"quy luat: cau dau {dem_tieng(cau_dau)} tieng (uoc {giay:.1f}s): nen doc xong trong khoang 3 giay")
+    if nhip[-1] == 8:
+        n8 = dem_tieng(scenes[-1].get("narration"))
+        if n8 > 15:
+            hint.append(f"quy luat: cau chot ({scenes[-1]['id']}) {n8} tieng: nen toi da khoang 15 tieng")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes")
     ap.add_argument("--kieu", default="2d")
     ap.add_argument("--muc-tieu", type=float, help="thoi luong muc tieu (giay) de so voi uoc luong loi doc")
     ap.add_argument("--toc-do", type=float, help="tieng moi giay, ghi de bang toc do theo giong")
+    ap.add_argument("--bien-the", choices=["quy-luat"], help="kiem them khung 8 nhip cua bien the quy luat ky la")
     a = ap.parse_args()
     data = json.loads(Path(a.scenes).read_text(encoding="utf-8"))
     scenes = data["scenes"]
@@ -110,6 +165,7 @@ def main():
     # Nhip loi doc
     giong_chung = data.get("voice") or "Mai Anh"
     tong_tieng, tong_giay, co_giong_la = 0, 0.0, False
+    bat_dau, toc_canh = [], []   # moc bat dau loi doc uoc tinh va toc do cua tung canh (cho kiem bien the)
     for i, sc in enumerate(scenes):
         giong = (sc.get("voice") or giong_chung).lower()
         co_giong_la = co_giong_la or (giong not in TOC_DO_GIONG)
@@ -119,6 +175,8 @@ def main():
         doc = n / toc
         gap = float(sc.get("pause_before", LEAD_IN if i == 0 else SCENE_GAP))
         tong_tieng += n
+        bat_dau.append(tong_giay + gap)
+        toc_canh.append(toc)
         tong_giay += doc + gap
         if n and doc < CANH_NGAN:
             hint.append(f"{sc['id']}: loi doc ngan ({n} tieng, uoc {doc:.1f}s): chu tren hinh kho kip doc, gop voi canh ke hoac them y")
@@ -134,6 +192,9 @@ def main():
         if abs(lech) > 0.10:
             fix.append(f"tong thoi luong uoc {tong_giay:.0f}s lech {lech:+.0%} so voi muc tieu {a.muc_tieu:g}s (quy tac: trong 10%): "
                        + ("cat bot loi" if lech > 0 else "them y hoac noi dai mot so canh"))
+
+    if a.bien_the == "quy-luat" or data.get("bien_the") == "quy-luat-ky-la":
+        kiem_quy_luat(scenes, bat_dau, toc_canh, tong_giay, fix, hint)
 
     print(f"Soat {len(scenes)} canh ({a.kieu})")
     print(dong_uoc)

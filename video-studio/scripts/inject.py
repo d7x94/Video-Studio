@@ -28,6 +28,11 @@ dung luc tieng do bat dau. Khong co --tung-tu thi giu nguyen cach cu.
 Phu de lay truong "subtitle" cua canh trong PROJECT/scenes.json neu co (chu viet
 dang chuan: "iOS 27.2.1", "iPhone 11"), khong thi lay "narration" (viet theo cach
 doc cho TTS). "Wi-Fi" trong phu de dot chu duoc giu khong ngat dong.
+
+Tu khoa: truong "tu_khoa" cua canh trong scenes.json (danh sach cum chu, viet dung nhu trong phu de,
+vd ["ghét thật", "100 triệu"]) duoc to mau tu khoa co dinh (bien CSS --cap-key, mac dinh #ff4b3e, do) suot
+dong phu de, de len mau tu dang doc. So khop khong phan biet hoa thuong, bo dau cau o hai dau moi chu.
+Cum khong tim thay trong phu de cua canh thi in [CANH BAO]. Khong anh huong file .srt.
 """
 import argparse
 import html
@@ -139,7 +144,7 @@ def build_captions(timeline, max_chars):
         t = sc["start"]
         for c, w in zip(chunks, weights):
             d = sc["duration"] * w / total_w
-            caps.append({"start": round(t, 3), "end": round(t + d, 3), "text": c.rstrip(".")})
+            caps.append({"start": round(t, 3), "end": round(t + d, 3), "text": c.rstrip("."), "sid": sc["id"]})
             t += d
     return caps
 
@@ -179,7 +184,8 @@ def word_captions(timeline, max_chars, moc):
             first = next(t for _, t in words if t is not None)
             start = max(sc["start"], first - 0.1) if i == 0 else first - 0.05
             words = [[w, t if t is not None else first] for w, t in words]
-            caps.append({"start": round(start, 3), "end": None, "text": " ".join(w for w, _ in words), "words": words})
+            caps.append({"start": round(start, 3), "end": None, "text": " ".join(w for w, _ in words), "words": words,
+                         "sid": sc["id"]})
         for j in range(len(caps) - len(rows), len(caps)):
             caps[j]["end"] = round(caps[j + 1]["start"] if j + 1 < len(caps) else a_end, 3)
         caps[-1]["end"] = round(max(a_end, caps[-1]["start"] + 0.3), 3)
@@ -188,6 +194,63 @@ def word_captions(timeline, max_chars, moc):
 
 WORD_CSS = ('      <style>.cap b.w{font-weight:inherit;white-space:nowrap;transition:none}'
             '.cap b.w[data-on="1"]{color:var(--cap-hi,#ffd166)}</style>')
+# Tu khoa: do de len ca mau tu dang doc (do uu tien cao hon .cap b.w[data-on="1"])
+KEY_CSS = ('      <style>.cap b.k{font-weight:inherit;white-space:nowrap}'
+           '.cap b.k,.cap b.w.k[data-on]{color:var(--cap-key,#ff4b3e)}</style>')
+
+
+def chuan_tu(w):
+    """Chu de so khop tu khoa: NFC, chu thuong, bo dau cau o hai dau."""
+    return re.sub(r"^\W+|\W+$", "", unicodedata.normalize("NFC", w).lower())
+
+
+def doc_tu_khoa(project):
+    """{id canh: [cum tu khoa]} tu truong tu_khoa cua scenes.json; khong co file hay truong thi rong."""
+    try:
+        data = json.loads((Path(project) / "scenes.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    out = {}
+    for x in data.get("scenes", []):
+        tk = x.get("tu_khoa") or []
+        if isinstance(tk, str):
+            tk = [tk]
+        tk = [str(c).strip() for c in tk if str(c).strip()]
+        if tk:
+            out[x["id"]] = tk
+    return out
+
+
+def danh_dau_tu_khoa(caps, tu_khoa):
+    """Gan c["k"] (danh sach True/False theo tung chu cua dong) cho cac dong phu de co tu khoa.
+    So khop tren ca canh (cum tu khoa duoc phep vat qua hai dong). Tra ve so chu duoc to."""
+    tong = 0
+    theo_canh = {}
+    for c in caps:
+        theo_canh.setdefault(c.get("sid"), []).append(c)
+    for sid, ds in theo_canh.items():
+        cum = [[chuan_tu(w) for w in p.split() if chuan_tu(w)] for p in tu_khoa.get(sid, [])]
+        cum = [x for x in cum if x]
+        if not cum:
+            continue
+        toks = []   # (dong, vi tri trong dong, chu da chuan)
+        for c in ds:
+            ws = [w for w, *_ in c["words"]] if c.get("words") else c["text"].split()
+            c["k"] = [False] * len(ws)
+            toks += [(c, i, chuan_tu(w)) for i, w in enumerate(ws)]
+        chuoi = [t for _, _, t in toks]
+        for x in cum:
+            thay = False
+            for i in range(len(chuoi) - len(x) + 1):
+                if chuoi[i:i + len(x)] == x:
+                    thay = True
+                    for c, j, _ in toks[i:i + len(x)]:
+                        if not c["k"][j]:
+                            c["k"][j] = True
+                            tong += 1
+            if not thay:
+                print(f"[CANH BAO] {sid}: tu khoa '{' '.join(x)}' khong co trong phu de cua canh", file=sys.stderr)
+    return tong
 WORD_JS = ('// TUNG-TU:BEGIN (inject.py --tung-tu sinh; tu dang doc doi mau dung luc tieng bat dau)\n'
            '      document.querySelectorAll(".cap b.w").forEach((el) => tl.set(el, { attr: { "data-on": "1" } }, +el.dataset.t));\n'
            '      // TUNG-TU:END\n      ')
@@ -265,6 +328,7 @@ def main():
     project = tl_path.parent
     timeline["_project"] = str(project)  # de build_captions tim scenes.json (truong subtitle)
 
+    tu_khoa = doc_tu_khoa(project)
     moc = None
     if a.tung_tu:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -283,6 +347,7 @@ def main():
             c["text"] = nfc(c["text"])
             if c.get("words"):
                 c["words"] = [[nfc(w), t] for w, t in c["words"]]
+        danh_dau_tu_khoa(caps, tu_khoa)
         return caps
 
     if a.srt_only:
@@ -332,15 +397,24 @@ def main():
 
     wifi = '<i style="font-style:normal;white-space:nowrap">Wi-Fi</i>'
     def cap_body(c):
+        k = c.get("k")
         if not c.get("words"):
-            return html.escape(c["text"]).replace("Wi-Fi", wifi)
-        return " ".join(f'<b class="w" data-t="{t}" data-on="0">{html.escape(w)}</b>' for w, t in c["words"])
+            if not k:
+                return html.escape(c["text"]).replace("Wi-Fi", wifi)
+            return " ".join((f'<b class="k">{html.escape(w)}</b>' if kk else html.escape(w).replace("Wi-Fi", wifi))
+                            for w, kk in zip(c["text"].split(), k))
+        k = k or [False] * len(c["words"])
+        return " ".join(f'<b class="w{" k" if kk else ""}" data-t="{t}" data-on="0">{html.escape(w)}</b>'
+                        for (w, t), kk in zip(c["words"], k))
     cap_tags = [] if a.no_burn else [
         f'      <div id="cap-{i:03d}" class="cap clip" data-start="{c["start"]}" '
         f'data-duration="{round(c["end"] - c["start"], 3)}"><span>{cap_body(c)}</span></div>'
         for i, c in enumerate(caps, 1)]
     if moc and cap_tags:
         cap_tags.insert(0, WORD_CSS)
+    n_key = sum(sum(c.get("k") or []) for c in caps)
+    if n_key and cap_tags:
+        cap_tags.insert(1 if moc else 0, KEY_CSS)
     src = replace_block(src, "CAPTIONS", "\n".join(cap_tags))
 
     total = timeline["total"]
@@ -372,7 +446,8 @@ def main():
     index.write_text(src, encoding="utf-8")
     write_srt(caps, index.parent / "phu-de.srt")
     n_cap = sum(1 for c in cap_tags if "class=\"cap" in c)
-    print(f"{index}: {len(audio_tags)} doan tieng, {n_cap} dong phu de dot{' (tung tu)' if moc else ''}, tong {total}s")
+    them = f", {n_key} chu to mau tu khoa" if n_key and cap_tags else ""
+    print(f"{index}: {len(audio_tags)} doan tieng, {n_cap} dong phu de dot{' (tung tu)' if moc else ''}{them}, tong {total}s")
 
 
 if __name__ == "__main__":
