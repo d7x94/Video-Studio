@@ -22,6 +22,20 @@
 
 Chuyện dùng để truyền thông (ví dụ chuyện một gia đình phòng bệnh) thì nội dung khuyến cáo trong chuyện vẫn theo quy tắc kiểm chứng của hồ sơ sức khỏe.
 
+## Biến thể tùy chọn: quy luật kỳ lạ
+
+Chỉ dùng khi người dùng hoặc brief gọi tên ("quy luật kỳ lạ", "thị trấn có điều kỳ lạ"); không phải mặc định. Truyện hư cấu, một người kể.
+
+1. **Mở**: nêu quy luật của nơi đó ngay câu đầu; quy luật phải nhìn là hiểu (một vật hay hiện tượng vẽ ra được).
+2. **Thân**: hậu quả hài, một người ngoại lệ, một điều chưa giải thích được.
+3. **Kết**: lật ngược mà vẫn đúng quy luật, ấm, không giảng giải.
+
+- Mỗi video nghĩ quy luật mới. Không lấy tiền đề, nhân vật, câu chữ của clip tham khảo hay của video đã làm.
+- Một người kể suốt video, không tách thoại giọng khác.
+- Hình đổi (cỡ khung, cận vật, bố cục) khoảng 1,6 đến 2 giây một lần. Đây là ngoại lệ của mục "Ít cảnh cắt" trong `references/phu-de-tieng-dong-bo-cuc.md`. `visual` ghi từng nhịp và từ được đọc.
+- Soát trạng thái: lập bảng theo cảnh cho vật mang quy luật (ai đang có, cỡ nào) và thời điểm trong ngày; hình mọi cảnh phải khớp, kể cả cận cảnh và hồi tưởng.
+- Phụ đề `--tung-tu` cỡ lớn, giữ màu nhấn mặc định (vàng). Từ đã đọc giữ màu nhấn đến hết dòng nên màu nhấn đỏ dễ chìm vào nền.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.
