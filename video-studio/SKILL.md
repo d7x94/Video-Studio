@@ -1,11 +1,11 @@
 ---
 name: "video-studio"
-description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chung thong tin, long tieng VieNeu, dung hinh HyperFrames (2D, nhan vat net muc line-art nguoi Viet, chibi dau to nhep mieng, ve tay hien dan theo vet co, but ve tung net kieu bang trang, nhan vat 3D kieu The Sims), QA va giao goi thanh pham (MP4 16:9 va 9:16, phu de .srt, metadata, thumbnail) de nguoi dung tu dang YouTube va TikTok. Dung khi nguoi dung goi /video-studio, giao mot \"job video\", nho tim y tuong video, hoac muon lam video tuyen truyen suc khoe, huong dan thu tuc, giai thich kien thuc, review, mo hop san pham, ke chuyen cho YouTube/TikTok, ke ca khi ho khong noi chu \"studio\". Cung dung de doc van ban hoac truyen nguoi dung gui thanh am thanh MP3 (che do doc van ban). Khong dung de cat ghep hay chinh sua hinh video nguoi dung gui; rieng viet loi, long tieng va lam mo vung nhay cam cho video co san thi dung che do video co san."
+description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chung thong tin, long tieng VieNeu, dung hinh HyperFrames (2D, nhan vat net muc line-art nguoi Viet, chibi dau to nhep mieng, ve tay hien dan theo vet co, but ve tung net kieu bang trang, nhan vat 3D kieu The Sims), QA va giao goi thanh pham (MP4 16:9 va 9:16, phu de .srt, metadata, thumbnail) de nguoi dung tu dang YouTube va TikTok. Dung khi nguoi dung goi /video-studio, giao mot \"job video\", nho tim y tuong video, hoac muon lam video tuyen truyen suc khoe, huong dan thu tuc, giai thich kien thuc, review, mo hop san pham, ke chuyen, bi nhac (marble music) cho YouTube/TikTok, ke ca khi ho khong noi chu \"studio\". Cung dung de doc van ban hoac truyen nguoi dung gui thanh am thanh MP3 (che do doc van ban). Khong dung de cat ghep hay chinh sua hinh video nguoi dung gui; rieng viet loi, long tieng va lam mo vung nhay cam cho video co san thi dung che do video co san."
 ---
 
 # Video Studio
 
-Phiên bản skill: 1.30.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.31.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -58,6 +58,7 @@ Chủ đề video thì vô hạn, nhưng **thể loại** quyết định cách 
 | `dich.md` | Dịch video tiếng nước ngoài sang tiếng Việt (phụ đề), trên video người dùng gửi |
 | `doc-van-ban.md` | Đọc văn bản (truyện, tài liệu) người dùng gửi thành tiếng, mỗi chương một MP3 |
 | `chi-tieu.md` | Video "tiền bay" theo hóa đơn thật (đi chợ, mua sắm): thẻ giá bay vào ô tiền, biên lai ở cuối, không lời đọc |
+| `bi-nhac.md` | Video "bi nhạc" không lời: viên bi nảy, mỗi lần chạm ống hay thanh gỗ là một nốt (marble music) |
 
 Không khớp hồ sơ nào: dùng hồ sơ gần nhất, báo người dùng, và đề nghị tạo hồ sơ mới (một file theo cấu trúc các hồ sơ có sẵn). Hồ sơ là chỗ người dùng tùy biến studio, đừng ghi cứng quy tắc thể loại vào lõi này.
 
@@ -290,6 +291,10 @@ Dùng khi người dùng gửi văn bản (PDF, .docx, .txt, .md hoặc dán) v�
 
 Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, muốn video thẻ giá bay vào ô tiền, số nhảy kèm tiếng máy tính tiền và biên lai in ra ở cuối. Hồ sơ `profiles/chi-tieu.md`. Không có lời đọc nên bỏ bước 2 đến 5 (kịch bản, lồng tiếng, HyperFrames); hình và tiếng hiệu ứng do `scripts/may_tinh_tien.py` tạo từ `tien-bay.json` (`kiem`, `khung`, `dung`), rồi ghép nhạc, chuẩn âm, kiểm như bước 6 và 7, giữ cổng duyệt bản xem trước. Tổng tiền do code cộng và phải khớp `tong_hoa_don` của hóa đơn thật; hóa đơn thiếu dòng thì hỏi lại trước khi dựng. **Đọc `references/che-do-tien-bay.md` trước khi làm** (mẫu người dùng khai báo, `tien-bay.json`, quy trình, giới hạn).
 
+## Chế độ "bi nhạc"
+
+Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble music") hoặc gửi clip kiểu đó nhờ làm tương tự. Hồ sơ `profiles/bi-nhac.md`. Không lời đọc, không HyperFrames; `scripts/bi_nhac.py` (`kiem`, `khung`, `dung`) đọc `bi-nhac.json`, dựng đường bi theo mốc nốt, tự tổng hợp tiếng gõ và vẽ hình. Giai điệu mặc định do studio soạn; không chép giai điệu của clip tham khảo hay bài còn bản quyền. Giữ cổng duyệt bản xem trước. **Đọc `references/che-do-bi-nhac.md` trước khi làm.**
+
 ## Khi người dùng không có mặt
 
 Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi động theo lịch: không dừng ở các cổng duyệt (vẫn chạy `khoa_kich_ban.py khoa` đúng chỗ cổng 1 sẽ đứng, và ghi vào tin nhắn cuối rằng kịch bản chưa được người duyệt; kể cả cổng casting; khi đó tự chọn phương án đầu cho mỗi vai và vẫn ghi `casting.json`, `casting.md`; kể cả cổng chọn ý tưởng ở bước 0a: khi đó chọn ý điểm cao nhất toàn bảng và ghi lý do ở đầu tin nhắn đầu tiên). Không render bản xem trước ở bước 6 (không ai xem; chỉ chụp khung hình, xem thứ tự ở bước 7). Ghi ở đầu tin nhắn đầu tiên cách hiểu yêu cầu đã chọn, làm hết 8 bước, và trong tin nhắn cuối liệt kê những gì lẽ ra đã hỏi ở cổng duyệt để người dùng xem lại.
@@ -304,6 +309,7 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/giong-doc.md`: danh sách giọng VieNeu và gợi ý theo thể loại
 - `references/che-do-dich.md`: dịch video: chép lời gốc bằng Whisper (small, medium, large-v3), chép bổ sung bằng FireRedASR2, đọc chữ trên hình, nhận dạng ngôn ngữ (Whisper, FireRedLID), cờ nghi ngờ, kiểm bản dịch, ghi phụ đề cứng, che phụ đề sẵn có, số đo và giới hạn
 - `references/che-do-doc.md`: đọc văn bản (truyện, tài liệu): tách chương, làm sạch, cách đọc, `cach-doc.txt`, MP3 mỗi chương, số đo và giới hạn
+- `references/che-do-bi-nhac.md`: video "bi nhạc": `bi-nhac.json`, quy trình, số đo và giới hạn
 - `references/che-do-tien-bay.md`: video "tiền bay" theo hóa đơn: mẫu khai báo, `tien-bay.json`, quy trình, số đo và giới hạn
 - `references/che-do-video-co-san.md`: lồng tiếng cho video có sẵn: `job.json`, phân tích đầu vào, sổ khẳng định, kiểm lời, làm mờ và bảng khung kiểm, ghép, chữ ghi trên hình
 - `references/nhac-nen.md`: nhạc nền studio tự sáng tác bằng code: 5 kiểu, lệnh ghép và gỡ, mức nhạc, ghi công
