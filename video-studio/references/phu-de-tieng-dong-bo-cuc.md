@@ -76,7 +76,7 @@ Mở composition trong Chrome không giao diện, tua tới 3 mốc mỗi cảnh
 Áp cho biên kịch khi viết `visual` và cho dựng cảnh khi viết tween:
 
 - **Một hành động, một từ**: mỗi cảnh có một hành động chính, rơi đúng vào một từ được đọc. Ghi từ đó trong `visual` (ví dụ: "khi đọc *xà phòng*: bọt nở ra"). Dựng cảnh lấy mốc bằng `python3 SKILL/scripts/moc_tu.py <PROJECT> --tim "xà phòng"` rồi viết `T.s02 + (mốc - visual_start)`; tiếng động cùng hành động thì ghi `"tu": "xà phòng"` trong `sfx`.
-- **Ít cảnh cắt**: khoảng 3 đến 4 lần đổi khung hình lớn mỗi 30 giây; trong một cảnh cho vật chuyển động, đừng cắt liên tục. Cắt quá dày nhìn giật.
+- **Ít cảnh cắt**: khoảng 3 đến 4 lần đổi khung hình lớn mỗi 30 giây; trong một cảnh cho vật chuyển động, đừng cắt liên tục. Cắt quá dày nhìn giật. Ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen` đổi hình khoảng 1,6 đến 2 giây một lần.
 - **Một lần đứng hình có chủ ý**: video 30 đến 60 giây nên có một khoảnh khắc dừng (0,6 đến 1 giây) trước ý chính hoặc câu kết, khớp với `pause_before` dài của cảnh đó. Ghi `data-hold` cho phần tử đứng yên để `hyperframes check` không báo `dead_stretch`.
 - **Khổ dọc hẹp**: khổ 9:16 chỉ rộng khoảng một nửa khổ ngang, nên xếp nhân vật và vật theo chiều sâu hoặc chiều dọc, đừng dàn hàng ngang như khổ 16:9.
 - **Không bật tắt trong một khung**: đèn, vầng sáng, lớp tối, biểu tượng hiện ra mờ dần trong 0,3 đến 0,5 giây (10 đến 15 khung), không đổi đột ngột trong một khung hình (trừ cú cắt cảnh).

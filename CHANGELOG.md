@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.26.0] - 2026-12-05
+
+Hồ sơ `ke-chuyen` thêm biến thể tùy chọn "quy luật kỳ lạ", rút từ một video chibi khổ dọc 88 giây. Chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật.
+
+- `profiles/ke-chuyen.md`: cấu trúc mở bằng quy luật, kết lật ngược; một người kể; soát trạng thái vật và ngày đêm giữa các cảnh; phụ đề giữ màu nhấn vàng.
+- `references/phu-de-tieng-dong-bo-cuc.md`, `agents/dung-canh.md`: ngoại lệ cho mục ít cảnh cắt.
+- `SKILL.md`: bảng hồ sơ nhắc tên biến thể.
+- Chưa chạy thử riêng sau khi sửa tài liệu. Video gốc làm trên 1.25.0, đạt `check_output.py`; chưa có phản hồi người xem.
+
 ## [1.25.0] - 2026-12-05
 
 Chế độ đọc văn bản: người dùng gửi văn bản (trước mắt là truyện, nghe riêng), studio tách chương, làm sạch, lồng tiếng VieNeu và giao MP3 mỗi chương. Loại job riêng trong cùng skill (hồ sơ `doc-van-ban.md`). Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
