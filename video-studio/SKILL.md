@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.28.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.29.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -208,7 +208,9 @@ Trong lời giao việc cho dựng cảnh, thêm dòng `Casting: <PROJECT>/casti
 
 Phụ đề từng từ (từ đang đọc đổi màu, mốc phụ đề theo tiếng thật): mặc định bật cho khổ dọc bằng `inject.py ... --tung-tu`; khổ ngang bật khi brief muốn, và nên thêm `--tung-tu` cả khi `--no-burn` để `.srt` khớp tiếng. Trong lời giao việc cho dựng cảnh ghi rõ khổ nào dùng `--tung-tu`.
 
-Giao **dựng cảnh** (sonnet) viết cảnh và chuyển động cho các khổ cần làm, trong một lần giao để hai khổ cùng một phong cách. Agent tự chạy `inject.py` và `hyperframes check` theo thẻ nhiệm vụ. Trong lời giao việc, thêm dòng: `Script sinh cảnh (nếu có) lưu trong <PROJECT>/tools/, không để ở /tmp, để còn sửa tiếp khi QA báo lỗi.` Với video 2D, line-art và chibi agent tự render bản nháp từng khổ (nhanh); với video 3D agent chỉ chụp khung hình bằng `hyperframes snapshot`, không render, vì mỗi lần render 3D mất nhiều phút.
+Giao **dựng cảnh** (sonnet) viết cảnh và chuyển động cho các khổ cần làm, trong một lần giao để hai khổ cùng một phong cách. Agent tự chạy `inject.py` và `hyperframes check` theo thẻ nhiệm vụ. Trong lời giao việc, thêm dòng: `Script sinh cảnh (nếu có) lưu trong <PROJECT>/tools/, không để ở /tmp, để còn sửa tiếp khi QA báo lỗi.` Với video 2D, line-art và chibi agent tự render bản nháp từng khổ khi người dùng sẽ duyệt bản xem trước; khi chạy thẳng (mục "Khi người dùng không có mặt") và với video 3D, agent không render, chỉ chụp khung hình bằng `hyperframes snapshot` (render nháp mất gần bằng render cuối mà không ai xem).
+
+Biến thể "quy luật kỳ lạ" kiểu chibi: dựng bằng khuôn cảnh. Trong lời giao việc thêm dòng `Dựng bằng khuôn cảnh: viết <PROJECT>/tools/canh.js rồi chạy khuon_canh.py, theo mục "Khuôn cảnh" của agents/dung-canh.md`. Agent chỉ viết từng cảnh bằng hàm có sẵn (nhãn, vật mang luật kèm bảng số, nhân vật theo casting, máy quay tự giữ vật trong vùng an toàn), không tự viết lại tiện ích; ít lượt và ít lỗi bố cục hơn hẳn.
 
 `new_project.sh` từ chối ghi đè composition đã có; chỉ thêm `FORCE=1` khi thật sự muốn dựng lại từ template.
 
@@ -235,14 +237,22 @@ Tự xem `qa/preview/contact_sheet.png` trước: lỗi rõ ràng (chữ tràn, 
 ### Bước 7. Hoàn thiện
 
 0. `khoa_kich_ban.py kiem .` và `tts.py scenes.json . --kiem` phải cùng thoát mã 0 trước khi render bản cuối và trước khi giao QA; lệch thì xử lý như ở bước 6.
+Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố cục, nội dung trên ảnh chụp trước, render sau. Bước 1 chỉ bắt đầu khi `kiem_bo_cuc.py` của mọi khổ 0 LỖI và lỗi "Chặn", "Nên sửa" của QA trên ảnh chụp (mục 0a) đã sửa xong.
+0a. Chụp khung giữa mỗi cảnh và giao **QA** (sonnet) soát trên ảnh chụp, song song với **metadata** (haiku):
+   ```bash
+   python3 SKILL/scripts/kiem_bo_cuc.py build/<khổ> --json qa/bo-cuc-<khổ>.json      # phải 0 LỖI
+   T=$(python3 -c "import json;t=json.load(open('timeline.json'));print(','.join(str(round(s['visual_start']+s['visual_duration']*0.6,2)) for s in t['scenes']))")
+   (cd build/<khổ> && hyperframes snapshot --at $T --no-end -o ../../qa/snap-<khổ>)
+   ```
+   Người dùng đã duyệt bản xem trước ở bước 6 thì QA soát trên ảnh của bản xem trước (`qa/preview`) thay cho ảnh chụp. Sửa lỗi theo mục 5, 6 dưới đây, chạy lại `kiem_bo_cuc.py`, chụp lại cảnh đã sửa và tự xem.
 1. Render bản cuối mỗi khổ: `render.sh build/<khổ> final renders/final_<khổ>.mp4`. Đo trên workspace 2 nhân: khoảng 1,3 giây render cho mỗi giây video với cảnh 2D ít chuyển động, khoảng 3,5 giây với cảnh line-art 2 nhân vật, khoảng 4,5 giây với cảnh chibi 2 nhân vật, khoảng 7 giây với cảnh vẽ tay, khoảng 3,3 giây với cảnh vẽ nét, khoảng 13 đến 15 giây với cảnh có nhân vật 3D. Với 3D, mọi lần render (cả bản xem trước ở bước 6) đều chạy nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến. Render tuần tự từng khổ, không chạy song song (hai lần render tranh nhau CPU).
 1a. Kiểu `ve-net`, tùy chọn: tiếng bút theo từng nét (`tieng_but.py`, xem mục "Tiếng bút" của `references/ve-net.md`); tạo trước khi ghép nhạc, `nhac_nen.py` tự trộn `audio/hieu-ung.wav`.
 1b. Có nhạc nền: `python3 SKILL/scripts/nhac_nen.py . --kieu <kiểu>` (ghép vào mọi `renders/final_*.mp4`, giữ bản không nhạc riêng; có `audio/tieng-dong.wav` thì tự trộn cùng). Brief không nhạc nhưng có tiếng động: `nhac_nen.py . --chi-hieu-ung`. Render lại khổ nào thì chạy lại lệnh này.
 1c. Chuẩn hóa âm lượng mỗi bản cuối (sau nhạc nền): `bash SKILL/scripts/chuan_am.sh renders/final_<khổ>.mp4` (về -14 LUFS, đỉnh không quá -1 dBTP, hình giữ nguyên, ghi đè tại chỗ). Thoát mã 1 và cảnh báo khi không đạt, thường do nhạc nền quá to: giảm bằng `nhac_nen.py --muc` rồi chạy lại.
 2. Chép `build/landscape/phu-de.srt` (hoặc portrait nếu chỉ có khổ dọc) ra `phu-de.srt` của dự án.
 3. `check_output.py` cho từng bản cuối, có `--frames qa/<khổ>`, `--srt phu-de.srt` và `--chuan-am` (đoạn hình đen từ 0,5 giây là lỗi; đoạn hình đứng yên từ 4 giây là `[CANH BAO]` kèm mã cảnh, chỉnh bằng `--dung-hinh`, bỏ qua nếu là khoảnh khắc đứng hình có chủ ý); `kiem_bo_cuc.py build/<khổ> --json qa/bo-cuc-<khổ>.json` cho từng khổ (0 LỖI) để QA đọc kèm.
-4. Giao **QA** (sonnet) song song với **metadata** (haiku).
-5. Lỗi mức "Chặn" trong `qa/qa.md`: sửa (tự sửa hoặc giao lại dựng cảnh), render lại, QA lại. Tối đa 3 vòng; quá 3 vòng thì dừng, gửi người dùng bản tốt nhất kèm danh sách lỗi còn lại, để họ quyết.
+4. Bản cuối chỉ còn kiểm kỹ thuật: `check_output.py` ĐẠT, tự xem `qa/<khổ>/contact_sheet.png`. Không giao QA vòng hai trên bản cuối trừ khi thấy lỗi mới.
+5. Lỗi mức "Chặn" trong `qa/qa.md`: sửa (tự sửa hoặc giao lại dựng cảnh), chụp lại và QA lại trên ảnh chụp; chỉ render lại khi lỗi được phát hiện sau khi đã render bản cuối. Tối đa 3 vòng; quá 3 vòng thì dừng, gửi người dùng bản tốt nhất kèm danh sách lỗi còn lại, để họ quyết.
 6. Lỗi mức "Nên sửa": sửa ngay những lỗi không đổi ý đồ hình (chữ ngắt dòng sai, trạng thái giao diện mâu thuẫn, chữ quá nhỏ). Những lỗi mà sửa sẽ đổi thứ người dùng đã duyệt ở cổng 2 (biểu tượng, bố cục, màu, câu chữ) thì hỏi người dùng trước, gom vào một câu hỏi, rồi mới render lại; tránh render bản cuối hai lần.
 
 ### Bước 8. Giao gói
@@ -282,7 +292,7 @@ Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, 
 
 ## Khi người dùng không có mặt
 
-Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi động theo lịch: không dừng ở các cổng duyệt (vẫn chạy `khoa_kich_ban.py khoa` đúng chỗ cổng 1 sẽ đứng, và ghi vào tin nhắn cuối rằng kịch bản chưa được người duyệt; kể cả cổng casting; khi đó tự chọn phương án đầu cho mỗi vai và vẫn ghi `casting.json`, `casting.md`; kể cả cổng chọn ý tưởng ở bước 0a: khi đó chọn ý điểm cao nhất toàn bảng và ghi lý do ở đầu tin nhắn đầu tiên). Ghi ở đầu tin nhắn đầu tiên cách hiểu yêu cầu đã chọn, làm hết 8 bước, và trong tin nhắn cuối liệt kê những gì lẽ ra đã hỏi ở cổng duyệt để người dùng xem lại.
+Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi động theo lịch: không dừng ở các cổng duyệt (vẫn chạy `khoa_kich_ban.py khoa` đúng chỗ cổng 1 sẽ đứng, và ghi vào tin nhắn cuối rằng kịch bản chưa được người duyệt; kể cả cổng casting; khi đó tự chọn phương án đầu cho mỗi vai và vẫn ghi `casting.json`, `casting.md`; kể cả cổng chọn ý tưởng ở bước 0a: khi đó chọn ý điểm cao nhất toàn bảng và ghi lý do ở đầu tin nhắn đầu tiên). Không render bản xem trước ở bước 6 (không ai xem; chỉ chụp khung hình, xem thứ tự ở bước 7). Ghi ở đầu tin nhắn đầu tiên cách hiểu yêu cầu đã chọn, làm hết 8 bước, và trong tin nhắn cuối liệt kê những gì lẽ ra đã hỏi ở cổng duyệt để người dùng xem lại.
 
 ## Tham khảo
 

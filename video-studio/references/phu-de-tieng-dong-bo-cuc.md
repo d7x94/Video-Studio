@@ -58,14 +58,18 @@ Biên kịch hoặc điều phối ghi vào trường `sfx` của cảnh trong `
 python3 SKILL/scripts/kiem_bo_cuc.py build/portrait --json qa/bo-cuc-portrait.json
 ```
 
-Mở composition trong Chrome không giao diện, tua tới 3 mốc mỗi cảnh và giữa mỗi dòng phụ đề, đo bằng số (không nhìn ảnh). Chạy sau `inject.py`, mất vài giây.
+Mở composition trong Chrome không giao diện, tua tới 3 mốc mỗi cảnh, giữa mỗi dòng phụ đề và thêm một mốc mỗi 0,1 giây (`--buoc`, để bắt lỗi thoáng qua lúc máy quay zoom), đo bằng số (không nhìn ảnh). Chạy sau `inject.py`; chỉ tua tới, nên video 175 giây 43 cảnh chibi đo khoảng 1.560 mốc trong khoảng 6 giây.
 
 | Mã | Mức | Nghĩa |
 |---|---|---|
 | `CHU-RA-NGOAI` | LỖI | chữ cảnh tràn ra ngoài khung |
 | `CHU-DE-PHU-DE` | LỖI | chữ cảnh đè lên phụ đề |
+| `CHU-DE-TIEU-DE` | LỖI | chữ khác (nhãn, bảng số) đè lên tiêu đề của cảnh (`.title`) |
+| `KHUNG-RA-NGOAI` | LỖI | khung nền hoặc viền của khối chữ (nhãn, bảng số) bị mép khung cắt, dù chữ còn trong khung |
+| `VAT-BI-CAT`, `VAT-DE-TIEU-DE` | LỖI | vật đánh dấu `data-giu` (nhãn, vật mang luật của `khuon-canh.js`) bị mép khung cắt hoặc đè tiêu đề |
 | `DAU-BI-CAT` | LỖI | mép trên hoặc dưới khung cắt đầu nhân vật |
-| `DAU-BI-CAT-MEP`, `NGUOI-BI-CAT-MEP` | cảnh báo | mép trái, phải cắt đầu hoặc thân; lúc đi vào, đi ra thì bỏ qua, đứng yên mà bị cắt thì sửa |
+| `NGUOI-BI-CAT` | LỖI | nhân vật đang đứng yên (không dời chỗ trong 0,4 giây) mà mép trái, phải cắt thân |
+| `DAU-BI-CAT-MEP`, `NGUOI-BI-CAT-MEP` | cảnh báo | mép trái, phải cắt đầu hoặc thân lúc nhân vật đang đi; đi vào, đi ra thì bỏ qua |
 | `CHU-CHONG-CHU` | cảnh báo | hai khối chữ chồng nhau |
 | `CHU-VUNG-NUT` | cảnh báo | khổ dọc: chữ nằm ở 300 px đáy hoặc cột nút bên phải, nơi giao diện TikTok che |
 | `PHU-DE-CHE-MAT`, `CHU-CHE-MAT` | cảnh báo | phụ đề hoặc chữ che hơn 25% đầu nhân vật |

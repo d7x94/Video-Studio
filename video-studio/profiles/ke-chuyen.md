@@ -90,6 +90,8 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 
 Dùng thư viện `chu-boi-canh.js` (`new_project.sh` chép sẵn vào thư mục build ở mọi kiểu hình): biển cấm hay bảng hiệu (`bien`, làm rơi từng chữ bằng `roiChu`), màn hình số chạy (`manHinh`, `demSo`, `rung`), tít báo (`titBao`), nảy vào (`hien`). Cách dùng ở mục "Chữ trong bối cảnh" của `agents/dung-canh.md`.
 
+Kiểu chibi dựng bằng khuôn cảnh (`scripts/khuon_canh.py`, `assets/boi-canh/khuon-canh.js`): vật mang luật kèm bảng số, nhãn, nhân vật theo casting, máy quay tự giữ vật trong vùng an toàn. Cách dùng ở mục "Khuôn cảnh" của `agents/dung-canh.md`.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.

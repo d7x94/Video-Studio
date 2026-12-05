@@ -2,20 +2,26 @@
 """Kiem tra bo cuc tu dong bang so do: mo composition trong Chrome, tua toi nhieu moc, do vi tri chu,
 phu de va nhan vat (line-art, chibi). Khong ve gi, khong sua composition.
 
-Dung:  python3 kiem_bo_cuc.py BUILD_DIR [--json FILE] [--moi-canh 3]
+Dung:  python3 kiem_bo_cuc.py BUILD_DIR [--json FILE] [--moi-canh 3] [--buoc 0.1]
        (vd ~/studio/<slug>/build/portrait; chay sau inject.py, truoc render ban cuoi)
 
-Moc do: moi canh --moi-canh moc (dau, giua, cuoi khung hinh cua canh) va giua moi dong phu de dot.
+Moc do: moi canh --moi-canh moc (dau, giua, cuoi khung hinh cua canh), giua moi dong phu de dot, va them
+mot moc moi --buoc giay (mac dinh 0,1; 0 la tat) de bat loi thoang qua khi may quay zoom.
 Loi (LOI, thoat 1):
   CHU-RA-NGOAI     chu cua canh tran ra ngoai khung hinh
   CHU-DE-PHU-DE    chu cua canh nam de len phu de
+  CHU-DE-TIEU-DE   chu khac (nhan, bang so) nam de len tieu de cua canh (.title)
+  KHUNG-RA-NGOAI   khung nen hoac vien cua khoi chu (nhan, bang so) bi mep khung cat
+  VAT-BI-CAT       vat danh dau data-giu (khuon-canh.js: nhan, vat mang luat) bi mep khung cat
+  VAT-DE-TIEU-DE   vat danh dau data-giu nam de len tieu de cua canh
+  NGUOI-BI-CAT     nhan vat dang dung yen (khong doi cho trong 0,4 giay) ma than bi mep trai/phai cat
   DAU-BI-CAT       mep tren hoac duoi khung cat dau nhan vat (con thay 15 den 85% dau)
 Canh bao (CANH BAO, can mat nguoi xem lai, co the la co y):
   CHU-CHONG-CHU    hai khoi chu cua canh chong len nhau
   CHU-VUNG-NUT     khung doc: chu cua canh nam o day khung (duoi 300 px cuoi) hoac cot nut ben phai
                    (120 px phai, nua duoi), noi giao dien TikTok/Shorts che
   DAU-BI-CAT-MEP   mep trai/phai cat dau nhan vat (thuong la luc di vao, di ra; dung yen ma bi cat thi sua)
-  NGUOI-BI-CAT-MEP than nhan vat bi mep trai/phai cat, con thay 15 den 85% be rong
+  NGUOI-BI-CAT-MEP than nhan vat dang di bi mep trai/phai cat, con thay 15 den 85% be rong
   PHU-DE-CHE-MAT   phu de che mat nhan vat (hon 25% dien tich dau)
   CHU-CHE-MAT      chu cua canh che mat nhan vat (hon 25% dien tich dau)
 Nhan vat 3D (Three.js ve len canvas) chua do duoc nhan vat, chi do chu va phu de.
@@ -83,6 +89,11 @@ PROBE = r"""
         times.push({ t: Math.min(a + d - 0.05, Math.max(a + 0.05, a + 0.35 + (d - 0.7) * f)), why: s.id.slice(3) });
       }
     });
+    var buoc = window.__BOCUC_BUOC || 0;
+    if (buoc > 0) scenes.forEach(function (s) {
+      var a = num(s, "data-start"), d = num(s, "data-duration");
+      for (var u = a + buoc; u < a + d - 0.05; u += buoc) times.push({ t: u, why: s.id.slice(3) });
+    });
     caps.forEach(function (c) { times.push({ t: num(c, "data-start") + num(c, "data-duration") / 2, why: c.id }); });
     times.sort(function (x, y) { return x.t - y.t; });
     var found = {}, out = [];
@@ -92,13 +103,47 @@ PROBE = r"""
       found[key] = { level: level, code: code, t: Math.round(t * 100) / 100, msg: msg, n: 1 };
       out.push(found[key]);
     }
-    times.forEach(function (it) {
-      var t = it.t;
+    function tua(t) {
       clips.forEach(function (c) {
         var a = num(c, "data-start"), d = num(c, "data-duration");
         c.style.display = (t >= a && t < a + d) ? "" : "none";
       });
       tl.seek(t, false);
+    }
+    function doNguoi() {
+      var ps = [];
+      Array.prototype.forEach.call(root.querySelectorAll("[data-nhan-vat]"), function (g) {
+        if (!shown(g, root)) return;
+        var b = box(g.getBoundingClientRect());
+        if (area(b) < 4) return;
+        var hd = g.querySelector("[data-dau]");
+        var hb = hd && hd.getClientRects().length ? box(hd.getBoundingClientRect()) : null;
+        ps.push({ id: g.getAttribute("data-nhan-vat"), b: b, h: hb && area(hb) > 4 ? hb : null });
+      });
+      return ps;
+    }
+    function coKhung(el) {   // phan tu co nen hoac vien nhin thay (nhan, bang so)
+      var cs = getComputedStyle(el);
+      var bg = cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+      return bg || parseFloat(cs.borderTopWidth) > 0;
+    }
+    // Nhan vat chibi mo phong theo thoi gian: tua lui thi phai tinh lai tu dau, rat cham. Nen chi tua toi:
+    // so voi lan do truoc neu cach 0,2 den 0,8 giay, khong thi do them o t - 0,4 neu khong phai tua lui.
+    var lastT = -1, lastP = [];
+    times = times.filter(function (it, i) { return i === 0 || it.t - times[i - 1].t > 0.08; });
+    times.forEach(function (it) {
+      var t = it.t, truoc = {};
+      var a0 = null;
+      scenes.forEach(function (s) { var a = num(s, "data-start"), d = num(s, "data-duration"); if (t >= a && t < a + d) a0 = a; });
+      var src = null;
+      if (lastT >= t - 0.8 && lastT <= t - 0.2 && lastT >= a0) src = lastP;
+      else if (a0 !== null && t - 0.4 >= a0 && t - 0.4 >= lastT) { tua(t - 0.4); src = doNguoi(); }
+      if (src) src.forEach(function (p) { truoc[p.id] = p.b; });
+      tua(t);
+      var titles = [];
+      Array.prototype.forEach.call(root.querySelectorAll(".title"), function (el) {
+        if (shown(el, root) && !el.closest(".cap")) { var b = union(Array.prototype.slice.call(el.getClientRects())); if (b) titles.push(b); }
+      });
       var capBox = null;
       caps.forEach(function (c) {
         if (c.style.display === "none") return;
@@ -121,20 +166,31 @@ PROBE = r"""
         byEl.set(blk, cur.concat(rs));
       }
       byEl.forEach(function (rs, el) { var b = union(rs); if (b) texts.push({ el: el, b: b }); });
-      var people = [];
-      Array.prototype.forEach.call(root.querySelectorAll("[data-nhan-vat]"), function (g) {
-        if (!shown(g, root)) return;
-        var b = box(g.getBoundingClientRect());
+      var people = doNguoi();
+      lastT = t; lastP = people;
+      Array.prototype.forEach.call(root.querySelectorAll("[data-giu]"), function (el) {
+        if (!shown(el, root)) return;
+        var b = box(el.getBoundingClientRect()), nm = label(el);
         if (area(b) < 4) return;
-        var hd = g.querySelector("[data-dau]");
-        var hb = hd && hd.getClientRects().length ? box(hd.getBoundingClientRect()) : null;
-        people.push({ id: g.getAttribute("data-nhan-vat"), b: b, h: hb && area(hb) > 4 ? hb : null });
+        var vis = inter(b, { l: 0, t: 0, r: W, b: H }) / area(b);
+        if (vis < 0.97) add("LOI", "VAT-BI-CAT", t, nm + " con thay " + Math.round(vis * 100) + "% trong khung");
+        titles.forEach(function (tb) { if (inter(b, tb) > 0.04 * area(tb)) add("LOI", "VAT-DE-TIEU-DE", t, nm + " de len tieu de"); });
       });
       var frame = { l: 0, t: 0, r: W, b: H };
       texts.forEach(function (x, i) {
         var b = x.b, nm = label(x.el);
         if (b.l < -4 || b.t < -4 || b.r > W + 4 || b.b > H + 4) add("LOI", "CHU-RA-NGOAI", t, nm + " tran ra ngoai khung");
         if (capBox && inter(b, capBox) > 0.02 * Math.min(area(b), area(capBox))) add("LOI", "CHU-DE-PHU-DE", t, nm + " de len phu de");
+        if (!x.el.closest(".hd") && !x.el.classList.contains("title"))
+          titles.forEach(function (tb) { if (inter(b, tb) > 0.04 * Math.min(area(b), area(tb))) add("LOI", "CHU-DE-TIEU-DE", t, nm + " de len tieu de"); });
+        for (var e = x.el, k = 0; e && e !== root && k < 4; e = e.parentElement, k++) {
+          if (e.closest(".cap") || e.classList.contains("scene") || e.classList.contains("bk") || e.classList.contains("fr")) break;
+          if (!coKhung(e)) continue;
+          var kb = box(e.getBoundingClientRect());
+          if (area(kb) > 4 && area(kb) < 0.5 * W * H && (kb.l < -4 || kb.t < -4 || kb.r > W + 4 || kb.b > H + 4))
+            add("LOI", "KHUNG-RA-NGOAI", t, nm + ": khung chu bi mep khung cat");
+          break;
+        }
         for (var j = i + 1; j < texts.length; j++) {
           var y = texts[j];
           if (x.el.contains(y.el) || y.el.contains(x.el)) continue;
@@ -155,7 +211,9 @@ PROBE = r"""
           if (capBox && inter(capBox, p.h) > 0.25 * area(p.h)) add("CANH BAO", "PHU-DE-CHE-MAT", t, "phu de che mat " + p.id);
         }
         var w = p.b.r - p.b.l, vw = Math.max(0, Math.min(p.b.r, W) - Math.max(p.b.l, 0)) / (w || 1);
-        if (vw > 0.15 && vw < 0.85) add("CANH BAO", "NGUOI-BI-CAT-MEP", t, p.id + ": than con thay " + Math.round(vw * 100) + "% be rong");
+        var pb = truoc[p.id], dungYen = pb && Math.abs(pb.l - p.b.l) < 12 && Math.abs(pb.r - p.b.r) < 12;
+        if (vw > 0.15 && vw < 0.85)
+          add(dungYen ? "LOI" : "CANH BAO", dungYen ? "NGUOI-BI-CAT" : "NGUOI-BI-CAT-MEP", t, p.id + ": than con thay " + Math.round(vw * 100) + "% be rong" + (dungYen ? " khi dang dung yen" : ""));
       });
     });
     done({ w: W, h: H, samples: times.length, people: document.querySelectorAll("[data-nhan-vat]").length, items: out });
@@ -200,6 +258,7 @@ def main():
     ap.add_argument("build")
     ap.add_argument("--json", help="ghi bao cao day du ra file nay")
     ap.add_argument("--moi-canh", type=int, default=3, help="so moc do moi canh (mac dinh 3)")
+    ap.add_argument("--buoc", type=float, default=0.1, help="them moc do moi bay nhieu giay trong canh (mac dinh 0.1; 0 la tat)")
     a = ap.parse_args()
     build = Path(a.build).resolve()
     index = build / "index.html"
@@ -208,7 +267,7 @@ def main():
     src = index.read_text(encoding="utf-8")
     m = re.search(r'data-width="(\d+)"[^>]*data-height="(\d+)"', src)
     w, h = (m.group(1), m.group(2)) if m else ("1080", "1920")
-    probe = f"<script>window.__BOCUC_PER = {max(1, a.moi_canh)};</script><script src=\"__bocuc.js\"></script>"
+    probe = f"<script>window.__BOCUC_PER = {max(1, a.moi_canh)}; window.__BOCUC_BUOC = {max(0.0, a.buoc)};</script><script src=\"__bocuc.js\"></script>"
     page = src.replace("</body>", probe + "\n</body>", 1) if "</body>" in src else src + probe
     tmp_html, tmp_js = build / "__bocuc.html", build / "__bocuc.js"
     tmp_html.write_text(page, encoding="utf-8")
@@ -223,7 +282,7 @@ def main():
             r = subprocess.run([browser(), "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                                 f"--user-data-dir={prof}", f"--window-size={w},{h}", "--virtual-time-budget=20000",
                                 "--dump-dom", f"http://127.0.0.1:{port}/__bocuc.html"],
-                               capture_output=True, text=True, timeout=300)
+                               capture_output=True, text=True, timeout=1200)
     finally:
         srv.terminate()
         tmp_html.unlink(missing_ok=True)

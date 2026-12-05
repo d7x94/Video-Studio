@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.29.0] - 2026-12-05
+
+Giảm token và thời gian cho video dài nhiều cảnh, rút từ video "Thị trấn Để Mai" (175 giây, 43 cảnh chibi, chạy thẳng): dựng cảnh tốn khoảng 294 nghìn token và 82 phút, QA trên bản cuối báo 1 lỗi Chặn và 21 lỗi Nên sửa (phần lớn chữ đè tiêu đề, vật và người bị mép khung cắt khi zoom), phải render bản cuối 17 phút thêm một lần. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật.
+
+- `assets/boi-canh/khuon-canh.js` (mới): khuôn dựng cảnh tổng quát hóa từ mã agent đã viết cho video trên: mốc cụm từ (`m`, `at`), lớp sau và trước nhân vật, nhãn, bong bóng lời, vật mang luật kèm bảng số (`vatLuat`: đếm số, vỡ một góc, tan), hiện, ẩn, nảy, rung, bụi, lấp lánh, nhân vật theo casting (kể cả `skin_theo_canh`, chỉ mô phỏng khi đang hiện), và máy quay `cam` tự giữ mọi vật `data-giu` trong vùng an toàn (dưới dải tiêu đề, trên dải phụ đề, cách mép), tự dời khung và giảm zoom khi cần.
+- `scripts/khuon_canh.py` (mới): sinh `build/<khổ>/index.html` chibi từ template, `scenes.json` (tiêu đề), `moc-tu.json`, `casting.json` và `PROJECT/tools/canh.js` (thêm `tools/do-hoa.js` nếu có); `--que` cho tay chân que. Agent dựng cảnh chỉ viết từng cảnh.
+- `scripts/kiem_bo_cuc.py`: thêm mốc đo mỗi 0,1 giây (`--buoc`, bắt lỗi thoáng qua lúc zoom); mã LỖI mới `CHU-DE-TIEU-DE`, `KHUNG-RA-NGOAI`, `VAT-BI-CAT`, `VAT-DE-TIEU-DE`, `NGUOI-BI-CAT` (người đứng yên mà bị mép cắt; người đang đi vẫn là cảnh báo); chỉ tua tới để nhân vật chibi không phải mô phỏng lại từ đầu (video 175 giây 43 cảnh: khoảng 1.560 mốc trong 6 giây). Chạy lại trên bản dựng trước QA của video trên: 12 LỖI, bắt được lỗi Chặn và 7 lỗi Nên sửa mà QA đã báo; trên bản đã sửa còn 4 LỖI thoáng qua (khoảng 0,1 giây, lúc zoom) mà QA soát theo ảnh mẫu đã bỏ sót.
+- Quy trình (`SKILL.md`): chạy thẳng thì không render bản xem trước; QA soát trên ảnh chụp `hyperframes snapshot` giữa mỗi cảnh trước khi render bản cuối, sửa xong mới render một lần; bản cuối chỉ còn kiểm kỹ thuật. Biến thể "quy luật kỳ lạ" kiểu chibi dựng bằng khuôn cảnh. `agents/qa.md`: nhận ảnh chụp trước render, xem contact sheet trước, chỉ mở ảnh từng cảnh ở chỗ nghi lỗi. `agents/dung-canh.md`: mục "Khuôn cảnh". `profiles/ke-chuyen.md`, `references/phu-de-tieng-dong-bo-cuc.md`: cập nhật theo.
+- `scripts/new_project.sh`: chép thêm `khuon-canh.js` vào thư mục build. `tools/smoke_test.sh`: ca khuôn cảnh (cú pháp, sinh composition, casting, `--que`, `inject.py`).
+- Đã chạy thử đầu cuối (2026-12-05, 2 lõi CPU): video mẫu chibi tay chân que khổ dọc 4 cảnh, 17,1 giây, giọng Hải Đăng: `tts.py`, `new_project.sh ... portrait chibi`, `khuon_canh.py --que`, `inject.py --tung-tu`, `hyperframes check` 0 lỗi, `kiem_bo_cuc.py` ĐẠT, render final 82 giây (khoảng 4,8 giây máy cho 1 giây video, như chibi thường), `check_output.py` ĐẠT; xem ảnh: máy quay zoom 1,6 vẫn giữ bong bóng lời và vật mang luật dưới tiêu đề.
+- Chưa chạy: khổ ngang và kiểu hình khác chibi với khuôn cảnh; chưa đo token và thời gian của cả một video dài làm bằng khuôn mới.
+
 ## [1.28.0] - 2026-12-05
 
 Phần mã cho biến thể "quy luật kỳ lạ" (tiếp 1.27.0): tô màu từ khóa trong phụ đề, thư viện chữ trong bối cảnh, kiểm khung 8 nhịp. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
