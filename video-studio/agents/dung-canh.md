@@ -76,6 +76,28 @@ Bạn sửa ba chỗ: khối `SCENES` (mỗi cảnh một `<section id="sc-..." 
 
 Đọc mục "Nhịp hình" của `<SKILL>/references/phu-de-tieng-dong-bo-cuc.md`. Tóm tắt: hành động chính của cảnh rơi đúng từ mà `visual` ghi (lấy mốc bằng `python3 <SKILL>/scripts/moc_tu.py <PROJECT> --tim "<từ>"`, viết tween `T.<id> + (mốc - visual_start)` với `visual_start` trong `timeline.json`); ít cú cắt, cho vật chuyển động trong cảnh (ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: đổi hình khoảng 1,6 đến 2 giây, khung hình đầu là hình mạnh nhất của luật, luật hiện thành chữ hoặc số trong bối cảnh; xem mục biến thể trong hồ sơ); đèn, lớp tối, biểu tượng hiện mờ dần 0,3 đến 0,5 giây, không bật tắt trong một khung; khổ dọc xếp theo chiều dọc, chiều sâu; nhân vật đi bằng `walkTo`, không tween `x` cả người; đứng hình có chủ ý thì thêm `data-hold`.
 
+## Chữ trong bối cảnh
+
+Biển cấm, bảng hiệu, màn hình số, tít báo: chữ và số nằm trong cảnh (khác lớp chữ `.title` và phụ đề). Bắt buộc với biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen` khi `visual` ghi chữ, số trên vật; dùng được ở mọi kiểu hình. Thư viện `chu-boi-canh.js` đã có trong thư mục build; thêm `<script src="chu-boi-canh.js"></script>` ngay sau dòng nạp `gsap.min.js`, rồi viết trong khối `ANIMATION` (sau khi có `tl`):
+
+```js
+const K = window.ChuBoiCanh, sc = (id) => document.getElementById("sc-" + id);
+const b = K.bien(sc("s01"), { chu: "LỜI KHEN THẬT LÒNG\n= XU", x: 160, y: 300, rong: 760, co: 70 });
+K.hien(tl, b, 0);                                   // khung đầu: hình mạnh nhất của luật
+K.roiChu(tl, b, T.s03 + 1.8, "XU");                 // các chữ của cụm rơi xuống, mờ đi
+const m = K.manHinh(sc("s05"), { x: 220, y: 380, rong: 640, giaTri: 0, donVi: " xu", co: 130 });
+K.demSo(tl, m, T.s05 + 1.0, 500, 0.6);              // số chạy tới 500 (hiện "500 xu"), dấu chấm nghìn kiểu Việt
+K.rung(tl, m, T.s05 + 1.6);                         // rung 0,4 giây
+const p = K.titBao(sc("s09"), { ten: "TIN CHỢ", tit: "Khen xã giao, máy im re", phu: "Số ra sáng thứ Hai", x: 130, y: 330, xoay: -3 });
+K.hien(tl, p, T.s09);
+```
+
+- Phần tử gắn vào `<section>` của cảnh (`class="clip scene"`) để chỉ hiện trong cảnh đó. Toạ độ `x`, `y` là góc trên trái, theo px của khung (1080x1920 hoặc 1920x1080); khổ dọc đặt ở nửa trên cho khỏi đè nhân vật và phụ đề.
+- Mỗi màn hình số nhớ giá trị đang có: gọi `demSo` theo thứ tự thời gian. Cảnh sau dùng màn hình mới thì đặt `giaTri` bằng số cuối của cảnh trước.
+- Mốc giờ viết `T.<id> + ...`, đặt vào từ mà `visual` ghi (lấy mốc bằng `moc_tu.py --tim`).
+- Chữ tiếng Việt có dấu, gõ thẳng trong chuỗi; biển tự xuống dòng ở dấu cách, `\n` để ngắt dòng chủ ý.
+- Đã chạy thử trên video mẫu chibi khổ dọc 30,6 giây (2026-12-05): `hyperframes check` 0 lỗi, render final 137 giây, `check_output.py` ĐẠT; số chạy, chữ rơi, tít báo hiện đúng khi xem ảnh khung hình.
+
 ## Hai khổ, một phong cách
 
 Nếu làm cả hai khổ, viết cùng cấu trúc cảnh và cùng ngôn ngữ chuyển động; chỉ bố cục khác (khổ dọc xếp dọc, khổ ngang có thể chia cột). Làm xong một khổ, kiểm tra, rồi chuyển sang khổ kia.

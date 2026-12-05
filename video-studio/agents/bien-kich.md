@@ -49,6 +49,8 @@ Nếu brief là kiểu `ve-net`, `visual` của cảnh giải thích một ý tr
 
 `visual` theo mục "Nhịp hình" của `references/phu-de-tieng-dong-bo-cuc.md`: mỗi cảnh một hành động chính rơi vào một từ được đọc, ghi từ đó trong `visual` (ví dụ "khi đọc *xà phòng*: bọt nở ra"); khoảng 3 đến 4 lần đổi khung hình lớn mỗi 30 giây; cả video có một khoảnh khắc đứng hình có chủ ý trước ý chính hoặc câu kết (ghi "đứng hình" trong `visual` của cảnh đó và cho cảnh `pause_before` dài).
 
+`tu_khoa` (tùy chọn) là danh sách cụm chữ trong phụ đề của cảnh được tô màu từ khóa (đỏ) suốt dòng: con số then chốt, tên phản diện, cụm chính của luật. Viết đúng như trong phụ đề (theo `subtitle` nếu cảnh có), mỗi cảnh tối đa một hai cụm. Biến thể "quy luật kỳ lạ" của `ke-chuyen` còn thêm `bien_the`, `nhip`, `chia_khoa` (xem hồ sơ).
+
 `sfx` (tùy chọn) là tiếng động của cảnh, chọn trong bảng ở `references/phu-de-tieng-dong-bo-cuc.md`: `tu` là cụm từ trong `narration` của chính cảnh đó (tiếng vang đúng lúc từ được đọc), hoặc `luc` là giây tính từ đầu cảnh; tiếng kéo dài thêm `dai`. 1 đến 2 tiếng mỗi cảnh, đặt vào hành động chính; không có lý do thì bỏ trường. Hồ sơ thể loại hoặc brief ghi không tiếng động thì không thêm.
 
 `id` liên tục s01, s02... `voice` và `speed` lấy theo brief, không có thì theo hồ sơ. `claims` để trống `[]` nếu cảnh không có thông tin cần kiểm chứng.
