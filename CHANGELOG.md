@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.39.0] - 2026-12-06
+
+Thêm khung quét có số và sao nổ vào `chu-boi-canh.js`. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `assets/boi-canh/chu-boi-canh.js`: `khungQuet` (bốn góc vàng quanh một vùng, thẻ giá trị phía dưới, `so` chạy từ 0 hoặc `the` cố định), `quet` (góc khép vào, thẻ nảy ra, số chạy), `saoNo` (đa giác 12 mũi vàng viền đen, ba nét rung) và `no` (bung ra 0,07 giây, giữ mặc định 0,2 giây, mờ đi).
+- `references/ngon-ngu-hinh-canh-doi-thuong.md`, `agents/dung-canh.md`: ghi cách dùng, bỏ ghi chú "chưa có". Ghi chú tua `tl.seek(t, false)` để thấy số chạy giữa chừng khi chụp thử.
+- Đã thử: Chrome không giao diện: khung quét ở giây 1,05 (đang hiện), 1,35, 2,0; số giữa chừng "≈ 5.488.xxx" ở giây 1,5 và "≈ 7.000.000đ" ở giây 2,0 khi tua bằng `seek(t, false)`; sao nổ chỉ hiện quanh giây 3,6 và không còn ở 3,45 và 3,9; `node --check` và `smoke_test.sh` đạt. Chưa chạy thử trọn video qua `khuon_canh.py` và render; các ví dụ trong `dung-canh.md` cần kiểm ở video đầu tiên.
+
 ## [1.38.0] - 2026-12-06
 
 Nét đỏ tự theo khung phần tử và hướng dẫn dùng nét đỏ, tay hộp trong khuôn cảnh. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
