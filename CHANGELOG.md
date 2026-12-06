@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.34.0] - 2026-12-06
+
+Thư viện tiếng thật CC0 đầu tiên cho skill, tải lúc chạy và ghim đầy đủ. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `assets/am-thanh/kenney-rpg-audio.json`: danh mục gói Kenney RPG Audio (kẽo kẹt, cửa, bước chân, vải, dao, nồi kim loại, sách...): giấy phép CC0 kiểm ngày 2026-12-06 trên trang gốc https://kenney.nl/assets/rpg-audio; file lấy từ bản sao công khai `ismetcabbar9-oss/kenney-audio-assets` ghim commit `b7729283e47d38f203d85560cfda5b2c1fd6fc7e`, ghi kích thước, sha256, thời lượng từng file. Trang gốc ghi 50 file, bản sao có 51 file .ogg (chưa rõ file thừa, đã ghi trong danh mục).
+- `scripts/lay_am_thanh.py`: tải về `PROJECT/audio/thu-vien/kenney-rpg/`, kiểm kích thước và sha256, file sai bị bỏ và báo lỗi. Không commit file âm thanh vào repo.
+- `scripts/sfx_kinh_di.py`: thêm loại `kenney:<tên>` để đặt tiếng thật vào sự kiện.
+- README mục Ghi công, `references/am-thanh-kinh-di.md`.
+- Đã thử: tải 3 file, kiểm sha256, tải lại khi file bị hỏng, tên không có trong danh mục báo lỗi; đặt 3 sự kiện `kenney:` vào `sfx_kinh_di.py` chạy xong. `ruff` đạt. Chưa nghe thử bằng tai và chưa dựng video mới với tiếng thật.
+- Đã duyệt nhưng không thêm: `hipdiscovery/Free-Sound-Effects` (100 file giao diện Kenney), `ignition-bench/sound-library` (73 file khoa học viễn tưởng Kenney), `soundza/soundkit` (âm thanh nhúng trong mã TypeScript), `sfxmint/sfxmint-mcp` (4 file giao diện): không hợp thể loại kinh dị. Chưa tìm được nhạc kinh dị CC0 đã xác minh trên GitHub.
+
 ## [1.33.0] - 2026-12-06
 
 Thư viện âm thanh cho video kinh dị, rút từ video "Xóm đếm bát" (người dùng chấm âm thanh 4/10 ở bản đầu, yêu cầu giọng và nhạc ám hơn, nhạc ăn theo truyện và có tiếng động hợp kịch bản). Thêm mới, không đổi script cũ; quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng giữ nguyên.
