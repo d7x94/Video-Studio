@@ -1,13 +1,30 @@
 # Dang am thanh CC0 (Kenney) len Release rieng (ten tag trong am-thanh-cc0.json)
 # moi khi danh muc doi tren main. Khong dung Release "latest" vi workflow kia xoa va tao lai no.
+# Truoc khi dang: doi chieu tung file voi zip chinh thuc tren kenney.nl (kiem_kenney_goc.py).
+# PR sua danh muc cung chay buoc doi chieu de thay file thua truoc khi gop.
 name: Dang am thanh CC0
 on:
   push:
     branches: [main]
-    paths: ['video-studio/assets/am-thanh/am-thanh-cc0.json', 'tools/publish_am_thanh.sh', '.github/workflows/am-thanh.yml']
+    paths: ['video-studio/assets/am-thanh/am-thanh-cc0.json', 'tools/publish_am_thanh.sh', 'tools/kiem_kenney_goc.py', '.github/workflows/am-thanh.yml']
+  pull_request:
+    paths: ['video-studio/assets/am-thanh/am-thanh-cc0.json', 'tools/publish_am_thanh.sh', 'tools/kiem_kenney_goc.py', '.github/workflows/am-thanh.yml']
   workflow_dispatch:
+concurrency:
+  group: am-thanh-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  kiem:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Doi chieu danh muc voi zip goc kenney.nl
+        run: python3 tools/kiem_kenney_goc.py --bao-cao "$GITHUB_STEP_SUMMARY"
   publish:
+    needs: kiem
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

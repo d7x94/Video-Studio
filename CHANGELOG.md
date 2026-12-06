@@ -12,6 +12,13 @@ Thư viện âm thanh CC0 đầu tiên cho skill, đăng lên Release riêng nh�
 - `scripts/sfx_kinh_di.py`: thêm loại `mau:<gói>/<tên>` để đặt tiếng thật vào sự kiện.
 - README mục Ghi công, `references/am-thanh-kinh-di.md`.
 - Đã thử: `publish_am_thanh.sh --chi-tai` tải đủ 303 file và khớp sha256 từng file; `lay_am_thanh.py` tải được khi Release chưa tồn tại (dùng đường dự phòng), tên không có báo lỗi, `--danh-sach`; đặt 3 sự kiện `mau:` vào `sfx_kinh_di.py` chạy xong. `bash -n` và `ruff` đạt. Chưa chạy bước đăng Release (workflow chạy sau khi gộp vào `main`), chưa thử tải qua đường Release, chưa nghe thử bằng tai và chưa dựng video mới với tiếng thật.
+- Sửa sau khi soát PR:
+  - `tools/kiem_kenney_goc.py` (mới): đối chiếu sha256 từng file trong danh mục với zip chính thức trên kenney.nl (tìm link zip trên trang gốc, không đoán đường dẫn); file không có trong zip gốc thì báo và thoát lỗi. `am-thanh.yml` chạy bước này trên PR sửa danh mục và trước bước đăng Release; bước đăng chỉ chạy khi đối chiếu đạt. Thêm `concurrency` để hai lần push không tạo Release cùng lúc.
+  - `agents/metadata.md`: `credits.md` ghi Kenney, CC0, trang gốc từng gói khi video có `audio/thu-vien/` hoặc sự kiện `mau:`.
+  - `sfx_kinh_di.py`: kiểm mọi sự kiện `mau:` trước khi trộn (tên phải có trong danh mục, file đã tải, có `soundfile`), báo `[LOI]` kèm lệnh `lay_am_thanh.py --ten ...` thay vì vỡ giữa chừng; `--danh-sach` nhắc loại `mau:`.
+  - `lay_am_thanh.py --danh-sach <gói sai>` báo lỗi thay vì im lặng.
+  - `publish_am_thanh.sh`: nhận `--chi-tai` ở vị trí bất kỳ; chỉ tải lên file có trong danh mục và `SHA256SUMS`.
+  - Đã thử: `sfx_kinh_di.py` trên dự án giả (tên sai, thiếu gói, chưa tải, và trộn 2 mẫu `.ogg` stereo 44,1 kHz và mono 22,05 kHz cùng 1 tiếng tổng hợp); hàm tìm link zip với HTML mẫu; `bash -n`, `py_compile`, `ruff` theo luật CI. Chưa chạy `kiem_kenney_goc.py` với kenney.nl thật (môi trường soát bị chặn mạng tới kenney.nl): kết quả xem ở lượt chạy Actions của PR. Chưa chạy trọn video mẫu theo `CLAUDE.md`.
 - Đã duyệt nhưng không thêm: `hipdiscovery/Free-Sound-Effects` (100 file giao diện Kenney), `ignition-bench/sound-library` (73 file khoa học viễn tưởng Kenney), `soundza/soundkit` (âm thanh nhúng trong mã TypeScript), `sfxmint/sfxmint-mcp` (4 file giao diện): không hợp thể loại kinh dị. Chưa tìm được nhạc kinh dị CC0 đã xác minh trên GitHub.
 
 ## [1.33.0] - 2026-12-06

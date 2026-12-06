@@ -14,6 +14,8 @@ m = json.loads(CAT.read_text(encoding="utf-8"))
 key = lambda f: f["goi"] + "/" + f["path"][:-4]
 by = {key(f): f for f in m["files"]}
 if a.danh_sach:
+    if a.danh_sach != "*" and a.danh_sach not in m["goi"]:
+        sys.exit(f"[LOI] khong co goi {a.danh_sach}; cac goi: {', '.join(m['goi'])}")
     for f in m["files"]:
         if a.danh_sach in ("*", f["goi"]): print(f"{key(f):<42} {f['giay']:>6.2f}s")
     sys.exit(0)

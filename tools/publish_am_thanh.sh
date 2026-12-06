@@ -3,11 +3,19 @@
 # Tai tung file tu ban sao GitHub dung commit da ghim, kiem kich thuoc va sha256, roi tao release
 # (neu chua co) va tai len nhung file con thieu. Khong ghi de file da co.
 # Chay trong GitHub Actions (workflow am-thanh.yml), can GH_TOKEN co quyen contents:write.
-# Dung:  bash tools/publish_am_thanh.sh [THU_MUC_TAM] [--chi-tai]   (mac dinh: dist/am-thanh)
+# Dung:  bash tools/publish_am_thanh.sh [THU_MUC_TAM] [--chi-tai]   (mac dinh: dist/am-thanh; hai doi so dat theo thu tu nao cung duoc)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/video-studio/assets/am-thanh/am-thanh-cc0.json"
-OUT="$(realpath -m "${1:-$ROOT/dist/am-thanh}")"
+CHI_TAI=0; DIR=""
+for x in "$@"; do
+  case "$x" in
+    --chi-tai) CHI_TAI=1 ;;
+    -*) echo "[LOI] co khong ro: $x" >&2; exit 2 ;;
+    *) DIR="$x" ;;
+  esac
+done
+OUT="$(realpath -m -- "${DIR:-$ROOT/dist/am-thanh}")"
 mkdir -p "$OUT"
 
 python3 - "$MANIFEST" "$OUT" <<'PY'
@@ -30,7 +38,7 @@ for f in m["files"]:
 print(f"[OK] {len(m['files'])} file khop danh muc")
 (out / "SHA256SUMS").write_text("".join(f"{f['sha256']}  {f['asset']}\n" for f in m["files"]))
 PY
-[ "${2:-}" = "--chi-tai" ] && exit 0
+[ "$CHI_TAI" = 1 ] && exit 0
 
 TAG="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['release_tag'])" "$MANIFEST")"
 if ! gh release view "$TAG" >/dev/null 2>&1; then
@@ -49,7 +57,8 @@ PY
   gh release create "$TAG" --title "Am thanh CC0 Kenney ($TAG)" --notes "$NOTES" --latest=false
 fi
 HAVE="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
-for f in "$OUT"/*; do
-  n="$(basename "$f")"
-  if grep -qxF "$n" <<<"$HAVE"; then echo "[CO SAN] $n"; else gh release upload "$TAG" "$f"; echo "[TAI LEN] $n"; fi
-done
+# Chi tai len file co trong danh muc va SHA256SUMS, bo qua file khac sot lai trong thu muc tam.
+CAN="$(python3 -c "import json,sys; print('\\n'.join(f['asset'] for f in json.load(open(sys.argv[1]))['files']))" "$MANIFEST"; echo SHA256SUMS)"
+while IFS= read -r n; do
+  if grep -qxF "$n" <<<"$HAVE"; then echo "[CO SAN] $n"; else gh release upload "$TAG" "$OUT/$n"; echo "[TAI LEN] $n"; fi
+done <<<"$CAN"

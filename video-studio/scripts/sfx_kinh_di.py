@@ -27,10 +27,14 @@ def bubble(d):
 def whine(d): n = int(d*SR); t = np.arange(n)/SR; return TD.norm(np.sin(TAU*(3100+300*t)*t)*np.minimum(1, t/.5)*np.minimum(1, (d-t)/.4))
 def boom(d=0): t = T(0, 2.4); return TD.norm(np.sin(TAU*(42-10*np.minimum(t, .6)/.6)*t)*np.exp(-t/.55)+.3*noise(2.4, 40, 400)*np.exp(-t/.2))
 def click(d=0): t = T(0, .05); return TD.norm(noise(.05, 1500, 7000)*np.exp(-t/.008))
+def mau_file(ten):
+    """mau:<goi>/<ten> -> PROJECT/audio/thu-vien/<goi>/<ten>.ogg"""
+    goi, _, con = ten.partition("/")
+    return P/"audio/thu-vien"/goi/(con+".ogg")
 def mau(ten):
     """tieng that tu thu vien CC0: loai ghi la mau:<goi>/<ten> (tai bang lay_am_thanh.py); dai khong dung"""
     import soundfile as sf
-    x, sr = sf.read(P/"audio/thu-vien"/(ten.split("/",1)[0])/(ten.split("/",1)[1]+".ogg"), always_2d=True)
+    x, sr = sf.read(mau_file(ten), always_2d=True)
     x = x.mean(1)
     if sr != SR: x = np.interp(np.arange(int(len(x)*SR/sr))/SR, np.arange(len(x))/sr, x)
     return TD.norm(x)
@@ -42,6 +46,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("project", nargs="?"); ap.add_ar
 a = ap.parse_args()
 if a.danh_sach:
     for k in SND: print(k)
+    print("mau:<goi>/<ten>  (tieng that CC0, xem: python3 lay_am_thanh.py --danh-sach)")
     sys.exit(0)
 if not a.project: ap.error("can PROJECT")
 P = Path(a.project).resolve(); rng = np.random.default_rng(7)
@@ -50,6 +55,16 @@ moc = moc_tu.load_or_build(P)
 EV = json.loads(Path(a.su_kien or P/"sfx-kinh-di.json").read_text(encoding="utf-8"))
 bad = [e for e in EV if e[2] not in SND and not e[2].startswith("mau:")]
 if bad: sys.exit("[LOI] loai khong co: " + ", ".join(sorted({e[2] for e in bad})))
+CAT = Path(__file__).resolve().parent.parent/"assets/am-thanh/am-thanh-cc0.json"
+TEN_MAU = {f["goi"]+"/"+f["path"][:-4] for f in json.loads(CAT.read_text(encoding="utf-8"))["files"]}
+MAU = sorted({e[2][4:] for e in EV if e[2].startswith("mau:")})
+sai = [t for t in MAU if t not in TEN_MAU]
+if sai: sys.exit("[LOI] mau khong co trong danh muc (dang mau:<goi>/<ten>): " + ", ".join(sai))
+thieu = [t for t in MAU if not mau_file(t).exists()]
+if thieu: sys.exit("[LOI] chua tai mau, chay truoc: python3 lay_am_thanh.py " + str(P) + "".join(" --ten " + t for t in thieu))
+if MAU:
+    try: import soundfile  # noqa: F401
+    except ImportError: sys.exit("[LOI] thieu thu vien soundfile: pip install --break-system-packages soundfile")
 buf = np.zeros((2, int((total+1)*SR))); log = []
 def put(sig, at, db, pan):
     TD.place(buf, sig.astype(float), at, db, pan)
