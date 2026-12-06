@@ -19,7 +19,7 @@ Dùng cho hồ sơ `profiles/doc-van-ban.md`: người dùng gửi văn bản, s
 
 ## Số, ngày, đơn vị, viết tắt
 
-VieNeu tự chuẩn hóa văn bản trước khi đọc (đo bằng `vieneu_utils.phonemize_text.normalize_to_chunks_v3_with_gaps`, VieNeu 3.8.4): "2024" thành "hai nghìn không trăm hai mươi bốn", "3,5 mg/dL" thành "ba phẩy năm mi li gam trên đê xi lít", "10:30 ngày 5/6/2026" thành giờ, ngày, tháng, năm; "HCDC" đọc theo chữ cái. Vì vậy script không tự đổi số hay viết tắt. Chưa kiểm bằng tai cách đọc của từng giọng; bảng cách viết riêng ở `references/giong-doc.md`.
+VieNeu tự chuẩn hóa văn bản trước khi đọc (đo bằng `vieneu_utils.phonemize_text.normalize_to_chunks_v3_with_gaps`, VieNeu 3.8.4, kiểm lại trên 3.8.7 ngày 2026-12-06): "2024" thành "hai nghìn không trăm hai mươi bốn", "3,5 mg/dL" thành "ba phẩy năm mi li gam trên đê xi lít", "10:30 ngày 5/6/2026" thành giờ, ngày, tháng, năm; "HCDC" đọc theo chữ cái. Vì vậy script không tự đổi số hay viết tắt. Chưa kiểm bằng tai cách đọc của từng giọng; bảng cách viết riêng ở `references/giong-doc.md`.
 
 Chữ `***` (từ bị che trong bản gốc) VieNeu đọc là "sao sao sao", nên script bỏ dãy này và ghi số lần vào `cach-doc.md`.
 
