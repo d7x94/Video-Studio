@@ -21,6 +21,16 @@ if [ "${FORCE:-0}" != 1 ] && [ -s "$OUT" ] && \
   exit 0
 fi
 
+# Mot du an chi co dung mot index.html goc. File .html khac o thu muc nay co data-composition-id (vd ban sao luu
+# index.tung-tu.html) lam lint bao multiple_root_compositions va render dung. De ban sao luu ngoai build/.
+THUA="$(grep -l 'data-composition-id' ./*.html 2>/dev/null | grep -v '^\./index\.html$' || true)"
+if [ -n "$THUA" ]; then
+  echo "[LOI] $BUILD co file .html goc thua (lam lint bao multiple_root_compositions):"
+  echo "$THUA"
+  echo "Chuyen ra ngoai build/ (vd qa/) roi chay lai."
+  exit 1
+fi
+
 # Lint truoc: loi cu phap composition thi dung som, khoi ton thoi gian render
 hyperframes lint || { echo "[LOI] Lint that bai, sua composition truoc khi render"; exit 1; }
 
