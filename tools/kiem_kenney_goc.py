@@ -24,7 +24,8 @@ def link_zip(trang):
     hrefs = {urllib.parse.urljoin(trang, h) for h in re.findall(r'href=["\']([^"\']+\.zip)["\']', html)}
     hrefs = {h for h in hrefs if urllib.parse.urlparse(h).hostname in ("kenney.nl", "www.kenney.nl") and slug in h}
     if len(hrefs) != 1:
-        raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}")
+        goi_y = sorted({h for h in re.findall(r'(?:href|data-[a-z-]+|action)=["\']([^"\']+)["\']', html) if re.search(r"download|zip", h, re.I)})
+        raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}")
     return hrefs.pop()
 
 
