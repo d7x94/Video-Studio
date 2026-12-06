@@ -99,6 +99,21 @@ assert [c["text"] for c in caps] == ["Rửa tay —", "Xong"], caps
 PY
 pass "inject.py --tung-tu voi dong chi co dau cau"
 
+# Phu de cum ngan (--cum-ngan): cat sau dau cau, toi da 3 tu, cum tu khoa tach rieng va gan co do
+python3 -I - "$S" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1])
+import inject
+tl = {"scenes": [{"id": "s01", "start": 0.4, "duration": 4.0, "narration": "Ở tiệm tóc này, sau 12 giờ đêm, gương không soi mình."}]}
+sub = [{"s": 0.5 + 0.3 * i, "e": 0.75 + 0.3 * i} for i in range(12)]
+moc = {"scenes": [{"id": "s01", "sub": sub}]}
+caps = inject.cum_ngan_captions(tl, moc, {"s01": ["gương không soi mình"]}, 3)
+assert [c["text"] for c in caps] == ["Ở tiệm tóc", "này", "sau 12 giờ", "đêm", "gương không soi", "mình"], [c["text"] for c in caps]
+assert all(len(c["text"].split()) <= 3 for c in caps), caps
+assert [any(c["k"]) for c in caps] == [False, False, False, False, True, True], [c["k"] for c in caps]
+assert all(b["start"] >= a["start"] for a, b in zip(caps, caps[1:])) and all(c["end"] > c["start"] for c in caps), caps
+PY
+pass "inject.py --cum-ngan cat cum va to tu khoa"
+
 # Tu khoa (truong tu_khoa): to do co dinh, cum vat qua hai dong, khong phan biet hoa thuong, bo dau cau; cum khong co thi canh bao
 python3 -I - "$S" <<'PY'
 import sys, io, contextlib; sys.path.insert(0, sys.argv[1])
