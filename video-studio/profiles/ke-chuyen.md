@@ -78,6 +78,7 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Luật phải hiện thành chữ hoặc số trong bối cảnh khi có thể (biển, màn hình, tít báo, bảng hiệu), viết tiếng Việt có dấu; `visual` ghi rõ chữ, số đó ở cảnh nào.
 - Hình đổi (cỡ khung, cận vật, bố cục) khoảng 1,6 đến 2 giây một lần. Đây là ngoại lệ của mục "Ít cảnh cắt" trong `references/phu-de-tieng-dong-bo-cuc.md`. `visual` ghi từng nhịp và từ được đọc.
 - Soát trạng thái: lập bảng theo cảnh cho vật mang quy luật (ai đang có, cỡ nào) và thời điểm trong ngày; hình mọi cảnh phải khớp, kể cả cận cảnh và hồi tưởng.
+- Soát luật ở bước kịch bản, trước khi lồng tiếng: đọc từng cảnh và đối chiếu mọi câu nói, hành động với chính quy luật đã đặt (ai còn được làm, ai đã hết, ai chưa thể biết hay chưa thức). Sửa trên giấy rẻ hơn nhiều so với sửa sau khi đã lồng tiếng và dựng hình.
 - Phụ đề `--tung-tu` cỡ lớn, từ đang đọc giữ màu nhấn mặc định (vàng). Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện màu đỏ cố định suốt dòng (`inject.py`, xem `references/phu-de-tieng-dong-bo-cuc.md`). Mỗi cảnh tối đa một hai cụm; tô đỏ nhiều thì mất tác dụng.
 
 ### Trường riêng trong `scenes.json`

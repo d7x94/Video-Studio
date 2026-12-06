@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.31.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.32.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -246,7 +246,7 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
    (cd build/<khổ> && hyperframes snapshot --at $T --no-end -o ../../qa/snap-<khổ>)
    ```
    Người dùng đã duyệt bản xem trước ở bước 6 thì QA soát trên ảnh của bản xem trước (`qa/preview`) thay cho ảnh chụp. Sửa lỗi theo mục 5, 6 dưới đây, chạy lại `kiem_bo_cuc.py`, chụp lại cảnh đã sửa và tự xem.
-1. Render bản cuối mỗi khổ: `render.sh build/<khổ> final renders/final_<khổ>.mp4`. Đo trên workspace 2 nhân: khoảng 1,3 giây render cho mỗi giây video với cảnh 2D ít chuyển động, khoảng 3,5 giây với cảnh line-art 2 nhân vật, khoảng 4,5 giây với cảnh chibi 2 nhân vật, khoảng 7 giây với cảnh vẽ tay, khoảng 3,3 giây với cảnh vẽ nét, khoảng 13 đến 15 giây với cảnh có nhân vật 3D. Với 3D, mọi lần render (cả bản xem trước ở bước 6) đều chạy nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến. Render tuần tự từng khổ, không chạy song song (hai lần render tranh nhau CPU).
+1. Render bản cuối mỗi khổ: `render.sh build/<khổ> final renders/final_<khổ>.mp4`. Đo trên workspace 2 nhân: khoảng 1,3 giây render cho mỗi giây video với cảnh 2D ít chuyển động, khoảng 3,5 giây với cảnh line-art 2 nhân vật, khoảng 4,5 giây với cảnh chibi 2 nhân vật (video dài nhiều cảnh đổi khung liên tục: đã đo tới khoảng 6,2 giây, ước tính theo mức này khi video trên 30 cảnh), khoảng 7 giây với cảnh vẽ tay, khoảng 3,3 giây với cảnh vẽ nét, khoảng 13 đến 15 giây với cảnh có nhân vật 3D. Với 3D, mọi lần render (cả bản xem trước ở bước 6) đều chạy nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến. Render tuần tự từng khổ, không chạy song song (hai lần render tranh nhau CPU).
 1a. Kiểu `ve-net`, tùy chọn: tiếng bút theo từng nét (`tieng_but.py`, xem mục "Tiếng bút" của `references/ve-net.md`); tạo trước khi ghép nhạc, `nhac_nen.py` tự trộn `audio/hieu-ung.wav`.
 1b. Có nhạc nền: `python3 SKILL/scripts/nhac_nen.py . --kieu <kiểu>` (ghép vào mọi `renders/final_*.mp4`, giữ bản không nhạc riêng; có `audio/tieng-dong.wav` thì tự trộn cùng). Brief không nhạc nhưng có tiếng động: `nhac_nen.py . --chi-hieu-ung`. Render lại khổ nào thì chạy lại lệnh này.
 1c. Chuẩn hóa âm lượng mỗi bản cuối (sau nhạc nền): `bash SKILL/scripts/chuan_am.sh renders/final_<khổ>.mp4` (về -14 LUFS, đỉnh không quá -1 dBTP, hình giữ nguyên, ghi đè tại chỗ). Thoát mã 1 và cảnh báo khi không đạt, thường do nhạc nền quá to: giảm bằng `nhac_nen.py --muc` rồi chạy lại.

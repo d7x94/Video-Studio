@@ -13,6 +13,7 @@ Khi brief ghi "kiểu hình: chibi", hoặc người dùng muốn kiểu hoạt 
 | Chibi, 2 nhân vật | khoảng 4,5 giây cho mỗi giây video (video 10,3 giây: 46 giây mỗi khổ, 1080p) |
 | Chibi tay chân que, không viền sticker (khổ ngang, 3 nhân vật, đèn pin) | khoảng 3,3 giây cho mỗi giây video (video 9,6 giây: 32 giây) |
 | Chibi tay chân que, có viền sticker và `C.shade` (khổ dọc, 2 nhân vật, đèn pin) | khoảng 4,9 giây cho mỗi giây video (video 9,6 giây: 47 giây) |
+| Chibi tay chân que, khổ dọc, 42 cảnh đổi khung liên tục, 1 đến 3 nhân vật mỗi cảnh | khoảng 6,2 giây cho mỗi giây video (video 142,6 giây: 880 giây, 2026-12-06) |
 | 3D, 2 đến 3 nhân vật | khoảng 13 đến 15 giây cho mỗi giây video |
 
 Không cần tải gì từ mạng. Video 60 giây hai khổ, mỗi khổ 1 bản nháp và 1 bản cuối: khoảng 18 phút render; bản dài hơn khoảng 2 phút một khổ thì chạy nền.

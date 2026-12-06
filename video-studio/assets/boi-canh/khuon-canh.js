@@ -30,7 +30,10 @@
  *   K.cam(id, [[giay, zoom, fx, fy], ...], { giu: [phan tu hoac [x, y, w, h], ...] })
  *       moi canh quay giu toi canh quay sau, day nhe 3,5%; (fx, fy) la diem dua ve giua khung.
  *       giu: vat phai nam tron trong vung an toan K.VUNG; may tu doi vi tri, giam zoom neu can.
- *       Mac dinh giu moi phan tu co data-giu trong lop bk va fr cua canh.
+ *       Mac dinh giu moi phan tu co data-giu trong lop bk va fr cua canh. Gioi han zoom tinh theo khung bao
+ *       cua TAT CA vat giu (hai nhan o hai ben cung duoc giu), voi nhan() chi tinh phan chu co khung.
+ *       nguoi: true (moi nhan vat cua canh) hoac [k1, k2] de giu them nhan vat theo chieu ngang. Dung cho
+ *       nguoi dung yen: lay cho dat ban dau, goi K.nv truoc K.cam, bo qua nguoi bat dau ngoai khung.
  * Nhan vat (chibi):
  *   const k = K.nv(id, "anh-khoa", x, y, scale, huong)   chi ton tai trong canh id; skin va tinh cach lay tu CASTING
  *   k.luc(giay, (c) => c.walkTo(700))                     hen viec (c la nhan vat chibi)
@@ -83,10 +86,10 @@
       op = op || {};
       var w = op.rong || 700, co = op.co || 56;
       var d = box(p, cx - w / 2, y, w, null, { textAlign: "center" },
-        '<span style="display:inline-block;font-weight:800;font-size:' + co + "px;line-height:1.15;color:" + (op.mau || "#1b1b1b") +
+        '<span data-giu="" style="display:inline-block;font-weight:800;font-size:' + co + "px;line-height:1.15;color:" + (op.mau || "#1b1b1b") +
         ";background:" + (op.nen || "#fff") + ";border:7px solid " + (op.vien || O) + ";border-radius:" + (op.bo == null ? 22 : op.bo) +
         'px;padding:8px 24px;white-space:pre-line;text-align:center">' + txt + "</span>");
-      d.setAttribute("data-giu", "");
+      d.setAttribute("data-nhan", "");   // data-giu nam o span: khung giu om sat chu, khong tinh phan trong
       return d;
     }
     function bongNoi(p, cx, y, txt, op) {
@@ -174,6 +177,7 @@
     var san = document.getElementById("stage");
     function hop(x) {   // phan tu hoac [x, y, w, h] -> [x, y, w, h] trong toa do canh (truoc khi zoom)
       if (Array.isArray(x)) return x;
+      if (x.hasAttribute("data-nhan")) x = x.firstChild;
       // Canh chua hien (display none) thi khong do duoc: tam hien an canh de do, roi tra lai
       var sec = x.closest("section"), cu = sec ? sec.style.display : null, cuV = sec ? sec.style.visibility : null;
       if (sec) { sec.style.display = "block"; sec.style.visibility = "hidden"; }
@@ -183,31 +187,51 @@
       if (sec) { sec.style.display = cu; sec.style.visibility = cuV; }
       return r;
     }
-    function vitri(s, fx, fy, ty, giu) {
+    // khung bao {x0, x1} (ngang) va {y0, y1} (doc) cua moi thu phai giu; chieu nao khong co thi de null
+    function khungBao(hops, ngang) {
+      var u = { x0: null, x1: null, y0: null, y1: null };
+      var them = function (k0, k1, a, b) {
+        u[k0] = u[k0] == null ? a : Math.min(u[k0], a);
+        u[k1] = u[k1] == null ? b : Math.max(u[k1], b);
+      };
+      hops.forEach(function (r) { them("x0", "x1", r[0], r[0] + r[2]); them("y0", "y1", r[1], r[1] + r[3]); });
+      ngang.forEach(function (r) { them("x0", "x1", r[0], r[1]); });
+      return u;
+    }
+    function vitri(s, fx, fy, ty, u) {
       var le = VUNG.le, rongV = RONG - 2 * le, caoV = VUNG.duoi - VUNG.tren;
-      giu.forEach(function (r) { s = Math.max(1, Math.min(s, rongV / r[2], caoV / r[3])); });
+      if (u.x0 != null) s = Math.max(1, Math.min(s, rongV / (u.x1 - u.x0)));
+      if (u.y0 != null) s = Math.max(1, Math.min(s, caoV / (u.y1 - u.y0)));
       var x = RONG / 2 - s * fx, y = (ty == null ? fy : ty) - s * fy;
       var kep = function () { x = Math.min(0, Math.max(RONG * (1 - s), x)); y = Math.min(0, Math.max(CAO * (1 - s), y)); };
       kep();
-      for (var lan = 0; lan < 2; lan++) {
-        giu.forEach(function (r) {
-          var L = x + s * r[0], R = L + s * r[2], Tp = y + s * r[1], B = Tp + s * r[3];
-          if (L < le) x += le - L; else if (R > RONG - le) x -= R - (RONG - le);
-          if (Tp < VUNG.tren) y += VUNG.tren - Tp; else if (B > VUNG.duoi) y -= B - VUNG.duoi;
-        });
-        kep();
+      if (u.x0 != null) {
+        var L = x + s * u.x0, R = x + s * u.x1;
+        if (L < le) x += le - L; else if (R > RONG - le) x -= R - (RONG - le);
       }
+      if (u.y0 != null) {
+        var Tp = y + s * u.y0, B = y + s * u.y1;
+        if (Tp < VUNG.tren) y += VUNG.tren - Tp; else if (B > VUNG.duoi) y -= B - VUNG.duoi;
+      }
+      kep();
       return { scale: s, x: x, y: y };
+    }
+    // be ngang uoc luong cua chibi: 78 px moi ben o scale 1
+    function beNgang(id, nguoi) {
+      var ds = nguoi === true ? NV.filter(function (r) { return r.id === id; }) : (nguoi || []);
+      return ds.filter(function (r) { return r.x > 0 && r.x < RONG; }).map(function (r) {
+        return [Math.max(VUNG.le, r.x - 78 * r.s), Math.min(RONG - VUNG.le, r.x + 78 * r.s)];
+      });
     }
     function cam(id, canh, op) {
       op = op || {};
       var L = lop(id), els = [L.bk, L.fr, san].filter(Boolean);
       var giu = op.giu || Array.prototype.slice.call(L.bk.querySelectorAll("[data-giu]")).concat(Array.prototype.slice.call(L.fr.querySelectorAll("[data-giu]")));
-      var hops = giu.map(hop).filter(function (r) { return r[2] > 0 && r[3] > 0; });
+      var u = khungBao(giu.map(hop).filter(function (r) { return r[2] > 0 && r[3] > 0; }), beNgang(id, op.nguoi));
       canh.forEach(function (c, i) {
         var t0 = c[0], s = c[1], fx = c[2] == null ? RONG / 2 : c[2], fy = c[3] == null ? CAO / 2 : c[3], ty = c[4];
         var t1 = i + 1 < canh.length ? canh[i + 1][0] : VIS[id];
-        var a = vitri(s, fx, fy, ty, hops), b = vitri(a.scale * 1.035, fx, fy, ty, hops);
+        var a = vitri(s, fx, fy, ty, u), b = vitri(a.scale * 1.035, fx, fy, ty, u);
         tl.fromTo(els, a, Object.assign(b, { duration: Math.max(0.01, t1 - t0 - 0.002), ease: "none", immediateRender: false }), T[id] + t0);
       });
     }

@@ -122,7 +122,9 @@ Trong `canh.js` có sẵn (chi tiết ở chú thích đầu `assets/boi-canh/kh
 ```
 
 - `m(id, "cụm từ")` là mốc của cụm từ trong phụ đề của cảnh (giây tính từ đầu cảnh); `at(id, giây)` đổi sang giây trên cả video.
-- `nhan` và `vatLuat` tự đánh dấu `data-giu`. `cam` tự giữ mọi phần tử `data-giu` của cảnh trong vùng an toàn (dưới dải tiêu đề, trên dải phụ đề, cách mép 40 px), tự dời khung và giảm zoom khi cần; thêm vật khác bằng `{ giu: [phần tử hoặc [x, y, w, h]] }`. Nhân vật chưa được máy tự giữ: đặt người đứng yên trong khung, `kiem_bo_cuc.py` báo LỖI `NGUOI-BI-CAT` khi người đứng yên bị cắt.
+- `nhan` và `vatLuat` tự đánh dấu `data-giu`. `cam` tự giữ mọi phần tử `data-giu` của cảnh trong vùng an toàn (dưới dải tiêu đề, trên dải phụ đề, cách mép 40 px), tự dời khung và giảm zoom khi cần; thêm vật khác bằng `{ giu: [phần tử hoặc [x, y, w, h]] }`. Zoom được giới hạn theo khung bao của tất cả vật giữ, nên hai nhãn đặt hai mép thì máy không phóng được mấy.
+- Nhân vật chỉ được giữ khi yêu cầu: `cam(id, [...], { nguoi: true })` (mọi nhân vật của cảnh) hoặc `{ nguoi: [k1, k2] }`. Máy giữ theo chiều ngang, tính theo chỗ đặt ban đầu (bề ngang ước lượng), gọi `nv` trước `cam`; người bắt đầu ngoài khung bị bỏ qua, người đi lại thì tự kiểm. Dùng `nguoi: true` cho cảnh có người đứng yên; `kiem_bo_cuc.py` báo LỖI `NGUOI-BI-CAT` khi người đứng yên bị cắt.
+- `y` của `nv` là chỗ đặt chân; vai thấp (người già, trẻ em) dễ bị phụ đề che mặt thì đặt `y` nhỏ hơn người lớn. Một video khổ dọc tay chân que đã dùng được (mặt đất vẽ ở y 1400): người lớn 1620, `ong-bay` và `be-mai` 1540, `ba-sau` 1480. Xem ảnh khung hình để chỉnh.
 - Đặt nhãn và bảng số trong khoảng y 360 đến 1360 (khổ dọc). Trên 360 là tiêu đề, dưới 1360 là phụ đề và mặt nhân vật.
 - Biến `K` trong khối này là khuôn cảnh; thư viện chữ trong bối cảnh gọi bằng `window.ChuBoiCanh`.
 - Đã chạy thử trên video mẫu chibi tay chân que khổ dọc 4 cảnh, 17,1 giây (2026-12-05): `hyperframes check` 0 lỗi, `kiem_bo_cuc.py` ĐẠT, render final và `check_output.py` ĐẠT.
@@ -152,6 +154,8 @@ Lời giao việc ghi khác về `--tung-tu` (ví dụ khổ ngang đốt phụ 
 - Cảnh báo tương phản, tràn chữ, phần tử ra ngoài khung: sửa.
 
 `kiem_bo_cuc.py` phải 0 LỖI (`CHU-RA-NGOAI`, `CHU-DE-PHU-DE`, `DAU-BI-CAT`). Cảnh báo `DAU-BI-CAT-MEP`, `NGUOI-BI-CAT-MEP` lúc nhân vật đang đi vào hoặc đi ra thì bỏ qua; đứng yên mà bị mép cắt thì dời nhân vật. `CHU-VUNG-NUT`, `PHU-DE-CHE-MAT`, `CHU-CHE-MAT`: dời chữ hoặc nhân vật trừ khi có lý do, ghi lý do khi trả việc.
+
+Khi đang sửa lỗi, chỉ chụp lại các cảnh vừa đổi (`hyperframes snapshot --at <giây>,<giây>`); chụp đủ mọi cảnh một lần trước khi trả việc. Nhìn hình để bắt điều máy đo không bắt: người đặt sai vai hoặc sai tuổi cho tình huống (không đặt trẻ em vào cảnh tình cảm người lớn), cảnh trống vì nhân vật đã chạy khỏi khung, hình trái với quy luật của truyện.
 
 Sau đó tự nhìn hình. Video 2D: render nháp và xuất ảnh khung hình, xem contact sheet (lệnh dưới). Video 3D: bỏ qua lệnh dưới, dùng `hyperframes snapshot` như mục trên.
 
