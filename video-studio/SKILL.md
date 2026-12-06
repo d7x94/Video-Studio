@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.41.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.42.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -230,7 +230,7 @@ python3 SKILL/scripts/nhac_nen.py . --kieu <kiểu trong brief> renders/preview_
 python3 SKILL/scripts/check_output.py timeline.json renders/preview_portrait.mp4 --frames qa/preview
 ```
 
-`render.sh` tự bỏ qua nếu file đích đã có và mới hơn composition, nên bản nháp agent dựng cảnh đã render sẽ được dùng lại, không render lần hai. Video 3D: bản nháp cũng mất khoảng 13 giây cho mỗi giây video (không nhanh hơn bản cuối), nên chạy `render.sh` ở chế độ nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến; lệnh chạy thường bị cắt ở 10 phút. Chạy nền bằng `setsid nohup bash render.sh ... > log 2>&1 < /dev/null &` rồi chờ theo vòng (mỗi lệnh chờ tối đa 10 phút); chạy `nohup ... &` trơn có thể bị hủy khi lệnh cha kết thúc (`render_cancelled_parent_exited`). Gom mọi sửa chữ và lời đọc (cả sửa theo QA) trước, rồi mới render bản cuối một lần.
+`render.sh` tự bỏ qua nếu file đích đã có và mới hơn composition, nên bản nháp agent dựng cảnh đã render sẽ được dùng lại, không render lần hai. Video 3D: bản nháp cũng mất khoảng 13 giây cho mỗi giây video (không nhanh hơn bản cuối), nên chạy `render.sh` ở chế độ nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến; lệnh chạy thường bị cắt ở 10 phút. Chạy nền bằng `setsid nohup bash render.sh ... > log 2>&1 < /dev/null &` rồi chờ theo vòng (mỗi lệnh chờ tối đa 10 phút): lệnh nền báo "Done" ngay trong khi tiến trình vẫn chạy, nên đừng `sleep` mù mà dò `pgrep -f "hyperframes render"` mỗi 10 giây rồi đọc log (log báo lỗi lint ngay ở giây đầu); chạy `nohup ... &` trơn có thể bị hủy khi lệnh cha kết thúc (`render_cancelled_parent_exited`). Gom mọi sửa chữ và lời đọc (cả sửa theo QA) trước, rồi mới render bản cuối một lần.
 
 Kiểm bố cục bằng số đo cho từng khổ đã dựng: `python3 SKILL/scripts/kiem_bo_cuc.py build/<khổ> --json qa/bo-cuc-<khổ>.json`. Mục LỖI (chữ tràn khung, chữ đè phụ đề, đầu nhân vật bị mép trên hoặc dưới cắt) thì sửa trước khi gửi bản xem trước; cảnh báo thì xem ảnh khung hình ở mốc đó rồi quyết.
 

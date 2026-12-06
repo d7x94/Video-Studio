@@ -194,6 +194,8 @@ bash <SKILL>/scripts/render.sh build/<khổ> preview renders/preview_<khổ>.mp4
 python3 <SKILL>/scripts/check_output.py timeline.json renders/preview_<khổ>.mp4 --frames qa/preview_<khổ>
 ```
 
+Bản sao lưu `index.html` (trước khi chạy lại `inject.py` hay `cum_ngan`) để ngoài `build/`, vd `qa/`: file `.html` gốc thừa trong `build/<khổ>/` làm lint báo `multiple_root_compositions` và `render.sh` dừng.
+
 ## Khi xong
 
 Trả về: khổ đã dựng, kết quả `hyperframes check` và `kiem_bo_cuc.py` (số LỖI, cảnh báo đã bỏ qua và vì sao), đường dẫn contact sheet, đã render bản nháp hay chưa (3D: chưa), dòng nguồn có hay không, và chỗ nào bạn đã lệch khỏi mô tả `visual` của kịch bản (và vì sao).

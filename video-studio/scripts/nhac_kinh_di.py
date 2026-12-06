@@ -79,16 +79,19 @@ def build(P, total, seed, diem):
         s += 0.25*np.sin(2*np.pi*1750*x)*np.exp(-x*5)*(1+0.3*np.sin(2*np.pi*7*x))
         buf[:, i0:i0+m] += g*0.5*np.vstack([s, s])
     for sid, kind in diem:
+        if sid not in start:
+            print(f"[CANH BAO] --diem: khong co canh {sid} trong scenes.json, bo qua"); continue
         a = start[sid]
         if kind == "rise": riser(max(0, a-2.2), a); 
         elif kind == "hit": hit(a)
         elif kind == "hit0": hit(a-0.05, 0.6)
     # 7) cat ngat: chim vao im lang ngay truoc canh chot, roi chi con drone mo
-    cut0 = start["s33"]-0.5; i0 = int(cut0*SR)
+    cuoi = sc[-1]["id"]   # canh chot = canh cuoi trong scenes.json
+    cut0 = start[cuoi]-0.5; i0 = int(cut0*SR)
     fade = np.ones(n); fade[i0:i0+int(0.25*SR)] = np.linspace(1, 0.04, int(0.25*SR)); fade[i0+int(0.25*SR):] = 0.04
-    quiet = fade.copy(); quiet[int((start["s33"]+0.6)*SR):] = np.linspace(0.04, 0.5, n-int((start["s33"]+0.6)*SR))**1.0
+    quiet = fade.copy(); quiet[int((start[cuoi]+0.6)*SR):] = np.linspace(0.04, 0.5, n-int((start[cuoi]+0.6)*SR))**1.0
     buf *= quiet
-    z = np.zeros_like(buf); zi = int((start["s33"]+0.6)*SR)
+    z = np.zeros_like(buf); zi = int((start[cuoi]+0.6)*SR)
     d2 = 0.12*(sine(36.7, n-zi)+0.7*sine(38.9, n-zi)) * np.minimum(1, np.arange(n-zi)/SR/2.0)
     z[:, zi:] = d2; buf += z
     buf = NN.reverb(buf, rng, 2.8, 0.30)
@@ -99,9 +102,14 @@ def build(P, total, seed, diem):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("project"); ap.add_argument("--muc", type=float, default=-9.0)
     ap.add_argument("--seed", type=int, default=13); ap.add_argument("--chi-tao", action="store_true"); ap.add_argument("--chi-tong-hop", action="store_true", help="ghi audio/nhac-nen.tong-hop.wav (lop nhan) de dung voi mix_kinh_di.py; khong ghep")
-    ap.add_argument("--diem", default="s02:rise,s12:hit,s13:hit0,s17:rise,s20:hit,s25:hit,s27:rise,s33:hit0")
+    ap.add_argument("--diem", default=None, help="vd s12:rise,s13:hit,s20:hit0; bo trong thi lay theo nhip (5 = rise, 6 = hit, canh cuoi = hit0)")
     a = ap.parse_args(); P = Path(a.project).resolve(); total = json.loads((P/"timeline.json").read_text())["total"]
-    diem = [d.split(":") for d in a.diem.split(",") if d]
+    if a.diem is None:
+        sc = json.loads((P/"scenes.json").read_text())["scenes"]
+        first = lambda k: next((s["id"] for s in sc if s.get("nhip") == k), None)
+        diem = [[i, k] for i, k in ((first(5), "rise"), (first(6), "hit"), (sc[-1]["id"], "hit0")) if i]
+    else:
+        diem = [d.split(":") for d in a.diem.split(",") if d]
     m = build(P, float(total)+0.2, a.seed, diem)
     w = P/("audio/nhac-nen.tong-hop.wav" if a.chi_tong_hop else "audio/nhac-nen.wav"); sf.write(w, m.T, SR)
     if not a.chi_tong_hop:

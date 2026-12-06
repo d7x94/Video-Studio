@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.42.0] - 2026-12-06
+
+Sửa bốn vướng gặp khi làm video "Chung cư Hoa Sữa". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/render.sh`: dừng ngay với [LOI] nếu thư mục build có file `.html` gốc khác `index.html` mang `data-composition-id` (vd bản sao lưu `index.tung-tu.html`), vì lint sẽ báo `multiple_root_compositions` và render dừng.
+- `agents/dung-canh.md`: dặn để bản sao lưu ngoài `build/`.
+- `SKILL.md`: ghi cách chờ render nền (lệnh nền báo "Done" ngay; dò `pgrep` mỗi 10 giây rồi đọc log).
+- `scripts/nhac_kinh_di.py`: bỏ cảnh `s33` gán cứng, lấy cảnh cuối trong `scenes.json`; `--diem` mặc định lấy theo `nhip` (5 rise, 6 hit, cảnh cuối hit0) như docstring đã mô tả; cảnh trong `--diem` không có thì cảnh báo và bỏ qua thay vì `KeyError`. Lưu ý: mặc định cũ (`s02:rise,...,s33:hit0`) chỉ hợp video "Xóm đếm bát"; muốn giữ thì truyền `--diem`.
+- `scripts/khuon_canh.py`: `casting.json` không có khóa `vai` thì báo [LOI] kèm các khóa hiện có, thay vì lặng lẽ bỏ qua casting (gặp khi đặt khóa `roles`).
+- Đã thử: `render.sh` với thư mục có `index.bak.html` (dừng, mã 1) và không có (đi tiếp tới lint); `nhac_kinh_di.py --chi-tong-hop` trên dự án giả 16 cảnh không có `s33` (chạy được, kể cả `--diem` có cảnh không tồn tại); `casting_js` với khóa `roles` (báo lỗi) và `vai` (đọc được). Chưa chạy trọn một video mẫu (`setup.sh` đến `check_output.py`) và chưa nghe nhạc tổng hợp mới.
+
 ## [1.41.0] - 2026-12-06
 
 Đổi phụ đề mặc định của biến thể "quy luật kỳ lạ" (gồm quy tắc quỷ dị) ở khổ dọc sang cụm ngắn. Chỉ đổi tài liệu, không đổi script, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
