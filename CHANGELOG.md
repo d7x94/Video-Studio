@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.36.0] - 2026-12-06
+
+Thêm biến thể kể chuyện "hiểu lầm rồi lật" và tài liệu ngôn ngữ hình cho truyện đời thường có vật chứng. Chỉ đổi tài liệu và hồ sơ, không đổi mã, script, template, thư viện hay dàn nhân vật. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `profiles/ke-chuyen.md`: biến thể "hiểu lầm rồi lật" (mặc định riêng: 150 giây, một giọng kể, tắt nhạc và tiếng động, phụ đề cụm ngắn; khung 7 nhịp; bảng kiểm 8 điểm; quy tắc riêng).
+- `references/ngon-ngu-hinh-canh-doi-thuong.md` (mới): nhịp cắt, vốn cỡ cảnh, cách cài và trả vật chứng, tông màu theo nhịp, hiệu ứng, âm thanh, phụ đề; ghi rõ cái gì làm được với thư viện hiện có và cái gì chưa có (nhân vật quay 3/4, tay hộp góc người cầm, nét khoanh đỏ và quét số).
+- `agents/bien-kich.md`: thêm mục 6 (câu chốt lặp câu mở) và mục 7 (vật chứng nhìn được) vào "Lối kể giữ người xem"; `agents/dung-canh.md` trỏ tới tài liệu mới; `SKILL.md` ghi biến thể.
+- Nguồn: một clip TikTok khổ dọc 576x1024, 158,7 giây do người dùng gửi (2026-12-06). Đo bằng ffmpeg, numpy/scipy và faster-whisper medium, là ước lượng. Chỉ học cách dựng truyện và hình; không dùng nhân vật, tiền đề, câu chữ, biển hiệu hay thẻ cuối của clip.
+- Chưa chạy thử trọn một video theo biến thể này (không đổi mã nên không có bước kỹ thuật nào mới), nên các mặc định riêng của biến thể là đề xuất từ một clip mẫu, cần điều chỉnh sau video đầu tiên.
+
 ## [1.35.0] - 2026-12-06
 
 Thêm kiểu phụ đề cụm ngắn. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
