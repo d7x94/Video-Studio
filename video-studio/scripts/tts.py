@@ -299,6 +299,12 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", fc, "-map", "[out]",
                     str(project / "voiceover.wav")], check=True)
     print(f"Tong thoi luong: {total:.1f}s, giong: {', '.join(voices)}")
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import trang_thai as TT
+        TT.ghi_tu_dong(project, "4", "xong", f"{total:.1f}s", ["voiceover.wav"])
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
