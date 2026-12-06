@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.43.0] - 2026-12-06
+
+Thêm script ghép hình mới với tiếng của bản cuối cũ. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/ghep_hinh_giu_am.sh HINH_MOI AM_CU OUT`: lấy luồng hình của bản render mới (thường là bản không nhạc) và luồng tiếng của bản cuối cũ đã trộn nhạc và chuẩn âm, ghép bằng `ffmpeg -c copy` (không mã hóa lại nên âm lượng giữ nguyên). Từ chối khi OUT trùng file vào hoặc thiếu luồng; cảnh báo khi hình và tiếng lệch quá 0,3 giây. Ghi ra file tạm rồi đổi tên.
+- `SKILL.md`: thêm bước 1d ghi khi nào dùng (chỉ đổi lớp hình, lời đọc và nhạc không đổi).
+- Đã thử: các clip tổng hợp ffmpeg (hình 320x240 5 giây với tiếng AAC): ghép ra đúng một luồng h264 và một luồng aac; lệch độ dài 4 giây thì cảnh báo; OUT trùng file vào, file hình không có tiếng, thiếu tham số đều dừng mã 1. Ngoài đời đã làm đúng thao tác này bằng tay trên video "Chung cư Hoa Sữa" (hình 113,47 giây, tiếng 113,60 giây, `check_output.py --chuan-am` ĐẠT, -14,0 LUFS). Chưa chạy script này trên video thật và chưa chạy trọn một video mẫu theo CLAUDE.md.
+
 ## [1.42.0] - 2026-12-06
 
 Sửa bốn vướng gặp khi làm video "Chung cư Hoa Sữa". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
