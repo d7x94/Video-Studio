@@ -135,6 +135,27 @@ Trong `canh.js` có sẵn (chi tiết ở chú thích đầu `assets/boi-canh/kh
 - `y` của `nv` là chỗ đặt chân; vai thấp (người già, trẻ em) dễ bị phụ đề che mặt thì đặt `y` nhỏ hơn người lớn. Một video khổ dọc tay chân que đã dùng được (mặt đất vẽ ở y 1400): người lớn 1620, `ong-bay` và `be-mai` 1540, `ba-sau` 1480. Xem ảnh khung hình để chỉnh.
 - Đặt nhãn và bảng số trong khoảng y 360 đến 1360 (khổ dọc). Trên 360 là tiêu đề, dưới 1360 là phụ đề và mặt nhân vật.
 - Biến `K` trong khối này là khuôn cảnh; thư viện chữ trong bối cảnh gọi bằng `window.ChuBoiCanh`.
+- **Nét đỏ và tay hộp trong `canh.js`** (`chu-boi-canh.js` do `khuon_canh.py` tự nạp; `tl` là timeline của composition). Gắn vào lớp của cảnh: `bk` cho giấy tờ, bảng nằm trong bối cảnh; `fr` cho cảnh chèn tay hộp (nằm trước nhân vật):
+
+```js
+{ const id = "s12"; const { bk, fr } = lop(id); const C = window.ChuBoiCanh;
+  const noiQuy = C.titBao(bk, { ten: "NỘI QUY CA ĐÊM", tit: "Nghe gọi tên, không quay lại", x: 130, y: 520 });
+  hien(noiQuy, at(id, 0));
+  // Cụm cần nhấn nằm trong một phần tử DOM (vd <span id="dieu2">) thì để nét tự theo khung phần tử, không đặt tay toạ độ:
+  C.ve(tl, C.gachChanQuanh(bk, document.getElementById("dieu2"), { hai: true }), at(id, m(id, "gọi tên")));
+  C.ve(tl, C.khoanhQuanh(bk, document.getElementById("dieu2b")), at(id, m(id, "quay lại")));
+}
+{ const id = "s13"; const { fr } = lop(id); const C = window.ChuBoiCanh;     // cảnh chèn, chỉ có vật và hai tay
+  const dt = C.tayHop(fr, { x: 150, y: 560, rong: 780, vat: "dien-thoai", kieu: "cam-ung", nen: true,
+                            da: "#8f6234", ao: "#161c30", nenMan: "#aab4c4", mauThanh: "#5a6a85",
+                            dong: ["Số lạ gọi lúc 03:12."], nhan: "Đừng thưa." });
+  C.len(tl, dt, at(id, 0));  C.bam(tl, dt, at(id, m(id, "thưa")));
+}
+```
+
+  - `khoanhQuanh` và `gachChanQuanh` đo khung phần tử lúc dựng: gọi sau khi chữ đã xếp xong (font đã nạp) và khi cảnh chưa bị `display:none`; phần tử nằm trong khối có `transform: rotate` thì khung đo là khung bao ngoài, nét sẽ hơi rộng. Không có phần tử DOM (chữ vẽ vào `<svg>` hay canvas) thì dùng `khoanh`/`gachChan` với toạ độ tay.
+  - Nét và tay hộp không mang `data-giu`: `cam` không giữ chúng trong vùng an toàn. Cảnh chèn đặt tay hộp ở khoảng y 500 đến 1250 (khổ dọc) cho khỏi dải tiêu đề và phụ đề, rồi xem ảnh chụp khung hình.
+  - Cảnh tối (quy tắc quỷ dị): đổi màu tay cho khỏi sáng chói so với nền: `da: "#8f6234"`, `ao: "#161c30"`, màn hình `nenMan` xám xanh. Nét đỏ trên giấy kem trong cảnh tối dùng `mau: "#c4161c"`.
 - Đã chạy thử trên video mẫu chibi tay chân que khổ dọc 4 cảnh, 17,1 giây (2026-12-05): `hyperframes check` 0 lỗi, `kiem_bo_cuc.py` ĐẠT, render final và `check_output.py` ĐẠT.
 
 ## Hai khổ, một phong cách
