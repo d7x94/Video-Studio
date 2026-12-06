@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.44.0] - 2026-12-06
+
+Thêm lặp nhạc của người dùng và đối chiếu số nhịp tiếng động với hình. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/nhac_lap_nguoi_dung.py PROJECT NHAC.mp3`: lặp một bài nhạc cho vừa độ dài video bằng crossfade công suất đều (`--xfade`, mặc định 4 giây, tối đa 1/4 độ dài bài), vào dần (`--vao`), ra dần (`--ra`), tăng âm ở đoạn cao trào (`--cao-trao A:B`, `--db-cao`), tắt trước cảnh chốt (`--im-truoc`, `--db-im`); ghi `audio/nhac-nen.wav` và `nhac-nen.json`; chuẩn đỉnh về khoảng -0,4 dBFS để các bước trộn sau dùng như `nhac_ghep_2bai.py`.
+- `scripts/doi_chieu_nhip.py FILE_TIENG --so-nhip N [--nhip-hinh ... --bat-dau ...]`: đếm nhịp (đỉnh đường bao năng lượng, chỉ numpy) trong một file tiếng động, so với số nhịp trên hình, kiểm từng nhịp hình có tiếng trong `--sai-so` (mặc định 0,15 giây); thoát mã 1 khi lệch.
+- `references/am-thanh-kinh-di.md`: thêm bước 2b và 3b.
+- Đã thử trên dữ liệu thật của video "Chung cư Hoa Sữa": `nhac_lap_nguoi_dung.py` với bài 66 giây ra 113,7 giây, đỉnh 0,95, mức nhạc cao trào cao hơn đoạn thường khoảng 4 dB và đoạn cảnh chốt thấp hơn khoảng 27 dB so với đoạn trước đó (đo RMS), vào dần và ra dần đúng. `doi_chieu_nhip.py` trên file gõ cửa gốc: đếm 5 nhịp, `--so-nhip 3` báo LECH (mã 1), `--so-nhip 5` báo KHOP. Trên đoạn s17 của `tieng-dong.wav` đã cắt lại: đếm ra 5 nhịp thay vì 3, mỗi nhịp 1 và 2 của hình kéo theo một cú phụ cách khoảng 0,2 giây, nên lần cắt lại trước đó chưa đạt (xem mô tả PR). Chưa nghe lại bằng tai, chưa chạy trọn một video mẫu theo CLAUDE.md.
+
 ## [1.43.0] - 2026-12-06
 
 Thêm script ghép hình mới với tiếng của bản cuối cũ. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
