@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tai am thanh CC0 (Kenney) da ghim, theo assets/am-thanh/am-thanh-cc0.json, vao PROJECT/audio/thu-vien/<goi>/.
 Dung: python3 lay_am_thanh.py PROJECT [--goi rpg --goi ui] [--ten rpg/creak1 ...] [--danh-sach [GOI]]
-Tai tu GitHub Release cua repo truoc, that bai thi tai tu ban sao ghim commit; moi file kiem kich thuoc va sha256,
+Tai tu GitHub Release cua repo truoc; file co ban_sao=true that bai thi tai tu ban sao ghim commit; moi file kiem kich thuoc va sha256,
 sai thi bo va bao loi (thoat ma 1). Khong tai file nao ngoai danh muc. Can truy cap github.com.
 Ten file dung trong sfx-kinh-di.json la loai mau:<goi>/<ten khong duoi .ogg>, vi du mau:rpg/creak1."""
 import argparse, hashlib, json, sys, urllib.parse, urllib.request
@@ -29,8 +29,9 @@ def tai(url):
 for f in sel:
     d = Path(a.project) / "audio/thu-vien" / f["goi"] / f["path"]
     if d.exists() and hashlib.sha256(d.read_bytes()).hexdigest() == f["sha256"]: continue
-    urls = [m["release_url"].replace("{tag}", m["release_tag"]).replace("{asset}", urllib.parse.quote(f["asset"])),
-            m["nguon"]["mau_url"].replace("{thu_muc}", urllib.parse.quote(m["goi"][f["goi"]]["thu_muc_nguon"])).replace("{path}", urllib.parse.quote(f["path"]))]
+    urls = [m["release_url"].replace("{tag}", m["release_tag"]).replace("{asset}", urllib.parse.quote(f["asset"]))]
+    if f.get("ban_sao"):  # chi file trung tung byte voi ban sao GitHub moi tai du phong duoc
+        urls.append(m["nguon"]["mau_url"].replace("{thu_muc}", urllib.parse.quote(m["goi"][f["goi"]]["thu_muc_nguon"])).replace("{path}", urllib.parse.quote(f["path"])))
     ok = False
     for u in urls:
         try: b = tai(u)

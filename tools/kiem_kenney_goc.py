@@ -6,11 +6,12 @@ do nguoi tai tay tu trang goc tung goi roi dua vao day. Script chi doc du lieu t
 Hai cach chay:
 1) Doi chieu (may nguoi soat):  python3 tools/kiem_kenney_goc.py --zip rpg=kenney_rpg-audio.zip --zip ui=... [--ghi]
    In file trong danh muc ma sha256 khong co trong zip goc (file chua ro nguon).
-   --ghi: bo cac file do khoi danh muc va ghi vao goi[...]["zip_goc"] ten, kich thuoc, sha256 cua zip, ngay doi chieu,
-   so file .ogg trong zip, sha256 cac file da khop.
+   --ghi: lap lai danh sach file cua goi theo zip goc (Audio/*.ogg, bo Preview.ogg), danh dau ban_sao=true cho file
+   trung sha256 voi ban sao GitHub, ghi goi[...]["zip_goc"] (ten, kich thuoc, sha256 zip, ngay, sha256 tung file).
+   Zip phai co License.txt ghi CC0.
 2) Kiem (CI, khong can mang):  python3 tools/kiem_kenney_goc.py [--bao-cao FILE.md]
    Moi goi phai co zip_goc, va moi file cua goi phai co sha256 trong zip_goc["ogg_sha256"]; khong thi thoat ma 1."""
-import argparse, datetime, hashlib, json, sys, zipfile
+import argparse, datetime, hashlib, io, json, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,30 +26,55 @@ def sha_file(p):
     return h.hexdigest()
 
 
+def giay(b):
+    try:
+        import soundfile as sf
+        i = sf.info(io.BytesIO(b)); return round(i.frames / i.samplerate, 3)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def doi_chieu(m, cap, ghi):
+    """So danh muc voi zip goc. ghi=True: lap lai danh sach file cua goi theo zip goc (Audio/*.ogg, bo Preview.ogg),
+    giu co ban_sao=true cho file trung sha256 voi ban sao GitHub (tai du phong duoc)."""
     dong, thua_all = [], 0
     for g, duong in cap:
         if g not in m["goi"]:
             sys.exit(f"[LOI] khong co goi {g}; cac goi: {', '.join(m['goi'])}")
         z = zipfile.ZipFile(duong)
-        goc = {hashlib.sha256(z.read(n)).hexdigest(): n for n in z.namelist() if n.lower().endswith(".ogg")}
+        lic = next((n for n in z.namelist() if n.lower().endswith("license.txt")), None)
+        if not lic or "CC0" not in z.read(lic).decode("utf-8", "replace"):
+            sys.exit(f"[LOI] {g}: zip khong co License.txt ghi CC0")
+        oggs = sorted(n for n in z.namelist() if n.lower().endswith(".ogg") and Path(n).name != "Preview.ogg")
+        goc = {hashlib.sha256(z.read(n)).hexdigest(): n for n in oggs}
         cua_goi = [f for f in m["files"] if f["goi"] == g]
         thua = [f for f in cua_goi if f["sha256"] not in goc]
-        dong.append(f"- {g}: zip goc {len(goc)} file .ogg; danh muc {len(cua_goi)}; khong co trong zip goc: {len(thua)}")
+        dong.append(f"- {g}: zip goc {len(goc)} file .ogg (khong ke Preview.ogg); danh muc {len(cua_goi)}; khong co trong zip goc: {len(thua)}")
         dong += [f"  - {f['asset']} ({f['path']})" for f in thua]
         thua_all += len(thua)
         if ghi:
-            bo = {f["asset"] for f in thua}
-            m["files"] = [f for f in m["files"] if f["asset"] not in bo]
-            con = [f for f in m["files"] if f["goi"] == g]
-            m["goi"][g]["so_file_ban_sao"] = len(con)
-            m["goi"][g]["zip_goc"] = {"ten": Path(duong).name, "size": Path(duong).stat().st_size, "sha256": sha_file(duong),
-                                     "ngay_doi_chieu": datetime.date.today().isoformat(), "so_ogg": len(goc),
-                                     "ogg_sha256": sorted(f["sha256"] for f in con)}
+            cu = {f["sha256"] for f in cua_goi}
+            moi = []
+            for n in oggs:
+                b = z.read(n); h = hashlib.sha256(b).hexdigest()
+                path = n.split("Audio/", 1)[-1] if "Audio/" in n else Path(n).name
+                e = {"goi": g, "path": path, "asset": g + "--" + path.replace("/", "--"), "size": len(b), "sha256": h, "giay": giay(b)}
+                if h in cu:
+                    e["ban_sao"] = True
+                moi.append(e)
+            vt = next((i for i, f in enumerate(m["files"]) if f["goi"] == g), len(m["files"]))
+            m["files"] = [f for f in m["files"] if f["goi"] != g]
+            m["files"][vt:vt] = moi
+            info = m["goi"][g]
+            info["so_file_zip_goc"] = len(moi)
+            info["zip_goc"] = {"ten": Path(duong).name,
+                               "size": Path(duong).stat().st_size, "sha256": sha_file(duong),
+                               "ngay_doi_chieu": datetime.date.today().isoformat(), "so_ogg": len(moi),
+                               "ogg_sha256": sorted(e["sha256"] for e in moi)}
     print("\n".join(dong))
     if ghi:
         CAT.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"[GHI] cap nhat {CAT.relative_to(ROOT)}; release da dang file thua thi dat release_tag moi")
+        print(f"[GHI] cap nhat {CAT.relative_to(ROOT)} theo zip goc")
     return thua_all
 
 

@@ -1,12 +1,12 @@
 {
- "_ghi_chu": "Am thanh CC0 cua Kenney, chep nguyen ban len GitHub Release (workflow am-thanh.yml dang). lay_am_thanh.py tai tu release truoc, ban sao GitHub o dung commit duoi la du phong; ca hai deu kiem sha256. Them goi hoac doi commit: kiem giay phep tu trang goc, cap nhat size, sha256 tung file, dat release_tag moi.",
+ "_ghi_chu": "Am thanh CC0 cua Kenney, chep nguyen ban len GitHub Release (workflow am-thanh.yml dang). Danh sach file moi goi lap theo zip chinh thuc tai tay tu kenney.nl (tools/kiem_kenney_goc.py --zip GOI=FILE.zip --ghi), ghi o goi[...].zip_goc. lay_am_thanh.py tai tu release; file co ban_sao=true tai du phong duoc tu ban sao GitHub o commit duoi. Ca hai deu kiem sha256. Them goi hoac doi file: doi chieu lai voi zip goc, dat release_tag moi neu release cu da co file khac.",
  "checked": "2026-12-06",
  "release_tag": "am-thanh-cc0-v1",
  "release_url": "https://github.com/d7x94/video-studio/releases/download/{tag}/{asset}",
  "license": "CC0-1.0",
  "tac_gia": "Kenney (www.kenney.nl)",
  "kiem_giay_phep": "2026-12-06 tren trang goc moi goi: 'License Creative Commons CC0'",
- "ghi_chu_dem": "So file ban sao nhieu hon trang goc o 4 goi (RPG 51/50, UI 51/50, Digital 62/60, Casino 54/50); Jingle 85/85. Chua xac dinh file thua. Moi file ghim sha256 cua ban sao. Moi goi phai doi chieu voi zip goc Kenney tai tay (tools/kiem_kenney_goc.py --zip GOI=FILE.zip --ghi) truoc khi dang release; file khong co trong zip goc bi bo khoi danh muc.",
+ "ghi_chu_dem": "Zip goc co them Preview.ogg (khong dua vao danh muc) nen so file .ogg nhieu hon so tren trang goc 1 file. Doi chieu 2026-12-06: RPG trung tung byte voi ban sao; UI, Digital, Casino cua ban sao khac zip goc (byte khac, Casino doi ten file) nen danh muc theo zip goc, khong tai du phong tu ban sao. Jingles chua doi chieu (zip tai ve bi cut).",
  "nguon": {
   "kho": "ismetcabbar9-oss/kenney-audio-assets",
   "commit": "b7729283e47d38f203d85560cfda5b2c1fd6fc7e",
@@ -18,21 +18,215 @@
    "trang_goc": "https://kenney.nl/assets/rpg-audio",
    "thu_muc_nguon": "RPG sounds (50 sounds)",
    "so_file_trang_goc": 50,
-   "so_file_ban_sao": 51
+   "so_file_ban_sao": 51,
+   "so_file_zip_goc": 51,
+   "zip_goc": {
+    "ten": "kenney_rpg-audio.zip",
+    "size": 964837,
+    "sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+    "ngay_doi_chieu": "2026-12-06",
+    "so_ogg": 51,
+    "ogg_sha256": [
+     "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45",
+     "159def979e8e386c2c539f5e99cc30a080eb2dcb6c911fa2e4ccc0785b2522fd",
+     "26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977",
+     "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb",
+     "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f",
+     "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0",
+     "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c",
+     "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c",
+     "42924cdbf998d5b3db180a339fd74afc94c570d594a536687e337ef1bdfdb346",
+     "4aa4fe79836c53cd6d0cb0b22ddc33b9901429463ae1bb75131f072683f63f21",
+     "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b",
+     "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32",
+     "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+     "668f14dc1254d0d0f33025e9c7dbcdf2c2f00462ed0e07fb8f099c1d711c1337",
+     "68962fb0458c9bac59dec3adefa9849703c7c89d34712de03dd0075d095e79e9",
+     "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def",
+     "6cabfe7ae95d227a84066c6e17014ac31cc7c89b14ef51d7877e98352d4a64fb",
+     "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601",
+     "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198",
+     "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+     "831874e8fd142d4d0a03ff009f1f83966338a7878c0f6f38c613ae5b80dd731e",
+     "834d29c60a8a8bfb50b158cdb6b7dfa8f02812a408a1ee9703d038dfab0b1aeb",
+     "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e",
+     "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+     "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab",
+     "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a",
+     "8e1f820d217d380fde10e969d109db34303e3f4d11c3951926eddef813d04ae2",
+     "9324ebb9b2c5bcd078dcb523c6518d38a9f34081069d511602c2efb14ce06ce2",
+     "953390534377222bee89ac8cd9e60a58fdc037c71a4d7c18c43cd647c7f34ba8",
+     "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+     "a11ae62fb1a628425769d11a9de394980ad8909c31f4c9a4316f226963e21caf",
+     "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+     "a66f6db5918ad016c28a9f2768f127a7f39b5fa04481e5a3b4e78ebe2a1c282d",
+     "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae",
+     "ae3cbf695aa0a8b98b5a80a835be5a3ccbd5446a24db2235cd4c3cd6fc92ed96",
+     "b1afa711e1cabfe5b2c56e20e20e0f9d82142d067727447fa992ddc43dbdb06e",
+     "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+     "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be",
+     "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+     "d0a2540e5e1639bc2fbeef34e76f28e9f9cb8a151736a0ac4c13859994328d0e",
+     "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc",
+     "d545b1d9f20e6188140aaf551a96f1e82fe0d15f7ca066fac8b065e1231e0038",
+     "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a",
+     "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+     "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+     "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253",
+     "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366",
+     "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1",
+     "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d",
+     "fd21c0e7a9d0317375d2561590f0770dd3380ee35507d064862cb44d6f71595b",
+     "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830"
+    ]
+   }
   },
   "ui": {
    "ten": "Kenney UI Audio",
    "trang_goc": "https://kenney.nl/assets/ui-audio",
    "thu_muc_nguon": "UI sounds (50 sounds)",
    "so_file_trang_goc": 50,
-   "so_file_ban_sao": 51
+   "so_file_ban_sao": 0,
+   "so_file_zip_goc": 51,
+   "zip_goc": {
+    "ten": "kenney_ui-audio.zip",
+    "size": 411949,
+    "sha256": "946fc23a63d535d693eb31b2eabb80c8c28d6351e2186b344ceb71b2cb1d5eb6",
+    "ngay_doi_chieu": "2026-12-06",
+    "so_ogg": 51,
+    "ogg_sha256": [
+     "069861740681c528866483e3d528d79034f24d744c4fc79f7045b7d9ed999e26",
+     "148d91722dd819b450d8b50e65686d9b1d39d38ca05b361caa387bcbd2a90d81",
+     "18f6f69f5fdbf55c175ca4eca8447d4ad5d8a315efd985038424f922dadefad8",
+     "1a628e2fbede99afdb57533fa367f352fede596df18c91deb841a21f8171654a",
+     "1dd3cf29291219ab2eed0292d5c3b06b1e102ea70821099e741fc127734ffa04",
+     "1ec7f5a76318f88c499d37567167f565cb564266d52b37112aac6467fe4126cb",
+     "23cb78cea76d8f1bb1266af228101a09b5d62063f4ac87ead15b1d395c6181f0",
+     "25faa57a3e819a3e3a2191934226e540467fcd11680131a7a77b47271048327e",
+     "276b402ee4840f88a8df4eca6ece029b61c5840fa9149b0c5008fe4bda89cc21",
+     "2f7b627d85ce1530faef5374d3826bfca1ff2823b1b41d5f908448976061e2d4",
+     "34d37cbfe6785cab2f3217b613fc976ba05b869c0ce61381eafa67ee257ecc9d",
+     "3e1805b914a66e63695913d19ba98c5ec584cc69d29c7167d83c460ab752a5d3",
+     "4eb47e2e1540c44847b47a89825e21335c820a4e54cacf8c4c1eb5100e36af42",
+     "52d41e0bb012731bf2a391d53ffb52265ef21589c7701e66b391d5e36a65b293",
+     "54d1e63b907274bb415a8de7f652194756a8eeab4079a7cf769ec153b93a436a",
+     "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360",
+     "5a20a9d5365dec8fec1311731540f56429cab38822326133c7ce60fbcf9fd275",
+     "63753f884e4e0d44b0939bee9f048b32e658d996958930363c0579ffa0f810c1",
+     "641df2c95468f1f035ff0ae964129da10543b4ea8ff6c13f66bcbd899dcfc113",
+     "687a42c24e5d25be1a256f35a439fe858548fe76d43ccfb17db546618b0d36db",
+     "6e7943ed133c1b559d009da5028da0a318fee0b1bcfe6e4fa49744ba2cd3975b",
+     "75d87dc60b7d29df838530af8c9e28205102234e07b5f1e849aa3d95c3922bd0",
+     "7a3032d1dae63d1096cf2f1e59cb43e598d5229dcb9617e9d3fb13e96c78d5f2",
+     "8a3fdc5d35c74ae4ce4ec75c1f85c7f5fac1a2a6ac838353b09c48c5d7888fc9",
+     "8a5c85c0009cfd985634e8fdb4e0350690be5d85fd49f43a90b35c7de0bef7c0",
+     "8b70e47aa1d51d220a3609a02cc50ceed6e05a20f51c6f8daaf5fd83eae42cf3",
+     "913261ad55fa0692902e4027a7a139844e7589d30c4286ab10e6d637f28b1d9f",
+     "977ecead4b27cf9801aed433bfa4bdfcf49444c15990d27d2e472401a1fb2742",
+     "9c02bbfc872b50eb8750adf4b7c343120f19f5d2f04ab06a7a8948368a77b872",
+     "a6a3a5fa54037e3b69c0fe7f2d9b50422cb23dd616bb7f72ac0a2a028a810028",
+     "a8d445bd96fe3842ff2dcdd42ae728330baa8928032ca5f3d5cd4b926929550a",
+     "aa8ad6e4745e87c84c24a0335e0e0f8629ccbbc474ccfd544fe07d7f3a1b2280",
+     "aec5e91eef35c4a64d3bec7a25e54a68fa0448f4cf3179455e18c72c3dda60e9",
+     "b2923ed170e963b5e211bf73e75f8eeb41f6b49a46eb52f3b3fc43234c713a16",
+     "b740f507ad386a1d09bb5ca69a75231656a71375df11348fcd2d5e323b8d6727",
+     "ba31fc9a780a6908809154e0108e8d2728b5b9a6e769c8f56d61d920fba100ae",
+     "ba759707fc2e55f4e7d1edd1dd78a4110267f4dc564edfb989c00f062ef69d8c",
+     "bca5f3047e73d28f6619d49a45dee1984340c165da5fa49b239068c2cb9b4be1",
+     "bf61b3f3af39b2c680e70ee2f791786edd2bca2016ea683947059f079849bbf3",
+     "c394b46bc6737f7f7edfbfa3031ce621b7a43d498d456d6198364eee9cd3e306",
+     "c640b370738c816eda3d1196d8a8dda7130825b4094f3bb3cbba22a9f6f9b7c9",
+     "c7bf07f8d58ac62faac2427868619631b1a89b0ab08e87c7c01621a086fa1873",
+     "d09974d4cf5ccb2d75647e2464cd424e7e3c7a0374e73e8a22577662031a3677",
+     "d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e",
+     "d220abb5218fccc6d37649e17e7cce2a4e253f474332d9ea2b0f0518264aff5a",
+     "d2e9dd4fd2918132f8400e270701384e93139f2207ac115705a2c183cf3d2098",
+     "d5c164ba622e3c7904eb0f442a81cff9985bebbd8951202348d2a7c8a449309b",
+     "dab0c21eacb6536724d139c27c0d60c932c87171752dc8d24d7a826694377f94",
+     "e3e7fc7ccd9c5cfdf77bffa05aee10d4973812076c76dc889ba2b16ea434127f",
+     "ece1210c62ccae6c9ea4f4c59466d9d453d6b357c7d4b1a6c31196e5e6fea1bf",
+     "efdd1d1e2904fb2d81259cd96bb80101caceae94be02baa4b5310714a6708b19"
+    ]
+   }
   },
   "digital": {
    "ten": "Kenney Digital Audio",
    "trang_goc": "https://kenney.nl/assets/digital-audio",
    "thu_muc_nguon": "Digital sounds (60 sounds)",
    "so_file_trang_goc": 60,
-   "so_file_ban_sao": 62
+   "so_file_ban_sao": 0,
+   "so_file_zip_goc": 62,
+   "zip_goc": {
+    "ten": "kenney_digital-audio.zip",
+    "size": 990367,
+    "sha256": "24e6ce28b76a6d8c89cff4d331e0965ff5c3de8a73c612028e9d363cc64e4f06",
+    "ngay_doi_chieu": "2026-12-06",
+    "so_ogg": 62,
+    "ogg_sha256": [
+     "03fd29fd857c67b4401e7ffbc321568229844a10051ae455af497b2335f37d6c",
+     "0bf468769b48a834dc1c6e38e457f2c71159b010225a9aedf84316795e8cc3e5",
+     "0eaadbbc5c259cc89a1dfbb0c99b61ca07e08710d035cc9bfc805b68cb0bdc9e",
+     "124198c80ff2e1826230be606aa3dcdd90262272bb545f621a9eb91dccfd5c9d",
+     "12c6a1955aad54cb04206b5e9985df4379ebc598a01b65070609e0b0a3b9b026",
+     "13f34561740aadbd3438b971dfe248cf56ea09d333eb7a0278561e09e27c3557",
+     "169cf3876647bae0a28a7eb3fc5b5bd573ab9efae7b56b64a8700ff9bafb3494",
+     "19fd2f5bb8448e022381f1a72c36117d4adcb521ebeb697e888bfaf7945cfa56",
+     "1b3a14886d25a471273eec5d55ff3a7e7c7c6df4e82f3659046dafed982a76d4",
+     "272e60bc62a1685f990fa50d163c3cb7f85073c1c3f89e3c3409e7ec938703c5",
+     "2a2adebaacbf07cc89c194e5d088c8e01cad8557800559d6cb5b6106b6739508",
+     "322d62ab7da973880d86c5ad217a2da85916ed95aa6c8d29991de392fd0f7522",
+     "39616fbeb3cf28288873502e99acfc590705d54bf7f58ef3f1a23cec72dd22db",
+     "4423d459fc15fdd8593a4584d71e272ec2e5f8bdc11b759db623fc613ffd957c",
+     "47ff0828ef14d4944689e771a50bc4e991a88067bea1ba46a06c6aeb1e03c2a3",
+     "4dc9824b319efd915bac82d8e2767e51d5f6503224d358fda6e2d445f2934bc8",
+     "4e4bf11c671a4be0723022a7177f8e122329fa32a0c59555581f4193ed111585",
+     "50470d64f9397855e5d9a334484da9c5232b3e0524c52f088b8a73822bd89f45",
+     "528e7245a1b61c6fd94bcb8df1d747e6e9b76dce58a36e44be992cf9e09884f8",
+     "52da0ff5e219179df4521b38276abde0ed6ba27e0cf030b0d1209b8857406eff",
+     "59e7591f7a068882767bc1fd61edabf479b78787466d3a70bc49dfa0533777d2",
+     "5a33494e622c15c4587e0a19447cf55c86283faac0e6c1238b550f43a30f16a3",
+     "5d85717cfca231f7da7887cef5f44b2131bbe3308eb0c1fee0b4f9e61d59b571",
+     "5e9f2b4a0b14e65a157d0bbcb28cf816926583afa96e753489c722ec3d810a78",
+     "69e25a1b7b0781f57af84eb4424973ec406d34bc48eed8b6964787b2d74093a9",
+     "704433167121712c456fa7f06af96c975a28f9a022d91feb68196bb073704ea0",
+     "7b74e7c5c9df8023bd6bdc595045ef96bd3e606da5457cfbbb6ff9d4dd32a005",
+     "7d5871b7b01f631bee006772cc4fb6ab6a1eb5c78d5be42edc722b57157c00f5",
+     "7dfa3198ab951f09bee096bcd08db6faafcdb57a6bf416c91e1fa9a8321076e5",
+     "83786b43d828a399e14ac20604b63a60ca05385977f5477d00304c2adc696204",
+     "8732f14d6398407a8f1df77b986c2099cfd88f6583e1272cb60497cb2fe8da1d",
+     "8afd1776651eb3155e1b588f26d6c9b5cc183e9c53297685763f51ac63e63673",
+     "8c361b624b560c0bc30ea3063b71212bc30caebf425c9df2481c13b25561485c",
+     "8d7b30b35112bedf4dd6f03796a5f33af85414b02947187e4063819fd80cf3e2",
+     "8f158744623b8d7a6d68aec5ba0716b8edd76a7461646071120c81f81dc54792",
+     "8f702781627c95cf9f91724dab3bcdb46bb87cc0ccf2a350748798dba6bc82aa",
+     "9048d651b51f528099c384566b0d4c6c597bee8b56c48f3adab7a901feba0fa5",
+     "90e1c90b9da3d0be66b54f4daa926f0fde79eba867dec7e9d1eef10524756e19",
+     "9da93e8dade111d1913cb9dc582925712afed9f69206a80ebf89510756909a06",
+     "a64a69368af9d85dfce8dd38432fd6c9935a7766621782193102c9cb276571fc",
+     "a9387a2cb0b13b8c794579e61ae1fb7e666e22d46a36aec6c77471635096f2fc",
+     "ae77fe3e3f3488e64b83f0526640af512e5ef452d88e79b4b97404803a047e9f",
+     "b4b3bc7420e71bfbec49a6ea13b8c12d76a5751cbdf063d8a8ac017c0b1e1d87",
+     "bdf21eb12e65507f091d074886fdac820e1ccae51d060caa168e5567acadb84b",
+     "c60069ed7108678dd6a1306404d168a93cc2575cda37b06add9dd6c4d46352a3",
+     "c87572c683af43f2c0050138a0d72ca049d7cae0ad0a6ae27ba3bd7ddf29bcd6",
+     "caede23d2b65299acdc4e9cab16d06c247d69c7ca1c74caa5e9da21cbdbc1400",
+     "cbc1c3c7ccf5d7903818144a4c3f5b2ed2385095792f29d8d7c76360ba4fa559",
+     "cdbea353b2e435b4f869c7b045af81079c5d5eb81cfbbc805013ccc3a7a0f36a",
+     "cec018b67fdd9a857e692be0596cec070617346853e5341c3e2df3aae950473d",
+     "ceefeeeb6982838d78ac9059a845ca614b3bd94580a9a9127fd5834d6206f739",
+     "d0c659b2c8108a7bccfeac94dbac6b770f89e4b71c0b4c6c3024941287094f34",
+     "d1007bc67852cc767fad077a6b7ee016c0eb3d52a2032f1496726d7ab590e22d",
+     "d2d046cd0247045f8819905fc9719a7237ccbd590b3128ce58a61a81f50d208b",
+     "d673bfcd3aee32202908708fdadb3ad3033f65162c6dbae4615e181e19eee0d3",
+     "d6edcbde2c7190e275ef3eba08a8886129153a361cd0e16dc0fb58206deb5e53",
+     "df6992456056af760815460b66d2ca1c3a07c200cca26325db5820b90104d177",
+     "e0215fcfd8b9d7877f74d5c46b239a13d7db0d25998da97b80404931ef9eef5d",
+     "e4d2c7707655361678ccd358048b7956753e4f333e99545b4ae25e07a9b2ef9b",
+     "e8e4a2d9faa4344f4722de9ef81103290858bbcd80f1dc686879128cae52e9f0",
+     "ec67a33a99dce15b93d74ee4d32c903150dcd04b822853f417eafd526ca041fd",
+     "f2f44effce087e47683f0fea05a71002bd8dca78fb10bf93d9f0b38d49f9590e"
+    ]
+   }
   },
   "jingles": {
    "ten": "Kenney Music Jingles",
@@ -46,7 +240,71 @@
    "trang_goc": "https://kenney.nl/assets/casino-audio",
    "thu_muc_nguon": "Casino sounds (50 sounds)",
    "so_file_trang_goc": 50,
-   "so_file_ban_sao": 54
+   "so_file_ban_sao": 0,
+   "so_file_zip_goc": 54,
+   "zip_goc": {
+    "ten": "kenney_casino-audio.zip",
+    "size": 876839,
+    "sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18",
+    "ngay_doi_chieu": "2026-12-06",
+    "so_ogg": 54,
+    "ogg_sha256": [
+     "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
+     "099b6d7d3a71e7d22171a93d124e7366e326d32eb85d718ba29abded8a49c329",
+     "09c13d35a9a30bfce31a5e9bca94adc5be189ddecd0b4500237d54c7fd05227c",
+     "0a1ad3a2f16bd2ed73349e6342426ca7a59a6e26b7e26e36d51d51c2c2349d6f",
+     "0d171ea00224709cbe31ef95a111eabaf1382606a4836c5717043b339cbed8e9",
+     "1214059fdfbf1c396c0702244fc833739cc346d326a71e450b731f456e54d6fb",
+     "129a3af12f096ef9d8326b32c3c674d687f1a0b447157ccd02fb431ba134b580",
+     "12bf175b9afcea112175b241ad3336c6244ac5fdcdff8b5942ecc03f2225e0c4",
+     "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183",
+     "1952cf1987b2c1ebb035b30b5f0caf23604b6ce4c88b6a226fe6e6257ce730f3",
+     "1c5e885f72b64c38fff7ef05579e49310e7acf026cf123ffb65fffb57fb06e1c",
+     "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841",
+     "1ea667aa6795d5f14239192116ebcbd8f3f47eb1c7faaf2ec56844b9067b8b06",
+     "1ffa34af64adc62fce583c5aa9a3c98287b1673ef191576a5571f1ffd39529dd",
+     "2a10c5ff4b2fbaa55a317fc258ddce3fec85bd26db2d3c2ad298b3b33ce23bc6",
+     "399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d",
+     "42dd800e3e24bbd07d3ebfc86c44b6500d376641e30270dc363d95a73e90b56e",
+     "47e8e2cb0adb95bcd7348b58db8dc2bbfe3c553e50a4e9ef007e67891ed51ca2",
+     "48cc0f01e2b62be7677f2e8c02177906cab80e96fa8176fa05b3ced35bc2a9c2",
+     "49e02479815c69cd303e0d8f12952c0492d5b3e555838f3485cc25a09818e6fb",
+     "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c",
+     "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886",
+     "4eb4940d1e71aa3f6ac5f865b6b47748a492adf6a83d622c8efe6284dbebbd2c",
+     "527d4d3de55cc261dc476329b71a750c296f3ad633ac50318d913976bb89857c",
+     "52fc44c7bb89328a147738574c925508c34abf4c19a014575b37ffb8c6b02437",
+     "5743373c9dde00c6eee949a2c8e65d75946522768999167e1f5632451630e848",
+     "589753ea21b1955626e82975be8979f42140f5b0645a8c33c2d1f7e33fba68cb",
+     "5ec35171aa65bf5edd977e293523a649227accf36e682bf1ac9a84286f04c682",
+     "6253cabcb10c4152548cbc9d3ea87c1bf1bd484f0bd8d6b73c542e690509c0fd",
+     "6d38b979f64d20e4153173187ed67b04c6c004767c0a43eddb65c75fa925a1c4",
+     "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d",
+     "7c5a86e27b2bef839ae096dd655506cf46a82494bd01cc28f51bed6ab26cc342",
+     "8638ab0c17f029aded0e27a4f9b9bb9f8c621b19a6e9975e855cb40ea63e2201",
+     "8ca8b2d450741c04ed7b4ba51ed3f73c2400c8b3dbe83b974be4fe4774a76712",
+     "8e95c1d3ae94b5b91bc663432ad7c3bf4e03a541c22ec10fa51c65fe0e29054b",
+     "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+     "95d9aa26f8c63af9934f27a8e3b7e9b583f177640f0bbd6982f12dba52b9ae6b",
+     "96c84883a30845ede723a4cf2e8369e9837e7dd4e0d4eb0212b0a7ed21b0f544",
+     "9f985e766c3557eef1764240b48e30b2f0ffa870a99f05de85cd6bf0ea758ef5",
+     "a2702cfe14d24aab302483a1499daa88474a4af4acd794b58d97f4af16333b3d",
+     "a2c495237fb0dc0dc96ccc2c9840572edd226e6459398ecb631c6c9f9e5408f0",
+     "aecd1dd0de6e42ebb510d1f9bfe91a580a8af238dd73bdfda368b90b894b5c09",
+     "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c",
+     "b31d716165be60e442da3c1ca25a3968aad1e0851a7f0859f495aecc02fd9e13",
+     "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f",
+     "ba603441c857204dbe3ff3345902c7e1c3f523bf1bd314acf088609bc6c1e4e5",
+     "bda2040194f43484d03ee3c65ed6fff57251882ea7227abce4214bfa30bf2705",
+     "be85da181ac879c20cb667d0f9f156dbdc236d3751737ad27359a15e946430a0",
+     "bf24ebb417b6279568800dffdb0205d3ec8854c7efe179e8964755a6341727aa",
+     "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+     "d991829eeaf7e5a6f8462594e5be0d91535309ffd6249278f34eec70470395a4",
+     "e0b8c370503b2c5c2a72d311cccae30fe63a6afd48f2be32e771fcf1a98585d6",
+     "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888",
+     "f41b3d106360fc68ebc061a211d4265b4cb5fa1fbe86e4d57d3673510e2c3784"
+    ]
+   }
   }
  },
  "files": [
@@ -56,7 +314,8 @@
    "asset": "rpg--beltHandle1.ogg",
    "size": 10820,
    "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0",
-   "giay": 0.277
+   "giay": 0.277,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -64,7 +323,8 @@
    "asset": "rpg--beltHandle2.ogg",
    "size": 15410,
    "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366",
-   "giay": 0.477
+   "giay": 0.477,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -72,7 +332,8 @@
    "asset": "rpg--bookClose.ogg",
    "size": 9292,
    "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
-   "giay": 0.231
+   "giay": 0.231,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -80,7 +341,8 @@
    "asset": "rpg--bookFlip1.ogg",
    "size": 18248,
    "sha256": "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d",
-   "giay": 0.769
+   "giay": 0.769,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -88,7 +350,8 @@
    "asset": "rpg--bookFlip2.ogg",
    "size": 12393,
    "sha256": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c",
-   "giay": 0.43
+   "giay": 0.43,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -96,7 +359,8 @@
    "asset": "rpg--bookFlip3.ogg",
    "size": 9077,
    "sha256": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be",
-   "giay": 0.231
+   "giay": 0.231,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -104,7 +368,8 @@
    "asset": "rpg--bookOpen.ogg",
    "size": 8273,
    "sha256": "953390534377222bee89ac8cd9e60a58fdc037c71a4d7c18c43cd647c7f34ba8",
-   "giay": 0.154
+   "giay": 0.154,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -112,7 +377,8 @@
    "asset": "rpg--bookPlace1.ogg",
    "size": 9901,
    "sha256": "26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977",
-   "giay": 0.277
+   "giay": 0.277,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -120,7 +386,8 @@
    "asset": "rpg--bookPlace2.ogg",
    "size": 11185,
    "sha256": "831874e8fd142d4d0a03ff009f1f83966338a7878c0f6f38c613ae5b80dd731e",
-   "giay": 0.354
+   "giay": 0.354,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -128,7 +395,8 @@
    "asset": "rpg--bookPlace3.ogg",
    "size": 9570,
    "sha256": "b1afa711e1cabfe5b2c56e20e20e0f9d82142d067727447fa992ddc43dbdb06e",
-   "giay": 0.261
+   "giay": 0.261,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -136,7 +404,8 @@
    "asset": "rpg--chop.ogg",
    "size": 9370,
    "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
-   "giay": 0.24
+   "giay": 0.24,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -144,7 +413,8 @@
    "asset": "rpg--cloth1.ogg",
    "size": 16508,
    "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
-   "giay": 0.661
+   "giay": 0.661,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -152,7 +422,8 @@
    "asset": "rpg--cloth2.ogg",
    "size": 11787,
    "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
-   "giay": 0.415
+   "giay": 0.415,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -160,7 +431,8 @@
    "asset": "rpg--cloth3.ogg",
    "size": 12432,
    "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
-   "giay": 0.477
+   "giay": 0.477,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -168,7 +440,8 @@
    "asset": "rpg--cloth4.ogg",
    "size": 11043,
    "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
-   "giay": 0.384
+   "giay": 0.384,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -176,7 +449,8 @@
    "asset": "rpg--clothBelt.ogg",
    "size": 21491,
    "sha256": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253",
-   "giay": 0.723
+   "giay": 0.723,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -184,7 +458,8 @@
    "asset": "rpg--clothBelt2.ogg",
    "size": 20013,
    "sha256": "d545b1d9f20e6188140aaf551a96f1e82fe0d15f7ca066fac8b065e1231e0038",
-   "giay": 0.753
+   "giay": 0.753,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -192,7 +467,8 @@
    "asset": "rpg--creak1.ogg",
    "size": 15761,
    "sha256": "8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e",
-   "giay": 0.661
+   "giay": 0.661,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -200,7 +476,8 @@
    "asset": "rpg--creak2.ogg",
    "size": 19012,
    "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a",
-   "giay": 0.83
+   "giay": 0.83,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -208,7 +485,8 @@
    "asset": "rpg--creak3.ogg",
    "size": 10408,
    "sha256": "f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1",
-   "giay": 0.338
+   "giay": 0.338,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -216,7 +494,8 @@
    "asset": "rpg--doorClose_1.ogg",
    "size": 18564,
    "sha256": "834d29c60a8a8bfb50b158cdb6b7dfa8f02812a408a1ee9703d038dfab0b1aeb",
-   "giay": 0.675
+   "giay": 0.675,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -224,7 +503,8 @@
    "asset": "rpg--doorClose_2.ogg",
    "size": 17598,
    "sha256": "4aa4fe79836c53cd6d0cb0b22ddc33b9901429463ae1bb75131f072683f63f21",
-   "giay": 0.612
+   "giay": 0.612,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -232,7 +512,8 @@
    "asset": "rpg--doorClose_3.ogg",
    "size": 20889,
    "sha256": "d0a2540e5e1639bc2fbeef34e76f28e9f9cb8a151736a0ac4c13859994328d0e",
-   "giay": 0.714
+   "giay": 0.714,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -240,7 +521,8 @@
    "asset": "rpg--doorClose_4.ogg",
    "size": 16902,
    "sha256": "fd21c0e7a9d0317375d2561590f0770dd3380ee35507d064862cb44d6f71595b",
-   "giay": 0.603
+   "giay": 0.603,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -248,7 +530,8 @@
    "asset": "rpg--doorOpen_1.ogg",
    "size": 22848,
    "sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b",
-   "giay": 0.919
+   "giay": 0.919,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -256,7 +539,8 @@
    "asset": "rpg--doorOpen_2.ogg",
    "size": 30280,
    "sha256": "68962fb0458c9bac59dec3adefa9849703c7c89d34712de03dd0075d095e79e9",
-   "giay": 1.413
+   "giay": 1.413,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -264,7 +548,8 @@
    "asset": "rpg--drawKnife1.ogg",
    "size": 11134,
    "sha256": "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb",
-   "giay": 0.4
+   "giay": 0.4,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -272,7 +557,8 @@
    "asset": "rpg--drawKnife2.ogg",
    "size": 12395,
    "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a",
-   "giay": 0.446
+   "giay": 0.446,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -280,7 +566,8 @@
    "asset": "rpg--drawKnife3.ogg",
    "size": 12726,
    "sha256": "a11ae62fb1a628425769d11a9de394980ad8909c31f4c9a4316f226963e21caf",
-   "giay": 0.477
+   "giay": 0.477,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -288,7 +575,8 @@
    "asset": "rpg--dropLeather.ogg",
    "size": 11695,
    "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45",
-   "giay": 0.415
+   "giay": 0.415,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -296,7 +584,8 @@
    "asset": "rpg--footstep00.ogg",
    "size": 9475,
    "sha256": "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601",
-   "giay": 0.249
+   "giay": 0.249,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -304,7 +593,8 @@
    "asset": "rpg--footstep01.ogg",
    "size": 9900,
    "sha256": "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c",
-   "giay": 0.282
+   "giay": 0.282,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -312,7 +602,8 @@
    "asset": "rpg--footstep02.ogg",
    "size": 9528,
    "sha256": "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f",
-   "giay": 0.242
+   "giay": 0.242,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -320,7 +611,8 @@
    "asset": "rpg--footstep03.ogg",
    "size": 10559,
    "sha256": "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae",
-   "giay": 0.269
+   "giay": 0.269,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -328,7 +620,8 @@
    "asset": "rpg--footstep04.ogg",
    "size": 11303,
    "sha256": "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830",
-   "giay": 0.323
+   "giay": 0.323,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -336,7 +629,8 @@
    "asset": "rpg--footstep05.ogg",
    "size": 10288,
    "sha256": "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198",
-   "giay": 0.276
+   "giay": 0.276,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -344,7 +638,8 @@
    "asset": "rpg--footstep06.ogg",
    "size": 9885,
    "sha256": "6cabfe7ae95d227a84066c6e17014ac31cc7c89b14ef51d7877e98352d4a64fb",
-   "giay": 0.242
+   "giay": 0.242,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -352,7 +647,8 @@
    "asset": "rpg--footstep07.ogg",
    "size": 10264,
    "sha256": "42924cdbf998d5b3db180a339fd74afc94c570d594a536687e337ef1bdfdb346",
-   "giay": 0.256
+   "giay": 0.256,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -360,7 +656,8 @@
    "asset": "rpg--footstep08.ogg",
    "size": 9242,
    "sha256": "668f14dc1254d0d0f33025e9c7dbcdf2c2f00462ed0e07fb8f099c1d711c1337",
-   "giay": 0.256
+   "giay": 0.256,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -368,7 +665,8 @@
    "asset": "rpg--footstep09.ogg",
    "size": 9356,
    "sha256": "9324ebb9b2c5bcd078dcb523c6518d38a9f34081069d511602c2efb14ce06ce2",
-   "giay": 0.215
+   "giay": 0.215,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -376,7 +674,8 @@
    "asset": "rpg--handleCoins.ogg",
    "size": 25394,
    "sha256": "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab",
-   "giay": 0.846
+   "giay": 0.846,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -384,7 +683,8 @@
    "asset": "rpg--handleCoins2.ogg",
    "size": 13094,
    "sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32",
-   "giay": 0.338
+   "giay": 0.338,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -392,7 +692,8 @@
    "asset": "rpg--handleSmallLeather.ogg",
    "size": 10492,
    "sha256": "ae3cbf695aa0a8b98b5a80a835be5a3ccbd5446a24db2235cd4c3cd6fc92ed96",
-   "giay": 0.338
+   "giay": 0.338,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -400,7 +701,8 @@
    "asset": "rpg--handleSmallLeather2.ogg",
    "size": 10028,
    "sha256": "a66f6db5918ad016c28a9f2768f127a7f39b5fa04481e5a3b4e78ebe2a1c282d",
-   "giay": 0.307
+   "giay": 0.307,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -408,7 +710,8 @@
    "asset": "rpg--knifeSlice.ogg",
    "size": 15532,
    "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
-   "giay": 0.6
+   "giay": 0.6,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -416,7 +719,8 @@
    "asset": "rpg--knifeSlice2.ogg",
    "size": 15099,
    "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def",
-   "giay": 0.569
+   "giay": 0.569,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -424,7 +728,8 @@
    "asset": "rpg--metalClick.ogg",
    "size": 13615,
    "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
-   "giay": 0.446
+   "giay": 0.446,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -432,7 +737,8 @@
    "asset": "rpg--metalLatch.ogg",
    "size": 10208,
    "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
-   "giay": 0.261
+   "giay": 0.261,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -440,7 +746,8 @@
    "asset": "rpg--metalPot1.ogg",
    "size": 31619,
    "sha256": "159def979e8e386c2c539f5e99cc30a080eb2dcb6c911fa2e4ccc0785b2522fd",
-   "giay": 1.46
+   "giay": 1.46,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -448,7 +755,8 @@
    "asset": "rpg--metalPot2.ogg",
    "size": 22471,
    "sha256": "8e1f820d217d380fde10e969d109db34303e3f4d11c3951926eddef813d04ae2",
-   "giay": 0.938
+   "giay": 0.938,
+   "ban_sao": true
   },
   {
    "goi": "rpg",
@@ -456,911 +764,912 @@
    "asset": "rpg--metalPot3.ogg",
    "size": 23142,
    "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc",
-   "giay": 0.907
+   "giay": 0.907,
+   "ban_sao": true
   },
   {
    "goi": "ui",
    "path": "click1.ogg",
    "asset": "ui--click1.ogg",
-   "size": 6952,
-   "sha256": "fa77d595b21e7b206b7eb10eacb0663def8f6d8658df17b7cef7a0125c86046e",
+   "size": 4983,
+   "sha256": "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360",
    "giay": 0.094
   },
   {
    "goi": "ui",
    "path": "click2.ogg",
    "asset": "ui--click2.ogg",
-   "size": 5784,
-   "sha256": "349d705248f2e9e20e48e4b72bd11e89cdd70c69712b491075637f666a87338f",
+   "size": 4656,
+   "sha256": "c394b46bc6737f7f7edfbfa3031ce621b7a43d498d456d6198364eee9cd3e306",
    "giay": 0.056
   },
   {
    "goi": "ui",
    "path": "click3.ogg",
    "asset": "ui--click3.ogg",
-   "size": 6840,
-   "sha256": "683ceeeb4cdceff2c54ab673f51d83b51ea27b0c223f529976b7e56b6932c8e3",
+   "size": 4880,
+   "sha256": "e3e7fc7ccd9c5cfdf77bffa05aee10d4973812076c76dc889ba2b16ea434127f",
    "giay": 0.086
   },
   {
    "goi": "ui",
    "path": "click4.ogg",
    "asset": "ui--click4.ogg",
-   "size": 5419,
-   "sha256": "ac1169f3d26808045b4547319f3a15d1c44cf2b078a008e35956e2eb811ff58c",
+   "size": 4558,
+   "sha256": "9c02bbfc872b50eb8750adf4b7c343120f19f5d2f04ab06a7a8948368a77b872",
    "giay": 0.037
   },
   {
    "goi": "ui",
    "path": "click5.ogg",
    "asset": "ui--click5.ogg",
-   "size": 5417,
-   "sha256": "4dec2a1451ef2368ef7c68f0c8f99d7b42cb9b8562811b255433855526d6a64d",
+   "size": 4532,
+   "sha256": "52d41e0bb012731bf2a391d53ffb52265ef21589c7701e66b391d5e36a65b293",
    "giay": 0.032
   },
   {
    "goi": "ui",
    "path": "mouseclick1.ogg",
    "asset": "ui--mouseclick1.ogg",
-   "size": 5821,
-   "sha256": "787e0214cc8d220203ea261fe325de1c3f7f9fb718a43c54ca9f182724750e9b",
+   "size": 4686,
+   "sha256": "ece1210c62ccae6c9ea4f4c59466d9d453d6b357c7d4b1a6c31196e5e6fea1bf",
    "giay": 0.059
   },
   {
    "goi": "ui",
    "path": "mouserelease1.ogg",
    "asset": "ui--mouserelease1.ogg",
-   "size": 6129,
-   "sha256": "f8dc3f0e51a6f9daa7826ac35deeb8de79cae159cf154b9f182bfdc90850a658",
+   "size": 4775,
+   "sha256": "23cb78cea76d8f1bb1266af228101a09b5d62063f4ac87ead15b1d395c6181f0",
    "giay": 0.069
   },
   {
    "goi": "ui",
    "path": "rollover1.ogg",
    "asset": "ui--rollover1.ogg",
-   "size": 9144,
-   "sha256": "6378e2caa21656caaa5e50408b0c597ebd5110d2b81a48c6ef8f0f1ce9831418",
+   "size": 5932,
+   "sha256": "4eb47e2e1540c44847b47a89825e21335c820a4e54cacf8c4c1eb5100e36af42",
    "giay": 0.227
   },
   {
    "goi": "ui",
    "path": "rollover2.ogg",
    "asset": "ui--rollover2.ogg",
-   "size": 5838,
-   "sha256": "e720dfca66dd571b09dcfeeb68235789f143bfb5603cdeca01e023f310af9b10",
+   "size": 4701,
+   "sha256": "d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e",
    "giay": 0.057
   },
   {
    "goi": "ui",
    "path": "rollover3.ogg",
    "asset": "ui--rollover3.ogg",
-   "size": 6591,
-   "sha256": "27dd1c902425cdc30d313fe5787c5f46acd5edd11c2a73ef788d4e00e85d0e91",
+   "size": 4778,
+   "sha256": "641df2c95468f1f035ff0ae964129da10543b4ea8ff6c13f66bcbd899dcfc113",
    "giay": 0.069
   },
   {
    "goi": "ui",
    "path": "rollover4.ogg",
    "asset": "ui--rollover4.ogg",
-   "size": 7089,
-   "sha256": "567bacdb5897cd33cf07a18f9e0fdf042722ce89d675d7bc91e88c17f4dfe06e",
+   "size": 5188,
+   "sha256": "8b70e47aa1d51d220a3609a02cc50ceed6e05a20f51c6f8daaf5fd83eae42cf3",
    "giay": 0.113
   },
   {
    "goi": "ui",
    "path": "rollover5.ogg",
    "asset": "ui--rollover5.ogg",
-   "size": 7044,
-   "sha256": "7bd070350d58f8b0736645ada8e32187ca51823a5c256df7b1ba4f9d700ef60e",
+   "size": 5258,
+   "sha256": "3e1805b914a66e63695913d19ba98c5ec584cc69d29c7167d83c460ab752a5d3",
    "giay": 0.112
   },
   {
    "goi": "ui",
    "path": "rollover6.ogg",
    "asset": "ui--rollover6.ogg",
-   "size": 8147,
-   "sha256": "6e75e7efdaf31425dc8f39ffc4c698a0e4f8789aa99dc526d79734f769233e9c",
+   "size": 5385,
+   "sha256": "18f6f69f5fdbf55c175ca4eca8447d4ad5d8a315efd985038424f922dadefad8",
    "giay": 0.174
   },
   {
    "goi": "ui",
    "path": "switch1.ogg",
    "asset": "ui--switch1.ogg",
-   "size": 11187,
-   "sha256": "e0da135d9962d4a47b834ba05debe6c69d5b475fc9f1526dbc101b366e7b6f2f",
+   "size": 6104,
+   "sha256": "efdd1d1e2904fb2d81259cd96bb80101caceae94be02baa4b5310714a6708b19",
    "giay": 0.315
   },
   {
    "goi": "ui",
    "path": "switch10.ogg",
    "asset": "ui--switch10.ogg",
-   "size": 12328,
-   "sha256": "458fe4bd123cb1eddfa5b3ab03e648bb2c4bbb8a572a9b47776ab0b4cf3ca41d",
+   "size": 6456,
+   "sha256": "bf61b3f3af39b2c680e70ee2f791786edd2bca2016ea683947059f079849bbf3",
    "giay": 0.367
   },
   {
    "goi": "ui",
    "path": "switch11.ogg",
    "asset": "ui--switch11.ogg",
-   "size": 10684,
-   "sha256": "2026c7e0e5e8406815ed936ed21871bdfd722237ba0cbe75612ded29e3ff4fc8",
+   "size": 6248,
+   "sha256": "a8d445bd96fe3842ff2dcdd42ae728330baa8928032ca5f3d5cd4b926929550a",
    "giay": 0.297
   },
   {
    "goi": "ui",
    "path": "switch12.ogg",
    "asset": "ui--switch12.ogg",
-   "size": 5882,
-   "sha256": "6311a717722a5363b27d68b8e88a87c21967a1c274850993c5c6b6cebf206dfc",
+   "size": 4588,
+   "sha256": "dab0c21eacb6536724d139c27c0d60c932c87171752dc8d24d7a826694377f94",
    "giay": 0.054
   },
   {
    "goi": "ui",
    "path": "switch13.ogg",
    "asset": "ui--switch13.ogg",
-   "size": 5525,
-   "sha256": "a32fde612aa2393574ad185624e6f68ac819108a37c1f544b497453f947d5762",
+   "size": 4467,
+   "sha256": "54d1e63b907274bb415a8de7f652194756a8eeab4079a7cf769ec153b93a436a",
    "giay": 0.028
   },
   {
    "goi": "ui",
    "path": "switch14.ogg",
    "asset": "ui--switch14.ogg",
-   "size": 5605,
-   "sha256": "408ed34ab1d0671fb827fc1172c143521328a417d6d0c9a120adfa2248de4fcd",
+   "size": 4522,
+   "sha256": "c640b370738c816eda3d1196d8a8dda7130825b4094f3bb3cbba22a9f6f9b7c9",
    "giay": 0.033
   },
   {
    "goi": "ui",
    "path": "switch15.ogg",
    "asset": "ui--switch15.ogg",
-   "size": 10777,
-   "sha256": "bb3ae831d893ecb05fa3fac2528d4ebd81106fb67ad11be1982d9b905a84a7b7",
+   "size": 6325,
+   "sha256": "5a20a9d5365dec8fec1311731540f56429cab38822326133c7ce60fbcf9fd275",
    "giay": 0.256
   },
   {
    "goi": "ui",
    "path": "switch16.ogg",
    "asset": "ui--switch16.ogg",
-   "size": 12420,
-   "sha256": "98fbe9ebbc5368ed2b0282990fa1b769abfabc993bc19abbf415eda03bbb63c8",
+   "size": 6991,
+   "sha256": "d2e9dd4fd2918132f8400e270701384e93139f2207ac115705a2c183cf3d2098",
    "giay": 0.359
   },
   {
    "goi": "ui",
    "path": "switch17.ogg",
    "asset": "ui--switch17.ogg",
-   "size": 11719,
-   "sha256": "dd913f98bef367b97e22acea7319dc1eb6f5108ad30fa984bde2c27ea5b0707f",
+   "size": 6686,
+   "sha256": "d09974d4cf5ccb2d75647e2464cd424e7e3c7a0374e73e8a22577662031a3677",
    "giay": 0.333
   },
   {
    "goi": "ui",
    "path": "switch18.ogg",
    "asset": "ui--switch18.ogg",
-   "size": 14931,
-   "sha256": "cfe30d2d386bbd50a78c837039623784971f65e2e584a89ea38997fa13c24782",
+   "size": 7633,
+   "sha256": "ba759707fc2e55f4e7d1edd1dd78a4110267f4dc564edfb989c00f062ef69d8c",
    "giay": 0.435
   },
   {
    "goi": "ui",
    "path": "switch19.ogg",
    "asset": "ui--switch19.ogg",
-   "size": 13146,
-   "sha256": "098137b1bccf76bf3a968f99350f49ec33a402a80cafbf4af680ec5e97da4d57",
+   "size": 7177,
+   "sha256": "63753f884e4e0d44b0939bee9f048b32e658d996958930363c0579ffa0f810c1",
    "giay": 0.384
   },
   {
    "goi": "ui",
    "path": "switch2.ogg",
    "asset": "ui--switch2.ogg",
-   "size": 11630,
-   "sha256": "1f00890341f743b9c460a2763f71d794ffe1601220209eed29b7aa1715a26497",
+   "size": 6042,
+   "sha256": "aa8ad6e4745e87c84c24a0335e0e0f8629ccbbc474ccfd544fe07d7f3a1b2280",
    "giay": 0.297
   },
   {
    "goi": "ui",
    "path": "switch20.ogg",
    "asset": "ui--switch20.ogg",
-   "size": 12562,
-   "sha256": "63bbb840776c3e49d56f33fdcd442fd101e42042baa56542d1b87414560d7d1f",
+   "size": 6965,
+   "sha256": "276b402ee4840f88a8df4eca6ece029b61c5840fa9149b0c5008fe4bda89cc21",
    "giay": 0.359
   },
   {
    "goi": "ui",
    "path": "switch21.ogg",
    "asset": "ui--switch21.ogg",
-   "size": 13922,
-   "sha256": "fb719947975ee91a4e8d4f0a74b989154195aead209c2bed0be505a243b4d716",
+   "size": 7453,
+   "sha256": "8a3fdc5d35c74ae4ce4ec75c1f85c7f5fac1a2a6ac838353b09c48c5d7888fc9",
    "giay": 0.41
   },
   {
    "goi": "ui",
    "path": "switch22.ogg",
    "asset": "ui--switch22.ogg",
-   "size": 12570,
-   "sha256": "9b6dc151b5a5afe5f874d1a4c094d795052978ec9320559c5a0103f6cf1a99f8",
+   "size": 7116,
+   "sha256": "913261ad55fa0692902e4027a7a139844e7589d30c4286ab10e6d637f28b1d9f",
    "giay": 0.359
   },
   {
    "goi": "ui",
    "path": "switch23.ogg",
    "asset": "ui--switch23.ogg",
-   "size": 13148,
-   "sha256": "ebe8b01ee8bdf5b3f89a2403bf617e691b2592433ff0ea97f61ca7048911779d",
+   "size": 7177,
+   "sha256": "148d91722dd819b450d8b50e65686d9b1d39d38ca05b361caa387bcbd2a90d81",
    "giay": 0.384
   },
   {
    "goi": "ui",
    "path": "switch24.ogg",
    "asset": "ui--switch24.ogg",
-   "size": 10855,
-   "sha256": "8e25190593ce727d06ef03ed7a3b741d816ff77eeab2a84e518cca6ccde643bb",
+   "size": 6340,
+   "sha256": "aec5e91eef35c4a64d3bec7a25e54a68fa0448f4cf3179455e18c72c3dda60e9",
    "giay": 0.282
   },
   {
    "goi": "ui",
    "path": "switch25.ogg",
    "asset": "ui--switch25.ogg",
-   "size": 13335,
-   "sha256": "12afd6a783e299bfcc123213779033446e9a97f8a0a3553728ba5455424a9150",
+   "size": 7130,
+   "sha256": "ba31fc9a780a6908809154e0108e8d2728b5b9a6e769c8f56d61d920fba100ae",
    "giay": 0.384
   },
   {
    "goi": "ui",
    "path": "switch26.ogg",
    "asset": "ui--switch26.ogg",
-   "size": 9929,
-   "sha256": "e2863a3865b2ec52d297dea230402a167263ea698acc3728c36bfad4df5e67a4",
+   "size": 6031,
+   "sha256": "1a628e2fbede99afdb57533fa367f352fede596df18c91deb841a21f8171654a",
    "giay": 0.23
   },
   {
    "goi": "ui",
    "path": "switch27.ogg",
    "asset": "ui--switch27.ogg",
-   "size": 10965,
-   "sha256": "e77117049190c8c6573c47ca68ff955bd07cfb82a3529ccd13e6c99737e39e5d",
+   "size": 6445,
+   "sha256": "a6a3a5fa54037e3b69c0fe7f2d9b50422cb23dd616bb7f72ac0a2a028a810028",
    "giay": 0.282
   },
   {
    "goi": "ui",
    "path": "switch28.ogg",
    "asset": "ui--switch28.ogg",
-   "size": 9350,
-   "sha256": "9f6c6577e8ce1c2c6679efb26e6d15533ad9c59f76940f0e5418e436d01797c0",
+   "size": 5916,
+   "sha256": "2f7b627d85ce1530faef5374d3826bfca1ff2823b1b41d5f908448976061e2d4",
    "giay": 0.205
   },
   {
    "goi": "ui",
    "path": "switch29.ogg",
    "asset": "ui--switch29.ogg",
-   "size": 11591,
-   "sha256": "371095ff638df4b2207fb1a0c44cff4640144b773cd5f17e47b3d71a2ba5df19",
+   "size": 6769,
+   "sha256": "b2923ed170e963b5e211bf73e75f8eeb41f6b49a46eb52f3b3fc43234c713a16",
    "giay": 0.307
   },
   {
    "goi": "ui",
    "path": "switch3.ogg",
    "asset": "ui--switch3.ogg",
-   "size": 12227,
-   "sha256": "db02f77fb1cd8181439806eae9166ba2d7cc4e4366ababbf6a61dc45db6bc74f",
+   "size": 6270,
+   "sha256": "75d87dc60b7d29df838530af8c9e28205102234e07b5f1e849aa3d95c3922bd0",
    "giay": 0.367
   },
   {
    "goi": "ui",
    "path": "switch30.ogg",
    "asset": "ui--switch30.ogg",
-   "size": 12961,
-   "sha256": "4b60a855acbe5b963810705861c57640e420b7ae41380cb58cdc9ebc920b1c76",
+   "size": 7151,
+   "sha256": "d220abb5218fccc6d37649e17e7cce2a4e253f474332d9ea2b0f0518264aff5a",
    "giay": 0.359
   },
   {
    "goi": "ui",
    "path": "switch31.ogg",
    "asset": "ui--switch31.ogg",
-   "size": 15456,
-   "sha256": "7e0443b55fc72cdd0f21311c9997069c9a939b6dd132dd0854d1e7611a3ed3c2",
+   "size": 8180,
+   "sha256": "bca5f3047e73d28f6619d49a45dee1984340c165da5fa49b239068c2cb9b4be1",
    "giay": 0.435
   },
   {
    "goi": "ui",
    "path": "switch32.ogg",
    "asset": "ui--switch32.ogg",
-   "size": 14316,
-   "sha256": "e70454ef0f692db7694cd2c8d1ecac37f8c96430c99c50f2d5da8ec4412e5dff",
+   "size": 7868,
+   "sha256": "b740f507ad386a1d09bb5ca69a75231656a71375df11348fcd2d5e323b8d6727",
    "giay": 0.435
   },
   {
    "goi": "ui",
    "path": "switch33.ogg",
    "asset": "ui--switch33.ogg",
-   "size": 17084,
-   "sha256": "de8adcb8ce7dccd6c08aaad94fe34915c6c0ea2e230d6297b7f8083174406b6a",
+   "size": 8530,
+   "sha256": "977ecead4b27cf9801aed433bfa4bdfcf49444c15990d27d2e472401a1fb2742",
    "giay": 0.512
   },
   {
    "goi": "ui",
    "path": "switch34.ogg",
    "asset": "ui--switch34.ogg",
-   "size": 15579,
-   "sha256": "c65b64b13f2b3a880b898ad449b278088d21462bbb7c1073be6ffb7e882d1a08",
+   "size": 7910,
+   "sha256": "6e7943ed133c1b559d009da5028da0a318fee0b1bcfe6e4fa49744ba2cd3975b",
    "giay": 0.461
   },
   {
    "goi": "ui",
    "path": "switch35.ogg",
    "asset": "ui--switch35.ogg",
-   "size": 12103,
-   "sha256": "b214b31e1b6ec0d3795e94008f0d6a22b72a7db7b460a7ebc7d290c89d98b64e",
+   "size": 6935,
+   "sha256": "1ec7f5a76318f88c499d37567167f565cb564266d52b37112aac6467fe4126cb",
    "giay": 0.333
   },
   {
    "goi": "ui",
    "path": "switch36.ogg",
    "asset": "ui--switch36.ogg",
-   "size": 11503,
-   "sha256": "0fef22be2e69b8d538839971d0061400de30916b9b8f9e479646b22aaf8f5e8c",
+   "size": 6616,
+   "sha256": "1dd3cf29291219ab2eed0292d5c3b06b1e102ea70821099e741fc127734ffa04",
    "giay": 0.307
   },
   {
    "goi": "ui",
    "path": "switch37.ogg",
    "asset": "ui--switch37.ogg",
-   "size": 11569,
-   "sha256": "c5dfdfb518b2d4553674b7031141cb36cdc25cce8849f29d518c40809877277c",
+   "size": 6822,
+   "sha256": "25faa57a3e819a3e3a2191934226e540467fcd11680131a7a77b47271048327e",
    "giay": 0.307
   },
   {
    "goi": "ui",
    "path": "switch38.ogg",
    "asset": "ui--switch38.ogg",
-   "size": 14362,
-   "sha256": "4ed55a2ccb99f1b6cef79ee8fc21ff29e38e14e42f4cbad18c4a4b9f62c2738e",
+   "size": 7303,
+   "sha256": "d5c164ba622e3c7904eb0f442a81cff9985bebbd8951202348d2a7c8a449309b",
    "giay": 0.424
   },
   {
    "goi": "ui",
    "path": "switch4.ogg",
    "asset": "ui--switch4.ogg",
-   "size": 13800,
-   "sha256": "3bb22ed711dc2ba0c0d11a62755a121ea25251200fb783891b19f269f8630098",
+   "size": 6477,
+   "sha256": "687a42c24e5d25be1a256f35a439fe858548fe76d43ccfb17db546618b0d36db",
    "giay": 0.42
   },
   {
    "goi": "ui",
    "path": "switch5.ogg",
    "asset": "ui--switch5.ogg",
-   "size": 11848,
-   "sha256": "b24f7691042020188e28f7f024e244379237155b66fce24084fc6e64c8a4b5ce",
+   "size": 6181,
+   "sha256": "8a5c85c0009cfd985634e8fdb4e0350690be5d85fd49f43a90b35c7de0bef7c0",
    "giay": 0.315
   },
   {
    "goi": "ui",
    "path": "switch6.ogg",
    "asset": "ui--switch6.ogg",
-   "size": 12247,
-   "sha256": "cfd89d78f2537c142fc3bc8e99119b2eff9fe38e79da96bdab7338ceb23c76df",
+   "size": 6610,
+   "sha256": "34d37cbfe6785cab2f3217b613fc976ba05b869c0ce61381eafa67ee257ecc9d",
    "giay": 0.35
   },
   {
    "goi": "ui",
    "path": "switch7.ogg",
    "asset": "ui--switch7.ogg",
-   "size": 8837,
-   "sha256": "e75ef8e290b45d979d69c36deee778e3dc1c5b5613b02487938382f98cc9edd0",
+   "size": 5707,
+   "sha256": "7a3032d1dae63d1096cf2f1e59cb43e598d5229dcb9617e9d3fb13e96c78d5f2",
    "giay": 0.192
   },
   {
    "goi": "ui",
    "path": "switch8.ogg",
    "asset": "ui--switch8.ogg",
-   "size": 11374,
-   "sha256": "4cc0c3f8f08963f6ad1c14b6bc01b531ab0e8a7e16fe72feb29fca4a273b51cf",
+   "size": 6253,
+   "sha256": "c7bf07f8d58ac62faac2427868619631b1a89b0ab08e87c7c01621a086fa1873",
    "giay": 0.332
   },
   {
    "goi": "ui",
    "path": "switch9.ogg",
    "asset": "ui--switch9.ogg",
-   "size": 10213,
-   "sha256": "03d98f2e2e71eb4abb0d573ea15b1948b3f0cb505ad70c00973ae376cc6240fd",
+   "size": 6009,
+   "sha256": "069861740681c528866483e3d528d79034f24d744c4fc79f7045b7d9ed999e26",
    "giay": 0.262
   },
   {
    "goi": "digital",
    "path": "highDown.ogg",
    "asset": "digital--highDown.ogg",
-   "size": 8767,
-   "sha256": "3f043eb8f3db81ea413a605112e4cc566e4f887b083a5dafa18988929f9e170f",
-   "giay": 0.484
+   "size": 5803,
+   "sha256": "cdbea353b2e435b4f869c7b045af81079c5d5eb81cfbbc805013ccc3a7a0f36a",
+   "giay": 0.522
   },
   {
    "goi": "digital",
    "path": "highUp.ogg",
    "asset": "digital--highUp.ogg",
-   "size": 9519,
-   "sha256": "18ea6333e73e630d0fac143b196cc9a585556ce867724e3326b83faced8c1e33",
-   "giay": 0.51
+   "size": 6135,
+   "sha256": "cbc1c3c7ccf5d7903818144a4c3f5b2ed2385095792f29d8d7c76360ba4fa559",
+   "giay": 0.549
   },
   {
    "goi": "digital",
    "path": "laser1.ogg",
    "asset": "digital--laser1.ogg",
-   "size": 20941,
-   "sha256": "57f0ca591846e341b2e89af3321959f8e820626e510b2130274c824a133a5f97",
-   "giay": 1.608
+   "size": 9315,
+   "sha256": "0bf468769b48a834dc1c6e38e457f2c71159b010225a9aedf84316795e8cc3e5",
+   "giay": 1.1
   },
   {
    "goi": "digital",
    "path": "laser2.ogg",
    "asset": "digital--laser2.ogg",
-   "size": 21675,
-   "sha256": "ba4ab943824f930dc1b8282ab3de270532a379ac9d0ea267cbdb423c17406cc4",
-   "giay": 1.817
+   "size": 8524,
+   "sha256": "50470d64f9397855e5d9a334484da9c5232b3e0524c52f088b8a73822bd89f45",
+   "giay": 1.091
   },
   {
    "goi": "digital",
    "path": "laser3.ogg",
    "asset": "digital--laser3.ogg",
-   "size": 23162,
-   "sha256": "b9dc7ec20a10a8403b52d10d8f84e82c304a668c542664e20856a2a6004d53a3",
-   "giay": 1.895
+   "size": 8302,
+   "sha256": "caede23d2b65299acdc4e9cab16d06c247d69c7ca1c74caa5e9da21cbdbc1400",
+   "giay": 0.984
   },
   {
    "goi": "digital",
    "path": "laser4.ogg",
    "asset": "digital--laser4.ogg",
-   "size": 20849,
-   "sha256": "6636aec36d6e2081a4741cc7613777bb6e364f0297409cdae5add4a021521eb1",
-   "giay": 1.738
+   "size": 9208,
+   "sha256": "13f34561740aadbd3438b971dfe248cf56ea09d333eb7a0278561e09e27c3557",
+   "giay": 1.132
   },
   {
    "goi": "digital",
    "path": "laser5.ogg",
    "asset": "digital--laser5.ogg",
-   "size": 25537,
-   "sha256": "649ba30666693f9cf32be574afd958a3ad2823b20d5bffc095e2fd525606818c",
-   "giay": 2.182
+   "size": 8484,
+   "sha256": "8d7b30b35112bedf4dd6f03796a5f33af85414b02947187e4063819fd80cf3e2",
+   "giay": 1.014
   },
   {
    "goi": "digital",
    "path": "laser6.ogg",
    "asset": "digital--laser6.ogg",
-   "size": 17797,
-   "sha256": "76d9963ac413c2700c9dd21ca58399c17d6b8d97771e7c4c936871449360e09b",
-   "giay": 1.268
+   "size": 8928,
+   "sha256": "cec018b67fdd9a857e692be0596cec070617346853e5341c3e2df3aae950473d",
+   "giay": 0.971
   },
   {
    "goi": "digital",
    "path": "laser7.ogg",
    "asset": "digital--laser7.ogg",
-   "size": 18339,
-   "sha256": "43895b19cc95f9783c7a2e47afaaec0a048b46cf6452ee53082bdd3dd5c4edcb",
-   "giay": 1.294
+   "size": 8848,
+   "sha256": "ec67a33a99dce15b93d74ee4d32c903150dcd04b822853f417eafd526ca041fd",
+   "giay": 0.933
   },
   {
    "goi": "digital",
    "path": "laser8.ogg",
    "asset": "digital--laser8.ogg",
-   "size": 20229,
-   "sha256": "d6281d90e39d68810deab34f628d64a81a71fb65410a07f30649c618029b3db2",
-   "giay": 1.503
+   "size": 9383,
+   "sha256": "c87572c683af43f2c0050138a0d72ca049d7cae0ad0a6ae27ba3bd7ddf29bcd6",
+   "giay": 0.987
   },
   {
    "goi": "digital",
    "path": "laser9.ogg",
    "asset": "digital--laser9.ogg",
-   "size": 17545,
-   "sha256": "f05b2dd85cf2371075b358f31992bf9175e21e3944cb2c5df1c7e8cdba547987",
-   "giay": 1.268
+   "size": 9331,
+   "sha256": "ae77fe3e3f3488e64b83f0526640af512e5ef452d88e79b4b97404803a047e9f",
+   "giay": 1.009
   },
   {
    "goi": "digital",
    "path": "lowDown.ogg",
    "asset": "digital--lowDown.ogg",
-   "size": 10312,
-   "sha256": "a804bc4ac78761a9985b01d27d42e4ca96d88fd412ba03229ad11ad4c843ea92",
-   "giay": 0.746
+   "size": 5956,
+   "sha256": "e0215fcfd8b9d7877f74d5c46b239a13d7db0d25998da97b80404931ef9eef5d",
+   "giay": 0.784
   },
   {
    "goi": "digital",
    "path": "lowRandom.ogg",
    "asset": "digital--lowRandom.ogg",
-   "size": 8500,
-   "sha256": "d78b7e7538dc406d8f0a5bcc4ada95d30bbd48a84cae05f57c327e5011e8c3e5",
-   "giay": 0.51
+   "size": 5416,
+   "sha256": "ceefeeeb6982838d78ac9059a845ca614b3bd94580a9a9127fd5834d6206f739",
+   "giay": 0.549
   },
   {
    "goi": "digital",
    "path": "lowThreeTone.ogg",
    "asset": "digital--lowThreeTone.ogg",
-   "size": 13059,
-   "sha256": "e8265baeeea642c768e239318f20a265fe2b65496f75d1b007722ee1449d0bb6",
-   "giay": 0.981
+   "size": 7035,
+   "sha256": "b4b3bc7420e71bfbec49a6ea13b8c12d76a5751cbdf063d8a8ac017c0b1e1d87",
+   "giay": 1.019
   },
   {
    "goi": "digital",
    "path": "pepSound1.ogg",
    "asset": "digital--pepSound1.ogg",
-   "size": 9117,
-   "sha256": "5b4fd1f4c8bd99bebaddccb3e489defd09a9b0e7180b6ba3ced632028b896947",
-   "giay": 0.484
+   "size": 6019,
+   "sha256": "f2f44effce087e47683f0fea05a71002bd8dca78fb10bf93d9f0b38d49f9590e",
+   "giay": 0.522
   },
   {
    "goi": "digital",
    "path": "pepSound2.ogg",
    "asset": "digital--pepSound2.ogg",
-   "size": 8887,
-   "sha256": "7ad7101a563618da57e928ee3694449118f6c5f00d562c8ab57ea38a0150d686",
-   "giay": 0.51
+   "size": 5910,
+   "sha256": "5a33494e622c15c4587e0a19447cf55c86283faac0e6c1238b550f43a30f16a3",
+   "giay": 0.549
   },
   {
    "goi": "digital",
    "path": "pepSound3.ogg",
    "asset": "digital--pepSound3.ogg",
-   "size": 8601,
-   "sha256": "f24f2d867906ea650bd0aa35c247028ebbd611f2de87c28859558a16bc6cf49f",
-   "giay": 0.406
+   "size": 5590,
+   "sha256": "5e9f2b4a0b14e65a157d0bbcb28cf816926583afa96e753489c722ec3d810a78",
+   "giay": 0.444
   },
   {
    "goi": "digital",
    "path": "pepSound4.ogg",
    "asset": "digital--pepSound4.ogg",
-   "size": 9531,
-   "sha256": "352bea031ad45d26488f1d0608fcebd3f3de720016ddbdc39de29ad27d45ac5c",
-   "giay": 0.589
+   "size": 5948,
+   "sha256": "8afd1776651eb3155e1b588f26d6c9b5cc183e9c53297685763f51ac63e63673",
+   "giay": 0.627
   },
   {
    "goi": "digital",
    "path": "pepSound5.ogg",
    "asset": "digital--pepSound5.ogg",
-   "size": 10268,
-   "sha256": "27768a532c98b768248d7cc5576bbed0186fbd5da943f671de2417fa4d31cc2e",
-   "giay": 0.589
+   "size": 6422,
+   "sha256": "4dc9824b319efd915bac82d8e2767e51d5f6503224d358fda6e2d445f2934bc8",
+   "giay": 0.627
   },
   {
    "goi": "digital",
    "path": "phaseJump1.ogg",
    "asset": "digital--phaseJump1.ogg",
-   "size": 12378,
-   "sha256": "5670e8dc423396165218871027b7349246154702f543e64d7465004224906337",
-   "giay": 0.406
+   "size": 6733,
+   "sha256": "c60069ed7108678dd6a1306404d168a93cc2575cda37b06add9dd6c4d46352a3",
+   "giay": 0.47
   },
   {
    "goi": "digital",
    "path": "phaseJump2.ogg",
    "asset": "digital--phaseJump2.ogg",
-   "size": 10947,
-   "sha256": "d29cda8733dd709971237287f6e265de43040e659031972901577370ae351ef0",
-   "giay": 0.337
+   "size": 6342,
+   "sha256": "5d85717cfca231f7da7887cef5f44b2131bbe3308eb0c1fee0b4f9e61d59b571",
+   "giay": 0.392
   },
   {
    "goi": "digital",
    "path": "phaseJump3.ogg",
    "asset": "digital--phaseJump3.ogg",
-   "size": 11946,
-   "sha256": "9c319830bdb42af5ce2b0e2066cd30fc571456dd55b89ebacc4fb8e37c020a02",
-   "giay": 0.372
+   "size": 6854,
+   "sha256": "69e25a1b7b0781f57af84eb4424973ec406d34bc48eed8b6964787b2d74093a9",
+   "giay": 0.444
   },
   {
    "goi": "digital",
    "path": "phaseJump4.ogg",
    "asset": "digital--phaseJump4.ogg",
-   "size": 13081,
-   "sha256": "24379b53d1585cb51c065b582a6534547caf808e85fc9cdce768fb06e5203850",
-   "giay": 0.406
+   "size": 7117,
+   "sha256": "90e1c90b9da3d0be66b54f4daa926f0fde79eba867dec7e9d1eef10524756e19",
+   "giay": 0.47
   },
   {
    "goi": "digital",
    "path": "phaseJump5.ogg",
    "asset": "digital--phaseJump5.ogg",
-   "size": 11714,
-   "sha256": "218e7fe6419d0163271c83015d564e5f12eb442031ac4a80a37f00fdb731b494",
-   "giay": 0.36
+   "size": 6770,
+   "sha256": "322d62ab7da973880d86c5ad217a2da85916ed95aa6c8d29991de392fd0f7522",
+   "giay": 0.418
   },
   {
    "goi": "digital",
    "path": "phaserDown1.ogg",
    "asset": "digital--phaserDown1.ogg",
-   "size": 13510,
-   "sha256": "78b7955ede800b0e9ced77f34799f1a252b3b53b5789019dc6d04cb4128029a3",
-   "giay": 0.418
+   "size": 7113,
+   "sha256": "d2d046cd0247045f8819905fc9719a7237ccbd590b3128ce58a61a81f50d208b",
+   "giay": 0.47
   },
   {
    "goi": "digital",
    "path": "phaserDown2.ogg",
    "asset": "digital--phaserDown2.ogg",
-   "size": 10118,
-   "sha256": "e002e93557f53d53defc1e95f76e6d064204883f50d3b7e896f9598bf93bb86d",
-   "giay": 0.255
+   "size": 6093,
+   "sha256": "0eaadbbc5c259cc89a1dfbb0c99b61ca07e08710d035cc9bfc805b68cb0bdc9e",
+   "giay": 0.313
   },
   {
    "goi": "digital",
    "path": "phaserDown3.ogg",
    "asset": "digital--phaserDown3.ogg",
-   "size": 14297,
-   "sha256": "6941857601a7ed3a774119d7ae6f1fe1ac677138c19f2104a0cef6343dc14e28",
-   "giay": 0.43
+   "size": 7329,
+   "sha256": "19fd2f5bb8448e022381f1a72c36117d4adcb521ebeb697e888bfaf7945cfa56",
+   "giay": 0.496
   },
   {
    "goi": "digital",
    "path": "phaserUp1.ogg",
    "asset": "digital--phaserUp1.ogg",
-   "size": 13584,
-   "sha256": "f111c0dff44cd981bb066437be5943ad9e7410424e5b4acc22d4296f1e7b7921",
-   "giay": 0.43
+   "size": 7390,
+   "sha256": "4423d459fc15fdd8593a4584d71e272ec2e5f8bdc11b759db623fc613ffd957c",
+   "giay": 0.496
   },
   {
    "goi": "digital",
    "path": "phaserUp2.ogg",
    "asset": "digital--phaserUp2.ogg",
-   "size": 12340,
-   "sha256": "92fd7a6af472ce35a8c40feff13d3befbe5f6f84bbf66a3a48a360c482641708",
-   "giay": 0.36
+   "size": 6895,
+   "sha256": "8f158744623b8d7a6d68aec5ba0716b8edd76a7461646071120c81f81dc54792",
+   "giay": 0.418
   },
   {
    "goi": "digital",
    "path": "phaserUp3.ogg",
    "asset": "digital--phaserUp3.ogg",
-   "size": 14190,
-   "sha256": "de395b14356b098359cff146bc6f3a606ff015a0e0d7240f3dcec7052f83f8a9",
-   "giay": 0.453
+   "size": 7222,
+   "sha256": "d6edcbde2c7190e275ef3eba08a8886129153a361cd0e16dc0fb58206deb5e53",
+   "giay": 0.522
   },
   {
    "goi": "digital",
    "path": "phaserUp4.ogg",
    "asset": "digital--phaserUp4.ogg",
-   "size": 11028,
-   "sha256": "b8be86b880ebcf86a37f1faba5dc0ae08075fe1b70d5f44494b9cfde15f8679a",
-   "giay": 0.29
+   "size": 6332,
+   "sha256": "a64a69368af9d85dfce8dd38432fd6c9935a7766621782193102c9cb276571fc",
+   "giay": 0.366
   },
   {
    "goi": "digital",
    "path": "phaserUp5.ogg",
    "asset": "digital--phaserUp5.ogg",
-   "size": 9749,
-   "sha256": "4fba98005482319a7a1a95a1082302354c2a39e1cf4f53ddc0686c679f8494a5",
-   "giay": 0.244
+   "size": 6289,
+   "sha256": "704433167121712c456fa7f06af96c975a28f9a022d91feb68196bb073704ea0",
+   "giay": 0.313
   },
   {
    "goi": "digital",
    "path": "phaserUp6.ogg",
    "asset": "digital--phaserUp6.ogg",
-   "size": 10708,
-   "sha256": "3f4d98e0c85ae105d56c236a6f32426cc6a7834f3f9eff136c181539bac4efef",
-   "giay": 0.279
+   "size": 6349,
+   "sha256": "39616fbeb3cf28288873502e99acfc590705d54bf7f58ef3f1a23cec72dd22db",
+   "giay": 0.34
   },
   {
    "goi": "digital",
    "path": "phaserUp7.ogg",
    "asset": "digital--phaserUp7.ogg",
-   "size": 10858,
-   "sha256": "c37fc74546f6cdb2e116ad224b65174aa4fe044f0631505615b0989b38652cf2",
-   "giay": 0.302
+   "size": 6410,
+   "sha256": "47ff0828ef14d4944689e771a50bc4e991a88067bea1ba46a06c6aeb1e03c2a3",
+   "giay": 0.366
   },
   {
    "goi": "digital",
    "path": "powerUp1.ogg",
    "asset": "digital--powerUp1.ogg",
-   "size": 15109,
-   "sha256": "755d1ba390e922418d2e65098e881ad9f67250fd4db182419f81d7a85f871944",
-   "giay": 1.164
+   "size": 9011,
+   "sha256": "8c361b624b560c0bc30ea3063b71212bc30caebf425c9df2481c13b25561485c",
+   "giay": 1.202
   },
   {
    "goi": "digital",
    "path": "powerUp10.ogg",
    "asset": "digital--powerUp10.ogg",
-   "size": 9957,
-   "sha256": "6f5d03fd880e6c9adb1c540f556bedeb20a346b5d4431a37e6b3d75630cb873f",
-   "giay": 0.615
+   "size": 6568,
+   "sha256": "e4d2c7707655361678ccd358048b7956753e4f333e99545b4ae25e07a9b2ef9b",
+   "giay": 0.653
   },
   {
    "goi": "digital",
    "path": "powerUp11.ogg",
    "asset": "digital--powerUp11.ogg",
-   "size": 10457,
-   "sha256": "a56606c138f151fee2440e6aa2543d1edcbce599b5c9e30a2cf1eeb9a264bb11",
-   "giay": 0.641
+   "size": 6495,
+   "sha256": "d673bfcd3aee32202908708fdadb3ad3033f65162c6dbae4615e181e19eee0d3",
+   "giay": 0.679
   },
   {
    "goi": "digital",
    "path": "powerUp12.ogg",
    "asset": "digital--powerUp12.ogg",
-   "size": 11557,
-   "sha256": "78db8a7b3fd2fb82103eac254ccca54be55df78ff46c1fea27d1e03ae0d9fd94",
-   "giay": 0.824
+   "size": 7278,
+   "sha256": "a9387a2cb0b13b8c794579e61ae1fb7e666e22d46a36aec6c77471635096f2fc",
+   "giay": 0.862
   },
   {
    "goi": "digital",
    "path": "powerUp2.ogg",
    "asset": "digital--powerUp2.ogg",
-   "size": 8302,
-   "sha256": "8c869359a725af2ce39e3f02d979ebe8fb56105fd48be37b604fe072f03d6a82",
-   "giay": 0.432
+   "size": 5577,
+   "sha256": "83786b43d828a399e14ac20604b63a60ca05385977f5477d00304c2adc696204",
+   "giay": 0.47
   },
   {
    "goi": "digital",
    "path": "powerUp3.ogg",
    "asset": "digital--powerUp3.ogg",
-   "size": 14951,
-   "sha256": "f8f8c3385cded68dcf79697803870c7761634b29bbc6a6f296e047eecf791f4d",
-   "giay": 1.111
+   "size": 9043,
+   "sha256": "59e7591f7a068882767bc1fd61edabf479b78787466d3a70bc49dfa0533777d2",
+   "giay": 1.149
   },
   {
    "goi": "digital",
    "path": "powerUp4.ogg",
    "asset": "digital--powerUp4.ogg",
-   "size": 9408,
-   "sha256": "44b957efc46ffaab302594357864359f69b9db3a71a5c8295beff2a1562383c1",
-   "giay": 0.51
+   "size": 6288,
+   "sha256": "df6992456056af760815460b66d2ca1c3a07c200cca26325db5820b90104d177",
+   "giay": 0.549
   },
   {
    "goi": "digital",
    "path": "powerUp5.ogg",
    "asset": "digital--powerUp5.ogg",
-   "size": 8517,
-   "sha256": "4b14e4603e61fc9b848902086f59cc9e2d64fa7ed1550d0c2e1a6377c2c00997",
-   "giay": 0.406
+   "size": 5652,
+   "sha256": "528e7245a1b61c6fd94bcb8df1d747e6e9b76dce58a36e44be992cf9e09884f8",
+   "giay": 0.444
   },
   {
    "goi": "digital",
    "path": "powerUp6.ogg",
    "asset": "digital--powerUp6.ogg",
-   "size": 7973,
-   "sha256": "c6266aab49bce0afcbc0261774c3b3d92f191d3b6ac78d5c1c6976f7c796cfca",
-   "giay": 0.406
+   "size": 5607,
+   "sha256": "d1007bc67852cc767fad077a6b7ee016c0eb3d52a2032f1496726d7ab590e22d",
+   "giay": 0.444
   },
   {
    "goi": "digital",
    "path": "powerUp7.ogg",
    "asset": "digital--powerUp7.ogg",
-   "size": 8992,
-   "sha256": "fa15881860c806d4d865acb202f703adc7522de2d181ed163422dd0b0dbfd664",
-   "giay": 0.484
+   "size": 5868,
+   "sha256": "9048d651b51f528099c384566b0d4c6c597bee8b56c48f3adab7a901feba0fa5",
+   "giay": 0.522
   },
   {
    "goi": "digital",
    "path": "powerUp8.ogg",
    "asset": "digital--powerUp8.ogg",
-   "size": 9686,
-   "sha256": "f098f83de7136cea086a1ec98d478f8b6ed0f19dcbd184077a53225279b7c4f6",
-   "giay": 0.537
+   "size": 6363,
+   "sha256": "2a2adebaacbf07cc89c194e5d088c8e01cad8557800559d6cb5b6106b6739508",
+   "giay": 0.575
   },
   {
    "goi": "digital",
    "path": "powerUp9.ogg",
    "asset": "digital--powerUp9.ogg",
-   "size": 9160,
-   "sha256": "0e29339594c72704bd37f8d4caddd9a50aa010c74a1cd87a129ff32cc08aaacc",
-   "giay": 0.51
+   "size": 6101,
+   "sha256": "7dfa3198ab951f09bee096bcd08db6faafcdb57a6bf416c91e1fa9a8321076e5",
+   "giay": 0.549
   },
   {
    "goi": "digital",
    "path": "spaceTrash1.ogg",
    "asset": "digital--spaceTrash1.ogg",
-   "size": 27743,
-   "sha256": "34478c06052dffc0d3ca2665b0ae0f6c4b8060f75bd05a5253656d59bc7b55fb",
-   "giay": 1.921
+   "size": 12132,
+   "sha256": "8f702781627c95cf9f91724dab3bcdb46bb87cc0ccf2a350748798dba6bc82aa",
+   "giay": 1.451
   },
   {
    "goi": "digital",
    "path": "spaceTrash2.ogg",
    "asset": "digital--spaceTrash2.ogg",
-   "size": 29158,
-   "sha256": "b2737792bb3de2d6047f967a5de78d7f63cfc1d02da0b1492a3742b573a9d7ea",
-   "giay": 2.104
+   "size": 12640,
+   "sha256": "1b3a14886d25a471273eec5d55ff3a7e7c7c6df4e82f3659046dafed982a76d4",
+   "giay": 1.475
   },
   {
    "goi": "digital",
    "path": "spaceTrash3.ogg",
    "asset": "digital--spaceTrash3.ogg",
-   "size": 36298,
-   "sha256": "2c8a9760f7aca8d322caff628e46c62492f328c72cb457f6d405323a00f5d406",
-   "giay": 2.574
+   "size": 12413,
+   "sha256": "03fd29fd857c67b4401e7ffbc321568229844a10051ae455af497b2335f37d6c",
+   "giay": 1.535
   },
   {
    "goi": "digital",
    "path": "spaceTrash4.ogg",
    "asset": "digital--spaceTrash4.ogg",
-   "size": 31404,
-   "sha256": "ff6f4aed8287b512db953d1b68fa2f4244d7bd3258a25f8267245dda43e4ed1f",
-   "giay": 2.287
+   "size": 12685,
+   "sha256": "d0c659b2c8108a7bccfeac94dbac6b770f89e4b71c0b4c6c3024941287094f34",
+   "giay": 1.477
   },
   {
    "goi": "digital",
    "path": "spaceTrash5.ogg",
    "asset": "digital--spaceTrash5.ogg",
-   "size": 32579,
-   "sha256": "d629c285332e28d38e4c041cc5521d9d0dc7b4aa91101d16c7ebd796a07f309d",
-   "giay": 2.339
+   "size": 11729,
+   "sha256": "7b74e7c5c9df8023bd6bdc595045ef96bd3e606da5457cfbbb6ff9d4dd32a005",
+   "giay": 1.426
   },
   {
    "goi": "digital",
    "path": "threeTone1.ogg",
    "asset": "digital--threeTone1.ogg",
-   "size": 20947,
-   "sha256": "5f6f360140e06441f02c20a401a5674b3e0edff051954b4347b1dbfd9670bea7",
-   "giay": 1.712
+   "size": 7361,
+   "sha256": "bdf21eb12e65507f091d074886fdac820e1ccae51d060caa168e5567acadb84b",
+   "giay": 0.827
   },
   {
    "goi": "digital",
    "path": "threeTone2.ogg",
    "asset": "digital--threeTone2.ogg",
-   "size": 16951,
-   "sha256": "2668df44861d5f5771864b616f26e6e1e0b18884f542fac9035ae4ccb9ffbc77",
-   "giay": 1.164
+   "size": 8082,
+   "sha256": "124198c80ff2e1826230be606aa3dcdd90262272bb545f621a9eb91dccfd5c9d",
+   "giay": 0.866
   },
   {
    "goi": "digital",
    "path": "tone1.ogg",
    "asset": "digital--tone1.ogg",
-   "size": 19420,
-   "sha256": "f069264729faccd7d8a2f41b5909281de64b4f12e1a55464d9c2f00caf7aa62e",
-   "giay": 1.555
+   "size": 6634,
+   "sha256": "12c6a1955aad54cb04206b5e9985df4379ebc598a01b65070609e0b0a3b9b026",
+   "giay": 0.661
   },
   {
    "goi": "digital",
    "path": "twoTone1.ogg",
    "asset": "digital--twoTone1.ogg",
-   "size": 16093,
-   "sha256": "dcebc33292449d10a874c6d35a6d71acce3db72f066e0ab121b7dd243d8edc01",
-   "giay": 1.19
+   "size": 7362,
+   "sha256": "8732f14d6398407a8f1df77b986c2099cfd88f6583e1272cb60497cb2fe8da1d",
+   "giay": 0.724
   },
   {
    "goi": "digital",
    "path": "twoTone2.ogg",
    "asset": "digital--twoTone2.ogg",
-   "size": 19849,
-   "sha256": "f95f6ec60b51de114be18f8d6888521567fe4e724b4bab1caf1d17d642cf85a2",
-   "giay": 1.529
+   "size": 7349,
+   "sha256": "e8e4a2d9faa4344f4722de9ef81103290858bbcd80f1dc686879128cae52e9f0",
+   "giay": 0.731
   },
   {
    "goi": "digital",
    "path": "zap1.ogg",
    "asset": "digital--zap1.ogg",
-   "size": 13791,
-   "sha256": "e53ac9c57d89455e086bec57fd94b9dc0db3e11b76247133bc2cc4a0f08507a0",
-   "giay": 0.981
+   "size": 8126,
+   "sha256": "4e4bf11c671a4be0723022a7177f8e122329fa32a0c59555581f4193ed111585",
+   "giay": 1.019
   },
   {
    "goi": "digital",
    "path": "zap2.ogg",
    "asset": "digital--zap2.ogg",
-   "size": 16658,
-   "sha256": "ee259586f926ab9c6e6e70a4df45ca43017f81ff9d7ca776df88f69086a93da9",
-   "giay": 1.19
+   "size": 9819,
+   "sha256": "169cf3876647bae0a28a7eb3fc5b5bd573ab9efae7b56b64a8700ff9bafb3494",
+   "giay": 1.228
   },
   {
    "goi": "digital",
    "path": "zapThreeToneDown.ogg",
    "asset": "digital--zapThreeToneDown.ogg",
-   "size": 17532,
-   "sha256": "f090700ceba4d75562e0df250246c94e0b579dc395c2e867a8768c1c6d54fa79",
-   "giay": 1.294
+   "size": 9936,
+   "sha256": "272e60bc62a1685f990fa50d163c3cb7f85073c1c3f89e3c3409e7ec938703c5",
+   "giay": 1.332
   },
   {
    "goi": "digital",
    "path": "zapThreeToneUp.ogg",
    "asset": "digital--zapThreeToneUp.ogg",
-   "size": 16349,
-   "sha256": "89bf1e53833a44c28d48fd21a973013d3971588e3910d6678265f472c4f0a69a",
-   "giay": 1.164
+   "size": 9590,
+   "sha256": "52da0ff5e219179df4521b38276abde0ed6ba27e0cf030b0d1209b8857406eff",
+   "giay": 1.202
   },
   {
    "goi": "digital",
    "path": "zapTwoTone.ogg",
    "asset": "digital--zapTwoTone.ogg",
-   "size": 18037,
-   "sha256": "c1e4dcf0884f597d674be005ff4a57828249f35e1c0037170e089b4a6408883c",
-   "giay": 1.268
+   "size": 9847,
+   "sha256": "7d5871b7b01f631bee006772cc4fb6ab6a1eb5c78d5be42edc722b57157c00f5",
+   "giay": 1.306
   },
   {
    "goi": "digital",
    "path": "zapTwoTone2.ogg",
    "asset": "digital--zapTwoTone2.ogg",
-   "size": 16828,
-   "sha256": "7bd0de793ba940b4b2be95a93076b6d7365b801ea4cd7c1127718d757c8a3ae8",
-   "giay": 1.164
+   "size": 9016,
+   "sha256": "9da93e8dade111d1913cb9dc582925712afed9f69206a80ebf89510756909a06",
+   "giay": 1.202
   },
   {
    "goi": "jingles",
@@ -2044,435 +2353,435 @@
   },
   {
    "goi": "casino",
-   "path": "cardFan1.ogg",
-   "asset": "casino--cardFan1.ogg",
-   "size": 30824,
-   "sha256": "56d4e864641363e3199b23a3c029cc14c5cdcf77e9b37f6bb6617837861fc448",
+   "path": "card-fan-1.ogg",
+   "asset": "casino--card-fan-1.ogg",
+   "size": 12489,
+   "sha256": "7a9758ccad8899baef1b9f60b4064e4baa724a548293832fdaea07e6e07e638d",
    "giay": 0.721
   },
   {
    "goi": "casino",
-   "path": "cardFan2.ogg",
-   "asset": "casino--cardFan2.ogg",
-   "size": 47541,
-   "sha256": "25cf193d2fb199547c5b9c6b57c5e376e4a6aff3acd71ee9ce0acaac844225f0",
+   "path": "card-fan-2.ogg",
+   "asset": "casino--card-fan-2.ogg",
+   "size": 18363,
+   "sha256": "5743373c9dde00c6eee949a2c8e65d75946522768999167e1f5632451630e848",
    "giay": 1.307
   },
   {
    "goi": "casino",
-   "path": "cardOpenPackage1.ogg",
-   "asset": "casino--cardOpenPackage1.ogg",
-   "size": 31496,
-   "sha256": "2d4cf32e5f5ceabdcfde3709aaed4672bd8f57a83a64d156baa39a579a79b7ab",
-   "giay": 1.081
+   "path": "card-place-1.ogg",
+   "asset": "casino--card-place-1.ogg",
+   "size": 9624,
+   "sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+   "giay": 0.689
   },
   {
    "goi": "casino",
-   "path": "cardOpenPackage2.ogg",
-   "asset": "casino--cardOpenPackage2.ogg",
-   "size": 24916,
-   "sha256": "5bd2caac871c210b787bf25a6ea099dec910c68ee9396010b98eeee405201407",
-   "giay": 0.811
-  },
-  {
-   "goi": "casino",
-   "path": "cardPlace1.ogg",
-   "asset": "casino--cardPlace1.ogg",
-   "size": 21967,
-   "sha256": "f43576f02058e11ac605be148a072a5a9901b616a45c64752716d58847fe98b9",
-   "giay": 0.777
-  },
-  {
-   "goi": "casino",
-   "path": "cardPlace2.ogg",
-   "asset": "casino--cardPlace2.ogg",
-   "size": 15423,
-   "sha256": "fb311498a46ae19b9807c33dc94a2453b00113ff7a790523b2c5672ae1e5bf14",
+   "path": "card-place-2.ogg",
+   "asset": "casino--card-place-2.ogg",
+   "size": 8046,
+   "sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
    "giay": 0.459
   },
   {
    "goi": "casino",
-   "path": "cardPlace3.ogg",
-   "asset": "casino--cardPlace3.ogg",
-   "size": 24230,
-   "sha256": "78322167335f1848113573dbb000bad9ff8324a4cb5e4a06454dda7017f5f8bc",
+   "path": "card-place-3.ogg",
+   "asset": "casino--card-place-3.ogg",
+   "size": 11503,
+   "sha256": "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841",
    "giay": 0.883
   },
   {
    "goi": "casino",
-   "path": "cardPlace4.ogg",
-   "asset": "casino--cardPlace4.ogg",
-   "size": 19923,
-   "sha256": "69469bad4ac8b7e58e897ca4a10a6c5401e33030cad86313ebac94cc57e828ad",
+   "path": "card-place-4.ogg",
+   "asset": "casino--card-place-4.ogg",
+   "size": 9618,
+   "sha256": "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183",
    "giay": 0.601
   },
   {
    "goi": "casino",
-   "path": "cardShove1.ogg",
-   "asset": "casino--cardShove1.ogg",
-   "size": 23007,
-   "sha256": "a3a5573ee5181f172bc503e4fc4ea2f2c6df76011824956d8608c2d0139846f1",
+   "path": "card-shove-1.ogg",
+   "asset": "casino--card-shove-1.ogg",
+   "size": 10690,
+   "sha256": "1ea667aa6795d5f14239192116ebcbd8f3f47eb1c7faaf2ec56844b9067b8b06",
    "giay": 0.766
   },
   {
    "goi": "casino",
-   "path": "cardShove2.ogg",
-   "asset": "casino--cardShove2.ogg",
-   "size": 27981,
-   "sha256": "ed70ec8d51856054ee1c11a3b0e596307852ee7c3c40cfecf10ae18cd8ed628e",
-   "giay": 0.991
+   "path": "card-shove-2.ogg",
+   "asset": "casino--card-shove-2.ogg",
+   "size": 10445,
+   "sha256": "8e95c1d3ae94b5b91bc663432ad7c3bf4e03a541c22ec10fa51c65fe0e29054b",
+   "giay": 0.767
   },
   {
    "goi": "casino",
-   "path": "cardShove3.ogg",
-   "asset": "casino--cardShove3.ogg",
-   "size": 21610,
-   "sha256": "e285ca7ed76af6ba06e6f50afea7eb3140ccf8ca5625b5d1e4ddc6bfd105b3b2",
-   "giay": 0.721
+   "path": "card-shove-3.ogg",
+   "asset": "casino--card-shove-3.ogg",
+   "size": 9948,
+   "sha256": "399520d483a1466fcaa850b9c407b4edbd5c7f0cbdf17e84dea12e9636326d0d",
+   "giay": 0.693
   },
   {
    "goi": "casino",
-   "path": "cardShove4.ogg",
-   "asset": "casino--cardShove4.ogg",
-   "size": 26800,
-   "sha256": "9e6716e36d8947cdbb74ed96bf5628ce9c70f2fed25f39d0f14b426dcdf934d1",
-   "giay": 0.946
+   "path": "card-shove-4.ogg",
+   "asset": "casino--card-shove-4.ogg",
+   "size": 10875,
+   "sha256": "0a1ad3a2f16bd2ed73349e6342426ca7a59a6e26b7e26e36d51d51c2c2349d6f",
+   "giay": 0.809
   },
   {
    "goi": "casino",
-   "path": "cardShuffle.ogg",
-   "asset": "casino--cardShuffle.ogg",
-   "size": 82048,
-   "sha256": "ad16ff4c8a49fa9cbf1d7bbf04a80aeed1adff98e9c880ebeacc81f9edfa5d50",
+   "path": "card-shuffle.ogg",
+   "asset": "casino--card-shuffle.ogg",
+   "size": 30002,
+   "sha256": "96c84883a30845ede723a4cf2e8369e9837e7dd4e0d4eb0212b0a7ed21b0f544",
    "giay": 3.063
   },
   {
    "goi": "casino",
-   "path": "cardSlide1.ogg",
-   "asset": "casino--cardSlide1.ogg",
-   "size": 17704,
-   "sha256": "c562897f8dd486cd622341fa57cf1cf3a5087140b7c0ac2219db90faca913177",
+   "path": "card-slide-1.ogg",
+   "asset": "casino--card-slide-1.ogg",
+   "size": 8833,
+   "sha256": "006cf9822d15d7063f8899e56041f41646df30adb6fbd8b974ee5d5420012690",
    "giay": 0.601
   },
   {
    "goi": "casino",
-   "path": "cardSlide2.ogg",
-   "asset": "casino--cardSlide2.ogg",
-   "size": 18444,
-   "sha256": "d25a4eaf8e901ccfae472609d0539f9427b25e66af073fb0d720875a1f1f9b93",
-   "giay": 0.601
+   "path": "card-slide-2.ogg",
+   "asset": "casino--card-slide-2.ogg",
+   "size": 9042,
+   "sha256": "e674a1679ec87b507047fe012d068ad2c412125f56186f0e732684705c2a6888",
+   "giay": 0.584
   },
   {
    "goi": "casino",
-   "path": "cardSlide3.ogg",
-   "asset": "casino--cardSlide3.ogg",
-   "size": 18887,
-   "sha256": "564149db1cc6b5f4437ca3dc789f4343fb62073bc960584ef229f75b8c86fa16",
-   "giay": 0.636
+   "path": "card-slide-3.ogg",
+   "asset": "casino--card-slide-3.ogg",
+   "size": 9164,
+   "sha256": "af2ab62656cb3df73316ce5771b8ee1111a840962b21607e3202151e7413c52c",
+   "giay": 0.598
   },
   {
    "goi": "casino",
-   "path": "cardSlide4.ogg",
-   "asset": "casino--cardSlide4.ogg",
-   "size": 15124,
-   "sha256": "b607863122d4bbe8832f2803ae3c8148c00b5e01d0dabdd03a8349fb3be57a1f",
+   "path": "card-slide-4.ogg",
+   "asset": "casino--card-slide-4.ogg",
+   "size": 7912,
+   "sha256": "b9c82bcdbe6b7d00a06e2546bd2683a9ab082ca5fd090a42882f33eddd925b7f",
    "giay": 0.459
   },
   {
    "goi": "casino",
-   "path": "cardSlide5.ogg",
-   "asset": "casino--cardSlide5.ogg",
-   "size": 18563,
-   "sha256": "ba499f2c5604314d26e9f3e4265482bbc2a2e510adc4af8172877005d5e83857",
+   "path": "card-slide-5.ogg",
+   "asset": "casino--card-slide-5.ogg",
+   "size": 9180,
+   "sha256": "8638ab0c17f029aded0e27a4f9b9bb9f8c621b19a6e9975e855cb40ea63e2201",
    "giay": 0.601
   },
   {
    "goi": "casino",
-   "path": "cardSlide6.ogg",
-   "asset": "casino--cardSlide6.ogg",
-   "size": 18125,
-   "sha256": "615fbc6542600f50928e298d43c21c83c89de129b1f00b7fc23e3cc71c6a324b",
+   "path": "card-slide-6.ogg",
+   "asset": "casino--card-slide-6.ogg",
+   "size": 8780,
+   "sha256": "be85da181ac879c20cb667d0f9f156dbdc236d3751737ad27359a15e946430a0",
    "giay": 0.601
   },
   {
    "goi": "casino",
-   "path": "cardSlide7.ogg",
-   "asset": "casino--cardSlide7.ogg",
-   "size": 19394,
-   "sha256": "f809a63ce9c27704254bf5aee6e6c3ba2808ab32592552e7b3bdea7ed4243d0e",
+   "path": "card-slide-7.ogg",
+   "asset": "casino--card-slide-7.ogg",
+   "size": 9580,
+   "sha256": "bda2040194f43484d03ee3c65ed6fff57251882ea7227abce4214bfa30bf2705",
    "giay": 0.636
   },
   {
    "goi": "casino",
-   "path": "cardSlide8.ogg",
-   "asset": "casino--cardSlide8.ogg",
-   "size": 20456,
-   "sha256": "0337a1f0aa0de1d1b8bc71c35a8302ea41d120eccf6aca852da3afe6813fe938",
+   "path": "card-slide-8.ogg",
+   "asset": "casino--card-slide-8.ogg",
+   "size": 9863,
+   "sha256": "95d9aa26f8c63af9934f27a8e3b7e9b583f177640f0bbd6982f12dba52b9ae6b",
    "giay": 0.671
   },
   {
    "goi": "casino",
-   "path": "cardTakeOutPackage1.ogg",
-   "asset": "casino--cardTakeOutPackage1.ogg",
-   "size": 15367,
-   "sha256": "2793a30343d539e2f961d8d7b2bcceaea58688b307dc375a43eac13497788abf",
+   "path": "cards-pack-open-1.ogg",
+   "asset": "casino--cards-pack-open-1.ogg",
+   "size": 12715,
+   "sha256": "1214059fdfbf1c396c0702244fc833739cc346d326a71e450b731f456e54d6fb",
+   "giay": 0.937
+  },
+  {
+   "goi": "casino",
+   "path": "cards-pack-open-2.ogg",
+   "asset": "casino--cards-pack-open-2.ogg",
+   "size": 10918,
+   "sha256": "49e02479815c69cd303e0d8f12952c0492d5b3e555838f3485cc25a09818e6fb",
+   "giay": 0.732
+  },
+  {
+   "goi": "casino",
+   "path": "cards-pack-take-out-1.ogg",
+   "asset": "casino--cards-pack-take-out-1.ogg",
+   "size": 8269,
+   "sha256": "6d38b979f64d20e4153173187ed67b04c6c004767c0a43eddb65c75fa925a1c4",
    "giay": 0.496
   },
   {
    "goi": "casino",
-   "path": "cardTakeOutPackage2.ogg",
-   "asset": "casino--cardTakeOutPackage2.ogg",
-   "size": 18052,
-   "sha256": "6205dca68ed0c6abbd6a48b8bc051b3b83cb58cdc69107f543bcfd903fc226ae",
+   "path": "cards-pack-take-out-2.ogg",
+   "asset": "casino--cards-pack-take-out-2.ogg",
+   "size": 9424,
+   "sha256": "d991829eeaf7e5a6f8462594e5be0d91535309ffd6249278f34eec70470395a4",
    "giay": 0.631
   },
   {
    "goi": "casino",
-   "path": "chipLay1.ogg",
-   "asset": "casino--chipLay1.ogg",
-   "size": 8617,
-   "sha256": "4bf9649c949b826dfa7a4f72bda51cfef2998c5204c78d00b9ec6214cd76fc43",
+   "path": "chip-lay-1.ogg",
+   "asset": "casino--chip-lay-1.ogg",
+   "size": 5720,
+   "sha256": "4b2111252ccb64eed67f171e061053849cfbb29873536c03948646f244a3905c",
    "giay": 0.172
   },
   {
    "goi": "casino",
-   "path": "chipLay2.ogg",
-   "asset": "casino--chipLay2.ogg",
-   "size": 10220,
-   "sha256": "ddf1c43252a067cea107294af0142da7f5c0efe4c730f7bfd695ef7ec881eded",
+   "path": "chip-lay-2.ogg",
+   "asset": "casino--chip-lay-2.ogg",
+   "size": 6123,
+   "sha256": "8ca8b2d450741c04ed7b4ba51ed3f73c2400c8b3dbe83b974be4fe4774a76712",
    "giay": 0.23
   },
   {
    "goi": "casino",
-   "path": "chipLay3.ogg",
-   "asset": "casino--chipLay3.ogg",
-   "size": 9651,
-   "sha256": "1d6ab64e525ca94a7bd06e52f9c0c0b011622e86ce57e4681a53c89342fb60a1",
+   "path": "chip-lay-3.ogg",
+   "asset": "casino--chip-lay-3.ogg",
+   "size": 6327,
+   "sha256": "bf24ebb417b6279568800dffdb0205d3ec8854c7efe179e8964755a6341727aa",
    "giay": 0.244
   },
   {
    "goi": "casino",
-   "path": "chipsCollide1.ogg",
-   "asset": "casino--chipsCollide1.ogg",
-   "size": 10670,
-   "sha256": "4b5aa8e6e7cd409c5e3deb497e54a021d953352fccb3920cb2e6c84a37896060",
+   "path": "chips-collide-1.ogg",
+   "asset": "casino--chips-collide-1.ogg",
+   "size": 6356,
+   "sha256": "f41b3d106360fc68ebc061a211d4265b4cb5fa1fbe86e4d57d3673510e2c3784",
    "giay": 0.259
   },
   {
    "goi": "casino",
-   "path": "chipsCollide2.ogg",
-   "asset": "casino--chipsCollide2.ogg",
-   "size": 9711,
-   "sha256": "420e7026698b793bd2e7be1d1e7774e798a4750e13bd26cb52713aad2a026b5c",
+   "path": "chips-collide-2.ogg",
+   "asset": "casino--chips-collide-2.ogg",
+   "size": 5987,
+   "sha256": "2a10c5ff4b2fbaa55a317fc258ddce3fec85bd26db2d3c2ad298b3b33ce23bc6",
    "giay": 0.23
   },
   {
    "goi": "casino",
-   "path": "chipsCollide3.ogg",
-   "asset": "casino--chipsCollide3.ogg",
-   "size": 10689,
-   "sha256": "53d67c04117ac342093e9afb243d7b38936f297d4ab344127ef507bad833272f",
+   "path": "chips-collide-3.ogg",
+   "asset": "casino--chips-collide-3.ogg",
+   "size": 6301,
+   "sha256": "1c5e885f72b64c38fff7ef05579e49310e7acf026cf123ffb65fffb57fb06e1c",
    "giay": 0.259
   },
   {
    "goi": "casino",
-   "path": "chipsCollide4.ogg",
-   "asset": "casino--chipsCollide4.ogg",
-   "size": 9736,
-   "sha256": "92a69df7d771621b5965b17cff5c88680eadd9800346b2a630bf24217d4e3f4e",
+   "path": "chips-collide-4.ogg",
+   "asset": "casino--chips-collide-4.ogg",
+   "size": 6038,
+   "sha256": "1ffa34af64adc62fce583c5aa9a3c98287b1673ef191576a5571f1ffd39529dd",
    "giay": 0.216
   },
   {
    "goi": "casino",
-   "path": "chipsHandle1.ogg",
-   "asset": "casino--chipsHandle1.ogg",
-   "size": 19188,
-   "sha256": "04f14df8c19fdb53a5bd424dc63f094bb2461628ca8d3c5c4304b8cc11d0f9c1",
-   "giay": 0.661
+   "path": "chips-handle-1.ogg",
+   "asset": "casino--chips-handle-1.ogg",
+   "size": 9374,
+   "sha256": "a2c495237fb0dc0dc96ccc2c9840572edd226e6459398ecb631c6c9f9e5408f0",
+   "giay": 0.616
   },
   {
    "goi": "casino",
-   "path": "chipsHandle2.ogg",
-   "asset": "casino--chipsHandle2.ogg",
-   "size": 16396,
-   "sha256": "ad7974cd5405145f6ad3e41a06cb5452bf2de64c98172f641c3a638738f40826",
+   "path": "chips-handle-2.ogg",
+   "asset": "casino--chips-handle-2.ogg",
+   "size": 8639,
+   "sha256": "099b6d7d3a71e7d22171a93d124e7366e326d32eb85d718ba29abded8a49c329",
    "giay": 0.546
   },
   {
    "goi": "casino",
-   "path": "chipsHandle3.ogg",
-   "asset": "casino--chipsHandle3.ogg",
-   "size": 11278,
-   "sha256": "febb9f8f5d1c351a9f31caa97495cd4c41baf9a781260ebce655fe31c7f618e6",
+   "path": "chips-handle-3.ogg",
+   "asset": "casino--chips-handle-3.ogg",
+   "size": 6261,
+   "sha256": "7c5a86e27b2bef839ae096dd655506cf46a82494bd01cc28f51bed6ab26cc342",
    "giay": 0.23
   },
   {
    "goi": "casino",
-   "path": "chipsHandle4.ogg",
-   "asset": "casino--chipsHandle4.ogg",
-   "size": 14075,
-   "sha256": "01bf08e8d7b0c4e6eb8ee2e6d2e2ecef2a78378f0aae5c020d8ea6c62ecaea28",
+   "path": "chips-handle-4.ogg",
+   "asset": "casino--chips-handle-4.ogg",
+   "size": 7347,
+   "sha256": "0d171ea00224709cbe31ef95a111eabaf1382606a4836c5717043b339cbed8e9",
    "giay": 0.359
   },
   {
    "goi": "casino",
-   "path": "chipsHandle5.ogg",
-   "asset": "casino--chipsHandle5.ogg",
-   "size": 25359,
-   "sha256": "32cb6e7ef013f60d23f82c26bc07383a52de25374c7e818a1b678c81ba17e2e1",
+   "path": "chips-handle-5.ogg",
+   "asset": "casino--chips-handle-5.ogg",
+   "size": 11273,
+   "sha256": "589753ea21b1955626e82975be8979f42140f5b0645a8c33c2d1f7e33fba68cb",
    "giay": 0.834
   },
   {
    "goi": "casino",
-   "path": "chipsHandle6.ogg",
-   "asset": "casino--chipsHandle6.ogg",
-   "size": 17239,
-   "sha256": "1d1904fac90dd107a01ab9d97d62916335d5b18e1e16d5bb2807586da59c4904",
+   "path": "chips-handle-6.ogg",
+   "asset": "casino--chips-handle-6.ogg",
+   "size": 8909,
+   "sha256": "527d4d3de55cc261dc476329b71a750c296f3ad633ac50318d913976bb89857c",
    "giay": 0.46
   },
   {
    "goi": "casino",
-   "path": "chipsStack1.ogg",
-   "asset": "casino--chipsStack1.ogg",
-   "size": 11032,
-   "sha256": "630341a9008cb0ce4702a491a8839a3204b3c4879be79c73a68025a8422c2f6e",
+   "path": "chips-stack-1.ogg",
+   "asset": "casino--chips-stack-1.ogg",
+   "size": 6469,
+   "sha256": "12bf175b9afcea112175b241ad3336c6244ac5fdcdff8b5942ecc03f2225e0c4",
    "giay": 0.287
   },
   {
    "goi": "casino",
-   "path": "chipsStack2.ogg",
-   "asset": "casino--chipsStack2.ogg",
-   "size": 8629,
-   "sha256": "9ccfc7b86d91eb5250bc5d59fddf44589aa79fcfdfd2b87ffb4fe8a558f62d82",
+   "path": "chips-stack-2.ogg",
+   "asset": "casino--chips-stack-2.ogg",
+   "size": 5642,
+   "sha256": "9f985e766c3557eef1764240b48e30b2f0ffa870a99f05de85cd6bf0ea758ef5",
    "giay": 0.172
   },
   {
    "goi": "casino",
-   "path": "chipsStack3.ogg",
-   "asset": "casino--chipsStack3.ogg",
-   "size": 12329,
-   "sha256": "7cbf9333e5a6fa6fb4c40aa82049ba191e83023ab870484e1d6fcfa49eae81bc",
+   "path": "chips-stack-3.ogg",
+   "asset": "casino--chips-stack-3.ogg",
+   "size": 7203,
+   "sha256": "48cc0f01e2b62be7677f2e8c02177906cab80e96fa8176fa05b3ced35bc2a9c2",
    "giay": 0.374
   },
   {
    "goi": "casino",
-   "path": "chipsStack4.ogg",
-   "asset": "casino--chipsStack4.ogg",
-   "size": 9636,
-   "sha256": "454ca3198ecf7b7d3370efe552759a8093cce58631f5f152b5f19978f30f2e7b",
+   "path": "chips-stack-4.ogg",
+   "asset": "casino--chips-stack-4.ogg",
+   "size": 6095,
+   "sha256": "129a3af12f096ef9d8326b32c3c674d687f1a0b447157ccd02fb431ba134b580",
    "giay": 0.23
   },
   {
    "goi": "casino",
-   "path": "chipsStack5.ogg",
-   "asset": "casino--chipsStack5.ogg",
-   "size": 8908,
-   "sha256": "b0319c816b17fe6c82d725f57d57dad446f3e18f1c5b8a871fe365bc5fd7d804",
+   "path": "chips-stack-5.ogg",
+   "asset": "casino--chips-stack-5.ogg",
+   "size": 5749,
+   "sha256": "42dd800e3e24bbd07d3ebfc86c44b6500d376641e30270dc363d95a73e90b56e",
    "giay": 0.187
   },
   {
    "goi": "casino",
-   "path": "chipsStack6.ogg",
-   "asset": "casino--chipsStack6.ogg",
-   "size": 8942,
-   "sha256": "e584e5c4afe5c065890619cfb00c4b1abeda64630457bee6e610915b88f2170f",
+   "path": "chips-stack-6.ogg",
+   "asset": "casino--chips-stack-6.ogg",
+   "size": 5821,
+   "sha256": "5ec35171aa65bf5edd977e293523a649227accf36e682bf1ac9a84286f04c682",
    "giay": 0.187
   },
   {
    "goi": "casino",
-   "path": "diceThrow1.ogg",
-   "asset": "casino--diceThrow1.ogg",
-   "size": 16366,
-   "sha256": "59b75d0b59cefa0b03c229d7a266fda27900d8a5f849a0ee62d4def08c5f533a",
-   "giay": 0.532
-  },
-  {
-   "goi": "casino",
-   "path": "diceThrow2.ogg",
-   "asset": "casino--diceThrow2.ogg",
-   "size": 19825,
-   "sha256": "e4b2328894d350ba1eb25325466777482328228c534c9a784b17c710cfc0b78e",
-   "giay": 0.647
-  },
-  {
-   "goi": "casino",
-   "path": "diceThrow3.ogg",
-   "asset": "casino--diceThrow3.ogg",
-   "size": 20400,
-   "sha256": "a3706b3a1608563bc4fff7b9a0ef05861e6ed27771bff84eb0e81d063beebb99",
-   "giay": 0.733
-  },
-  {
-   "goi": "casino",
-   "path": "diceThrow4.ogg",
-   "asset": "casino--diceThrow4.ogg",
-   "size": 15101,
-   "sha256": "ea4f5b2980ecab7cdf1f13d92e5d8b840e92c82b95bc9eb343c550e1cf45b38d",
-   "giay": 0.474
-  },
-  {
-   "goi": "casino",
-   "path": "dieGrab1.ogg",
-   "asset": "casino--dieGrab1.ogg",
-   "size": 20367,
-   "sha256": "24da02f992f25fba2884cba0af210b7cbbffeb77986c8d3776de9c9b0e390fe7",
+   "path": "dice-grab-1.ogg",
+   "asset": "casino--dice-grab-1.ogg",
+   "size": 10278,
+   "sha256": "1952cf1987b2c1ebb035b30b5f0caf23604b6ce4c88b6a226fe6e6257ce730f3",
    "giay": 0.704
   },
   {
    "goi": "casino",
-   "path": "dieGrab2.ogg",
-   "asset": "casino--dieGrab2.ogg",
-   "size": 34436,
-   "sha256": "0306f6f951693aeb6fb357844c888ee7cece311024f1cc6c82a6ed22674ec439",
-   "giay": 1.236
+   "path": "dice-grab-2.ogg",
+   "asset": "casino--dice-grab-2.ogg",
+   "size": 11437,
+   "sha256": "4eb4940d1e71aa3f6ac5f865b6b47748a492adf6a83d622c8efe6284dbebbd2c",
+   "giay": 0.827
   },
   {
    "goi": "casino",
-   "path": "dieShuffle1.ogg",
-   "asset": "casino--dieShuffle1.ogg",
-   "size": 46827,
-   "sha256": "be6fcf8f4351f0a64d98205487d52aafe8f2ff099cf90bb5b7aa24caa22af73f",
+   "path": "dice-shake-1.ogg",
+   "asset": "casino--dice-shake-1.ogg",
+   "size": 19388,
+   "sha256": "ba603441c857204dbe3ff3345902c7e1c3f523bf1bd314acf088609bc6c1e4e5",
    "giay": 1.481
   },
   {
    "goi": "casino",
-   "path": "dieShuffle2.ogg",
-   "asset": "casino--dieShuffle2.ogg",
-   "size": 48735,
-   "sha256": "58a6372f7e1e7bc91541c4df7c7f0dd8b55281749177c410eb01e2850a051392",
+   "path": "dice-shake-2.ogg",
+   "asset": "casino--dice-shake-2.ogg",
+   "size": 19976,
+   "sha256": "47e8e2cb0adb95bcd7348b58db8dc2bbfe3c553e50a4e9ef007e67891ed51ca2",
    "giay": 1.38
   },
   {
    "goi": "casino",
-   "path": "dieShuffle3.ogg",
-   "asset": "casino--dieShuffle3.ogg",
-   "size": 48684,
-   "sha256": "4540f723de2506bb65de3a1d414750bc569f3aa4ef8936dec3ae475b6466851e",
+   "path": "dice-shake-3.ogg",
+   "asset": "casino--dice-shake-3.ogg",
+   "size": 19722,
+   "sha256": "aecd1dd0de6e42ebb510d1f9bfe91a580a8af238dd73bdfda368b90b894b5c09",
    "giay": 1.524
   },
   {
    "goi": "casino",
-   "path": "dieThrow1.ogg",
-   "asset": "casino--dieThrow1.ogg",
-   "size": 18172,
-   "sha256": "467d4f642be4f7f2ad21f4e1ae5a980cdce918ba5e27396bc67ebc8d94d0e43f",
+   "path": "dice-throw-1.ogg",
+   "asset": "casino--dice-throw-1.ogg",
+   "size": 9523,
+   "sha256": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886",
    "giay": 0.632
   },
   {
    "goi": "casino",
-   "path": "dieThrow2.ogg",
-   "asset": "casino--dieThrow2.ogg",
-   "size": 14473,
-   "sha256": "61ae8f0877df4d6055042e3e20bd2e962b8d8c7e783240f24c06b76adaf0b20b",
+   "path": "dice-throw-2.ogg",
+   "asset": "casino--dice-throw-2.ogg",
+   "size": 7545,
+   "sha256": "e0b8c370503b2c5c2a72d311cccae30fe63a6afd48f2be32e771fcf1a98585d6",
    "giay": 0.402
   },
   {
    "goi": "casino",
-   "path": "dieThrow3.ogg",
-   "asset": "casino--dieThrow3.ogg",
-   "size": 17170,
-   "sha256": "a6962e9792b65b055e7b53f3e9a5f808478ec02c6a5f79dc067af50cd8810582",
+   "path": "dice-throw-3.ogg",
+   "asset": "casino--dice-throw-3.ogg",
+   "size": 9231,
+   "sha256": "09c13d35a9a30bfce31a5e9bca94adc5be189ddecd0b4500237d54c7fd05227c",
    "giay": 0.575
+  },
+  {
+   "goi": "casino",
+   "path": "die-throw-1.ogg",
+   "asset": "casino--die-throw-1.ogg",
+   "size": 8410,
+   "sha256": "b31d716165be60e442da3c1ca25a3968aad1e0851a7f0859f495aecc02fd9e13",
+   "giay": 0.532
+  },
+  {
+   "goi": "casino",
+   "path": "die-throw-2.ogg",
+   "asset": "casino--die-throw-2.ogg",
+   "size": 9824,
+   "sha256": "a2702cfe14d24aab302483a1499daa88474a4af4acd794b58d97f4af16333b3d",
+   "giay": 0.647
+  },
+  {
+   "goi": "casino",
+   "path": "die-throw-3.ogg",
+   "asset": "casino--die-throw-3.ogg",
+   "size": 10018,
+   "sha256": "52fc44c7bb89328a147738574c925508c34abf4c19a014575b37ffb8c6b02437",
+   "giay": 0.733
+  },
+  {
+   "goi": "casino",
+   "path": "die-throw-4.ogg",
+   "asset": "casino--die-throw-4.ogg",
+   "size": 8159,
+   "sha256": "6253cabcb10c4152548cbc9d3ea87c1bf1bd484f0bd8d6b73c542e690509c0fd",
+   "giay": 0.474
   }
  ]
 }
