@@ -90,6 +90,12 @@ K.roiChu(tl, b, T.s03 + 1.8, "XU");                 // các chữ của cụm r�
 const m = K.manHinh(sc("s05"), { x: 220, y: 380, rong: 640, giaTri: 0, donVi: " xu", co: 130 });
 K.demSo(tl, m, T.s05 + 1.0, 500, 0.6);              // số chạy tới 500 (hiện "500 xu"), dấu chấm nghìn kiểu Việt
 K.rung(tl, m, T.s05 + 1.6);                         // rung 0,4 giây
+// Net do va tay hop (1.37.0): xem chu-boi-canh.js. Khoanh, gach chan, canh chen goc nguoi cam:
+const kh = K.khoanh(sc("s07"), { x: 300, y: 610, rong: 270, cao: 96 });  // do tay len chu tren giay
+K.ve(tl, kh, T.s07 + 0.8);                          // net chay dan 0,5 giay
+const dt = K.tayHop(sc("s08"), { x: 150, y: 520, rong: 780, vat: "dien-thoai", kieu: "phim", nen: true,
+                                 dong: ["Giao hàng không thành công."], nhan: "Khách không nghe máy." });
+K.len(tl, dt, T.s08);  K.bam(tl, dt, T.s08 + 1.0);   // hai tay truot len, ngon cai bam
 const p = K.titBao(sc("s09"), { ten: "TIN CHỢ", tit: "Khen xã giao, máy im re", phu: "Số ra sáng thứ Hai", x: 130, y: 330, xoay: -3 });
 K.hien(tl, p, T.s09);
 ```
