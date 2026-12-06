@@ -96,6 +96,56 @@ Nét đỏ vẽ tay (`khoanh`, `gachChan`, `khoanhQuanh`, `gachChanQuanh`, `ve`)
 
 Kiểu chibi dựng bằng khuôn cảnh (`scripts/khuon_canh.py`, `assets/boi-canh/khuon-canh.js`): vật mang luật kèm bảng số, nhãn, nhân vật theo casting, máy quay tự giữ vật trong vùng an toàn. Cách dùng ở mục "Khuôn cảnh" của `agents/dung-canh.md`.
 
+## Biến thể tùy chọn: quy tắc quỷ dị
+
+Chỉ dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("quy tắc quỷ dị", "nội quy", "đừng thưa", "kinh dị nhẹ kiểu luật", "chung cư/tòa nhà có luật lạ"); không phải mặc định. Truyện hư cấu, một người kể ngôi thứ nhất ("tôi"), giọng sợ hãi thay cho hài. Dùng chung khung 8 nhịp, `scenes.json` (`"nhip"`, `"chia_khoa"`, `"tu_khoa"`), khuôn cảnh chibi và `soat_canh.py` với "quy luật kỳ lạ"; khác ở tông, mặc định và âm thanh.
+
+Cốt lõi: một tờ nội quy, mỗi điều cấm một việc bình thường (đừng thưa khi bị gọi tên, đừng mở cửa, đừng đếm), và một thực thể chỉ làm được vài việc. Người kể sống sót nhờ chính điều thực thể không làm được (luật chìa khóa) cộng với điểm yếu đã cài, rồi cú lật để lại một hậu quả rợn.
+
+### Mặc định riêng của biến thể (thay cho bảng Mặc định ở trên)
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 120 giây (dao động 90 đến 150) |
+| Giọng người kể | Chưa chốt. Nghe thử ít nhất 5 giọng ở cổng duyệt 1 theo `references/giong-doc.md`, ưu tiên giọng trầm, chậm; người dùng chọn. Giá trị đã dùng thử: Ngọc Linh tốc độ 0,92 trong video "Chung cư Hoa Sữa", chưa phải quyết định |
+| Giọng thực thể | Một giọng khác người kể và không trùng giọng nhân vật nào; xử lý riêng (hạ cao độ, rung, vang) theo `references/am-thanh-kinh-di.md`. Thực thể không là nhân vật casting |
+| Hình | chibi tay chân que, cảnh tối, khuôn cảnh (xem `agents/dung-canh.md`) |
+| Âm thanh | chuỗi kinh dị của `references/am-thanh-kinh-di.md` (giọng hạ cao độ kèm lớp thì thầm, nhạc ép theo lời, tiếng động đặt đúng từ), thay cho nhạc nhẹ |
+| Phụ đề (khổ dọc) | cụm ngắn (`inject.py --cum-ngan`), từ khóa tô đỏ |
+| Ngân sách lời | theo tốc độ của giọng đã chọn: kiểm bằng `soat_canh.py --muc-tieu`, ±10% |
+
+Người dùng chọn giọng hay thời lượng khác thì theo người dùng.
+
+### Khung 8 nhịp (kinh dị)
+
+Mốc phần trăm giống "quy luật kỳ lạ" (cú lật 60 đến 80%, luật chìa khóa trong 20% đầu), trừ nhịp 4: nội quy dài hơn nên "Tôi là..." được phép đến khoảng 30%. `soat_canh.py` chỉ gợi ý (không bắt sửa) khi "Tôi là..." sau 23% hoặc câu đầu dài quá 3 giây; bỏ qua hai gợi ý này nếu nằm trong giới hạn nói ở đây (video "Chung cư Hoa Sữa": "Tôi là..." ở khoảng 29%, câu đầu 15 tiếng).
+
+| Nhịp | Nội dung |
+|---|---|
+| 1. Nội quy mở | Câu đầu nêu điều cấm chính, đọc xong trong khoảng 3 giây ("Ở <nơi> này, nửa đêm ai gọi tên bạn cũng đừng thưa."). Tờ nội quy hiện thành chữ trên hình |
+| 2. Các điều còn lại | 3 đến 5 điều nữa lên tờ nội quy từng điều một; một điều là **luật chìa khóa**: thực thể không làm được việc gì ("nó chỉ biết gọi, không biết viết") |
+| 3. Điềm báo | Thay cho ví dụ hài: 1 đến 2 chi tiết kỳ quặc cho thấy luật có thật (người hàng xóm nhét bông vào tai, con vẹt thưa hộ). Rợn nhẹ, không hài |
+| 4. "Tôi là..." | Trước khoảng 30%. Người kể giới thiệu vị trí và điểm yếu (nghề, thói quen, đồ nghề) sẽ dùng ở cú lật |
+| 5. Thang leo 3 nấc | Thực thể tiến lại gần theo mốc hiện được trên hình (giờ, số, khoảng cách), âm thanh dày dần |
+| 6. Cú lật | Người kể bẻ thế bằng luật chìa khóa và điểm yếu đã cài. Không thêm luật mới |
+| 7. Cắn ngược | Cú lật để lại hậu quả rợn: thực thể học được điều người kể vừa làm |
+| 8. Câu chốt | Một câu ngắn (tối đa khoảng 15 tiếng), lạnh, nên đọc lại được thành hai nghĩa. Video dừng ngay sau câu này, không kêu gọi theo dõi |
+
+### Bảng kiểm trước khi trình duyệt kịch bản
+
+Dùng bảng 9 điểm của "quy luật kỳ lạ" với các đổi sau: điểm 3 thành "có 1 đến 2 điềm báo trước nhịp 4" (không đòi ví dụ hài); điểm 7 thành "hậu quả cắn ngược làm thực thể mạnh lên hoặc lộ thêm, không khép lại hẳn"; điểm 8 thành "câu chốt lạnh, không giải thích". Thêm:
+
+10. Thực thể chỉ làm các việc luật đã nói; mọi cảnh thực thể xuất hiện đối chiếu với luật (soát luật như trên).
+11. Không máu, không mô tả cái chết hay bạo lực; sợ bằng thứ vắng mặt và thứ nghe thấy. Không cảnh dành cho trẻ em xem một mình.
+12. Nhân vật chính thoát bằng trí khôn hoặc sự thật, không bằng lừa người khác hay hại người khác.
+
+### Quy tắc riêng
+
+- Một người kể ngôi thứ nhất; thực thể có giọng riêng (khác "một người kể" của quy luật kỳ lạ), chỉ nói lời của nó, tách đoạn riêng trong `scenes.json` với `voice` riêng.
+- Trong `scenes.json` đặt `"bien_the": "quy-tac-quy-di"`; `soat_canh.py` kiểm khung 8 nhịp như "quy luật kỳ lạ".
+- Nhạc và tiếng động do người dùng cung cấp: dùng `nhac_lap_nguoi_dung.py` và `doi_chieu_nhip.py` (xem `references/am-thanh-kinh-di.md`), ghi vào `credits.md` là của người dùng, bản quyền người dùng chịu.
+- Không nghe được âm thanh trong lúc làm (chạy không giám sát) thì nói rõ ở tin nhắn cuối: chỉ đã đo, chưa nghe.
+
 ## Biến thể tùy chọn: chuyện phát minh bị chê
 
 Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("bị chê rồi thắng", "chuyện phát minh", "học từ thiên nhiên", "ý tưởng kỳ quặc hóa ra đúng"); không phải mặc định. Chuyện có thật: kiểm chứng **mức vừa**, mọi chi tiết đời thực (người, nơi, năm, số đo, kết quả) là `claims`.

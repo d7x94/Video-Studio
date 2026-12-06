@@ -16,7 +16,8 @@ khong thay duoc mat nguoi. Bao:
     chua do thi dung 3,5 va nhac la uoc luong tho). Canh uoc duoi 2 giay hoac tren 10 giay: GOI Y.
     Co --muc-tieu: tong thoi luong uoc (cong khoang nghi cua tts.py) lech qua 10 phan tram so voi muc tieu: NEN SUA.
     Day la uoc luong, thoi luong that do tts.py doc ra (timeline.json).
-  - bien the "quy luat ky la" (ho so ke-chuyen): bat khi scenes.json co "bien_the": "quy-luat-ky-la" hoac --bien-the quy-luat.
+  - bien the "quy luat ky la" va "quy tac quy di" (ho so ke-chuyen, cung khung 8 nhip): bat khi scenes.json co "bien_the": "quy-luat-ky-la"
+    hoac "quy-tac-quy-di", hoac --bien-the quy-luat / quy-tac-quy-di.
     Moi canh ghi "nhip" (1 den 8, theo khung 8 nhip cua ho so), canh noi luat chia khoa ghi "chia_khoa": true.
     NEN SUA: canh thieu nhip, nhip lui (thu tu sai), thieu nhip nao trong 1 den 8, khong co canh chia_khoa,
     luat chia khoa noi sau 20 phan tram thoi luong, cu lat (canh dau nhip 6) ngoai khoang 60 den 80 phan tram.
@@ -124,7 +125,7 @@ def main():
     ap.add_argument("--kieu", default="2d")
     ap.add_argument("--muc-tieu", type=float, help="thoi luong muc tieu (giay) de so voi uoc luong loi doc")
     ap.add_argument("--toc-do", type=float, help="tieng moi giay, ghi de bang toc do theo giong")
-    ap.add_argument("--bien-the", choices=["quy-luat"], help="kiem them khung 8 nhip cua bien the quy luat ky la")
+    ap.add_argument("--bien-the", choices=["quy-luat", "quy-tac-quy-di"], help="kiem them khung 8 nhip cua bien the quy luat ky la hoac quy tac quy di")
     a = ap.parse_args()
     data = json.loads(Path(a.scenes).read_text(encoding="utf-8"))
     scenes = data["scenes"]
@@ -193,7 +194,7 @@ def main():
             fix.append(f"tong thoi luong uoc {tong_giay:.0f}s lech {lech:+.0%} so voi muc tieu {a.muc_tieu:g}s (quy tac: trong 10%): "
                        + ("cat bot loi" if lech > 0 else "them y hoac noi dai mot so canh"))
 
-    if a.bien_the == "quy-luat" or data.get("bien_the") == "quy-luat-ky-la":
+    if a.bien_the in ("quy-luat", "quy-tac-quy-di") or data.get("bien_the") in ("quy-luat-ky-la", "quy-tac-quy-di"):
         kiem_quy_luat(scenes, bat_dau, toc_canh, tong_giay, fix, hint)
 
     print(f"Soat {len(scenes)} canh ({a.kieu})")

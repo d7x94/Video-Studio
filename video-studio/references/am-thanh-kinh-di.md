@@ -1,6 +1,6 @@
 # Âm thanh cho video kinh dị, gây sợ hãi
 
-Dùng cho thể loại kể chuyện biến thể "quy luật kỳ lạ" (quy tắc quỷ dị) và mọi kịch bản kinh dị. Rút từ video "Xóm đếm bát" (khổ dọc, chibi tay chân que, 142,8 giây). Giọng đọc chỉ nghe thử bằng đo đạc, chưa có phản hồi chấm điểm bản cuối từ người dùng.
+Dùng cho thể loại kể chuyện biến thể "quy tắc quỷ dị" (xem `profiles/ke-chuyen.md`; cũng dùng được cho "quy luật kỳ lạ" khi tông kinh dị) và mọi kịch bản kinh dị. Rút từ video "Xóm đếm bát" (khổ dọc, chibi tay chân que, 142,8 giây). Giọng đọc chỉ nghe thử bằng đo đạc, chưa có phản hồi chấm điểm bản cuối từ người dùng.
 
 ## Vì sao cần làm riêng
 Trộn mặc định (giọng sạch, nhạc nằm dưới giọng) cho điểm âm thanh thấp: giọng to và phẳng, nhạc chạy đều không ăn theo truyện. Bản đạt hơn gồm ba thứ: giọng trầm hơn kèm lớp thì thầm, nhạc có cao trào đặt đúng nhịp kịch bản, và tiếng động canh theo từng từ trong lời đọc.
