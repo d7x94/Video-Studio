@@ -18,6 +18,10 @@
  *   const k = ChuBoiCanh.khoanh(cha, { x: 300, y: 600, rong: 260, cao: 90 });          // vong khoanh do (net ve tay)
  *   const g = ChuBoiCanh.gachChan(cha, { x: 120, y: 760, rong: 340 });                  // gach chan do, nghieng nhe
  *   ChuBoiCanh.khoanhQuanh(cha, elDom, { mau })  /  ChuBoiCanh.gachChanQuanh(cha, elDom)   // net tu theo khung cua phan tu co san
+ *   const q = ChuBoiCanh.khungQuet(cha, { x: 240, y: 700, rong: 600, cao: 380, so: 7000000, donVi: "đ", tienTo: "≈ " });
+ *   ChuBoiCanh.quet(tl, q, t)                   // bon goc khep vao, the hien ra, so chay tu 0
+ *   const s = ChuBoiCanh.saoNo(cha, { x: 300, y: 1200, co: 360 });   // sao no hoat hinh khi vat nang cham san
+ *   ChuBoiCanh.no(tl, s, t)                     // bung ra 0,07 giay, giu 0,2 giay, mo di
  *   ChuBoiCanh.ve(tl, k, t, 0.45)               // net ve dan tu dau net, khong hien dot khi chua toi gio
  *   const d = ChuBoiCanh.tayHop(cha, { x: 160, y: 700, rong: 760, vat: "dien-thoai", kieu: "phim",
  *                                      dong: ["Giao hàng không", "thành công."], nhan: "Khách không nghe máy." });
@@ -396,7 +400,105 @@
     return tl;
   }
 
+  /* ---- Khung quet co so va sao no (1.39.0) ---- */
+  var VANG = "#f5b800";
+
+  /* Khung quet: bon goc vang bao quanh mot vung (chong phieu, mot vat), kem the gia tri phia duoi.
+     o.the: chu co dinh, hoac o.so (kem o.donVi, o.tienTo vd "≈ ") de so chay khi quet. */
+  function khungQuet(cha, o) {
+    o = o || {};
+    var w = o.rong || 600, h = o.cao || 360, d = o.day || 12, L = Math.round(Math.min(w, h) * 0.22), mau = o.mau || VANG;
+    var el = khung(cha, o, w);
+    el.className = "cbc-khung-quet";
+    el.style.height = h + "px";
+    var goc = [["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]];
+    el._goc = goc.map(function (g) {
+      var c = dat(document.createElement("div"), { position: "absolute", width: L + "px", height: L + "px" });
+      c.style[g[0]] = "0"; c.style[g[1]] = "0";
+      c.style["border" + (g[0] === "left" ? "Left" : "Right") + "Width"] = d + "px";
+      c.style["border" + (g[1] === "top" ? "Top" : "Bottom") + "Width"] = d + "px";
+      c.style.borderStyle = "solid"; c.style.borderColor = "transparent";
+      c.style["border" + (g[0] === "left" ? "Left" : "Right") + "Color"] = mau;
+      c.style["border" + (g[1] === "top" ? "Top" : "Bottom") + "Color"] = mau;
+      el.appendChild(c);
+      return c;
+    });
+    var the = dat(document.createElement("div"), {
+      position: "absolute", left: "50%", top: (h + 18) + "px", transform: "translateX(-50%)", whiteSpace: "nowrap",
+      background: mau, color: "#1b1b1b", fontWeight: "800", fontSize: (o.co || 64) + "px", padding: "6px 26px",
+      borderRadius: "10px", border: "4px solid #1b1b1b", boxShadow: "0 6px 0 rgba(0,0,0,0.25)" });
+    el._tienTo = String(o.tienTo || "").normalize("NFC");
+    el._donVi = o.donVi === undefined ? "" : o.donVi;
+    el._so = o.so;
+    el._the = the;
+    the.textContent = o.so !== undefined ? el._tienTo + soVN(0, el._donVi) : String(o.the || "").normalize("NFC");
+    el.appendChild(the);
+    return el;
+  }
+
+  /* Quet: bon goc khep tu ngoai vao (co gian ra roi ve cho), the hien ra; neu co o.so thi so chay tu 0. */
+  function quet(tl, el, t, thoiGian) {
+    var d = thoiGian || 0.5;
+    el.style.opacity = "0";
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none", immediateRender: false }, t);
+    el._goc.forEach(function (c, i) {
+      var dx = (i % 2 ? 1 : -1) * 70, dy = (i < 2 ? -1 : 1) * 70;
+      tl.fromTo(c, { x: dx, y: dy }, { x: 0, y: 0, duration: d * 0.7, ease: "power3.out", immediateRender: false }, t);
+    });
+    tl.fromTo(el._the, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.4)",
+      immediateRender: false }, t + d * 0.6);
+    if (el._so !== undefined) {
+      var p = { v: 0 }, the = el._the, tt = el._tienTo, dv = el._donVi;
+      tl.fromTo(p, { v: 0 }, { v: el._so, duration: d, ease: "power2.out", immediateRender: false,
+        onUpdate: function () { the.textContent = tt + soVN(p.v, dv); } }, t + d * 0.6);
+    }
+    return tl;
+  }
+
+  /* Sao no kieu hoat hinh (vat nang cham san): da giac nhieu mui vang, vien den, ba net rung quanh. */
+  function saoNo(cha, o) {
+    o = o || {};
+    var co = o.co || 360, c = co / 2, mui = o.mui || 12, pts = [];
+    for (var i = 0; i < mui * 2; i++) {
+      var a = Math.PI * i / mui, r = (i % 2 ? 0.52 : 1) * c * (i % 4 === 0 ? 1 : 0.86);
+      pts.push((c + r * Math.cos(a)).toFixed(1) + "," + (c + r * Math.sin(a)).toFixed(1));
+    }
+    var el = khung(cha, o, co);
+    el.className = "cbc-sao-no";
+    el.style.height = co + "px";
+    el.style.pointerEvents = "none";
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("width", co); svg.setAttribute("height", co); svg.setAttribute("viewBox", "0 0 " + co + " " + co);
+    svg.style.overflow = "visible";
+    var da = document.createElementNS(SVGNS, "polygon");
+    da.setAttribute("points", pts.join(" "));
+    da.setAttribute("fill", o.mau || "#ffe14d"); da.setAttribute("stroke", "#1b1b1b"); da.setAttribute("stroke-width", "8");
+    da.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(da);
+    for (var k = 0; k < 3; k++) {
+      var b = Math.PI * (0.18 + k * 0.33) , l = document.createElementNS(SVGNS, "line");
+      l.setAttribute("x1", (c + Math.cos(b) * c * 1.08).toFixed(1)); l.setAttribute("y1", (c + Math.sin(b) * c * 1.08).toFixed(1));
+      l.setAttribute("x2", (c + Math.cos(b) * c * 1.32).toFixed(1)); l.setAttribute("y2", (c + Math.sin(b) * c * 1.32).toFixed(1));
+      l.setAttribute("stroke", "#1b1b1b"); l.setAttribute("stroke-width", "9"); l.setAttribute("stroke-linecap", "round");
+      svg.appendChild(l);
+    }
+    el.appendChild(svg);
+    el.style.opacity = "0";
+    return el;
+  }
+
+  /* No: bung ra nhanh (0,06 giay), nhun nhe, mo di sau khoang `giu` giay (mac dinh 0,2). */
+  function no(tl, el, t, giu) {
+    var g = giu || 0.2;
+    tl.fromTo(el, { opacity: 1, scale: 0.15, rotation: -8 }, { opacity: 1, scale: 1.12, rotation: 3, duration: 0.07,
+      ease: "power2.out", immediateRender: false }, t);
+    tl.to(el, { scale: 1, rotation: 0, duration: 0.08, ease: "power1.inOut", immediateRender: false }, t + 0.07);
+    tl.to(el, { opacity: 0, duration: 0.1, ease: "power1.in", immediateRender: false }, t + 0.07 + g);
+    return tl;
+  }
+
   window.ChuBoiCanh = { bien: bien, manHinh: manHinh, titBao: titBao, hien: hien, roiChu: roiChu, demSo: demSo,
                         rung: rung, soVN: soVN, khoanh: khoanh, gachChan: gachChan, khoanhQuanh: khoanhQuanh, gachChanQuanh: gachChanQuanh, ve: ve,
-                        tayHop: tayHop, len: len, bam: bam };
+                        tayHop: tayHop, len: len, bam: bam,
+                        khungQuet: khungQuet, quet: quet, saoNo: saoNo, no: no };
 })();

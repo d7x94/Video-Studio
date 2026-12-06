@@ -153,6 +153,7 @@ Trong `canh.js` có sẵn (chi tiết ở chú thích đầu `assets/boi-canh/kh
 }
 ```
 
+  - Khung quét có số và sao nổ: `C.quet(tl, C.khungQuet(bk, { x: 120, y: 560, rong: 840, cao: 480, so: 7000000, donVi: "đ", tienTo: "≈ " }), at(id, m(id, "bảy triệu")))` (bốn góc vàng khép vào, thẻ hiện ra, số chạy từ 0); `C.no(tl, C.saoNo(fr, { x: 300, y: 1000, co: 420 }), at(id, m(id, "gõ")))` cho hình sao nổ khi vật nặng chạm sàn. Số chạy dùng `onUpdate`: khi tự chụp khung bằng `tl.seek`, truyền `suppressEvents = false` (`tl.seek(t, false)`) thì mới thấy số giữa chừng, như `demSo`.
   - `khoanhQuanh` và `gachChanQuanh` đo khung phần tử lúc dựng: gọi sau khi chữ đã xếp xong (font đã nạp) và khi cảnh chưa bị `display:none`; phần tử nằm trong khối có `transform: rotate` thì khung đo là khung bao ngoài, nét sẽ hơi rộng. Không có phần tử DOM (chữ vẽ vào `<svg>` hay canvas) thì dùng `khoanh`/`gachChan` với toạ độ tay.
   - Nét và tay hộp không mang `data-giu`: `cam` không giữ chúng trong vùng an toàn. Cảnh chèn đặt tay hộp ở khoảng y 500 đến 1250 (khổ dọc) cho khỏi dải tiêu đề và phụ đề, rồi xem ảnh chụp khung hình.
   - Cảnh tối (quy tắc quỷ dị): đổi màu tay cho khỏi sáng chói so với nền: `da: "#8f6234"`, `ao: "#161c30"`, màn hình `nenMan` xám xanh. Nét đỏ trên giấy kem trong cảnh tối dùng `mau: "#c4161c"`.
