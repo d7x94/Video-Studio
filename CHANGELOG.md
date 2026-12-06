@@ -9,7 +9,7 @@ Thêm quay 3/4 giả cho chibi và cánh tay động cho tay hộp. Không đổ
 - `assets/chibi/src/rig.ts`, `assets/chibi/chibi.js` (build lại bằng `tools/build_chibi.sh`, `--check` khớp): thêm `c.look(yaw, giây)`: dịch và ép nét mặt, ép nhẹ đầu và thân, chuyển mượt theo thời gian, độc lập với `face`. Là phép biến đổi phẳng, không phải xoay 3D.
 - `assets/boi-canh/chu-boi-canh.js`: thêm `lac` (tay run), `nang` (nâng vật lên, tùy chọn hạ lại), `bam` thêm bàn tay phải nhún theo. `tayHop` giữ tham chiếu cánh tay và bàn tay.
 - `references/nhan-vat-chibi.md`, `references/ngon-ngu-hinh-canh-doi-thuong.md`: ghi cách dùng và giới hạn.
-- Đã thử: Chrome không giao diện, năm góc `yaw` (0, 0,5, 1, -0,5, -1) trên một vai; tay hộp ở giây lắc, nâng, bấm; tua lui cho ảnh giống hệt ảnh tiến (không lệch pixel); `build_chibi.sh --check` và `smoke_test.sh` đạt. Chưa chạy trọn quy trình một video (setup, tts, new_project, inject, hyperframes check, render, check_output) và chưa đo thời gian render mới của chibi.
+- Đã thử: Chrome không giao diện, năm góc `yaw` (0, 0,5, 1, -0,5, -1) trên một vai; tay hộp ở giây lắc, nâng, bấm; tua lui cho ảnh giống hệt ảnh tiến (không lệch pixel); `build_chibi.sh --check` và `smoke_test.sh` đạt. Đã chạy trọn một video mẫu 10,9 giây khổ dọc kiểu chibi (hai vai, `look`, `tayHop` với `len`, `lac`, `nang`): `setup.sh`, `tts.py`, `new_project.sh portrait chibi`, `moc_tu.py`, `inject.py --tung-tu`, `hyperframes check` 0 lỗi, `render.sh` preview 57 giây và final 63 giây, `check_output.py` ĐẠT cả hai bản. Số đo trên clip ngắn gồm cả phần khởi động nên chưa dùng để sửa con số "khoảng 4,5 giây" của kiểu chibi trong tài liệu.
 
 ## [1.39.0] - 2026-12-06
 
