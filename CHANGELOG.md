@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.32.0] - 2026-12-06
+
+Bài học từ video "Thị trấn Một Trăm Chữ" (khổ dọc, chibi tay chân que, 42 cảnh, 142,7 giây).
+
+- `assets/boi-canh/khuon-canh.js`: `cam` giới hạn zoom theo khung bao của tất cả vật giữ (trước đây xét từng vật nên hai nhãn ở hai bên vẫn bị cắt); `nhan` đặt `data-giu` ở phần chữ có khung thay vì cả hộp rộng; thêm tùy chọn `nguoi` giữ nhân vật theo chiều ngang. Video cũ dựng lại bằng bản này có thể zoom ít hơn.
+- `scripts/kiem_bo_cuc.py`: không tính chùm sáng đèn pin vào thân nhân vật (trước đây báo nhầm `NGUOI-BI-CAT`).
+- `agents/dung-canh.md`: cách dùng `nguoi`, chỗ đặt vai thấp, chỉ chụp lại cảnh vừa đổi, việc phải soát bằng mắt. `profiles/ke-chuyen.md`: soát quy luật ngay ở bước kịch bản.
+- `SKILL.md`, `references/nhan-vat-chibi.md`: số đo render chibi video dài.
+- Thử trên dự án video nói trên, thay lớp bọc máy quay viết riêng bằng `cam(..., { nguoi: true })`: `kiem_bo_cuc.py` từ 21 LỖI (thư viện cũ) xuống ĐẠT.
+
 ## [1.31.0] - 2026-12-06
 
 Chế độ "bi nhạc", rút từ một clip TikTok người dùng gửi (576x1024, phần nội dung khoảng 22 giây). Đo trên clip: các cú gõ nằm trên lưới khoảng 0,163 giây, ống sáng ngay sau tiếng, bi giữ gần giữa khung, máy quay bám theo. Chỉ học cách làm: không dùng giai điệu, hình, tên kênh, tạo hình đồ vật của clip.

@@ -114,7 +114,11 @@ PROBE = r"""
       var ps = [];
       Array.prototype.forEach.call(root.querySelectorAll("[data-nhan-vat]"), function (g) {
         if (!shown(g, root)) return;
+        // chum sang den pin nam trong nhom nhan vat va rong hon nguoi: an tam de chi do than nguoi
+        var tia = Array.prototype.slice.call(g.querySelectorAll("path[fill$='-beam)']"));
+        var cu = tia.map(function (e) { var d = e.style.display; e.style.display = "none"; return d; });
         var b = box(g.getBoundingClientRect());
+        tia.forEach(function (e, i) { e.style.display = cu[i]; });
         if (area(b) < 4) return;
         var hd = g.querySelector("[data-dau]");
         var hb = hd && hd.getClientRects().length ? box(hd.getBoundingClientRect()) : null;
