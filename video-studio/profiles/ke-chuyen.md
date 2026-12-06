@@ -35,6 +35,7 @@ Cốt lõi: lấy một chuyện xã hội (cảm xúc, lời nói, tin đồn, 
 | Thời lượng | 150 giây (dao động 120 đến 165) |
 | Giọng | Hải Đăng (quyết định giọng mặc định của người dùng, 2026-11-14) |
 | Tốc độ | 1.05 |
+| Phụ đề (khổ dọc) | cụm ngắn một dòng (`inject.py --cum-ngan`), từ khóa tô đỏ cả cụm; thay cho `--tung-tu`. Áp cho cả kiểu quy tắc quỷ dị (kinh dị) |
 | Ngân sách lời | Hải Đăng tốc độ 1.05 đọc khoảng 4,3 tiếng mỗi giây lời (đo trên video mẫu 10 cảnh: 113 tiếng trong 26,1 giây tiếng của các cảnh), cộng khoảng nghỉ 0,35 giây giữa cảnh. Video 150 giây chia khoảng 35 cảnh thì khoảng 590 tiếng lời. Kiểm bằng `soat_canh.py --muc-tieu` (đã tính khoảng nghỉ), ±10% |
 
 Tốc độ 1.05 nằm trong khoảng 0.85 đến 1.15 mà `tts.py` cho phép. Người dùng chọn giọng hay thời lượng khác thì theo người dùng.
@@ -79,7 +80,7 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Hình đổi (cỡ khung, cận vật, bố cục) khoảng 1,6 đến 2 giây một lần. Đây là ngoại lệ của mục "Ít cảnh cắt" trong `references/phu-de-tieng-dong-bo-cuc.md`. `visual` ghi từng nhịp và từ được đọc.
 - Soát trạng thái: lập bảng theo cảnh cho vật mang quy luật (ai đang có, cỡ nào) và thời điểm trong ngày; hình mọi cảnh phải khớp, kể cả cận cảnh và hồi tưởng.
 - Soát luật ở bước kịch bản, trước khi lồng tiếng: đọc từng cảnh và đối chiếu mọi câu nói, hành động với chính quy luật đã đặt (ai còn được làm, ai đã hết, ai chưa thể biết hay chưa thức). Sửa trên giấy rẻ hơn nhiều so với sửa sau khi đã lồng tiếng và dựng hình.
-- Phụ đề `--tung-tu` cỡ lớn, từ đang đọc giữ màu nhấn mặc định (vàng). Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện màu đỏ cố định suốt dòng (`inject.py`, xem `references/phu-de-tieng-dong-bo-cuc.md`). Mỗi cảnh tối đa một hai cụm; tô đỏ nhiều thì mất tác dụng.
+- Phụ đề cụm ngắn là mặc định (khổ dọc): chạy `inject.py timeline.json build/portrait/index.html --cum-ngan` thay cho `--tung-tu` (hai kiểu không dùng chung; chi tiết ở `SKILL.md` mục phụ đề cụm ngắn). Mỗi cụm 1 đến 3 từ, một dòng, cắt cứng theo tiếng đọc. Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện đỏ cả cụm; mỗi cảnh tối đa một hai cụm, tô đỏ nhiều thì mất tác dụng. `tu_khoa` phải khớp đúng chữ trong phụ đề (cảnh có `subtitle` thì theo `subtitle`). Chạy lại `kiem_bo_cuc.py` vì chữ nằm ở 74% chiều cao: đồ vật rơi hay trượt xuống đáy cảnh (tờ giấy nhét qua khe cửa) dễ đè phụ đề, nên dừng cao hơn. Brief ghi "phụ đề từng từ" thì dùng `--tung-tu` như trước (từ đang đọc giữ màu nhấn vàng).
 
 ### Trường riêng trong `scenes.json`
 
