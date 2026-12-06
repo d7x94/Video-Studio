@@ -25,8 +25,7 @@ def link_zip(trang):
     hrefs = {h for h in hrefs if urllib.parse.urlparse(h).hostname in ("kenney.nl", "www.kenney.nl") and slug in h}
     if len(hrefs) != 1:
         goi_y = sorted({h for h in re.findall(r'(?:href|data-[a-z-]+|action)=["\']([^"\']+)["\']', html) if re.search(r"download|zip", h, re.I)})
-        i = html.find('id="inline-download"')
-        doan = re.sub(r"\s+", " ", html[i:i + 1500]) if i >= 0 else ""
+        doan = " || ".join(re.sub(r"\s+", " ", html[max(0, k.start() - 300):k.start() + 1500]) for k in re.finditer("inline-download", html))
         raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}; doan HTML: {doan}")
     return hrefs.pop()
 
