@@ -21,6 +21,7 @@ Dong hien duoi 1,2 giay duoc gop voi dong ke ben.
 Thoi gian moi dong chia theo ty le so ky tu trong do dai tieng doc cua canh;
 du chinh xac cho cau doc deu, co the lech vai tram ms o cau dai.
 
+Voi --cum-ngan (can moc_tu, khong dung chung kieu doi mau --tung-tu): phu de cum 1-3 tu (--max-tu), mot dong, hien dung luc tieng dau cum bat dau va cat cung sang cum ke, chu trang dam bong mem, cum co tu khoa to do, chan chu o --cum-y (mac dinh 0.74 chieu cao khung doc). File .srt van la dong day du nhu thuong.
 Voi --tung-tu: moc cua moi dong phu de lay tu moc tung tieng (moc_tu.py, tu tinh lai khi timeline doi)
 thay vi chia theo so ky tu, va tu dang doc doi sang mau nhan (bien CSS --cap-hi, mac dinh #ffd166)
 dung luc tieng do bat dau. Khong co --tung-tu thi giu nguyen cach cu.
@@ -199,6 +200,70 @@ KEY_CSS = ('      <style>.cap b.k{font-weight:inherit;white-space:nowrap}'
            '.cap b.k,.cap b.w.k[data-on]{color:var(--cap-key,#ff4b3e)}</style>')
 
 
+CUM_NGAN_CSS = ('      <style>.cap{padding:0 50px var(--cum-pad,480px) 50px!important}'
+                '.cap span{font-size:80px!important;font-weight:800!important;line-height:1.1!important;max-width:980px!important;'
+                'white-space:nowrap;-webkit-text-stroke:0!important;letter-spacing:0!important;color:#fff;'
+                'text-shadow:0 3px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.9),0 6px 22px rgba(0,0,0,.75)}'
+                '.cap b.k{font-weight:inherit;white-space:nowrap;color:var(--cap-key,#ff3b2f)}</style>')
+_DAU_CAU = re.compile(r"[,.;:!?\u2026]$")
+
+
+def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3):
+    """Phu de kieu cum ngan: moi cum 1-max_tu tu, hien dung luc tieng dau cum bat dau, cat cung sang cum ke.
+    Ngat sau dau cau, khi vao/ra cum tu khoa, hoac du max_tu tu; cum 1 tu khong dau cau gop vao cum ke. Gan san c["k"]."""
+    by_id = {x["id"]: x for x in moc["scenes"]}
+    caps = []
+    for sc in timeline["scenes"]:
+        text = sc.get("subtitle") or sc["narration"]
+        toks = text.split()
+        ws = list(by_id.get(sc["id"], {}).get("sub") or [])
+        idx = [i for i, t in enumerate(toks) if re.search(r"\w", t)]
+        a_end = sc["start"] + sc["duration"]
+        if len(idx) != len(ws):
+            print(f"[CANH BAO] {sc['id']}: moc tung tu khong khop phu de ({len(idx)}/{len(ws)}), chia deu theo thoi luong", file=sys.stderr)
+            ws = [{"s": sc["start"] + sc["duration"] * n / max(len(idx), 1)} for n in range(len(idx))]
+        tm = {i: ws[n]["s"] for n, i in enumerate(idx)}
+        nt = [chuan_tu(t) for t in toks]
+        km = [False] * len(toks)
+        for kw in tu_khoa.get(sc["id"], []):
+            k = [chuan_tu(x) for x in kw.split() if chuan_tu(x)]
+            thay = False
+            for i in range(len(nt) - len(k) + 1):
+                if k and nt[i:i + len(k)] == k:
+                    thay = True
+                    for j in range(i, i + len(k)):
+                        km[j] = True
+            if not thay:
+                print(f"[CANH BAO] {sc['id']}: tu khoa '{kw}' khong co trong phu de cua canh", file=sys.stderr)
+        ph, cur = [], []
+        for i, t in enumerate(toks):
+            if cur and (len(cur) >= max_tu or km[i] != km[cur[0]]):
+                ph.append(cur)
+                cur = []
+            cur.append(i)
+            if _DAU_CAU.search(t):
+                ph.append(cur)
+                cur = []
+        if cur:
+            ph.append(cur)
+        out = []
+        for p in ph:
+            if (out and not _DAU_CAU.search(toks[out[-1][-1]]) and km[p[0]] == km[out[-1][0]]
+                    and ((len(p) == 1 and len(out[-1]) < max_tu) or (len(out[-1]) == 1 and len(p) < max_tu))):
+                out[-1] += p
+            else:
+                out.append(p)
+        rows = [(p, next((tm[i] for i in p if i in tm), None)) for p in out]
+        rows = [(p, t) for p, t in rows if t is not None]
+        for n, (p, st) in enumerate(rows):
+            s0 = max(sc["start"], st - 0.05)
+            e0 = rows[n + 1][1] - 0.05 if n + 1 < len(rows) else min(a_end, (ws[-1].get("e") or st) + 0.4)
+            e0 = max(e0, s0 + 0.25)
+            caps.append({"start": round(s0, 3), "end": round(e0, 3), "sid": sc["id"], "words": None,
+                         "text": " ".join(toks[i].rstrip(".,;:") for i in p), "k": [km[i] for i in p]})
+    return caps
+
+
 def chuan_tu(w):
     """Chu de so khop tu khoa: NFC, chu thuong, bo dau cau o hai dau."""
     return re.sub(r"^\W+|\W+$", "", unicodedata.normalize("NFC", w).lower())
@@ -319,6 +384,10 @@ def main():
     ap.add_argument("--no-burn", action="store_true", help="Khong dot phu de vao hinh")
     ap.add_argument("--max-chars", type=int, help="Mac dinh: 56 cho doc (toi da 2 dong), 48 cho ngang va cho --srt-only")
     ap.add_argument("--srt-only", help="Chi ghi file .srt toi duong dan nay")
+    ap.add_argument("--cum-ngan", action="store_true",
+                    help="Phu de cum 1-3 tu, mot dong, cat cung theo tieng doc, chu trang bong mem, tu khoa do (can moc_tu; .srt van la dong day du)")
+    ap.add_argument("--max-tu", type=int, default=3, help="So tu toi da mot cum (--cum-ngan)")
+    ap.add_argument("--cum-y", type=float, default=0.74, help="Vi tri chan cum theo ti le chieu cao khung doc (--cum-ngan, mac dinh 0.74)")
     ap.add_argument("--tung-tu", action="store_true",
                     help="Moc phu de theo tung tieng (moc_tu.py) va to mau tu dang doc")
     a = ap.parse_args()
@@ -330,7 +399,7 @@ def main():
 
     tu_khoa = doc_tu_khoa(project)
     moc = None
-    if a.tung_tu:
+    if a.tung_tu or a.cum_ngan:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import moc_tu
         moc = moc_tu.load_or_build(project)
@@ -382,8 +451,11 @@ def main():
     if not pat.search(src):
         raise SystemExit("Thieu cap danh dau // TIMES:BEGIN/END trong composition")
     src = pat.sub(lambda m: f"{m.group(1)}\n      const T = {times};\n      {m.group(2)}", src)
-    src = set_word_js(src, bool(moc) and not a.no_burn)
+    src = set_word_js(src, bool(moc) and not a.no_burn and not a.cum_ngan)
     caps = captions(a.max_chars or (56 if portrait else 48))
+    caps_srt = caps
+    if a.cum_ngan:
+        caps = cum_ngan_captions(timeline, moc, tu_khoa, a.max_tu)
 
     # Chep audio vao du an composition de duong dan tuong doi dung khi render
     (index.parent / "audio").mkdir(exist_ok=True)
@@ -410,10 +482,13 @@ def main():
         f'      <div id="cap-{i:03d}" class="cap clip" data-start="{c["start"]}" '
         f'data-duration="{round(c["end"] - c["start"], 3)}"><span>{cap_body(c)}</span></div>'
         for i, c in enumerate(caps, 1)]
-    if moc and cap_tags:
+    if a.cum_ngan and cap_tags:
+        pad = round(1920 * (1 - a.cum_y) - 48) if portrait else 90
+        cap_tags.insert(0, CUM_NGAN_CSS.replace("var(--cum-pad,480px)", f"{pad}px"))
+    elif moc and cap_tags:
         cap_tags.insert(0, WORD_CSS)
     n_key = sum(sum(c.get("k") or []) for c in caps)
-    if n_key and cap_tags:
+    if n_key and cap_tags and not a.cum_ngan:
         cap_tags.insert(1 if moc else 0, KEY_CSS)
     src = replace_block(src, "CAPTIONS", "\n".join(cap_tags))
 
@@ -444,10 +519,10 @@ def main():
 
     src = nfc(src)   # chu dung canh go tay trong index.html cung ve NFC
     index.write_text(src, encoding="utf-8")
-    write_srt(caps, index.parent / "phu-de.srt")
+    write_srt(caps_srt, index.parent / "phu-de.srt")
     n_cap = sum(1 for c in cap_tags if "class=\"cap" in c)
     them = f", {n_key} chu to mau tu khoa" if n_key and cap_tags else ""
-    print(f"{index}: {len(audio_tags)} doan tieng, {n_cap} dong phu de dot{' (tung tu)' if moc else ''}{them}, tong {total}s")
+    print(f"{index}: {len(audio_tags)} doan tieng, {n_cap} dong phu de dot{' (cum ngan)' if a.cum_ngan else ' (tung tu)' if moc else ''}{them}, tong {total}s")
 
 
 if __name__ == "__main__":

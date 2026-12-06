@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.34.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.35.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -205,6 +205,8 @@ python3 SKILL/scripts/get_characters.py ~/studio/<slug>/build/portrait <các mod
 ```
 
 Trong lời giao việc cho dựng cảnh, thêm dòng `Casting: <PROJECT>/casting.json (đã chốt, dùng đúng model, height, skin, colors; không đổi)`. Khi xem ảnh khung hình ở bước 6 và khi QA ở bước 7, đối chiếu nhân vật trên hình với `casting.md`; sai so với bản đã chốt là lỗi mức "Chặn".
+
+Phụ đề cụm ngắn (kiểu clip TikTok: 1-3 từ một cụm, một dòng, cắt cứng theo tiếng đọc, chữ trắng bóng mềm, từ khóa đỏ): bật khi brief muốn kiểu này, bằng `inject.py ... --cum-ngan` (tùy chọn `--max-tu`, `--cum-y`); không dùng chung với đổi màu từng từ của `--tung-tu`, và `phu-de.srt` vẫn là dòng đầy đủ. Chạy lại `kiem_bo_cuc.py` vì chữ nằm ở 74% chiều cao khung dọc.
 
 Phụ đề từng từ (từ đang đọc đổi màu, mốc phụ đề theo tiếng thật): mặc định bật cho khổ dọc bằng `inject.py ... --tung-tu`; khổ ngang bật khi brief muốn, và nên thêm `--tung-tu` cả khi `--no-burn` để `.srt` khớp tiếng. Trong lời giao việc cho dựng cảnh ghi rõ khổ nào dùng `--tung-tu`.
 

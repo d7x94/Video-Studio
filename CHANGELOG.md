@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.35.0] - 2026-12-06
+
+Thêm kiểu phụ đề cụm ngắn. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/inject.py`: thêm `--cum-ngan` (kèm `--max-tu`, mặc định 3, và `--cum-y`, mặc định 0.74). Phụ đề đốt vào hình thành cụm 1-3 từ, một dòng, hiện đúng lúc tiếng đầu cụm bắt đầu và cắt cứng sang cụm kế; chữ trắng đậm, bóng đổ mềm thay viền dày; cụm có từ khóa (`tu_khoa`) tô đỏ. Ngắt cụm sau dấu câu, khi vào hoặc ra từ khóa, hoặc đủ số từ; cụm một từ không dấu câu gộp vào cụm kế. `phu-de.srt` vẫn là dòng đầy đủ như thường. Cần mốc từng tiếng (`moc_tu.py`, tự tính khi chạy). Không dùng chung kiểu đổi màu từng từ của `--tung-tu`.
+- Ý tưởng lấy từ cách chạy chữ của một clip TikTok Roblox 9:16 (tài khoản rotoichoi) mà người dùng gửi làm mẫu; chỉ học cách làm chữ, không dùng hình hay nhân vật của clip. Cụm 1-3 từ, một dòng, cắt cứng và màu đỏ cho từ khóa đo từ clip; cỡ chữ 80px và vị trí 74% là chọn của studio (mẫu để khoảng 68%, hạ xuống để không đè nhãn trong cảnh).
+- `tools/smoke_test.sh`: thêm ca kiểm cắt cụm và tô từ khóa của `--cum-ngan`.
+- `SKILL.md`, `README.md`: ghi cách dùng.
+- Đã chạy thử trên video thật "Tiệm tóc nửa đêm" (chibi tay chân que, khổ dọc, 48 cảnh, 139,6 giây): `inject.py --cum-ngan` sinh 227 cụm, `kiem_bo_cuc.py` 0 lỗi, chụp khung hình chữ đọc rõ. Kết quả render cuối và `check_output.py` ghi ở phần mô tả PR. Chưa nghe hay xem chạy bằng mắt người trên điện thoại.
+
 ## [1.34.0] - 2026-12-06
 
 Thư viện âm thanh CC0 đầu tiên cho skill, đăng lên Release riêng như mô hình giọng đọc. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
