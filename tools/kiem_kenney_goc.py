@@ -27,10 +27,12 @@ def link_zip(trang):
         goi_y = sorted({h for h in re.findall(r'(?:href|data-[a-z-]+|action)=["\']([^"\']+)["\']', html) if re.search(r"download|zip", h, re.I)})
         srcs = re.findall(r'<script[^>]+src=["\']([^"\']+)', html)
         doan = " || ".join(srcs)
+        for k in re.finditer(r"function\s+initiateDownload|initiateDownload\s*=", html):
+            doan += " || PAGE " + re.sub(r"\s+", " ", html[k.start():k.start() + 1500])
         for src in srcs:
             if "kenney.nl" in urllib.parse.urljoin(trang, src):
                 js = get(urllib.parse.urljoin(trang, src)).decode("utf-8", "replace")
-                for k in re.finditer("initiateDownload", js):
+                for k in re.finditer(r"initiateDownload|download-id|downloadId", js):
                     doan += " || JS " + re.sub(r"\s+", " ", js[k.start():k.start() + 1200])
         raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}; doan HTML: {doan}")
     return hrefs.pop()
