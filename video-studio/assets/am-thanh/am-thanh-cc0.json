@@ -6,7 +6,7 @@
  "license": "CC0-1.0",
  "tac_gia": "Kenney (www.kenney.nl)",
  "kiem_giay_phep": "2026-12-06 tren trang goc moi goi: 'License Creative Commons CC0'",
- "ghi_chu_dem": "So file ban sao nhieu hon trang goc o 4 goi (RPG 51/50, UI 51/50, Digital 62/60, Casino 54/50); Jingle 85/85. Chua xac dinh file thua. Moi file ghim sha256 cua ban sao. Workflow am-thanh.yml chay tools/kiem_kenney_goc.py doi chieu sha256 tung file voi zip goc tren kenney.nl truoc khi dang release; file khong co trong zip goc phai bo khoi danh muc.",
+ "ghi_chu_dem": "So file ban sao nhieu hon trang goc o 4 goi (RPG 51/50, UI 51/50, Digital 62/60, Casino 54/50); Jingle 85/85. Chua xac dinh file thua. Moi file ghim sha256 cua ban sao. Moi goi phai doi chieu voi zip goc Kenney tai tay (tools/kiem_kenney_goc.py --zip GOI=FILE.zip --ghi) truoc khi dang release; file khong co trong zip goc bi bo khoi danh muc.",
  "nguon": {
   "kho": "ismetcabbar9-oss/kenney-audio-assets",
   "commit": "b7729283e47d38f203d85560cfda5b2c1fd6fc7e",

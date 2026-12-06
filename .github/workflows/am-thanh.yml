@@ -1,7 +1,7 @@
 # Dang am thanh CC0 (Kenney) len Release rieng (ten tag trong am-thanh-cc0.json)
 # moi khi danh muc doi tren main. Khong dung Release "latest" vi workflow kia xoa va tao lai no.
-# Truoc khi dang: doi chieu tung file voi zip chinh thuc tren kenney.nl (kiem_kenney_goc.py).
-# PR sua danh muc cung chay buoc doi chieu de thay file thua truoc khi gop.
+# Truoc khi dang: kiem moi goi da doi chieu voi zip chinh thuc cua Kenney (kiem_kenney_goc.py, khong can mang;
+# zip goc do nguoi tai tay vi kenney.nl chan tai tu dong). PR sua danh muc cung chay buoc kiem nay.
 name: Dang am thanh CC0
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Doi chieu danh muc voi zip goc kenney.nl
+      - name: Kiem danh muc da doi chieu voi zip goc Kenney
         run: python3 tools/kiem_kenney_goc.py --bao-cao "$GITHUB_STEP_SUMMARY"
   publish:
     needs: kiem
