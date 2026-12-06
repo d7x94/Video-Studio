@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ghep 2 bai nhac co san thanh mot nen: soundscape (deu) lam nen suot, bai dong (cao trao) canh cho
 cao trao nhac trung voi nhip kich ban. Dung: nhac_ghep_2bai.py PROJECT SOUNDSCAPE.mp3 DONG.mp3 --lech-dong 5 --im-truoc s33"""
-import argparse, json, subprocess, sys
+import argparse, json, subprocess
 from pathlib import Path
 import numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument("project"); ap.add_argument("deu"); ap.add_argument("dong")

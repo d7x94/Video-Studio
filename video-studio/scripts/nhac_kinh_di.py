@@ -5,7 +5,7 @@ Lop nhac: drone tram lech am (nua cung + tritone), LFO cham, tieng tim dap tang 
 cum cao chot (shepard-like) tang dan theo thang leo, hop nhac lech tong thua thua, riser va hit o cac canh chi dinh,
 cat ngat ro (im lang) truoc canh chot. Mac dinh diem nhan lay theo nhip trong scenes.json (nhip 5 = leo thang, 6 = cu lat, 8 = chot).
 """
-import argparse, hashlib, json, subprocess, sys
+import argparse, json, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 SK = Path(sys.argv[0]).resolve()
@@ -23,7 +23,7 @@ def build(P, total, seed, diem):
     start = {s["id"]: tl[s["id"]]["visual_start"] for s in sc}
     nhip = {s["id"]: s.get("nhip", 0) for s in sc}
     t5 = min(start[i] for i in start if nhip[i] == 5); t6 = min(start[i] for i in start if nhip[i] == 6)
-    t8 = min(start[i] for i in start if nhip[i] == 8); end = total
+    t8 = min(start[i] for i in start if nhip[i] == 8)
     prog = np.clip((t-t5)/(t6-t5), 0, 1)           # 0 -> 1 trong thang leo
     # 1) drone: D1 + nua cung lech (Eb) + tritone (Ab), do tram rung cham
     drone = 0
