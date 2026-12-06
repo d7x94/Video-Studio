@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.41.0] - 2026-12-06
+
+Đổi phụ đề mặc định của biến thể "quy luật kỳ lạ" (gồm quy tắc quỷ dị) ở khổ dọc sang cụm ngắn. Chỉ đổi tài liệu, không đổi script, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `profiles/ke-chuyen.md`: bảng mặc định riêng thêm dòng Phụ đề (`inject.py --cum-ngan`, từ khóa đỏ cả cụm); mục quy tắc chung thay `--tung-tu` bằng `--cum-ngan` kèm lưu ý `tu_khoa` phải khớp chữ phụ đề và đồ vật trượt xuống đáy cảnh dễ đè phụ đề. Brief ghi "phụ đề từng từ" thì vẫn dùng `--tung-tu`.
+- `SKILL.md`: ghi cụm ngắn là mặc định của biến thể này; mục phụ đề từng từ trừ biến thể này.
+- Đã thử: video "Chung cư Hoa Sữa" (quy tắc quỷ dị, chibi tay chân que, khổ dọc, 32 cảnh, 113,6 giây): `--cum-ngan` ra 141 cụm, `kiem_bo_cuc.py` đạt, `check_output.py` đạt (-14,0 LUFS), render cuối 608 giây. Chưa chạy `smoke_test.sh` vì không đổi mã. Chưa xem trên điện thoại.
+
 ## [1.40.0] - 2026-12-06
 
 Thêm quay 3/4 giả cho chibi và cánh tay động cho tay hộp. Không đổi dàn nhân vật khóa (roster, màu da tóc), quy tắc kiểm chứng, bản quyền, không tự đăng.
