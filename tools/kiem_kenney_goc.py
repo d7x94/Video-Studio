@@ -21,11 +21,13 @@ def link_zip(trang):
     """Tim dung mot link .zip cua goi tren trang goc; khong doan duong dan."""
     html = get(trang).decode("utf-8", "replace")
     slug = trang.rstrip("/").rsplit("/", 1)[-1]
-    hrefs = {urllib.parse.urljoin(trang, h) for h in re.findall(r'href=["\']([^"\']+\.zip)["\']', html)}
+    hrefs = {urllib.parse.urljoin(trang, h) for h in re.findall(r'href=["\']([^"\']+\.zip(?:\?[^"\']*)?)["\']', html)}
     hrefs = {h for h in hrefs if urllib.parse.urlparse(h).hostname in ("kenney.nl", "www.kenney.nl") and slug in h}
     if len(hrefs) != 1:
         goi_y = sorted({h for h in re.findall(r'(?:href|data-[a-z-]+|action)=["\']([^"\']+)["\']', html) if re.search(r"download|zip", h, re.I)})
-        raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}")
+        i = html.find('id="inline-download"')
+        doan = re.sub(r"\s+", " ", html[i:i + 1500]) if i >= 0 else ""
+        raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}; doan HTML: {doan}")
     return hrefs.pop()
 
 
