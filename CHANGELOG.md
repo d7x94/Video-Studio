@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.33.0] - 2026-12-06
+
+Thư viện âm thanh cho video kinh dị, rút từ video "Xóm đếm bát" (người dùng chấm âm thanh 4/10 ở bản đầu, yêu cầu giọng và nhạc ám hơn, nhạc ăn theo truyện và có tiếng động hợp kịch bản). Thêm mới, không đổi script cũ; quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng giữ nguyên.
+
+- `scripts/sfx_kinh_di.py`: 14 loại tiếng động tổng hợp bằng code (chạm bát, kéo ghế, cào sứ, cửa kẽo kẹt, hơi thở, tim đập, đèn chập chờn, nồi sôi...) đặt theo từ trong lời đọc; sự kiện đọc từ `PROJECT/sfx-kinh-di.json`.
+- `scripts/nhac_kinh_di.py`: lớp nhạc nhấn tổng hợp (drone lệch, tim đập, hộp nhạc lệch tông, riser, hit) theo `nhip`.
+- `scripts/nhac_ghep_2bai.py`: ghép hai bài nhạc do người dùng cung cấp (nền đều và cao trào) theo nhịp kịch bản. Chỉ khi người dùng yêu cầu rõ; không đóng gói file nhạc.
+- `scripts/mix_kinh_di.py`: trộn giọng hạ tông cộng thì thầm, nhạc ép theo lời đọc, tiếng động không bị ép.
+- `assets/am-thanh/danh-muc.json`, `assets/am-thanh/mau-su-kien-xom-dem-bat.json`, `references/am-thanh-kinh-di.md`.
+- Thử trên bản sao dự án Xóm đếm bát từ các script trong repo: `sfx_kinh_di.py` ra đúng file đã giao (cùng md5), chuỗi `nhac_kinh_di.py`, `nhac_ghep_2bai.py`, `sfx_kinh_di.py`, `mix_kinh_di.py`, `chuan_am.sh`, `check_output.py` cho -14,1 LUFS, -1,4 dBTP, ĐẠT. Chưa chạy lại từ đầu `setup.sh`, `tts.py`, `render.sh` vì chỉ thêm script ở bước âm thanh.
+- Chưa thêm thư viện âm thanh tải ngoài (chưa kiểm giấy phép từng file, chưa có sha256). Thêm sau theo `CLAUDE.md`.
+
 ## [1.32.1] - 2026-12-06
 
 Gọn `SKILL.md` (giảm khoảng 4 KB), chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

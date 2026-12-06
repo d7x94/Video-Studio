@@ -1,0 +1,24 @@
+{
+ "ghi_chu": "Danh muc am thanh tong hop bang code (khong dung mau am thanh ben ngoai). Tat ca do sfx_kinh_di.py tao, tat dinh theo PROJECT. Khong co file wav trong git.",
+ "tieng_dong": {
+  "clink": "chen bat cham nhau, ceramic sang, ngan",
+  "slap": "bat up xuong ban, tram co tieng sut ceramic",
+  "scrape": "keo ghe hoac keo bat tren ban, dai theo tham so dai",
+  "creak": "ghe, san, cua ke ket, dai theo tham so dai",
+  "breath": "hoi tho khe, dai theo tham so dai",
+  "scratch": "mong tay cao len su, nhip xung",
+  "roll": "bat tu lat va lac, nhanh dan",
+  "buzz": "den chop va dien ro",
+  "bubble": "noi chao soi, dai theo tham so dai",
+  "whine": "u tai cao, dai theo tham so dai",
+  "boom": "cu thuc tram, dung o canh chot y",
+  "click": "tiep diem ngan, bat den lai",
+  "steps": "buoc chan deu, dai theo tham so dai",
+  "heart": "tim dap, dai theo tham so dai"
+ },
+ "nen_tu_dong": "gio nen suot video (-26 dB) va tieng cot ket thua moi khoang 9 giay (-30 dB), khong can khai bao",
+ "nhac": {
+  "nhac_kinh_di.py": "lop nhac tong hop: drone lech, tim dap, hop nhac lech tong, riser va hit theo nhip trong scenes.json",
+  "nhac_ghep_2bai.py": "ghep 2 file nhac do nguoi dung cung cap: 1 bai deu lam nen, 1 bai cao trao canh theo nhip; khong dong goi file nhac trong repo"
+ }
+}

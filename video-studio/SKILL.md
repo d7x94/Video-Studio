@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.32.1 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.33.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -303,6 +303,7 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/casting.md`: chi tiết cổng casting (bước 3b): hồ sơ vai, skin theo cảnh, tính cách, thử vai bằng ảnh và nghe thử giọng cho line-art, chibi, 3D, các trường của `casting.json`
 - `references/moi-truong.md`: ràng buộc mạng, trình duyệt, lỗi đã biết và cách xử lý
 - `references/phu-de-tieng-dong-bo-cuc.md`: phụ đề từng từ (`inject.py --tung-tu`, `moc_tu.py`), tiếng động (`tieng_dong.py`, trường `sfx`), kiểm bố cục (`kiem_bo_cuc.py`), quy tắc nhịp hình (một hành động một từ, ít cảnh cắt, một lần đứng hình)
+- `references/am-thanh-kinh-di.md`: âm thanh cho video kinh dị (giọng trầm kèm thì thầm, nhạc có cao trào theo nhịp, tiếng động canh theo từ): `nhac_kinh_di.py`, `nhac_ghep_2bai.py`, `sfx_kinh_di.py`, `mix_kinh_di.py`
 - `references/gsap.md`: quy tắc viết tween GSAP cho HyperFrames (tất định, hiệu năng, nhịp và ease), rút từ gsap-skills chính thức của GreenSock
 - `references/nen-tang.md`: thông số YouTube, TikTok đã kiểm chứng
 - `references/giong-doc.md`: danh sách giọng VieNeu và gợi ý theo thể loại
