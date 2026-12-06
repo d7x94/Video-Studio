@@ -14,6 +14,16 @@
  *   ChuBoiCanh.roiChu(tl, b, t, "RÁC")          // cac chu cua cum "RÁC" tren bien roi xuong va mo di
  *   ChuBoiCanh.demSo(tl, m, t, 500000, 0.8)     // so tren man hinh chay toi 500.000 trong 0,8 giay
  *   ChuBoiCanh.rung(tl, m, t)                   // rung manh 0,4 giay (vuot tran, coi bao)
+ * Net but do tren giay to va tay hop cam vat (canh chen goc nguoi cam), them o 1.37.0:
+ *   const k = ChuBoiCanh.khoanh(cha, { x: 300, y: 600, rong: 260, cao: 90 });          // vong khoanh do (net ve tay)
+ *   const g = ChuBoiCanh.gachChan(cha, { x: 120, y: 760, rong: 340 });                  // gach chan do, nghieng nhe
+ *   ChuBoiCanh.ve(tl, k, t, 0.45)               // net ve dan tu dau net, khong hien dot khi chua toi gio
+ *   const d = ChuBoiCanh.tayHop(cha, { x: 160, y: 700, rong: 760, vat: "dien-thoai", kieu: "phim",
+ *                                      dong: ["Giao hàng không", "thành công."], nhan: "Khách không nghe máy." });
+ *   ChuBoiCanh.len(tl, d, t)                    // hai tay hop truot len tu duoi khung cam vat
+ *   ChuBoiCanh.bam(tl, d, t)                    // ngon cai bam: vat nhun xuong roi len, man hinh nhay
+ *   vat: "dien-thoai" (kieu: "phim" | "cam-ung") hoac "hop-hang" ({ nhan: "THU HỘ", dong: ["09•• ••• 279"] }).
+ *   nen: true them lop toi kin canh cung vong sang sau vat (hinh chen); ve/len/bam xu ly ca lop nen.
  * cha: phan tu chua (thuong la <section class="clip scene"> cua canh, de chu chi hien trong canh do).
  * Moi tween dung tl.fromTo voi immediateRender: false nen tua toi lui (render tung khung) cho cung ket qua.
  * Chu hien thi viet tieng Viet co dau, NFC (inject.py chuan hoa ca index.html).
@@ -159,6 +169,204 @@
     return tl;
   }
 
+
+  /* ---- Net but do va tay hop (1.37.0) ---- */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var ROT = "#d62828";
+
+  // Phan tu SVG chua mot net, ve bang stroke-dashoffset (pathLength = 1) nen khong do do dai bang layout.
+  function netSvg(cha, o, w, h, d) {
+    var el = khung(cha, o, w);
+    el.style.height = h + "px";
+    el.style.pointerEvents = "none";
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("width", w); svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.style.overflow = "visible";
+    var path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("pathLength", "1");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", o.mau || ROT);
+    path.setAttribute("stroke-width", String(o.day || 7));
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-dasharray", "1 2");
+    path.setAttribute("stroke-dashoffset", "1.05");   // nua chu ky dau nam trong khoang trong: chua hien gi
+    svg.appendChild(path);
+    el.appendChild(svg);
+    el._path = path;
+    el._thoiGian = 0.45;
+    return el;
+  }
+
+  /* Vong khoanh do quanh mot chu hoac so: net ve tay, vong thu hai lech nhe, dau va cuoi khong khop nhau.
+     Khong dung ngau nhien: cung thong so cho cung hinh. */
+  function khoanh(cha, o) {
+    o = o || {};
+    var w = o.rong || 240, h = o.cao || 90, pad = o.day || 7;
+    var cx = w / 2, cy = h / 2, rx = w / 2 - pad, ry = h / 2 - pad;
+    var vong = o.vong || 1.1, n = 64, pts = [];
+    for (var i = 0; i <= n; i++) {
+      var u = i / n, a = -2.2 + u * vong * 2 * Math.PI;
+      var lech = 1 + 0.035 * Math.sin(3 * a + 0.6) + 0.02 * Math.sin(5 * a + 1.3) + 0.07 * u;
+      pts.push((cx + rx * lech * Math.cos(a)).toFixed(1) + " " + (cy + ry * lech * Math.sin(a)).toFixed(1));
+    }
+    var el = netSvg(cha, o, w, h, "M " + pts.join(" L "));
+    el.className = "cbc-khoanh";
+    el._thoiGian = 0.5;
+    return el;
+  }
+
+  /* Gach chan do duoi mot cum chu: net hoi nghieng, hoi lan song; hai: true ve them net thu hai ngan hon. */
+  function gachChan(cha, o) {
+    o = o || {};
+    var w = o.rong || 300, nghieng = o.nghieng === undefined ? -4 : o.nghieng, day = o.day || 7;
+    var h = Math.abs(nghieng) + 3 * day + 14;
+    var y0 = h / 2 - nghieng / 2, n = 40, p1 = [];
+    for (var i = 0; i <= n; i++) {
+      var u = i / n;
+      p1.push((u * w).toFixed(1) + " " + (y0 + nghieng * u + 2.2 * Math.sin(u * 9 + 0.4)).toFixed(1));
+    }
+    var d = "M " + p1.join(" L ");
+    if (o.hai) {
+      var p2 = [];
+      for (var j = n; j >= Math.round(n * 0.2); j--) {
+        var v = j / n;
+        p2.push((v * w).toFixed(1) + " " + (y0 + nghieng * v + 2.2 * Math.sin(v * 9 + 0.4) + day * 1.6).toFixed(1));
+      }
+      d += " L " + p2.join(" L ");
+    }
+    var el = netSvg(cha, o, w, h, d);
+    el.className = "cbc-gach-chan";
+    el._thoiGian = 0.35;
+    return el;
+  }
+
+  /* Ve net dan ra tu dau net trong `thoiGian` giay (mac dinh theo loai net). */
+  function ve(tl, el, t, thoiGian) {
+    var p = el._path;
+    tl.fromTo(p, { attr: { "stroke-dashoffset": 1.05 } },
+      { attr: { "stroke-dashoffset": 0 }, duration: thoiGian || el._thoiGian, ease: "power1.inOut", immediateRender: false }, t);
+    return tl;
+  }
+
+  function hopDiv(css) {
+    return dat(document.createElement("div"), css);
+  }
+
+  /* Tay hop cam vat tu goc nguoi cam (canh chen). Chi la khoi HTML, vien den day cho hop net nhan vat. */
+  function tayHop(cha, o) {
+    o = o || {};
+    var w = o.rong || 760, H = Math.round(w * 1.3), vien = Math.max(6, Math.round(w * 0.012)) + "px solid #1b1b1b";
+    var da = o.da || "#b97b3f", ao = o.ao || "#1f2f4f", vat = o.vat || "dien-thoai";
+    var el = khung(cha, o, w);
+    el.className = "cbc-tay-hop";
+    el.style.height = H + "px";
+    if (o.nen) {
+      var nen = hopDiv({ position: "absolute", left: "0", top: "0", width: "100%", height: "100%",
+        background: "radial-gradient(circle at 50% 55%, rgba(255,255,255,0.14) 0, rgba(0,0,0,0.86) 62%)" });
+      nen.className = "cbc-nen";
+      cha.insertBefore(nen, el);
+      el._nen = nen;
+    }
+    // Hai canh tay: cong tay ao dam o duoi, canh tay mau go ben tren, xoe vao giua
+    function canhTay(ben) {
+      var g = ben === "trai" ? 1 : -1;
+      var tay = hopDiv({ position: "absolute", bottom: "-6%", width: (w * 0.22) + "px", height: (H * 0.74) + "px",
+        left: ben === "trai" ? (w * 0.02) + "px" : "auto", right: ben === "phai" ? (w * 0.02) + "px" : "auto",
+        transformOrigin: "50% 100%", transform: "rotate(" + (g * 17) + "deg)" });
+      tay.appendChild(hopDiv({ position: "absolute", left: "0", right: "0", bottom: "0", height: "58%", background: ao, border: vien, borderRadius: "14px" }));
+      tay.appendChild(hopDiv({ position: "absolute", left: "8%", right: "8%", top: "0", height: "48%", background: da, border: vien, borderRadius: "12px" }));
+      el.appendChild(tay);
+    }
+    canhTay("trai"); canhTay("phai");
+    // Vat o giua
+    var cv = hopDiv({ position: "absolute", left: (w * 0.2) + "px", top: (H * 0.02) + "px", width: (w * 0.6) + "px",
+      height: (H * 0.8) + "px" });
+    var co = o.co || Math.round(w * 0.052);
+    if (vat === "hop-hang") {
+      var hop = hopDiv({ position: "absolute", left: "0", right: "0", top: "14%", bottom: "0", background: "#c8924f", border: vien,
+        borderRadius: "10px", overflow: "hidden" });
+      hop.appendChild(hopDiv({ position: "absolute", left: "42%", width: "16%", top: "0", bottom: "0", background: "rgba(240,224,190,0.85)" }));
+      var nhan = hopDiv({ position: "absolute", left: "10%", right: "10%", top: "20%", background: "#fbf7ee", border: "3px solid #1b1b1b",
+        padding: "10px 12px", fontFamily: FONT, fontWeight: "800", fontSize: co + "px", color: "#1b1b1b", lineHeight: "1.2", textAlign: "center" });
+      var tieuDe = hopDiv({ background: "#c8102e", color: "#fff", padding: "2px 8px", marginBottom: "8px", letterSpacing: "1px" });
+      tieuDe.textContent = String(o.nhan || "").normalize("NFC");
+      nhan.appendChild(tieuDe);
+      (o.dong || []).forEach(function (d) {
+        var dg = hopDiv({ fontWeight: "600", fontSize: Math.round(co * 0.8) + "px" });
+        dg.textContent = String(d).normalize("NFC");
+        nhan.appendChild(dg);
+      });
+      hop.appendChild(nhan);
+      cv.appendChild(hop);
+      el._vat = hop;
+    } else {
+      var phim = o.kieu === "phim";
+      var than = hopDiv({ position: "absolute", left: "0", right: "0", top: "0", bottom: "0", background: "#232323", border: vien,
+        borderRadius: Math.round(w * 0.06) + "px" });
+      var man = hopDiv({ position: "absolute", left: "9%", right: "9%", top: "6%", height: phim ? "46%" : "86%", background: o.nenMan || "#eef2ea",
+        borderRadius: "10px", border: "3px solid #0c0c0c", overflow: "hidden", fontFamily: FONT, color: "#111",
+        padding: "10px 12px", fontSize: co + "px", lineHeight: "1.25", fontWeight: "600" });
+      var thanh = hopDiv({ height: Math.round(co * 0.5) + "px", background: o.mauThanh || "#2a8f4e", margin: "-10px -12px 10px", });
+      man.appendChild(thanh);
+      (o.dong || []).forEach(function (d) {
+        var dg = hopDiv({});
+        dg.textContent = String(d).normalize("NFC");
+        man.appendChild(dg);
+      });
+      if (o.nhan) {
+        var nh = hopDiv({ marginTop: "8px", padding: "6px 8px", background: "#fdecec", border: "3px solid " + ROT, color: ROT,
+          fontWeight: "800", borderRadius: "8px", textAlign: "center" });
+        nh.textContent = String(o.nhan).normalize("NFC");
+        man.appendChild(nh);
+      }
+      than.appendChild(man);
+      if (phim) {
+        for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) {
+          than.appendChild(hopDiv({ position: "absolute", left: (14 + c * 26) + "%", top: (60 + r * 9) + "%", width: "20%", height: "6.5%",
+            background: "#4a4a4a", borderRadius: "8px", border: "2px solid #0c0c0c" }));
+        }
+      }
+      cv.appendChild(than);
+      el._vat = than; el._man = man;
+    }
+    el.appendChild(cv);
+    // Hai ban tay hop ngay duoi vat, de len canh tay
+    function banTay(ben) {
+      var b = hopDiv({ position: "absolute", top: (H * 0.64) + "px", width: (w * 0.17) + "px", height: (w * 0.15) + "px",
+        left: ben === "trai" ? (w * 0.14) + "px" : "auto", right: ben === "phai" ? (w * 0.14) + "px" : "auto",
+        background: da, border: vien, borderRadius: "12px" });
+      el.appendChild(b);
+    }
+    banTay("trai"); banTay("phai");
+    return el;
+  }
+
+  /* Hai tay truot len tu duoi khung (kem lop nen neu co). */
+  function len(tl, el, t, thoiGian) {
+    var d = thoiGian || 0.45;
+    el.style.opacity = "0";
+    tl.fromTo(el, { opacity: 0, y: 320 }, { opacity: 1, y: 0, duration: d, ease: "power3.out", immediateRender: false }, t);
+    if (el._nen) {
+      el._nen.style.opacity = "0";
+      tl.fromTo(el._nen, { opacity: 0 }, { opacity: 1, duration: d, ease: "power1.out", immediateRender: false }, t);
+    }
+    return tl;
+  }
+
+  /* Bam ngon cai: vat nhun xuong roi len; man hinh nhay mot nhip. */
+  function bam(tl, el, t) {
+    var v = el._vat;
+    tl.fromTo(v, { y: 0 }, { y: 16, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, t);
+    if (el._man) {
+      tl.fromTo(el._man, { opacity: 1 }, { opacity: 0.55, duration: 0.06, yoyo: true, repeat: 1, immediateRender: false }, t + 0.03);
+    }
+    return tl;
+  }
+
   window.ChuBoiCanh = { bien: bien, manHinh: manHinh, titBao: titBao, hien: hien, roiChu: roiChu, demSo: demSo,
-                        rung: rung, soVN: soVN };
+                        rung: rung, soVN: soVN, khoanh: khoanh, gachChan: gachChan, ve: ve,
+                        tayHop: tayHop, len: len, bam: bam };
 })();

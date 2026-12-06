@@ -32,11 +32,11 @@ Cú lật phải xem được. Cách làm:
 3. **Chỉ ra điều cần thấy** bằng nét, không bằng lời: gạch chân đỏ chạy ra dưới cụm, khoanh đỏ quanh một chữ, khung vàng quét qua chồng phiếu rồi hiện một con số có đơn vị. Mỗi vật chứng nhấn tối đa 2 chỗ.
 4. **Một con số đời thường** đi kèm (số tiền, số lần, so với một khoản quen thuộc như lương hưu, tiền cơm), số gốc ghi vào `claims` nếu là số đời thực.
 
-Làm với thư viện hiện có: `K.bien` cho bảng, `K.titBao` cho tờ giấy, `K.hien` để hiện, `K.demSo` cho con số chạy (cách dùng ở mục "Chữ trong bối cảnh" của `agents/dung-canh.md`). Nét gạch chân, khoanh tròn, khung quét chưa có hàm riêng: vẽ bằng SVG trong khối của cảnh, hiện dần bằng `stroke-dashoffset` của GSAP, màu đỏ cố định; chữ trên vật chứng viết tiếng Việt có dấu và phải đúng với `visual`.
+Làm với thư viện hiện có: `K.bien` cho bảng, `K.titBao` cho tờ giấy, `K.hien` để hiện, `K.demSo` cho con số chạy (cách dùng ở mục "Chữ trong bối cảnh" của `agents/dung-canh.md`). Nét đỏ vẽ tay: `K.khoanh(cha, {x, y, rong, cao})` (vòng khoanh, đầu và cuối không khớp nhau), `K.gachChan(cha, {x, y, rong, hai})` (gạch chân hơi nghiêng, `hai: true` thêm nét thứ hai), rồi `K.ve(tl, nét, t, giây)` cho nét chạy dần từ đầu (từ 1.37.0; xem mục "Chữ trong bối cảnh" của `agents/dung-canh.md`). Tọa độ nét do agent dựng cảnh đặt đúng chỗ chữ trên vật chứng; kiểm bằng ảnh chụp khung hình. Khung quét chưa có hàm riêng. Chữ trên vật chứng viết tiếng Việt có dấu và phải đúng với `visual`.
 
-Cảnh chèn điện thoại (màn hình có chữ giữa khung, đặt trong vòng sáng, nền tối vignette) dùng cho tin nhắn, cuộc gọi, màn hình chặn số. Chưa có hàm riêng; dựng bằng khối HTML trong cảnh, một cảnh một màn hình, chữ đủ lớn để đọc trên điện thoại (kiểm bằng ảnh chụp khung hình).
+Cảnh chèn điện thoại (màn hình có chữ giữa khung, đặt trong vòng sáng, nền tối vignette) dùng cho tin nhắn, cuộc gọi, màn hình chặn số: `K.tayHop(cha, {vat: "dien-thoai", kieu: "phim" | "cam-ung", dong, nhan, nen: true})`, một cảnh một màn hình, chữ đủ lớn để đọc trên điện thoại (kiểm bằng ảnh chụp khung hình).
 
-Hình "tay hộp cầm vật từ góc người cầm" của clip mẫu chưa có trong skill; thay bằng cảnh cận vật đặt giữa khung, không có tay.
+Tay hộp cầm vật từ góc người cầm (như clip mẫu): `K.tayHop` vẽ hai cánh tay tay áo đậm, hai bàn tay hình hộp, vật ở giữa (điện thoại hoặc hộp hàng `vat: "hop-hang"` có nhãn). `K.len` cho hai tay trượt lên từ đáy khung, `K.bam` cho ngón cái bấm (vật nhún, màn hình nháy). Hai tay là khối HTML phẳng viền đen, không phải nhân vật: không đặt `skin` hay tính cách, màu tay áo (`ao`) và tay (`da`) đổi được để hợp người đang cầm.
 
 ## Tông màu theo nhịp truyện
 

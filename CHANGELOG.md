@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.37.0] - 2026-12-06
+
+Thêm nét bút đỏ vẽ tay và tay hộp cầm vật góc người cầm vào `chu-boi-canh.js`, cho cảnh vật chứng của biến thể "hiểu lầm rồi lật". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `assets/boi-canh/chu-boi-canh.js`: thêm `khoanh` (vòng khoanh đỏ), `gachChan` (gạch chân đỏ, tùy chọn nét thứ hai), `ve` (nét chạy dần bằng `stroke-dashoffset` với `pathLength = 1`, không đo bằng layout), `tayHop` (hai tay hộp cầm điện thoại phím, điện thoại cảm ứng hoặc hộp hàng có nhãn; `nen: true` thêm lớp tối và vòng sáng), `len` (hai tay trượt lên), `bam` (ngón cái bấm). Tất cả dùng `tl.fromTo` với `immediateRender: false`, không dùng ngẫu nhiên.
+- `references/ngon-ngu-hinh-canh-doi-thuong.md`, `agents/dung-canh.md`: ghi cách dùng, bỏ ghi chú "chưa có".
+- `tools/smoke_test.sh`: thêm `node --check` cho `chu-boi-canh.js`.
+- Đã thử: Chrome không giao diện dựng một trang thử (nền giấy có chữ, một cảnh điện thoại phím, một cảnh hộp hàng), chụp khung hình trước, giữa và sau khi vẽ nét; nét hiện dần đúng, không hiện chấm trước giờ vẽ, tua tới giây 7 rồi tua lùi về 0,5 và 4,25 cho cùng hình như tua xuôi.
+- Chưa chạy thử trọn một video qua `setup.sh`, `tts.py`, `render.sh`, `check_output.py`. Nên chạy ở video đầu tiên dùng các hàm này; tọa độ khoanh phải đặt tay đúng chỗ chữ và kiểm bằng ảnh chụp.
+
 ## [1.36.0] - 2026-12-06
 
 Thêm biến thể kể chuyện "hiểu lầm rồi lật" và tài liệu ngôn ngữ hình cho truyện đời thường có vật chứng. Chỉ đổi tài liệu và hồ sơ, không đổi mã, script, template, thư viện hay dàn nhân vật. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

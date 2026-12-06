@@ -145,6 +145,7 @@ pass "inject.py tu khoa (to do, vat dong, phu de thuong va --tung-tu)"
 
 # 2b. Khuon canh (khuon_canh.py, khuon-canh.js): sinh composition chibi tu tools/canh.js
 node --check "$ROOT/video-studio/assets/boi-canh/khuon-canh.js" || loi "khuon-canh.js loi cu phap"
+node --check "$ROOT/video-studio/assets/boi-canh/chu-boi-canh.js" || loi "chu-boi-canh.js loi cu phap"
 KC="$P/kc"; mkdir -p "$KC/tools" "$KC/build/portrait"
 cp -r "$P/audio" "$P/scenes.json" "$P/timeline.json" "$P/voiceover.wav" "$KC/"
 echo '{"vai": [{"role": "Thu", "character": "can-bo-thu", "tinh_cach": "tan-tam", "skin_theo_canh": {"s01": "goc", "s02": "can-bo-kiem-dich"}}]}' > "$KC/casting.json"
