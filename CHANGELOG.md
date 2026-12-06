@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.47.1] - 2026-12-06
+
+Nâng ghim VieNeu từ 3.8.4 lên 3.8.7. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng. Không đổi Release mô hình giọng đọc (`vieneu-v3-turbo-61b85e3`, danh mục `voice-models.json` giữ nguyên).
+
+- `scripts/setup.sh`: `VIENEU_VER` 3.8.4 thành 3.8.7 (ghi ngày kiểm chứng); `references/moi-truong.md`, `references/che-do-doc.md` cập nhật theo.
+- Thay đổi upstream từ 3.8.4 đến 3.8.7 (đọc từ mã nguồn pnnbao97/VieNeu-TTS): giải mã codec theo cửa sổ 25 frame (upstream đo 30 giây âm thanh: 9,4 GB xuống 1,45 GB RAM), sửa lỗ hổng GHSA-v89x-433c-4w5r (nhánh PyTorch, skill không dùng), cho phép ghi đè `phoneme_dict`, cảnh báo âm tham chiếu quá ngắn, sửa `speaker_emb` giọng Ngọc Huyền, dùng thư mục tạm hệ thống khi `~/.cache` không ghi được. Danh sách file mô hình nạp trong `_fetch` không đổi nên bản vá trong `tts.py` vẫn khớp.
+- Đã thử (2026-12-06, 2 lõi CPU): `setup.sh` trọn (30 giây, thử giọng đạt, tải mô hình từ Release); `tools/smoke_test.sh` đạt; video mẫu 2D khổ dọc 3 cảnh (một cảnh 15 giây, giọng Hải Đăng): `tts.py` 18,3 giây, RAM đỉnh 866 MB, 20,9 giây âm thanh; `new_project.sh`, `inject.py`, `hyperframes check` đạt, `render.sh final` 31 giây, `check_output.py` ĐẠT. Chưa đo RAM bản 3.8.4 để so; chưa nghe bằng tai so giọng giữa hai bản; chưa thử các kiểu hình line-art, chibi, ve-tay, ve-net, 3D (thay đổi chỉ chạm giọng đọc). Chuẩn hóa văn bản ở `references/che-do-doc.md` kiểm lại trên 3.8.7: hai câu mẫu (năm, số thập phân, đơn vị, giờ, ngày, "HCDC") ra giống mô tả; số đo tốc độ đọc chương 1 trong tài liệu đó vẫn là của 3.8.4, chưa đo lại.
+
 ## [1.47.0] - 2026-12-06
 
 Chốt giọng người kể của biến thể "quy tắc quỷ dị". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
