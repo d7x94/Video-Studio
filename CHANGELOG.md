@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.38.0] - 2026-12-06
+
+Nét đỏ tự theo khung phần tử và hướng dẫn dùng nét đỏ, tay hộp trong khuôn cảnh. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `assets/boi-canh/chu-boi-canh.js`: thêm `khoanhQuanh(cha, phanTuDom, o)` và `gachChanQuanh(cha, phanTuDom, o)`, đặt nét theo khung đo được của phần tử có sẵn (không phải đặt tay toạ độ); `gachChan` trả thêm `_y0`.
+- `agents/dung-canh.md` (mục Khuôn cảnh): ví dụ `canh.js` cho tờ nội quy (gạch chân, khoanh) và cảnh chèn điện thoại; ghi chú đo khung, `data-giu`, màu tay cho cảnh tối.
+- `profiles/ke-chuyen.md` (mục Chữ trong bối cảnh): nhắc các hàm mới cho "quy luật kỳ lạ" và quy tắc quỷ dị.
+- Đã thử: Chrome không giao diện, cảnh tối có tờ nội quy: nét gạch chân và khoanh bám đúng hai phần tử `<span>`; tua tới rồi lùi cho cùng hình; cảnh chèn điện thoại cảm ứng với màu tay tối chụp rõ. Chưa chạy thử qua `khuon_canh.py` và render đầy đủ (ví dụ trong `dung-canh.md` chưa chạy trong một dự án thật), nên xem ví dụ là mẫu cần kiểm ở video đầu tiên.
+
 ## [1.37.0] - 2026-12-06
 
 Thêm nét bút đỏ vẽ tay và tay hộp cầm vật góc người cầm vào `chu-boi-canh.js`, cho cảnh vật chứng của biến thể "hiểu lầm rồi lật". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

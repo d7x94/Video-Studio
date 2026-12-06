@@ -91,6 +91,8 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 
 Dùng thư viện `chu-boi-canh.js` (`new_project.sh` chép sẵn vào thư mục build ở mọi kiểu hình): biển cấm hay bảng hiệu (`bien`, làm rơi từng chữ bằng `roiChu`), màn hình số chạy (`manHinh`, `demSo`, `rung`), tít báo (`titBao`), nảy vào (`hien`). Cách dùng ở mục "Chữ trong bối cảnh" của `agents/dung-canh.md`.
 
+Nét đỏ vẽ tay (`khoanh`, `gachChan`, `khoanhQuanh`, `gachChanQuanh`, `ve`) và cảnh chèn tay hộp cầm điện thoại hay hộp hàng (`tayHop`, `len`, `bam`) có thêm từ 1.37.0; hợp với tờ nội quy hay biển luật (gạch chân điều luật chìa khóa, khoanh con số của thang leo) và cảnh quy tắc quỷ dị (điện thoại, tờ giấy trong bóng tối). Cách dùng trong `canh.js` ở mục "Khuôn cảnh" của `agents/dung-canh.md`. Chữ trên vật phải đúng với `visual` và đã qua soát luật.
+
 Kiểu chibi dựng bằng khuôn cảnh (`scripts/khuon_canh.py`, `assets/boi-canh/khuon-canh.js`): vật mang luật kèm bảng số, nhãn, nhân vật theo casting, máy quay tự giữ vật trong vùng an toàn. Cách dùng ở mục "Khuôn cảnh" của `agents/dung-canh.md`.
 
 ## Biến thể tùy chọn: chuyện phát minh bị chê

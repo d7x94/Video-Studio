@@ -17,6 +17,7 @@
  * Net but do tren giay to va tay hop cam vat (canh chen goc nguoi cam), them o 1.37.0:
  *   const k = ChuBoiCanh.khoanh(cha, { x: 300, y: 600, rong: 260, cao: 90 });          // vong khoanh do (net ve tay)
  *   const g = ChuBoiCanh.gachChan(cha, { x: 120, y: 760, rong: 340 });                  // gach chan do, nghieng nhe
+ *   ChuBoiCanh.khoanhQuanh(cha, elDom, { mau })  /  ChuBoiCanh.gachChanQuanh(cha, elDom)   // net tu theo khung cua phan tu co san
  *   ChuBoiCanh.ve(tl, k, t, 0.45)               // net ve dan tu dau net, khong hien dot khi chua toi gio
  *   const d = ChuBoiCanh.tayHop(cha, { x: 160, y: 700, rong: 760, vat: "dien-thoai", kieu: "phim",
  *                                      dong: ["Giao hàng không", "thành công."], nhan: "Khách không nghe máy." });
@@ -238,9 +239,38 @@
       d += " L " + p2.join(" L ");
     }
     var el = netSvg(cha, o, w, h, d);
+    el._y0 = y0;
     el.className = "cbc-gach-chan";
     el._thoiGian = 0.35;
     return el;
+  }
+
+  /* Khung (px, goc tren trai la goc cua `cha`) cua mot phan tu DOM co san, vd <span id="dieu2"> tren to giay. */
+  function hopCua(cha, el) {
+    var a = cha.getBoundingClientRect(), b = el.getBoundingClientRect();
+    if (!b.width) console.warn("[chu-boi-canh] phan tu rong hoac dang display:none, khong do duoc");
+    return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
+  }
+
+  /* Khoanh do quanh mot phan tu (khong phai tu dat toa do). Goi sau khi chu da xep xong (font da nap), cha khong bi
+     display:none va khong bi scale; tren tay quay (transform: rotate) thi khung la khung bao ngoai. */
+  function khoanhQuanh(cha, el, o) {
+    o = o || {};
+    var r = hopCua(cha, el), le = o.le === undefined ? 18 : o.le;
+    var oo = {}; for (var k in o) oo[k] = o[k];
+    oo.x = r.x - le; oo.y = r.y - le * 0.55; oo.rong = r.w + 2 * le; oo.cao = r.h + le * 1.1;
+    return khoanh(cha, oo);
+  }
+
+  /* Gach chan do ngay duoi mot phan tu. */
+  function gachChanQuanh(cha, el, o) {
+    o = o || {};
+    var r = hopCua(cha, el);
+    var oo = {}; for (var k in o) oo[k] = o[k];
+    oo.x = r.x - 6; oo.y = 0; oo.rong = r.w + 12;
+    var g = gachChan(cha, oo);
+    g.style.top = (r.y + r.h - 4 - g._y0) + "px";
+    return g;
   }
 
   /* Ve net dan ra tu dau net trong `thoiGian` giay (mac dinh theo loai net). */
@@ -367,6 +397,6 @@
   }
 
   window.ChuBoiCanh = { bien: bien, manHinh: manHinh, titBao: titBao, hien: hien, roiChu: roiChu, demSo: demSo,
-                        rung: rung, soVN: soVN, khoanh: khoanh, gachChan: gachChan, ve: ve,
+                        rung: rung, soVN: soVN, khoanh: khoanh, gachChan: gachChan, khoanhQuanh: khoanhQuanh, gachChanQuanh: gachChanQuanh, ve: ve,
                         tayHop: tayHop, len: len, bam: bam };
 })();
