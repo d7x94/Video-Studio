@@ -21,7 +21,7 @@ Clip mẫu 158,7 giây có 75 cú cắt: trung bình 2,1 giây, trung vị 1,8 g
 | Cảnh chèn điện thoại, giấy | lời nói hoặc cú lật dựa trên chữ hiện trên vật | xem mục "Vật chứng" |
 | Hai người trong khung, một mờ | một người nghe, người kia nói | nhân vật phía sau nhỏ hơn và mờ dần, hoặc đặt nhân vật ở hai mép |
 
-Clip mẫu còn quay nhân vật góc 3/4, nghiêng, cúi và có độ mờ ngoài tiêu cự thật trong không gian 3D. Kiểu chibi của skill chỉ nhìn chính diện (hơi nghiêng một phía, quay bằng lật gương) nên đừng viết kịch bản đòi nhân vật quay lưng, cúi nhặt, đi vòng quanh vật; thay bằng cắt sang cỡ cảnh khác. Độ mờ làm bằng ảnh nền mờ sẵn (mục "Nền" của `references/nhan-vat-chibi.md`), không dùng `filter: blur` lúc render.
+Clip mẫu còn quay nhân vật góc 3/4, nghiêng, cúi và có độ mờ ngoài tiêu cự thật trong không gian 3D. Kiểu chibi của skill nhìn chính diện, quay bằng lật gương, và có thể giả 3/4 bằng `c.look(yaw, giây)` (ép mặt và thân, không phải xoay 3D thật) nên đừng viết kịch bản đòi nhân vật quay lưng, cúi nhặt, đi vòng quanh vật; thay bằng cắt sang cỡ cảnh khác. Độ mờ làm bằng ảnh nền mờ sẵn (mục "Nền" của `references/nhan-vat-chibi.md`), không dùng `filter: blur` lúc render.
 
 ## Vật chứng
 
@@ -36,7 +36,7 @@ Làm với thư viện hiện có: `K.bien` cho bảng, `K.titBao` cho tờ gi�
 
 Cảnh chèn điện thoại (màn hình có chữ giữa khung, đặt trong vòng sáng, nền tối vignette) dùng cho tin nhắn, cuộc gọi, màn hình chặn số: `K.tayHop(cha, {vat: "dien-thoai", kieu: "phim" | "cam-ung", dong, nhan, nen: true})`, một cảnh một màn hình, chữ đủ lớn để đọc trên điện thoại (kiểm bằng ảnh chụp khung hình).
 
-Tay hộp cầm vật từ góc người cầm (như clip mẫu): `K.tayHop` vẽ hai cánh tay tay áo đậm, hai bàn tay hình hộp, vật ở giữa (điện thoại hoặc hộp hàng `vat: "hop-hang"` có nhãn). `K.len` cho hai tay trượt lên từ đáy khung, `K.bam` cho ngón cái bấm (vật nhún, màn hình nháy). Hai tay là khối HTML phẳng viền đen, không phải nhân vật: không đặt `skin` hay tính cách, màu tay áo (`ao`) và tay (`da`) đổi được để hợp người đang cầm.
+Tay hộp cầm vật từ góc người cầm (như clip mẫu): `K.tayHop` vẽ hai cánh tay tay áo đậm, hai bàn tay hình hộp, vật ở giữa (điện thoại hoặc hộp hàng `vat: "hop-hang"` có nhãn). `K.len` cho hai tay trượt lên từ đáy khung, `K.bam` cho ngón cái bấm (vật nhún, màn hình nháy). `K.lac(tl, dt, t, { bienDo, nhip, thoiGian })` cho tay run nhẹ (cánh tay xoay quanh cổ tay, bàn tay trượt theo), `K.nang(tl, dt, t, { dy, thoiGian, ha })` nâng vật lên sát mắt người xem (cánh tay dựng thẳng và dài ra, `ha` là số giây giữ rồi hạ xuống), `K.bam` có thêm bàn tay phải nhún theo ngón bấm; đừng chồng `nang` và `bam` cùng lúc vì cùng tween bàn tay. Hai tay là khối HTML phẳng viền đen (cánh tay chỉ xoay và co giãn, không có khuỷu), không phải nhân vật: không đặt `skin` hay tính cách, màu tay áo (`ao`) và tay (`da`) đổi được để hợp người đang cầm.
 
 ## Tông màu theo nhịp truyện
 
