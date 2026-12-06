@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.42.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.43.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -251,6 +251,7 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
 1a. Kiểu `ve-net`, tùy chọn: tiếng bút theo từng nét (`tieng_but.py`, xem mục "Tiếng bút" của `references/ve-net.md`); tạo trước khi ghép nhạc, `nhac_nen.py` tự trộn `audio/hieu-ung.wav`.
 1b. Có nhạc nền: `python3 SKILL/scripts/nhac_nen.py . --kieu <kiểu>` (ghép vào mọi `renders/final_*.mp4`, giữ bản không nhạc riêng; có `audio/tieng-dong.wav` thì tự trộn cùng). Brief không nhạc nhưng có tiếng động: `nhac_nen.py . --chi-hieu-ung`. Render lại khổ nào thì chạy lại lệnh này.
 1c. Chuẩn hóa âm lượng mỗi bản cuối (sau nhạc nền): `bash SKILL/scripts/chuan_am.sh renders/final_<khổ>.mp4` (về -14 LUFS, đỉnh không quá -1 dBTP, hình giữ nguyên, ghi đè tại chỗ). Thoát mã 1 và cảnh báo khi không đạt, thường do nhạc nền quá to: giảm bằng `nhac_nen.py --muc` rồi chạy lại.
+1d. Chỉ đổi lớp hình (vd đổi kiểu phụ đề, sửa vị trí chữ) mà lời đọc, nhạc, tiếng động không đổi: render lại bản không nhạc (`renders/final_<khổ>.khong-nhac.mp4`), rồi `bash SKILL/scripts/ghep_hinh_giu_am.sh renders/final_<khổ>.khong-nhac.mp4 <bản cuối cũ có nhạc> renders/final_<khổ>.mp4` (hình và tiếng đều copy; chép bản cũ ra chỗ khác trước vì OUT phải khác hai file vào). Bỏ được bước nhạc nền và chuẩn âm, vẫn chạy `check_output.py --chuan-am`. Thời lượng hình phải không đổi (lệch quá 0,3 giây thì script cảnh báo); đổi lời đọc hay độ dài thì phải trộn và chuẩn âm lại.
 2. Chép `build/landscape/phu-de.srt` (hoặc portrait nếu chỉ có khổ dọc) ra `phu-de.srt` của dự án.
 3. `check_output.py` cho từng bản cuối, có `--frames qa/<khổ>`, `--srt phu-de.srt` và `--chuan-am` (đoạn hình đen từ 0,5 giây là lỗi; đoạn hình đứng yên từ 4 giây là `[CANH BAO]` kèm mã cảnh, chỉnh bằng `--dung-hinh`, bỏ qua nếu là khoảnh khắc đứng hình có chủ ý); `kiem_bo_cuc.py build/<khổ> --json qa/bo-cuc-<khổ>.json` cho từng khổ (0 LỖI) để QA đọc kèm.
 4. Bản cuối chỉ còn kiểm kỹ thuật: `check_output.py` ĐẠT, tự xem `qa/<khổ>/contact_sheet.png`. Không giao QA vòng hai trên bản cuối trừ khi thấy lỗi mới.
