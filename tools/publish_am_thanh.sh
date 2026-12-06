@@ -31,16 +31,18 @@ if [ "$CHI_TAI" = 0 ] && gh release view "$TAG" >/dev/null 2>&1; then
 fi
 
 # Gom file con thieu vao OUT, kiem sha256. Ghi danh sach can tai len vao OUT/.can-tai-len
-HAVE="$HAVE" python3 - "$MANIFEST" "$OUT" "$CHI_TAI" "${ZIPS[@]}" <<'PY'
-import hashlib, json, os, subprocess, sys, urllib.parse, zipfile
+HAVE="$HAVE" TOOLS="$ROOT/tools" python3 - "$MANIFEST" "$OUT" "$CHI_TAI" "${ZIPS[@]}" <<'PY'
+import hashlib, json, os, subprocess, sys, urllib.parse
 from pathlib import Path
+sys.path.insert(0, os.environ["TOOLS"])
+from kiem_kenney_goc import doc_zip  # doc ca zip bi cut (chi file CRC khop)
 m = json.load(open(sys.argv[1])); out = Path(sys.argv[2]); chi_tai = sys.argv[3] == "1"
 zips = {}
 for x in sys.argv[4:]:
     g, _, p = x.partition("=")
     if g not in m["goi"] or not p:
         sys.exit(f"[LOI] --zip {x}: can GOI=FILE.zip, GOI thuoc {', '.join(m['goi'])}")
-    zips[g] = zipfile.ZipFile(p)
+    zips[g] = doc_zip(p)[0]
 have = set(os.environ.get("HAVE", "").split())
 def sha(b): return hashlib.sha256(b).hexdigest()
 can, thieu = [], []
@@ -51,9 +53,8 @@ for f in m["files"]:
     b = dest.read_bytes() if dest.exists() else b""
     if not (len(b) == f["size"] and sha(b) == f["sha256"]):
         b = b""
-        if f["goi"] in zips:
-            ten = next((n for n in zips[f["goi"]].namelist() if n.endswith("Audio/" + f["path"])), None)
-            if ten: b = zips[f["goi"]].read(ten)
+        if f["goi"] in zips:  # tim theo sha256 (ten trong zip goc co the khac ten trong danh muc)
+            b = next((x for x in zips[f["goi"]].values() if hashlib.sha256(x).hexdigest() == f["sha256"]), b"")
         elif f.get("ban_sao"):
             url = m["nguon"]["mau_url"].replace("{thu_muc}", urllib.parse.quote(m["goi"][f["goi"]]["thu_muc_nguon"])).replace("{path}", urllib.parse.quote(f["path"]))
             b = subprocess.run(["curl", "-fsSL", "--retry", "3", url], check=True, capture_output=True).stdout

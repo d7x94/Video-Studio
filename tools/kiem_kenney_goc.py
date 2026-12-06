@@ -11,7 +11,7 @@ Hai cach chay:
    Zip phai co License.txt ghi CC0.
 2) Kiem (CI, khong can mang):  python3 tools/kiem_kenney_goc.py [--bao-cao FILE.md]
    Moi goi phai co zip_goc, va moi file cua goi phai co sha256 trong zip_goc["ogg_sha256"]; khong thi thoat ma 1."""
-import argparse, datetime, hashlib, io, json, sys, zipfile
+import argparse, datetime, hashlib, io, json, struct, sys, zipfile, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +34,30 @@ def giay(b):
         return None
 
 
+def doc_zip(duong):
+    """Tra ve ({ten: bytes}, cut). Zip hong thu muc trung tam (tai ve bi cut) thi doc lan luot tung local header,
+    chi giu file giai nen du va CRC32 khop (CRC do Kenney ghi trong zip), cut=True."""
+    try:
+        z = zipfile.ZipFile(duong)
+        return {n: z.read(n) for n in z.namelist() if not n.endswith("/")}, False
+    except zipfile.BadZipFile:
+        pass
+    d = Path(duong).read_bytes(); i = 0; ra = {}
+    while (i := d.find(b"PK\x03\x04", i)) >= 0:
+        _, flag, meth, _, _, crc, csz, usz, nl, el = struct.unpack("<HHHHHIIIHH", d[i + 4:i + 30])
+        ten = d[i + 30:i + 30 + nl].decode("utf-8", "replace"); s = i + 30 + nl + el
+        raw = None
+        if not flag & 8 and meth in (0, 8) and s + csz <= len(d):
+            try:
+                raw = zlib.decompress(d[s:s + csz], -15) if meth == 8 else d[s:s + csz]
+            except zlib.error:
+                raw = None
+        if raw is not None and len(raw) == usz and zlib.crc32(raw) & 0xffffffff == crc and not ten.endswith("/"):
+            ra[ten] = raw
+        i = s + csz if csz else i + 4
+    return ra, True
+
+
 def doi_chieu(m, cap, ghi):
     """So danh muc voi zip goc. ghi=True: lap lai danh sach file cua goi theo zip goc (Audio/*.ogg, bo Preview.ogg),
     giu co ban_sao=true cho file trung sha256 voi ban sao GitHub (tai du phong duoc)."""
@@ -41,24 +65,32 @@ def doi_chieu(m, cap, ghi):
     for g, duong in cap:
         if g not in m["goi"]:
             sys.exit(f"[LOI] khong co goi {g}; cac goi: {', '.join(m['goi'])}")
-        z = zipfile.ZipFile(duong)
-        lic = next((n for n in z.namelist() if n.lower().endswith("license.txt")), None)
-        if not lic or "CC0" not in z.read(lic).decode("utf-8", "replace"):
-            sys.exit(f"[LOI] {g}: zip khong co License.txt ghi CC0")
-        oggs = sorted(n for n in z.namelist() if n.lower().endswith(".ogg") and Path(n).name != "Preview.ogg")
-        goc = {hashlib.sha256(z.read(n)).hexdigest(): n for n in oggs}
+        tep, cut = doc_zip(duong)
+        lic = next((n for n in tep if n.lower().endswith("license.txt")), None)
+        co_lic = bool(lic) and "CC0" in tep[lic].decode("utf-8", "replace")
+        if lic and not co_lic:
+            sys.exit(f"[LOI] {g}: License.txt trong zip khong ghi CC0")
+        if not lic and not cut:
+            sys.exit(f"[LOI] {g}: zip khong co License.txt")
+        # zip bi cut ma mat License.txt: dua vao giay phep kiem tren trang goc (kiem_giay_phep), ghi ro license_trong_zip=false
+        oggs = sorted(n for n in tep if n.lower().endswith(".ogg") and Path(n).name != "Preview.ogg")
+        goc = {hashlib.sha256(tep[n]).hexdigest(): n for n in oggs}
         cua_goi = [f for f in m["files"] if f["goi"] == g]
         thua = [f for f in cua_goi if f["sha256"] not in goc]
-        dong.append(f"- {g}: zip goc {len(goc)} file .ogg (khong ke Preview.ogg); danh muc {len(cua_goi)}; khong co trong zip goc: {len(thua)}")
+        dong.append(f"- {g}: zip goc {len(goc)} file .ogg (khong ke Preview.ogg){' (ZIP BI CUT, chi tinh file CRC khop)' if cut else ''}; danh muc {len(cua_goi)}; khong co trong zip goc: {len(thua)}")
         dong += [f"  - {f['asset']} ({f['path']})" for f in thua]
         thua_all += len(thua)
         if ghi:
-            cu = {f["sha256"] for f in cua_goi}
+            cu = {f["sha256"]: f for f in cua_goi}
             moi = []
             for n in oggs:
-                b = z.read(n); h = hashlib.sha256(b).hexdigest()
-                path = n.split("Audio/", 1)[-1] if "Audio/" in n else Path(n).name
-                e = {"goi": g, "path": path, "asset": g + "--" + path.replace("/", "--"), "size": len(b), "sha256": h, "giay": giay(b)}
+                b = tep[n]; h = hashlib.sha256(b).hexdigest()
+                if h in cu:  # trung ban sao: giu ten cu (path theo thu muc ban sao) de khong doi ten mau:
+                    path = cu[h]["path"]
+                else:
+                    path = n.split("Audio/", 1)[-1] if "Audio/" in n else Path(n).name
+                asset = g + "--" + path.replace("/", "--").replace(" ", "_")
+                e = {"goi": g, "path": path, "asset": asset, "size": len(b), "sha256": h, "giay": giay(b)}
                 if h in cu:
                     e["ban_sao"] = True
                 moi.append(e)
@@ -69,7 +101,7 @@ def doi_chieu(m, cap, ghi):
             info["so_file_zip_goc"] = len(moi)
             info["zip_goc"] = {"ten": Path(duong).name,
                                "size": Path(duong).stat().st_size, "sha256": sha_file(duong),
-                               "ngay_doi_chieu": datetime.date.today().isoformat(), "so_ogg": len(moi),
+                               "ngay_doi_chieu": datetime.date.today().isoformat(), "so_ogg": len(moi), "zip_bi_cut": cut, "license_trong_zip": co_lic,
                                "ogg_sha256": sorted(e["sha256"] for e in moi)}
     print("\n".join(dong))
     if ghi:
@@ -115,4 +147,5 @@ def main():
     print("[OK] Moi file da doi chieu voi zip goc cua Kenney")
 
 
-main()
+if __name__ == "__main__":
+    main()
