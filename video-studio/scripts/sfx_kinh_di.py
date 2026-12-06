@@ -28,9 +28,9 @@ def whine(d): n = int(d*SR); t = np.arange(n)/SR; return TD.norm(np.sin(TAU*(310
 def boom(d=0): t = T(0, 2.4); return TD.norm(np.sin(TAU*(42-10*np.minimum(t, .6)/.6)*t)*np.exp(-t/.55)+.3*noise(2.4, 40, 400)*np.exp(-t/.2))
 def click(d=0): t = T(0, .05); return TD.norm(noise(.05, 1500, 7000)*np.exp(-t/.008))
 def mau(ten):
-    """tieng that tu thu vien: loai ghi la kenney:<ten> (tai bang lay_am_thanh.py); dai khong dung"""
+    """tieng that tu thu vien CC0: loai ghi la mau:<goi>/<ten> (tai bang lay_am_thanh.py); dai khong dung"""
     import soundfile as sf
-    x, sr = sf.read(P/"audio/thu-vien/kenney-rpg"/(ten+".ogg"), always_2d=True)
+    x, sr = sf.read(P/"audio/thu-vien"/(ten.split("/",1)[0])/(ten.split("/",1)[1]+".ogg"), always_2d=True)
     x = x.mean(1)
     if sr != SR: x = np.interp(np.arange(int(len(x)*SR/sr))/SR, np.arange(len(x))/sr, x)
     return TD.norm(x)
@@ -48,7 +48,7 @@ P = Path(a.project).resolve(); rng = np.random.default_rng(7)
 total = json.loads((P/"timeline.json").read_text())["total"]
 moc = moc_tu.load_or_build(P)
 EV = json.loads(Path(a.su_kien or P/"sfx-kinh-di.json").read_text(encoding="utf-8"))
-bad = [e for e in EV if e[2] not in SND and not e[2].startswith("kenney:")]
+bad = [e for e in EV if e[2] not in SND and not e[2].startswith("mau:")]
 if bad: sys.exit("[LOI] loai khong co: " + ", ".join(sorted({e[2] for e in bad})))
 buf = np.zeros((2, int((total+1)*SR))); log = []
 def put(sig, at, db, pan):
@@ -60,7 +60,7 @@ for k in range(int(total/9)):  # tieng cot ket / goi gio thinh thoang
 for sid, phrase, k, luc, db, pan, dai in EV:
     sc = next(x for x in moc["scenes"] if x["id"] == sid); t = moc_tu.find({"scenes": [sc]}, phrase)
     if t is None: print("[LOI] khong thay", sid, phrase); continue
-    put(mau(k[7:]) if k.startswith("kenney:") else SND[k](dai), t+luc, db, pan); log.append(f"{t+luc:6.2f}s {sid} {k}")
+    put(mau(k[4:]) if k.startswith("mau:") else SND[k](dai), t+luc, db, pan); log.append(f"{t+luc:6.2f}s {sid} {k}")
 buf /= max(1, np.max(np.abs(buf))*1.02)
 TD.write_wav(P/"audio/hieu-ung-kinh-di.wav", buf)
 print("\n".join(log)); print("Xong", len(log), "su kien")

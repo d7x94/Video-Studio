@@ -4,13 +4,14 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 ## [1.34.0] - 2026-12-06
 
-Thư viện tiếng thật CC0 đầu tiên cho skill, tải lúc chạy và ghim đầy đủ. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+Thư viện âm thanh CC0 đầu tiên cho skill, đăng lên Release riêng như mô hình giọng đọc. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
 
-- `assets/am-thanh/kenney-rpg-audio.json`: danh mục gói Kenney RPG Audio (kẽo kẹt, cửa, bước chân, vải, dao, nồi kim loại, sách...): giấy phép CC0 kiểm ngày 2026-12-06 trên trang gốc https://kenney.nl/assets/rpg-audio; file lấy từ bản sao công khai `ismetcabbar9-oss/kenney-audio-assets` ghim commit `b7729283e47d38f203d85560cfda5b2c1fd6fc7e`, ghi kích thước, sha256, thời lượng từng file. Trang gốc ghi 50 file, bản sao có 51 file .ogg (chưa rõ file thừa, đã ghi trong danh mục).
-- `scripts/lay_am_thanh.py`: tải về `PROJECT/audio/thu-vien/kenney-rpg/`, kiểm kích thước và sha256, file sai bị bỏ và báo lỗi. Không commit file âm thanh vào repo.
-- `scripts/sfx_kinh_di.py`: thêm loại `kenney:<tên>` để đặt tiếng thật vào sự kiện.
+- `assets/am-thanh/am-thanh-cc0.json`: danh mục 303 file của 5 gói Kenney (RPG Audio, UI Audio, Digital Audio, Music Jingles, Casino Audio). Giấy phép CC0 kiểm ngày 2026-12-06 trên trang gốc từng gói (kenney.nl/assets/rpg-audio, ui-audio, digital-audio, music-jingles, casino-audio). File lấy từ bản sao công khai `ismetcabbar9-oss/kenney-audio-assets` ghim commit `b7729283e47d38f203d85560cfda5b2c1fd6fc7e`; ghi kích thước, sha256, thời lượng từng file. Số file bản sao nhiều hơn trang gốc ở 4 gói (RPG 51/50, UI 51/50, Digital 62/60, Casino 54/50), Jingle 85/85; chưa xác định file thừa, đã ghi trong danh mục.
+- `tools/publish_am_thanh.sh` và `.github/workflows/am-thanh.yml`: tải đủ 303 file, kiểm sha256, đăng lên Release `am-thanh-cc0-v1` khi danh mục đổi trên `main` (cùng cách với `voice-models.yml`, không đụng Release `latest`).
+- `scripts/lay_am_thanh.py`: tải về `PROJECT/audio/thu-vien/<gói>/` từ Release, không được thì từ bản sao ghim commit; kiểm kích thước và sha256, in dòng credits. File âm thanh không nằm trong git.
+- `scripts/sfx_kinh_di.py`: thêm loại `mau:<gói>/<tên>` để đặt tiếng thật vào sự kiện.
 - README mục Ghi công, `references/am-thanh-kinh-di.md`.
-- Đã thử: tải 3 file, kiểm sha256, tải lại khi file bị hỏng, tên không có trong danh mục báo lỗi; đặt 3 sự kiện `kenney:` vào `sfx_kinh_di.py` chạy xong. `ruff` đạt. Chưa nghe thử bằng tai và chưa dựng video mới với tiếng thật.
+- Đã thử: `publish_am_thanh.sh --chi-tai` tải đủ 303 file và khớp sha256 từng file; `lay_am_thanh.py` tải được khi Release chưa tồn tại (dùng đường dự phòng), tên không có báo lỗi, `--danh-sach`; đặt 3 sự kiện `mau:` vào `sfx_kinh_di.py` chạy xong. `bash -n` và `ruff` đạt. Chưa chạy bước đăng Release (workflow chạy sau khi gộp vào `main`), chưa thử tải qua đường Release, chưa nghe thử bằng tai và chưa dựng video mới với tiếng thật.
 - Đã duyệt nhưng không thêm: `hipdiscovery/Free-Sound-Effects` (100 file giao diện Kenney), `ignition-bench/sound-library` (73 file khoa học viễn tưởng Kenney), `soundza/soundkit` (âm thanh nhúng trong mã TypeScript), `sfxmint/sfxmint-mcp` (4 file giao diện): không hợp thể loại kinh dị. Chưa tìm được nhạc kinh dị CC0 đã xác minh trên GitHub.
 
 ## [1.33.0] - 2026-12-06

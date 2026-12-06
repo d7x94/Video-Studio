@@ -303,7 +303,7 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/casting.md`: chi tiết cổng casting (bước 3b): hồ sơ vai, skin theo cảnh, tính cách, thử vai bằng ảnh và nghe thử giọng cho line-art, chibi, 3D, các trường của `casting.json`
 - `references/moi-truong.md`: ràng buộc mạng, trình duyệt, lỗi đã biết và cách xử lý
 - `references/phu-de-tieng-dong-bo-cuc.md`: phụ đề từng từ (`inject.py --tung-tu`, `moc_tu.py`), tiếng động (`tieng_dong.py`, trường `sfx`), kiểm bố cục (`kiem_bo_cuc.py`), quy tắc nhịp hình (một hành động một từ, ít cảnh cắt, một lần đứng hình)
-- `references/am-thanh-kinh-di.md`: âm thanh cho video kinh dị (giọng trầm kèm thì thầm, nhạc có cao trào theo nhịp, tiếng động canh theo từ): `nhac_kinh_di.py`, `nhac_ghep_2bai.py`, `sfx_kinh_di.py`, `mix_kinh_di.py`, `lay_am_thanh.py` (tiếng thật CC0 Kenney)
+- `references/am-thanh-kinh-di.md`: âm thanh cho video kinh dị (giọng trầm kèm thì thầm, nhạc có cao trào theo nhịp, tiếng động canh theo từ): `nhac_kinh_di.py`, `nhac_ghep_2bai.py`, `sfx_kinh_di.py`, `mix_kinh_di.py`, `lay_am_thanh.py` (tiếng thật CC0 của Kenney, tải từ Release)
 - `references/gsap.md`: quy tắc viết tween GSAP cho HyperFrames (tất định, hiệu năng, nhịp và ease), rút từ gsap-skills chính thức của GreenSock
 - `references/nen-tang.md`: thông số YouTube, TikTok đã kiểm chứng
 - `references/giong-doc.md`: danh sách giọng VieNeu và gợi ý theo thể loại
