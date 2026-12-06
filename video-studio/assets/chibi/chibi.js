@@ -974,6 +974,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
   const blinkSeed = hash(spec.id);
   let x = opt.x, y = opt.y, scale = opt.scale ?? 1, dir = opt.dir ?? 1;
   let flipFrom = dir, flipAt = -10;
+  let yawFrom = 0, yawTo = 0, yawAt = -10, yawDur = 0.4;
   let target = null, walkPhase = 0, walking = false, running = false;
   let sitting = false, sitAt = -10;
   let gest = null;
@@ -986,6 +987,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
   let speakUntil = -1, speakFrom = -1;
   let now = 0;
   const headScale = headK / bodyK;
+  const yawNow = () => yawFrom + (yawTo - yawFrom) * ease(clamp((now - yawAt) / yawDur));
   const setPose = (a, p, swing = 0) => {
     const u1 = p.u1 + swing;
     a.root.setAttribute("transform", `translate(${a.side * 44} ${SHOULDER_Y + 6}) rotate(${f(-a.side * u1)})`);
@@ -1053,6 +1055,12 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       moPrev = mo && now < mo.t1 + 0.3 ? { ...mo, t1: Math.min(mo.t1, now) } : null;
       mo = { id, t0: now, t1: now + Math.max(0.6, len) };
       return len;
+    },
+    look(yaw, seconds = 0.4) {
+      yawFrom = yawNow();
+      yawTo = clamp(yaw, -1, 1);
+      yawAt = now;
+      yawDur = Math.max(0.05, seconds);
     },
     face(d) {
       if (d !== dir) {
@@ -1135,10 +1143,11 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       } else moPrev = null;
       const mdx = mv[16] * wm, mdy = mv[17] * wm, mtilt = mv[18] / 10 * wm;
       if (wm > 0) hy += clamp(mv[19] / 60) * 14 * wm;
-      const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale)})`;
-      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "");
+      const yaw = yawNow(), ya = Math.abs(yaw);
+      const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
+      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
       for (const p of parts) {
-        p.upper.setAttribute("transform", wm > 0 || que ? ut : `translate(0 ${f(bob + by + raise)})`);
+        p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute("transform", l0);
         p.legs[1].setAttribute("transform", l1);
         setPose(p.armFront, fp, sw);
@@ -1178,7 +1187,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
         p.hairBack.setAttribute("transform", ht);
         p.tail?.setAttribute("transform", tr);
       }
-      face.root.setAttribute("transform", "translate(6 0)");
+      face.root.setAttribute("transform", `translate(${f(6 + yaw * 26)} 0) scale(${f(1 - 0.2 * ya)} 1)`);
       if (exprState.t1 <= t) exprState = { name: baseExpr, t1: Infinity };
       const ex = exprState.name;
       const period = 3.1 + blinkSeed * 1.6;

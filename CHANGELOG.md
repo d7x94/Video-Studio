@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.40.0] - 2026-12-06
+
+Thêm quay 3/4 giả cho chibi và cánh tay động cho tay hộp. Không đổi dàn nhân vật khóa (roster, màu da tóc), quy tắc kiểm chứng, bản quyền, không tự đăng.
+
+- `assets/chibi/src/rig.ts`, `assets/chibi/chibi.js` (build lại bằng `tools/build_chibi.sh`, `--check` khớp): thêm `c.look(yaw, giây)`: dịch và ép nét mặt, ép nhẹ đầu và thân, chuyển mượt theo thời gian, độc lập với `face`. Là phép biến đổi phẳng, không phải xoay 3D.
+- `assets/boi-canh/chu-boi-canh.js`: thêm `lac` (tay run), `nang` (nâng vật lên, tùy chọn hạ lại), `bam` thêm bàn tay phải nhún theo. `tayHop` giữ tham chiếu cánh tay và bàn tay.
+- `references/nhan-vat-chibi.md`, `references/ngon-ngu-hinh-canh-doi-thuong.md`: ghi cách dùng và giới hạn.
+- Đã thử: Chrome không giao diện, năm góc `yaw` (0, 0,5, 1, -0,5, -1) trên một vai; tay hộp ở giây lắc, nâng, bấm; tua lui cho ảnh giống hệt ảnh tiến (không lệch pixel); `build_chibi.sh --check` và `smoke_test.sh` đạt. Chưa chạy trọn quy trình một video (setup, tts, new_project, inject, hyperframes check, render, check_output) và chưa đo thời gian render mới của chibi.
+
 ## [1.39.0] - 2026-12-06
 
 Thêm khung quét có số và sao nổ vào `chu-boi-canh.js`. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

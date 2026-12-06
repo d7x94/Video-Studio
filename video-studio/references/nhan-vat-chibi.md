@@ -23,7 +23,7 @@ Có hai kiểu tay chân, chọn khi `C.add`:
 - `limbs: "que"`: tay chân là một nét que cong, đầu mút chấm tròn, chân dài hơn (kiểu rubber hose). Uốn tư thế tự nhiên hơn, ngồi và chạy trông đẹp hơn, cầm được đèn pin. Hợp cảnh có hành động, cảnh tối, kể chuyện. Thường tắt viền sticker (`sticker: 0`) cho giống hoạt hình kể chuyện.
 
 Giới hạn hiện có (đừng viết kịch bản đòi những thứ này):
-- Chỉ nhìn chính diện, hơi nghiêng về một phía; quay trái hoặc phải bằng cách lật gương nhanh (đồ cầm tay đổi bên theo).
+- Nhìn chính diện, hơi nghiêng về một phía; quay trái hoặc phải bằng cách lật gương nhanh (đồ cầm tay đổi bên theo). Có thể quay 3/4 giả bằng `c.look(yaw, giây)` (dịch và ép mặt, ép nhẹ thân), nhưng không có góc nghiêng thật: không thấy mũi nhô, tai bên xa vẫn vẽ nguyên, tóc và mũ không đổi hình. Đừng đòi nhân vật quay hẳn lưng hoặc nhìn nghiêng sát.
 - Đi, chạy theo chiều ngang; ngồi trên ghế nhìn chính diện (kiểu `chibi` ngồi trông như ngồi xổm, nên dùng `que` cho cảnh ngồi). Không nằm, không cúi nhặt đồ, không leo trèo.
 - Đồ cầm thêm ngoài dàn chỉ có đèn pin (kiểu `que`). Không tự đổi trang phục, màu, đạo cụ giữa video. Muốn nhân vật mặc đồ theo vai thì chọn skin ở casting; muốn đổi đồ theo cảnh thì chốt `skin_theo_canh` ở casting (xem mục Skin theo vai cuối tài liệu).
 - Động tác sinh hoạt (đánh răng, ăn, uống, nghe điện thoại, khóc, sợ, lạnh, reo mừng, nhảy) chỉ có ở kiểu `que`, qua 10 clip chuyển động thật ở mục Động tác mocap. Tay không cầm đồ vật: bàn chải, cốc, điện thoại là ngầm hiểu.
@@ -73,6 +73,7 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 - `c.hold("den-pin" | null)` (chỉ kiểu `que`): cầm đèn pin bằng tay trước, có luồng sáng hình nón theo hướng cẳng tay; tay nghỉ là rọi xuống đất phía trước. `c.act("sweep", giây)` rọi quét qua lại.
 - `c.play(mã, giây?)` (chỉ kiểu `que`): diễn một clip chuyển động thật, xem mục Động tác mocap.
 - `c.face(1 | -1)`: quay sang phải hoặc trái (lật gương trong 0,16 giây).
+- `c.look(yaw, giây?)`: quay đầu và người 3/4 trong `giây` giây (mặc định 0,4). `yaw` từ -1 đến 1: 0 là chính diện, dương là mặt nhìn về phía nhân vật đang hướng tới, âm là mặt quay về phía sau lưng; giữ nguyên đến khi gọi lại. Độc lập với `face`, dùng cho cảnh nghe ai đó bên cạnh, liếc nhìn vật, quay sang đối thoại. Dùng `C.at(t, () => c.look(0.8, 0.3))`. Hiệu ứng là phép biến đổi phẳng nên `yaw` quanh 0,6 đến 1 là đẹp nhất.
 - `C.at(t, fn)`: hẹn một việc ở giây `t` (dùng `T.<id> + ...`, không viết số giây tuyệt đối).
 - `C.shade(độ tối, màu)`: làm tối cảnh (đêm, phòng tắt đèn), mặc định 0,4: phủ lớp tối và viền tối lên nền, nằm sau nhân vật nên nhân vật vẫn rõ. Gọi ở đầu `SETUP`, trước `C.bench` nếu muốn ghế sáng như nhân vật.
 - Tắt viền sticker cho cả cảnh: `CB.createChibiStage(..., { width, height, sticker: 0 })` (sửa dòng tạo `C` trong template).

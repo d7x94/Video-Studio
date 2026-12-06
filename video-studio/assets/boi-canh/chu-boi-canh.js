@@ -313,8 +313,11 @@
       tay.appendChild(hopDiv({ position: "absolute", left: "0", right: "0", bottom: "0", height: "58%", background: ao, border: vien, borderRadius: "14px" }));
       tay.appendChild(hopDiv({ position: "absolute", left: "8%", right: "8%", top: "0", height: "48%", background: da, border: vien, borderRadius: "12px" }));
       el.appendChild(tay);
+      canh.push(tay);
     }
+    var canh = [];
     canhTay("trai"); canhTay("phai");
+    el._canh = canh; el._dai = H * 0.74;
     // Vat o giua
     var cv = hopDiv({ position: "absolute", left: (w * 0.2) + "px", top: (H * 0.02) + "px", width: (w * 0.6) + "px",
       height: (H * 0.8) + "px" });
@@ -373,8 +376,11 @@
         left: ben === "trai" ? (w * 0.14) + "px" : "auto", right: ben === "phai" ? (w * 0.14) + "px" : "auto",
         background: da, border: vien, borderRadius: "12px" });
       el.appendChild(b);
+      ban.push(b);
     }
+    var ban = [];
     banTay("trai"); banTay("phai");
+    el._ban = ban; el._cv = cv;
     return el;
   }
 
@@ -390,9 +396,48 @@
     return tl;
   }
 
+  /* Canh tay lac nhe (tay run, can bang vat): canh tay xoay quanh cong tay, ban tay truot theo, tro ve cho cu.
+     o.bienDo: do xoay (do, mac dinh 4); o.nhip: so nhip lac (mac dinh 2); o.thoiGian: tong giay (mac dinh 0.8). */
+  function lac(tl, el, t, o) {
+    o = o || {};
+    var a = o.bienDo == null ? 4 : o.bienDo, n = Math.max(1, Math.round(o.nhip || 2)), d = (o.thoiGian || 0.8) / (2 * n);
+    el._canh.forEach(function (c, i) {
+      var g = i === 0 ? 1 : -1;
+      tl.fromTo(c, { rotation: g * 17 }, { rotation: g * (17 + a), duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t);
+    });
+    el._ban.forEach(function (b, i) {
+      var g = i === 0 ? 1 : -1;
+      tl.fromTo(b, { x: 0 }, { x: -g * a * 2.4, duration: d, yoyo: true, repeat: 2 * n - 1, ease: "sine.inOut", immediateRender: false }, t);
+    });
+    return tl;
+  }
+
+  /* Nang vat len (dua sat mat nguoi xem): canh tay dung thang hon va dai ra, ban tay va vat di len dy px.
+     o.dy: do nang (mac dinh 90); o.thoiGian: giay (mac dinh 0.5); o.ha: neu co, ha xuong lai sau chung ay giay giu. */
+  function nang(tl, el, t, o) {
+    o = o || {};
+    var dy = o.dy == null ? 90 : o.dy, d = o.thoiGian || 0.5, k = 1 + dy / el._dai;
+    el._canh.forEach(function (c, i) {
+      var g = i === 0 ? 1 : -1;
+      tl.fromTo(c, { rotation: g * 17, scaleY: 1 }, { rotation: g * 12, scaleY: k, duration: d, ease: "power2.inOut", immediateRender: false }, t);
+    });
+    var lenCung = [el._cv].concat(el._ban);
+    tl.fromTo(lenCung, { y: 0 }, { y: -dy, duration: d, ease: "power2.inOut", immediateRender: false }, t);
+    if (o.ha != null) {
+      var t2 = t + d + o.ha;
+      el._canh.forEach(function (c, i) {
+        var g = i === 0 ? 1 : -1;
+        tl.to(c, { rotation: g * 17, scaleY: 1, duration: d, ease: "power2.inOut", immediateRender: false }, t2);
+      });
+      tl.to(lenCung, { y: 0, duration: d, ease: "power2.inOut", immediateRender: false }, t2);
+    }
+    return tl;
+  }
+
   /* Bam ngon cai: vat nhun xuong roi len; man hinh nhay mot nhip. */
   function bam(tl, el, t) {
     var v = el._vat;
+    if (el._ban) tl.fromTo(el._ban[1], { y: 0 }, { y: 10, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, t);
     tl.fromTo(v, { y: 0 }, { y: 16, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false }, t);
     if (el._man) {
       tl.fromTo(el._man, { opacity: 1 }, { opacity: 0.55, duration: 0.06, yoyo: true, repeat: 1, immediateRender: false }, t + 0.03);
@@ -499,6 +544,6 @@
 
   window.ChuBoiCanh = { bien: bien, manHinh: manHinh, titBao: titBao, hien: hien, roiChu: roiChu, demSo: demSo,
                         rung: rung, soVN: soVN, khoanh: khoanh, gachChan: gachChan, khoanhQuanh: khoanhQuanh, gachChanQuanh: gachChanQuanh, ve: ve,
-                        tayHop: tayHop, len: len, bam: bam,
+                        tayHop: tayHop, len: len, lac: lac, nang: nang, bam: bam,
                         khungQuet: khungQuet, quet: quet, saoNo: saoNo, no: no };
 })();

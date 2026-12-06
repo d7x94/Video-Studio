@@ -63,6 +63,8 @@ export interface Chibi {
   play(clip: string, seconds?: number): number;
   /** Quay ve phai (1) hoac trai (-1): lat guong nhanh. */
   face(dir: 1 | -1): void;
+  /** Quay dau va nguoi 3/4 trong `seconds` giay: yaw tu -1 (quay ra sau luong) den 1 (nhin sang huong dang quay mat, 3/4); 0 la chinh dien. */
+  look(yaw: number, seconds?: number): void;
   /** Net mat; khong ghi giay thi giu den khi doi. */
   expr(name: Expr, seconds?: number): void;
   /** Net mat mac dinh (khi khong co bieu cam nao dang chay); tinh cach dat qua 'binh-thuong'. */
@@ -544,6 +546,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
   const blinkSeed = hash(spec.id);
   let x = opt.x, y = opt.y, scale = opt.scale ?? 1, dir: 1 | -1 = opt.dir ?? 1;
   let flipFrom: 1 | -1 = dir, flipAt = -10;
+  let yawFrom = 0, yawTo = 0, yawAt = -10, yawDur = 0.4;
   let target: number | null = null, walkPhase = 0, walking = false, running = false;
   let sitting = false, sitAt = -10;
   let gest: { name: Move; t0: number; t1: number } | null = null;
@@ -556,6 +559,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
   let speakUntil = -1, speakFrom = -1;
   let now = 0;
   const headScale = headK / bodyK;
+  const yawNow = () => yawFrom + (yawTo - yawFrom) * ease(clamp((now - yawAt) / yawDur));
 
   const setPose = (a: Arm, p: Pose, swing = 0) => {
     const u1 = p.u1 + swing;
@@ -585,6 +589,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       mo = { id, t0: now, t1: now + Math.max(0.6, len) };
       return len;
     },
+    look(yaw, seconds = 0.4) { yawFrom = yawNow(); yawTo = clamp(yaw, -1, 1); yawAt = now; yawDur = Math.max(0.05, seconds); },
     face(d) { if (d !== dir) { flipFrom = dir; dir = d; flipAt = now; } },
     expr(name, seconds) { exprState = { name, t1: seconds ? now + seconds : Infinity }; },
     exprBase(name) { if (exprState.name === baseExpr && exprState.t1 === Infinity) exprState = { name, t1: Infinity }; baseExpr = name; },
@@ -649,10 +654,11 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       } else moPrev = null;
       const mdx = mv[16] * wm, mdy = mv[17] * wm, mtilt = mv[18] / 10 * wm;
       if (wm > 0) hy += clamp(mv[19] / 60) * 14 * wm;
-      const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale)})`;
-      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : '');
+      const yaw = yawNow(), ya = Math.abs(yaw);
+      const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
+      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : '') + (ya > 0.001 ? ` scale(${f(1 - 0.14 * ya)} 1)` : '');
       for (const p of parts) {
-        p.upper.setAttribute('transform', wm > 0 || que ? ut : `translate(0 ${f(bob + by + raise)})`);
+        p.upper.setAttribute('transform', wm > 0 || que || ya > 0.001 ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute('transform', l0); p.legs[1].setAttribute('transform', l1);
         setPose(p.armFront, fp, sw);
         setPose(p.armBack, HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
@@ -687,7 +693,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
         p.hairBack.setAttribute('transform', ht);
         p.tail?.setAttribute('transform', tr);
       }
-      face.root.setAttribute('transform', 'translate(6 0)');
+      face.root.setAttribute('transform', `translate(${f(6 + yaw * 26)} 0) scale(${f(1 - 0.2 * ya)} 1)`);
       // net mat
       if (exprState.t1 <= t) exprState = { name: baseExpr, t1: Infinity };
       const ex = exprState.name;
