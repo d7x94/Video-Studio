@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.32.1] - 2026-12-06
+
+Gọn `SKILL.md` (giảm khoảng 4 KB), chỉ đổi tài liệu; không đổi script, template, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- Chuyển nguyên văn sang `references/chi-tiet-buoc.md`: phần ghi thêm vào brief theo kiểu hình ở bước 0, thư viện hồ sơ vai và tính cách, dặn biên kịch cho `ve-tay` và `ve-net`, chi tiết `soat_canh.py`, vân tay và đọc lại ở bước 4, trình tự chế độ dịch. `SKILL.md` giữ tóm tắt và trỏ về file này.
+
 ## [1.32.0] - 2026-12-06
 
 Bài học từ video "Thị trấn Một Trăm Chữ" (khổ dọc, chibi tay chân que, 42 cảnh, 142,7 giây).
