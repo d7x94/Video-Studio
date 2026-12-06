@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.46.0] - 2026-12-06
+
+Tách biến thể "quy tắc quỷ dị" khỏi "quy luật kỳ lạ" trong hồ sơ kể chuyện. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `profiles/ke-chuyen.md`: thêm biến thể "quy tắc quỷ dị": bảng mặc định riêng (120 giây, chibi tối, chuỗi âm thanh kinh dị, phụ đề cụm ngắn), khung 8 nhịp bản kinh dị (nhịp 3 là điềm báo thay cho ví dụ hài, nhịp 7 cắn ngược làm thực thể mạnh lên, câu chốt lạnh), bảng kiểm thêm 3 điểm (thực thể chỉ làm việc luật đã nói; không máu và không mô tả chết chóc; thoát bằng trí khôn, không lừa người), quy tắc giọng thực thể tách riêng. **Giọng người kể chưa chốt**: nghe thử ít nhất 5 giọng ở cổng duyệt 1; "Ngọc Linh 0,92" chỉ ghi là giá trị đã dùng thử.
+- `scripts/soat_canh.py`: nhận `"bien_the": "quy-tac-quy-di"` và `--bien-the quy-tac-quy-di`, kiểm khung 8 nhịp như "quy luật kỳ lạ".
+- `SKILL.md`: thêm biến thể vào bảng thể loại và mục khuôn cảnh; `references/am-thanh-kinh-di.md`: trỏ về biến thể mới.
+- Đã thử: `soat_canh.py` trên `scenes.json` của "Chung cư Hoa Sữa" với `bien_the` đổi thành `quy-tac-quy-di` (cả qua `--bien-the` và qua trường `bien_the`): không có mục NÊN SỬA, 2 gợi ý về nhịp 4 (29%) và câu đầu 15 tiếng, đã ghi chú trong hồ sơ là được phép. Chưa chạy trọn một video mẫu theo CLAUDE.md.
+
 ## [1.45.0] - 2026-12-06
 
 Gợi ý số đo khi phụ đề che mặt và tự ghi trạng thái bước. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
