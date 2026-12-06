@@ -522,6 +522,12 @@ def main():
     write_srt(caps_srt, index.parent / "phu-de.srt")
     n_cap = sum(1 for c in cap_tags if "class=\"cap" in c)
     them = f", {n_key} chu to mau tu khoa" if n_key and cap_tags else ""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import trang_thai as TT
+        TT.ghi_tu_dong(index.resolve().parent.parent.parent, "5", "dang-lam", f"inject {index.parent.name}{' cum-ngan' if a.cum_ngan else ''}")
+    except Exception:
+        pass
     print(f"{index}: {len(audio_tags)} doan tieng, {n_cap} dong phu de dot{' (cum ngan)' if a.cum_ngan else ' (tung tu)' if moc else ''}{them}, tong {total}s")
 
 

@@ -4,6 +4,7 @@
 Dung:
   python3 trang_thai.py ghi PROJECT BUOC TRANG_THAI [--ghi-chu "..."] [--tep file1 file2 ...]
   python3 trang_thai.py xem PROJECT [--json]
+  python3 trang_thai.py tu-dong PROJECT BUOC TRANG_THAI [--ghi-chu "..."] [--tep ...]   (cho script khac goi; im lang, khong bao gio loi)
 
 BUOC: 0a 0 1 2 3 3b 3c 4 5 6 7 8
 TRANG_THAI: dang-lam | xong | cho-nguoi-dung | loi | bo-qua
@@ -12,6 +13,11 @@ Ghi vao PROJECT/trang-thai.json (moi buoc: trang thai, luc ghi, ghi chu, cac tep
 `xem` in bang cac buoc, kiem cac tep da ghi con ton tai khong, va chi ra buoc tiep theo
 (buoc dau tien chua xong va khong bi bo qua; 0a, 3b, 3c la buoc tuy chon, chi tinh khi da ghi dang-lam).
 Dung ngay dau cuoc chat va moi khi nghi ngo minh dang o buoc nao.
+
+Tu ghi: tts.py (buoc 4 xong), inject.py (buoc 5 dang-lam), render.sh (xem 5 xong, ban cuoi 7 dang-lam) va package.py (buoc 8 xong)
+tu goi `ghi_tu_dong`, nen chi cong duyet (3, 6) va cac buoc do dieu phoi vien tu quyet (QA, casting...) la phai ghi tay. Ghi tu dong
+chi chay khi PROJECT co brief.md (khong ghi vao thu-giong/ hay thu muc thu), khong ha buoc da xong (dang-lam khong de len xong hay bo-qua)
+va khong bao gio lam script goi no that bai.
 
 Gioi han: file nam trong workspace nen khong sang duoc cuoc chat khac (xem muc Thu muc du an cua SKILL.md);
 script chi giup trong mot cuoc chat. `xem` khong biet tep co dung noi dung hay khong, chi biet con hay mat.
@@ -45,20 +51,43 @@ def doc(project: Path) -> dict:
         sys.exit(f"[LOI] {FILE} hong; xoa file de ghi lai")
 
 
-def cmd_ghi(project: Path, a):
-    if a.buoc not in BUOC:
-        sys.exit(f"[LOI] Buoc '{a.buoc}' khong co. Cac buoc: {' '.join(BUOC)}")
+def _luu(project: Path, buoc, trang_thai, ghi_chu, ten_tep):
     project.mkdir(parents=True, exist_ok=True)
     d = doc(project)
     tep = []
-    for t in a.tep or []:
+    for t in ten_tep or []:
         f = project / t
         if not f.exists():
             sys.exit(f"[LOI] Tep {t} khong co trong {project}; chi ghi tep da ton tai")
         tep.append({"tep": t, "kich_thuoc": f.stat().st_size})
-    d["buoc"][a.buoc] = {"trang_thai": a.trang_thai, "luc": bay_gio(), "ghi_chu": a.ghi_chu or "", "tep": tep}
+    d["buoc"][buoc] = {"trang_thai": trang_thai, "luc": bay_gio(), "ghi_chu": ghi_chu or "", "tep": tep}
     (project / FILE).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def cmd_ghi(project: Path, a):
+    if a.buoc not in BUOC:
+        sys.exit(f"[LOI] Buoc '{a.buoc}' khong co. Cac buoc: {' '.join(BUOC)}")
+    _luu(project, a.buoc, a.trang_thai, a.ghi_chu, a.tep)
     print(f"Buoc {a.buoc} ({TEN[a.buoc]}): {a.trang_thai}")
+
+
+def ghi_tu_dong(project, buoc, trang_thai, ghi_chu="", tep=None):
+    """Ghi trang thai tu mot script khac. Im lang va khong bao gio lam script goi no that bai.
+    Chi ghi khi PROJECT co brief.md; 'dang-lam' khong de len buoc da xong hay bo-qua."""
+    try:
+        project = Path(project)
+        if buoc not in BUOC or trang_thai not in TRANG_THAI or not (project / "brief.md").exists():
+            return False
+        if trang_thai == "dang-lam" and doc(project)["buoc"].get(buoc, {}).get("trang_thai") in ("xong", "bo-qua"):
+            return False
+        _luu(project, buoc, trang_thai, ghi_chu, tep)
+        return True
+    except (Exception, SystemExit):
+        return False
+
+
+def cmd_tu_dong(project: Path, a):
+    ghi_tu_dong(project, a.buoc, a.trang_thai, a.ghi_chu, a.tep)
 
 
 def buoc_tiep(d: dict):
@@ -116,11 +145,17 @@ def main():
     g.add_argument("trang_thai", choices=TRANG_THAI)
     g.add_argument("--ghi-chu")
     g.add_argument("--tep", nargs="*")
+    t = sub.add_parser("tu-dong")
+    t.add_argument("project")
+    t.add_argument("buoc")
+    t.add_argument("trang_thai", choices=TRANG_THAI)
+    t.add_argument("--ghi-chu")
+    t.add_argument("--tep", nargs="*")
     x = sub.add_parser("xem")
     x.add_argument("project")
     x.add_argument("--json", action="store_true", help="in mot dong JSON {ok, buoc_tiep, buoc, tep_mat}")
     a = ap.parse_args()
-    {"ghi": cmd_ghi, "xem": cmd_xem}[a.lenh](Path(a.project), a)
+    {"ghi": cmd_ghi, "xem": cmd_xem, "tu-dong": cmd_tu_dong}[a.lenh](Path(a.project), a)
 
 
 if __name__ == "__main__":

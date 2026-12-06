@@ -22,7 +22,8 @@ Canh bao (CANH BAO, can mat nguoi xem lai, co the la co y):
                    (120 px phai, nua duoi), noi giao dien TikTok/Shorts che
   DAU-BI-CAT-MEP   mep trai/phai cat dau nhan vat (thuong la luc di vao, di ra; dung yen ma bi cat thi sua)
   NGUOI-BI-CAT-MEP than nhan vat dang di bi mep trai/phai cat, con thay 15 den 85% be rong
-  PHU-DE-CHE-MAT   phu de che mat nhan vat (hon 25% dien tich dau)
+  PHU-DE-CHE-MAT   phu de che mat nhan vat (hon 25% dien tich dau); in kem goi y bang so: ha nhan vat bao nhieu px,
+                   hoac --cum-y bao nhieu de phu de nam tren dau (uoc luong; --cum-y doi ca video nen thuong ha nhan vat o canh do thi gon hon)
   CHU-CHE-MAT      chu cua canh che mat nhan vat (hon 25% dien tich dau)
 Nhan vat 3D (Three.js ve len canvas) chua do duoc nhan vat, chi do chu va phu de.
 
@@ -97,10 +98,15 @@ PROBE = r"""
     caps.forEach(function (c) { times.push({ t: num(c, "data-start") + num(c, "data-duration") / 2, why: c.id }); });
     times.sort(function (x, y) { return x.t - y.t; });
     var found = {}, out = [];
-    function add(level, code, t, msg) {
+    function add(level, code, t, msg, goiY) {
       var key = code + "|" + msg.replace(/\d+%/g, "");
-      if (found[key]) { found[key].n++; return; }
+      if (found[key]) {
+        found[key].n++;
+        if (goiY && (!found[key].goiY || goiY.ha > found[key].goiY.ha)) found[key].goiY = goiY;   // giu truong hop nang nhat
+        return;
+      }
       found[key] = { level: level, code: code, t: Math.round(t * 100) / 100, msg: msg, n: 1 };
+      if (goiY) found[key].goiY = goiY;
       out.push(found[key]);
     }
     function tua(t) {
@@ -212,7 +218,13 @@ PROBE = r"""
           var tb = p.h.t < 0 || p.h.b > H;   // mep tren/duoi cat dau: loi; mep trai/phai: thuong la luc di vao, ra
           if (vis > 0.15 && vis < 0.85)
             add(tb ? "LOI" : "CANH BAO", tb ? "DAU-BI-CAT" : "DAU-BI-CAT-MEP", t, p.id + ": dau con thay " + Math.round(vis * 100) + "% trong khung");
-          if (capBox && inter(capBox, p.h) > 0.25 * area(p.h)) add("CANH BAO", "PHU-DE-CHE-MAT", t, "phu de che mat " + p.id);
+          if (capBox && inter(capBox, p.h) > 0.25 * area(p.h)) {
+            // goi y do bang so: ha = so px phai ha nhan vat de dau nam duoi phu de; yTren = --cum-y de phu de nam tren dau
+            // (chan chu cach mep duoi hop phu de khoang 0,55 chieu cao hop)
+            var hc = capBox.b - capBox.t;
+            add("CANH BAO", "PHU-DE-CHE-MAT", t, "phu de che mat " + p.id,
+                { ha: Math.round(capBox.b + 12 - p.h.t), yTren: Math.round(((p.h.t - 12 - 0.55 * hc) / H) * 100) / 100 });
+          }
         }
         var w = p.b.r - p.b.l, vw = Math.max(0, Math.min(p.b.r, W) - Math.max(p.b.l, 0)) / (w || 1);
         var pb = truoc[p.id], dungYen = pb && Math.abs(pb.l - p.b.l) < 12 && Math.abs(pb.r - p.b.r) < 12;
@@ -303,6 +315,11 @@ def main():
     for it in sorted(items, key=lambda x: (x["level"] != "LOI", x["t"])):
         more = f" (lap lai o {it['n']} moc)" if it["n"] > 1 else ""
         print(f"[{it['level']}] {it['t']:6.2f}s {it['code']}: {it['msg']}{more}")
+        g = it.get("goiY")
+        if g:
+            y = (f"dua phu de len tren dau bang --cum-y {g['yTren']:.2f} cua inject.py --cum-ngan (doi CA video, de gay loi o canh khac: phai chay lai kiem_bo_cuc.py)"
+                 if 0.45 <= g["yTren"] <= 0.85 else "khong du cho dua phu de len tren dau")
+            print(f"           goi y (truong hop nang nhat): ha nhan vat khoang {g['ha']} px (chi doi canh nay) hoac {y}")
     n_err = sum(1 for x in items if x["level"] == "LOI")
     n_warn = len(items) - n_err
     print(f"Da do {rep['samples']} moc, {rep['people']} nhan vat danh dau. KET QUA: "

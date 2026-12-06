@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.45.0] - 2026-12-06
+
+Gợi ý số đo khi phụ đề che mặt và tự ghi trạng thái bước. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `scripts/kiem_bo_cuc.py`: cảnh báo `PHU-DE-CHE-MAT` in thêm một dòng gợi ý theo trường hợp nặng nhất: hạ nhân vật bao nhiêu px (chỉ đổi cảnh đó), hoặc `--cum-y` bao nhiêu để phụ đề nằm trên đầu (đổi cả video). `--json` có thêm `goiY` (`ha`, `yTren`). Con số là ước lượng.
+- `scripts/trang_thai.py`: thêm `ghi_tu_dong` và lệnh `tu-dong` (im lặng, không bao giờ làm script gọi thất bại; chỉ ghi khi dự án có `brief.md`; `dang-lam` không đè lên `xong` hay `bo-qua`).
+- `scripts/tts.py` (bước 4 xong), `scripts/inject.py` (bước 5 đang làm), `scripts/render.sh` (bản nháp: bước 5 xong; bản cuối: bước 7 đang làm), `scripts/package.py` (bước 8 xong) tự gọi ghi trạng thái. Cổng duyệt (3, 6) và QA, casting vẫn ghi tay.
+- Đã thử trên bản sao dự án "Chung cư Hoa Sữa": `kiem_bo_cuc.py` in gợi ý "hạ khoảng 327 px hoặc --cum-y 0,57" cho cảnh 4,1 giây; áp `--cum-y 0,57` cho cả video thì cảnh đó hết cảnh báo nhưng sinh 7 LỖI và cảnh báo mới ở cảnh khác (ông Bảy, cảnh 79,9 giây), nên gợi ý `--cum-y` chỉ hợp video ít nhân vật cùng chiều cao; hạ nhân vật theo từng cảnh thường gọn hơn. `inject.py` ghi bước 5 (cum-ngan, 141 cụm); `trang_thai.py tu-dong`: không hạ bước `xong`, bỏ qua thư mục không có `brief.md` và tệp không tồn tại, bước sai không lỗi; `package.py` ghi bước 8 kèm 2 tệp. Chưa chạy `tts.py` (cần VieNeu) và `render.sh` thật (chỉ thử khối ghi trạng thái, `bash -n`), chưa chạy trọn một video mẫu theo CLAUDE.md.
+
 ## [1.44.0] - 2026-12-06
 
 Thêm lặp nhạc của người dùng và đối chiếu số nhịp tiếng động với hình. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

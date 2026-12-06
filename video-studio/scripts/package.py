@@ -55,6 +55,12 @@ def main():
 
     for f in made:
         print(f)
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import trang_thai as TT
+        TT.ghi_tu_dong(p, "8", "xong", f"{len(made)} tep", [str(f.relative_to(p)) for f in made])
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

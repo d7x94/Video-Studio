@@ -50,3 +50,10 @@ hyperframes render -o "$PART" -q "$QUALITY" --quiet
 [ -s "$PART" ] || { echo "[LOI] Render khong tao ra file: $PART"; exit 1; }
 mv -f "$PART" "$OUT"
 echo "Render $MODE xong sau $(( $(date +%s) - START ))s: $OUT"
+# Ghi trang thai du an (im lang, khong bao gio lam render that bai): ban nhap xong = buoc 5, ban cuoi dang lam = buoc 7.
+PROJ="$(cd "$BUILD/../.." 2>/dev/null && pwd || true)"
+if [ -n "$PROJ" ]; then
+  if [ "$MODE" = preview ]; then TB=5; TS=xong; else TB=7; TS=dang-lam; fi
+  python3 "$(dirname "${BASH_SOURCE[0]}")/trang_thai.py" tu-dong "$PROJ" "$TB" "$TS" \
+    --ghi-chu "render $MODE $(basename "$BUILD") $(( $(date +%s) - START ))s" >/dev/null 2>&1 || true
+fi
