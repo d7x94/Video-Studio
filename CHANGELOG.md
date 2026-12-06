@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.47.2] - 2026-12-06
+
+Ghi bài học từ video "Xe buýt đêm tuyến 07" (quy tắc quỷ dị, chibi tay chân que, chạy không giám sát). Chỉ đổi tài liệu, không đổi mã, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `references/phu-de-tieng-dong-bo-cuc.md`: mục "Đặt phụ đề cụm ngắn với chibi tay chân que": `--cum-y` mặc định 0.74 đè lên mặt nhân vật; đã đo 0.62 (4 LỖI) và 0.57 (3 LỖI rồi 0 LỖI sau khi dời đạo cụ khỏi dải phụ đề).
+- `profiles/ke-chuyen.md` (quy tắc quỷ dị): sửa `PHU-DE-CHE-MAT` kể cả khi chạy không giám sát; thời gian render đo 661 đến 685 giây cho 114 giây video.
+- `agents/dung-canh.md`: không đặt vật lớn vào dải phụ đề.
+- Đã thử: các số đo lấy từ chính video đó (`kiem_bo_cuc.py`, render ba lần, `check_output.py` ĐẠT). Không chạy lại video mẫu theo CLAUDE.md vì không đổi script hay template. Điểm người dùng chấm (phụ đề 5/10, giọng và âm thanh 7/10, hình 7/10, kịch bản 7/10) là đánh giá một người cho một video, chưa so sánh được với bản trước; chưa đo lại điểm sau khi sửa phụ đề.
+
 ## [1.47.1] - 2026-12-06
 
 Nâng ghim VieNeu từ 3.8.4 lên 3.8.7. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng. Không đổi Release mô hình giọng đọc (`vieneu-v3-turbo-61b85e3`, danh mục `voice-models.json` giữ nguyên).

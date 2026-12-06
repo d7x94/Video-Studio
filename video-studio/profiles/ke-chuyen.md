@@ -144,6 +144,8 @@ Dùng bảng 9 điểm của "quy luật kỳ lạ" với các đổi sau: đi�
 - Một người kể ngôi thứ nhất; thực thể có giọng riêng (khác "một người kể" của quy luật kỳ lạ), chỉ nói lời của nó, tách đoạn riêng trong `scenes.json` với `voice` riêng.
 - Trong `scenes.json` đặt `"bien_the": "quy-tac-quy-di"`; `soat_canh.py` kiểm khung 8 nhịp như "quy luật kỳ lạ".
 - Nhạc và tiếng động do người dùng cung cấp: dùng `nhac_lap_nguoi_dung.py` và `doi_chieu_nhip.py` (xem `references/am-thanh-kinh-di.md`), ghi vào `credits.md` là của người dùng, bản quyền người dùng chịu.
+- Phụ đề cụm ngắn với chibi tay chân que: chọn `--cum-y` và dải đặt vật ngay từ lúc dựng cảnh (xem "Đặt phụ đề cụm ngắn với chibi tay chân que" trong `references/phu-de-tieng-dong-bo-cuc.md`). Cảnh báo `PHU-DE-CHE-MAT` thấy trước khi render thì sửa, kể cả khi chạy không giám sát; bản "Xe buýt đêm tuyến 07" bỏ qua cảnh báo này và phải render lại hai lần sau khi người dùng chấm chữ phụ đề 5/10.
+- Thời gian render đo ở video chibi tay chân que khổ dọc 114 giây: 661 đến 685 giây ba lần (khoảng 5,8 đến 6,0 giây máy cho 1 giây video, cao hơn con số 4,5 của kiểu hình chibi; chưa rõ cấu hình máy lúc đo). Hẹn người dùng theo khoảng đó khi chạy nền.
 - Không nghe được âm thanh trong lúc làm (chạy không giám sát) thì nói rõ ở tin nhắn cuối: chỉ đã đo, chưa nghe.
 
 ## Biến thể tùy chọn: chuyện phát minh bị chê

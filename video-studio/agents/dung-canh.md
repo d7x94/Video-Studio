@@ -185,6 +185,8 @@ Lời giao việc ghi khác về `--tung-tu` (ví dụ khổ ngang đốt phụ 
 
 `kiem_bo_cuc.py` phải 0 LỖI (`CHU-RA-NGOAI`, `CHU-DE-PHU-DE`, `DAU-BI-CAT`). Cảnh báo `DAU-BI-CAT-MEP`, `NGUOI-BI-CAT-MEP` lúc nhân vật đang đi vào hoặc đi ra thì bỏ qua; đứng yên mà bị mép cắt thì dời nhân vật. `CHU-VUNG-NUT`, `PHU-DE-CHE-MAT`, `CHU-CHE-MAT`: dời chữ hoặc nhân vật trừ khi có lý do, ghi lý do khi trả việc.
 
+Khổ dọc có phụ đề cụm ngắn: đừng đặt vật lớn (vé, bảng, bàn tay, ô số) vào dải y khoảng 1000 đến 1100 (quanh chân cụm khi `--cum-y 0.57`); đặt trên hoặc dưới dải đó, xem `references/phu-de-tieng-dong-bo-cuc.md`.
+
 Khi đang sửa lỗi, chỉ chụp lại các cảnh vừa đổi (`hyperframes snapshot --at <giây>,<giây>`); chụp đủ mọi cảnh một lần trước khi trả việc. Nhìn hình để bắt điều máy đo không bắt: người đặt sai vai hoặc sai tuổi cho tình huống (không đặt trẻ em vào cảnh tình cảm người lớn), cảnh trống vì nhân vật đã chạy khỏi khung, hình trái với quy luật của truyện.
 
 Sau đó tự nhìn hình. Video 2D: render nháp và xuất ảnh khung hình, xem contact sheet (lệnh dưới). Video 3D: bỏ qua lệnh dưới, dùng `hyperframes snapshot` như mục trên.
