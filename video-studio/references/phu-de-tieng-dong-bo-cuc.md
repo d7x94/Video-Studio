@@ -74,6 +74,15 @@ Mở composition trong Chrome không giao diện, tua tới 3 mốc mỗi cảnh
 | `CHU-VUNG-NUT` | cảnh báo | khổ dọc: chữ nằm ở 300 px đáy hoặc cột nút bên phải, nơi giao diện TikTok che |
 | `PHU-DE-CHE-MAT`, `CHU-CHE-MAT` | cảnh báo | phụ đề hoặc chữ che hơn 25% đầu nhân vật |
 
+### Đặt phụ đề cụm ngắn với chibi tay chân que (khổ dọc)
+
+Mặc định `--cum-y 0.74` đặt chân cụm ở khoảng y 1420 trên khung 1920. Nhân vật chibi tay chân que đứng ở nửa dưới khung có đầu và thân quanh dải đó, nên phụ đề nằm đè lên mặt và người ở nhiều cảnh (video "Xe buýt đêm tuyến 07", 06/12/2026: người dùng chấm chữ phụ đề 5/10, thấp nhất trong bốn hạng mục). Cách đã thử và đo bằng `kiem_bo_cuc.py`:
+
+- `--cum-y 0.57` (chân cụm khoảng y 1094) đưa phụ đề lên trên đầu nhân vật; còn lại 2 cảnh báo `PHU-DE-CHE-MAT` ở hai cảnh. `0.62` cho 4 LỖI, `0.57` cho 3 LỖI `CHU-DE-PHU-DE` trước khi dời đạo cụ, vì vật nằm ở dải y khoảng 1000 đến 1100 (vé, dấu ×, ô đồng hồ, bàn tay) đè lên phụ đề.
+- Cách xử lý: chọn `--cum-y` trước khi viết `canh.js`, rồi đặt vật lớn ở trên dải phụ đề hoặc ở dưới nó (khoảng y 1130 trở xuống, trên đầu nhân vật). Sau khi dời vật: 0 LỖI, 2 cảnh báo `PHU-DE-CHE-MAT`.
+- `--cum-y` đổi cho cả video, không đổi riêng từng cảnh. Chưa đo cách khác (hạ nhân vật xuống, đổi kích thước chữ); chưa kiểm trên video ngang.
+- Phải chạy lại `kiem_bo_cuc.py` sau mỗi lần đổi `--cum-y`, vì lỗi dời sang cảnh khác.
+
 Đo được nhân vật line-art và chibi (thư viện có gắn `data-nhan-vat`, `data-dau` từ 1.8.0). Nhân vật 3D vẽ lên canvas nên chưa đo được nhân vật, chỉ đo chữ và phụ đề. Thoát mã 1 khi có LỖI.
 
 ## Nhịp hình (rút từ kinh nghiệm làm phim ngắn hoạt hình)
