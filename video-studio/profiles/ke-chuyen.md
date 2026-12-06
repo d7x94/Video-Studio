@@ -118,6 +118,58 @@ Rút từ một video TikTok do người dùng gửi (2026-12-05, khoảng 100 g
 - Hình: cơ chế khoa học vẽ thành sơ đồ ngay trong cảnh (luồng khí, sóng, lực), con số hiện thành bảng đo trong bối cảnh (`chu-boi-canh.js`), cảnh lật có một khoảnh khắc đứng hình.
 - Không tôn sùng hay bôi xấu doanh nghiệp, quốc gia của đối thủ.
 
+## Biến thể tùy chọn: hiểu lầm rồi lật
+
+Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("hiểu lầm", "tưởng xấu hóa ra tốt", "truyện đời thường có cú lật", "chuyện cảm động ngắn"); không phải mặc định. Truyện hư cấu đời thường, một người kể ở ngôi thứ ba, giọng đều, không nhạc và không tiếng động theo mặc định riêng bên dưới.
+
+Rút từ một video TikTok do người dùng gửi (2026-12-06, khoảng 159 giây, một người kể, khoảng 3,3 tiếng mỗi giây tính cả nghỉ; đo bằng faster-whisper medium và ffmpeg, là ước lượng; phân tích đầy đủ ở tài liệu dự án `claude/phan-tich-mau-hieu-lam.md`). Chỉ học cách dựng truyện; không dùng nhân vật, tiền đề, câu chữ của clip.
+
+Cốt lõi: một người làm điều trông như xấu (bỏ rơi, lạnh lùng, nói dối), người xem bị dẫn tới chỗ ghét họ, rồi một vật chứng hiện trên hình cho thấy đó là cách họ che chở người kia. Câu cuối dùng lại cụm từ của câu mở với nghĩa mới.
+
+### Mặc định riêng của biến thể
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 150 giây (dao động 120 đến 165) |
+| Giọng | một giọng nam kể truyện, theo quyết định giọng của người dùng (Hải Đăng nếu chưa chọn khác); lời nhân vật được kể lại trong lời dẫn |
+| Nhạc nền, tiếng động | tắt: ghi "nhạc nền: không" vào brief, không đặt `sfx`. Cảm xúc nằm ở lời, hình, ánh sáng. Người dùng muốn nhạc thì bật |
+| Phụ đề | cụm ngắn một dòng (`inject.py --cum-ngan`), không tô từ khóa |
+| Kiểm chứng | mức thấp với phần hư cấu; nếu truyện cảnh báo một thủ đoạn lừa đảo, một quy định hay con số có thật (mệnh giá, tên dịch vụ, quy trình) thì mỗi thứ phải có mã và nguồn |
+
+### Khung 7 nhịp
+
+Mốc tính theo phần trăm thời lượng (số giây ứng với video 150 giây).
+
+| Nhịp | Mốc | Nội dung |
+|---|---|---|
+| 1. Nghi vấn | câu đầu, 4 đến 7 giây | Hành động trông như xấu của nhân vật chính, nêu bằng một cụm ngắn (cụm chốt). Không giải thích |
+| 2. Người bị thiệt | đến khoảng 22% | Người bị ảnh hưởng: hoàn cảnh cụ thể, thương được (già, một mình, đợi chờ). Cài **vật chứng** ở nền (màn hình, hộp, tên trên phiếu) mà người xem chưa hiểu |
+| 3. Kẻ bị ghét | khoảng 22% đến 45% | Nhân vật chính bị ghét: người xung quanh lắc đầu, có chuyện cũ nghe như thù hằn. Giữ đúng một hiểu lầm, không thêm tình tiết lạc |
+| 4. Bùng nổ | khoảng 45% đến 60% | Người bị thiệt hoặc người xung quanh đi tìm công lý: khiếu nại, quát, ghi sổ phạt. Nhân vật chính chịu, không cãi |
+| 5. Vật chứng (lật) | khoảng 60% đến 75% | Nhân vật chính chỉ hoặc đặt vật chứng ra: người xem tự đọc được từ hình (giấy tờ, bảng, màn hình); một hai con số đời thường (số tiền, số lần) |
+| 6. Chưa tin rồi tin | khoảng 75% đến 92% | Người bị thiệt vẫn chưa tin cho đến khi sự việc đã cảnh báo xảy ra ngay trước mắt (cuộc gọi, tin nhắn); hồi tưởng ngắn cho thấy nhân vật chính đã can từ trước; người bị thiệt chủ động làm điều chứng tỏ họ tin |
+| 7. Câu chốt | 2 đến 4 giây cuối | Cụm chốt của nhịp 1 trở lại, nghĩa đã đổi (ví dụ lời nói dối trở thành lời tử tế). Hết, không kêu gọi theo dõi |
+
+### Bảng kiểm trước khi trình duyệt kịch bản
+
+Ghi vào `kich-ban.md`, dưới mục "Phương án cấu trúc", mỗi dòng ghi đạt hay chưa và số cảnh tương ứng.
+
+1. Câu đầu nêu hành động trông như xấu bằng một cụm ngắn, đọc xong trong 7 giây.
+2. Cụm chốt xuất hiện ít nhất hai lần ở giữa truyện (nhịp 2 và 4 hoặc 3 và 4).
+3. Vật chứng đã hiện trên hình (dù thoáng) ít nhất một lần trước nhịp 5, và `visual` ghi rõ chữ, số trên vật chứng, tiếng Việt có dấu.
+4. Có đúng một hiểu lầm; người xem có đủ lý do để ghét nhân vật chính trước nhịp 5.
+5. Nhịp 5 giải quyết chỉ bằng vật chứng và con số đã cài, không thêm lời kể mới.
+6. Người bị thiệt có chi tiết thương được và cũng có chỗ sai (quát, không tin) để kết không sến.
+7. Câu chốt dùng lại cụm chốt với nghĩa đổi, là câu cuối cùng của video.
+8. Nhân vật chính không thắng bằng lừa gạt hay hại người khác; nếu có nói dối thì chỉ để che chở, và truyện không cổ vũ lừa người.
+
+### Quy tắc riêng
+
+- Mỗi video nghĩ hiểu lầm và vật chứng mới. Không lấy lại tiền đề, tên, câu chữ của clip tham khảo hay video đã làm (xem `claude/so-video-da-lam.md` của dự án).
+- Nhân vật chính không giải thích mình; người xem tự kết luận từ vật chứng. Người kể chỉ tả điều nhìn thấy.
+- Câu ngắn 3 đến 8 tiếng, mỗi câu một ý, ngắt đúng chỗ hình đổi; lời nhân vật tách thành câu riêng trong lời dẫn.
+- Hình dựng theo `references/ngon-ngu-hinh-canh-doi-thuong.md`.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.

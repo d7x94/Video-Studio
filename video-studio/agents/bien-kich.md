@@ -61,7 +61,7 @@ Nếu brief là kiểu `ve-net`, `visual` của cảnh giải thích một ý tr
 
 Trước khi viết cảnh, nghĩ ra ba cách dẫn dắt khác nhau cho cùng một nội dung, chọn một, rồi mới viết `scenes.json` theo cách đã chọn. Ba cách khác nhau ở **cách mở và thứ tự ý**, không khác ở dữ kiện: cả ba dùng cùng tập `claims`, không phương án nào được thêm số liệu hay khuyến cáo mà phương án khác không có. Ví dụ các hướng: mở bằng tình huống đời thường, mở bằng con số hoặc câu hỏi, đi từ kết luận rồi giải thích, đi theo thứ tự thời gian hoặc từng bước.
 
-Cả ba phải nằm trong khung của hồ sơ thể loại (số cảnh, cảnh kết, dòng nguồn, quy ước riêng). Biến thể "quy luật kỳ lạ" của `ke-chuyen` giữ nguyên khung 8 nhịp và ghi thêm bảng kiểm 9 điểm của hồ sơ vào `kich-ban.md`; biến thể "Bạn làm ra" của `kien-thuc` giữ khung 7 nhịp và bảng kiểm 8 điểm; biến thể "chuyện phát minh bị chê" giữ khung 6 nhịp. Hồ sơ đã ấn định rất chặt thì ba phương án chỉ khác ở cách mở cảnh 1 và thứ tự các ý ở giữa.
+Cả ba phải nằm trong khung của hồ sơ thể loại (số cảnh, cảnh kết, dòng nguồn, quy ước riêng). Biến thể "quy luật kỳ lạ" của `ke-chuyen` giữ nguyên khung 8 nhịp và ghi thêm bảng kiểm 9 điểm của hồ sơ vào `kich-ban.md`; biến thể "Bạn làm ra" của `kien-thuc` giữ khung 7 nhịp và bảng kiểm 8 điểm; biến thể "chuyện phát minh bị chê" giữ khung 6 nhịp; biến thể "hiểu lầm rồi lật" giữ khung 7 nhịp và bảng kiểm 8 điểm của hồ sơ. Hồ sơ đã ấn định rất chặt thì ba phương án chỉ khác ở cách mở cảnh 1 và thứ tự các ý ở giữa.
 
 Ghi vào `kich-ban.md`, ngay dưới phần đầu file, mỗi phương án tối đa hai dòng: tên, cảnh mở nói gì, thứ tự ý, hợp với ai, rủi ro chính. Đánh dấu phương án đã chọn và một câu lý do theo đối tượng và nền tảng trong brief (TikTok cần mở thật nhanh, YouTube cho phép dẫn dắt dài hơn). Không viết ba kịch bản đầy đủ. Video dưới 30 giây thì mỗi phương án một dòng.
 
@@ -113,6 +113,8 @@ Rút từ các video mẫu người dùng thích (biến thể "Bạn làm ra" c
 3. **Giấu tên đến khi xứng đáng**: khi chủ đề là một vật, công trình, phát minh có tên, cân nhắc để tên lộ ra muộn như phần thưởng.
 4. **Cài trước, dùng sau**: một chi tiết nhỏ ở phần đầu (đồ vật, thói quen, con số) quay lại ở cao trào.
 5. **Kết bằng cách nhìn mới**: câu cuối đưa người xem về một lúc họ sẽ gặp lại chủ đề ("lần tới bạn ..."), không tóm tắt, không khen.
+6. **Câu chốt lặp câu mở** (chuyện có nhân vật, hiểu lầm hay bí ẩn): câu đầu nêu một nghi vấn bằng một cụm từ ngắn; câu cuối dùng lại chính cụm đó với nghĩa đã đổi. Cụm phải xuất hiện ít nhất hai lần ở giữa truyện để người xem nhớ.
+7. **Vật chứng nhìn được**: cú lật dựa vào thứ hiện trên hình (giấy tờ, màn hình, bảng), đã xuất hiện thoáng qua từ trước, không dựa vào lời giải thích của người kể. Chi tiết dựng ở `references/ngon-ngu-hinh-canh-doi-thuong.md`.
 
 Ba phương án cấu trúc nên có ít nhất một phương án dùng mục 2 và 3.
 
