@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.47.0] - 2026-12-06
+
+Chốt giọng người kể của biến thể "quy tắc quỷ dị". Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
+
+- `profiles/ke-chuyen.md`: giọng người kể là Mai Anh tốc độ 0,92 (người dùng chọn ngày 06/12/2026 sau khi nghe thử cả 25 giọng có sẵn, bản xử lý chuẩn, không dùng bản "ma mị hơn"); ghi tốc độ đọc đo được khoảng 3,2 tiếng mỗi giây (hai đoạn mẫu 24 và 9 tiếng cho 3,33 và 3,15, chưa gồm khoảng nghỉ giữa cảnh); giọng thực thể phải khác Mai Anh (đã dùng Quỳnh Anh).
+- `references/giong-doc.md`, `SKILL.md`: ghi theo.
+- Không đổi mã. Con số 3,2 tiếng mỗi giây chỉ đo trên hai đoạn mẫu, nên chỉ là ước lượng để kiểm thời lượng.
+
 ## [1.46.0] - 2026-12-06
 
 Tách biến thể "quy tắc quỷ dị" khỏi "quy luật kỳ lạ" trong hồ sơ kể chuyện. Không đổi quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.

@@ -107,8 +107,8 @@ Cốt lõi: một tờ nội quy, mỗi điều cấm một việc bình thườ
 | Mục | Giá trị |
 |---|---|
 | Thời lượng | 120 giây (dao động 90 đến 150) |
-| Giọng người kể | Chưa chốt. Nghe thử ít nhất 5 giọng ở cổng duyệt 1 theo `references/giong-doc.md`, ưu tiên giọng trầm, chậm; người dùng chọn. Giá trị đã dùng thử: Ngọc Linh tốc độ 0,92 trong video "Chung cư Hoa Sữa", chưa phải quyết định |
-| Giọng thực thể | Một giọng khác người kể và không trùng giọng nhân vật nào; xử lý riêng (hạ cao độ, rung, vang) theo `references/am-thanh-kinh-di.md`. Thực thể không là nhân vật casting |
+| Giọng người kể | Mai Anh, tốc độ 0,92 (người dùng chọn ngày 06/12/2026 sau khi nghe thử 25 giọng của VieNeu, bản xử lý chuẩn: hạ khoảng 1 cung kèm lớp thì thầm của `mix_kinh_di.py`, không dùng bản "ma mị hơn"). Khoảng 3,2 tiếng mỗi giây (đo trên hai đoạn mẫu 33 tiếng, đã gồm chỗ nghỉ trong đoạn, chưa gồm khoảng nghỉ giữa cảnh); kiểm bằng `soat_canh.py --toc-do 3.2`. Người dùng muốn giọng khác hay tốc độ khác thì theo người dùng; không bắt nghe thử lại |
+| Giọng thực thể | Một giọng khác người kể (Mai Anh) và không trùng giọng nhân vật nào (đã dùng: Quỳnh Anh); xử lý riêng (hạ cao độ, rung, vang) theo `references/am-thanh-kinh-di.md`. Thực thể không là nhân vật casting |
 | Hình | chibi tay chân que, cảnh tối, khuôn cảnh (xem `agents/dung-canh.md`) |
 | Âm thanh | chuỗi kinh dị của `references/am-thanh-kinh-di.md` (giọng hạ cao độ kèm lớp thì thầm, nhạc ép theo lời, tiếng động đặt đúng từ), thay cho nhạc nhẹ |
 | Phụ đề (khổ dọc) | cụm ngắn (`inject.py --cum-ngan`), từ khóa tô đỏ |
