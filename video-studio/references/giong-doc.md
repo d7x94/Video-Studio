@@ -6,7 +6,7 @@ Mặc định của người dùng: **Mai Anh**.
 
 | Giọng | Giới | Miền | Phong cách | Gợi ý dùng |
 |---|---|---|---|---|
-| Mai Anh | Nữ | Bắc | Tin tức | Mặc định; sức khỏe |
+| Mai Anh | Nữ | Bắc | Tin tức | Mặc định; sức khỏe; người kể mặc định của "quy tắc quỷ dị" (tốc độ 0,92) |
 | Minh Đức | Nam | Bắc | Tin tức | Thủ tục |
 | Thùy Dung | Nữ | Nam | Tin tức | Sức khỏe, khán giả phía Nam |
 | Minh Triết | Nam | Nam | Tin tức | Thủ tục, khán giả phía Nam |
