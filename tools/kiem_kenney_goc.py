@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Doi chieu danh muc am thanh CC0 voi zip chinh thuc tren kenney.nl.
 Moi goi trong video-studio/assets/am-thanh/am-thanh-cc0.json: doc trang goc (trang_goc), tim link .zip cua goi
-tren trang, tai zip, tinh sha256 moi file .ogg trong zip (chi doc du lieu, khong giai nen ra dia, khong chay gi).
+qua download-link cua trang, tai zip, tinh sha256 moi file .ogg trong zip (chi doc du lieu, khong giai nen ra dia, khong chay gi).
 File trong danh muc ma sha256 khong co trong zip goc la file chua ro nguon: in ra va thoat ma 1.
 Chay trong GitHub Actions (workflow am-thanh.yml) truoc buoc dang release. Can truy cap kenney.nl.
 Dung: python3 tools/kiem_kenney_goc.py [--bao-cao FILE.md]"""
@@ -18,24 +18,19 @@ def get(url):
 
 
 def link_zip(trang):
-    """Tim dung mot link .zip cua goi tren trang goc; khong doan duong dan."""
+    """Lay link zip theo dung cach trang goc lam khi bam "Continue without donating":
+    doc data-download-id tren trang, goi https://kenney.nl/download-link/<id> lay JSON {"url": ...}.
+    Khong doan duong dan; trang doi cach tai thi bao loi."""
     html = get(trang).decode("utf-8", "replace")
-    slug = trang.rstrip("/").rsplit("/", 1)[-1]
-    hrefs = {urllib.parse.urljoin(trang, h) for h in re.findall(r'href=["\']([^"\']+\.zip(?:\?[^"\']*)?)["\']', html)}
-    hrefs = {h for h in hrefs if urllib.parse.urlparse(h).hostname in ("kenney.nl", "www.kenney.nl") and slug in h}
-    if len(hrefs) != 1:
-        goi_y = sorted({h for h in re.findall(r'(?:href|data-[a-z-]+|action)=["\']([^"\']+)["\']', html) if re.search(r"download|zip", h, re.I)})
-        srcs = re.findall(r'<script[^>]+src=["\']([^"\']+)', html)
-        doan = " || ".join(srcs)
-        for k in re.finditer(r"function\s+initiateDownload|initiateDownload\s*=", html):
-            doan += " || PAGE " + re.sub(r"\s+", " ", html[k.start():k.start() + 1500])
-        for src in srcs:
-            if "kenney.nl" in urllib.parse.urljoin(trang, src):
-                js = get(urllib.parse.urljoin(trang, src)).decode("utf-8", "replace")
-                for k in re.finditer(r"initiateDownload|download-id|downloadId", js):
-                    doan += " || JS " + re.sub(r"\s+", " ", js[k.start():k.start() + 1200])
-        raise RuntimeError(f"{trang}: tim thay {len(hrefs)} link zip cua goi (can dung 1): {sorted(hrefs)}; link co chu download/zip: {goi_y[:20]}; doan HTML: {doan}")
-    return hrefs.pop()
+    ids = set(re.findall(r'data-download-id=["\']([0-9a-fA-F]+)["\']', html))
+    if len(ids) != 1:
+        raise RuntimeError(f"{trang}: tim thay {len(ids)} data-download-id (can dung 1); trang co the da doi cach tai")
+    data = json.loads(get("https://kenney.nl/download-link/" + ids.pop()).decode("utf-8"))
+    url = data.get("url") or ""
+    host = urllib.parse.urlparse(url).hostname or ""
+    if not (host == "kenney.nl" or host.endswith(".kenney.nl")):
+        raise RuntimeError(f"{trang}: link tai khong thuoc kenney.nl: {url!r}")
+    return url
 
 
 def main():
