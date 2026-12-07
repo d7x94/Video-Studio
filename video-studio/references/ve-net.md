@@ -78,6 +78,27 @@ S.text("ngày", 250, 640, { size: 72, anchor: "middle", mark: true });  // chữ
 
 **Thứ tự và nhịp.** Các nét vẽ lần lượt đúng thứ tự gọi hàm; bàn tay vào từ góc dưới phải, nhấc bút đi từ nét này sang nét khác, rồi rời khung sau nét cuối. Khi chuyển nét, tay nhấc lên theo đường cong và hơi to ra, bóng đổ lùi xa hơn; lúc vẽ, cổ tay xoay nhẹ theo vị trí ngang trên giấy và rung rất nhẹ (hàm của thời gian, không ngẫu nhiên). Muốn một nét bắt đầu đúng lúc lời đọc nhắc tới thì đặt `at` (tính từ đầu cảnh, lấy từ độ dài đoạn lời trong `timeline.json`); khi đã dùng `at`, thư viện không tự co giãn tốc độ bút nữa.
 
+## Hình có khối và bóng
+
+Nét viền một màu, một độ dày làm hình phẳng. Dùng các hàm dưới đây cho vật chính để có khối; mọi hàm nhận `color`, `w`.
+
+- `S.fill(d, { color, alpha, nat })`: tô mảng màu nhạt, hiện dần như bút dạ; đặt trước nét viền.
+- `S.shadow(cx, cy, rx, ry)`: bóng đổ dưới vật; `S.floor(x1, x2, y, { h })`: mặt đất. Đặt trước vật. Nguồn sáng cố định: bóng và gạch bóng luôn ở phía phải dưới.
+- `S.box(x, y, w, h, depth)`: hộp xiên (mặt bên gạch bóng, mặt trên nhạt). `S.cylinder(cx, y, rx, h)`: thùng, cốc, trụ. `S.sphere(cx, cy, r)`: quả cầu có vệt liềm bóng và điểm sáng.
+- `S.figure(cx, cy, s, { color, skin, arm })`: người có khối thay cho `person` khi cần nhân vật thật sự; `arm` là `down`, `up`, `point`, `both-up`. Cao cả người khoảng 2,6 lần `s`.
+- `S.hatch(pts, { clip: d, evenodd, bong: giây })`: gạch bóng cắt theo hình bất kỳ (kể cả lõm); `bong` giới hạn thời gian vẽ.
+- `V.scene(id, { push: 0.04 })`: tờ giấy phóng nhẹ trong suốt cảnh (camera đẩy vào), bàn tay vẫn bám đầu bút. Mặc định 0.
+
+Quy tắc dựng để bớt phẳng và đơn điệu:
+1. Nét viền vật chính dày (7 đến 9), chi tiết mỏng (3,5 đến 4); vật chính chiếm khoảng 60% tờ, không xếp đều hàng.
+2. Mỗi vật đứng trên một bóng; một nguồn sáng cho cả video.
+3. Mỗi video đổi ít nhất 3 trong 5: bố cục (giữa, lệch, cận), `push`, hướng `tiep`, tỉ lệ khổng lồ so với nhỏ, mặt cắt.
+4. Cảnh nào cũng có một mảng màu hoặc vật có khối; không có cảnh chỉ gồm chữ và biểu tượng nét mảnh.
+
+**Ngân sách nét.** Mỗi nét tốn tối thiểu khoảng 0,3 giây (bút nhấc di chuyển 0,14 giây cộng thời gian vẽ). Số nét: hộp 3, trụ 3, cầu 4, người có khối 8, mỗi `shadow` hay `fill` 1. Cảnh ngắn (dưới 5 giây) đặt nền tĩnh trong `S.san` (tiêu đề, mặt đất, bóng, vật chính) và chỉ vẽ dần một hai vật; luôn chạy `ve_net_kiem_tra.sh`.
+
+Đo ngày 2026-12-07: video mẫu 2,9 giây khổ dọc, render 11 giây, `check_output.py` ĐẠT. Chưa thử khổ ngang và `push` cùng `tiep`.
+
 ## Biến ý trừu tượng thành hình
 
 Cảnh giải thích dễ thành "chữ và biểu tượng xếp cạnh nhau". Muốn người xem hiểu bằng mắt, biên kịch dựng `visual` theo ba bước:
