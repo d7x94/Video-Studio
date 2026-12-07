@@ -55,9 +55,10 @@ def casting_js(project):
         return {}
     out = {}
     cj = json.loads(f.read_text(encoding="utf-8"))
-    if "vai" not in cj:
-        sys.exit("[LOI] casting.json khong co khoa \"vai\" (danh sach vai); khoa hien co: " + ", ".join(cj) + ". Doi ten khoa thanh \"vai\".")
-    for v in cj.get("vai", []):
+    ds = cj if isinstance(cj, list) else (cj.get("vai") or cj.get("roles"))
+    if ds is None:
+        sys.exit("[LOI] casting.json khong co khoa \"vai\" (hoac \"roles\") la danh sach vai; khoa hien co: " + ", ".join(cj))
+    for v in ds:
         ma = v.get("character")
         if not ma:
             continue

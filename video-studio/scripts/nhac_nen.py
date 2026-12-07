@@ -8,6 +8,7 @@ Dung:
   python3 nhac_nen.py PROJECT --bo                           # go nhac, tra lai ban khong nhac
   python3 nhac_nen.py PROJECT --kieu nhe-nhang --doan 57.5,81.3   # nhac chi nghe trong doan nay (giay tren video da ghep), co the lap --doan
   python3 nhac_nen.py PROJECT --chi-hieu-ung                 # khong nhac, chi ghep hieu ung (hieu-ung.wav, tieng-dong.wav)
+  python3 nhac_nen.py PROJECT --nhac-san --muc -12           # ghep audio/nhac-nen.wav co san (vd do nhac_lap_nguoi_dung.py lap tu nhac cua nguoi dung)
 Co audio/hieu-ung.wav (tieng but do tieng_but.py tao, hoac tieng may tinh tien do may_tinh_tien.py tao) va/hoac audio/tieng-dong.wav (do tieng_dong.py tao)
 thi moi lan ghep deu tron them cac file nay, khong giam theo loi doc; --khong-hieu-ung de bo qua ca hai.
 
@@ -261,6 +262,7 @@ def main():
     ap.add_argument("--seed", type=int, help="doi ban nhac khac cung kieu")
     ap.add_argument("--muc", type=float, default=-10.0, help="muc nhac truoc khi giam am (dB), mac dinh -10")
     ap.add_argument("--doan", action="append", metavar="TU,DEN", help="nhac chi nghe trong doan nay (giay tren video da ghep); lap lai duoc")
+    ap.add_argument("--nhac-san", action="store_true", help="khong sang tac: ghep audio/nhac-nen.wav co san (do nhac_lap_nguoi_dung.py hoac nhac_ghep_2bai.py ghi)")
     ap.add_argument("--chi-tao", action="store_true")
     ap.add_argument("--bo", action="store_true", help="go nhac, tra lai ban khong nhac")
     ap.add_argument("--chi-hieu-ung", action="store_true", help="khong nhac nen, chi ghep hieu ung (audio/hieu-ung.wav, audio/tieng-dong.wav)")
@@ -286,10 +288,12 @@ def main():
                 shutil.move(raw, v)
                 print(f"Da go nhac: {v}")
         return
-    if not a.kieu and not a.chi_hieu_ung:
-        ap.error("can --kieu (hoac --chi-hieu-ung neu chi ghep hieu ung)")
+    if not a.kieu and not a.chi_hieu_ung and not a.nhac_san:
+        ap.error("can --kieu (hoac --nhac-san de ghep nhac co san, hoac --chi-hieu-ung neu chi ghep hieu ung)")
     if a.kieu and a.chi_hieu_ung:
         ap.error("--chi-hieu-ung khong di cung --kieu")
+    if a.nhac_san and (a.kieu or a.chi_hieu_ung or a.chi_tao):
+        ap.error("--nhac-san khong di cung --kieu, --chi-hieu-ung hay --chi-tao")
     fx = [] if a.khong_hieu_ung else [f for f in (p / "audio/hieu-ung.wav", p / "audio/tieng-dong.wav") if f.exists()]
     use_fx = bool(fx)
     if a.chi_hieu_ung and not fx:
@@ -298,6 +302,11 @@ def main():
     tl = json.loads((p / "timeline.json").read_text(encoding="utf-8"))
     total = float(tl["total"])
     wav = None
+    if a.nhac_san:
+        wav = p / "audio/nhac-nen.wav"
+        if not wav.exists():
+            sys.exit("[LOI] Chua co audio/nhac-nen.wav: chay nhac_lap_nguoi_dung.py (nhac cua nguoi dung) hoac nhac_ghep_2bai.py truoc")
+        print(f"Nhac nen co san: {wav} (muc {a.muc} dB)")
     if a.kieu:
         seed = a.seed if a.seed is not None else int(hashlib.sha256(p.resolve().name.encode()).hexdigest()[:8], 16) % 10000
         import soundfile as sf

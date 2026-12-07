@@ -20,6 +20,7 @@ Mỗi bản có ô nhịp đầu chỉ hòa âm (vào nhẹ), giai điệu lặp
 
 ```bash
 python3 SKILL/scripts/nhac_nen.py <PROJECT> --kieu nhe-nhang --chi-tao        # chỉ sáng tác: audio/nhac-nen.wav và .mp3 để nghe thử
+python3 SKILL/scripts/nhac_nen.py <PROJECT> --nhac-san --muc -12                 # không sáng tác: ghép audio/nhac-nen.wav có sẵn (nhạc người dùng đã lặp bằng nhac_lap_nguoi_dung.py, chỉ khi người dùng yêu cầu rõ)
 python3 SKILL/scripts/nhac_nen.py <PROJECT> --kieu nhe-nhang renders/preview_portrait.mp4   # ghép vào bản nháp
 python3 SKILL/scripts/nhac_nen.py <PROJECT> --kieu nhe-nhang                  # ghép vào mọi renders/final_*.mp4
 python3 SKILL/scripts/nhac_nen.py <PROJECT> --bo                              # gỡ nhạc, trả lại bản không nhạc

@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.49.0] - 2026-12-07
+
+Bốn cải tiến rút ra từ video "Thị trấn Lời Khen" (đề xuất 1 đến 4).
+
+- `scripts/khuon_canh.py`: đọc danh sách vai từ khóa `vai` hoặc `roles` (hoặc cả file là danh sách), khớp với `vai.py`; trước đây chỉ nhận `vai` nên `casting.json` viết theo `roles` bị báo lỗi.
+- `agents/dung-canh.md`: ghi rõ template chibi đã khai báo sẵn `CB` và `C`, không khai báo lại trong `canh.js`.
+- `scripts/nhac_nen.py`: thêm cờ `--nhac-san` ghép `audio/nhac-nen.wav` có sẵn (từ `nhac_lap_nguoi_dung.py` hoặc `nhac_ghep_2bai.py`), dùng cùng bộ giảm âm theo lời đọc, `--muc`, `--doan` và hiệu ứng như `--kieu`. `references/am-thanh-kinh-di.md` và `references/nhac-nen.md` có dòng lệnh.
+- `assets/lineart/src/cast/skins.ts`: `withSkin` thay toàn bộ bộ đồ, nên mũ và đạo cụ không khai trong skin thì bỏ (`hat: 'none'`, `prop: 'none'`) thay vì giữ của bộ đồ gốc trong roster. Ảnh hưởng skin `sep`, `luat-su`, `nhan-vien-van-phong` khi gán cho vai đang đội mũ (ví dụ `anh-tuan` đội mũ bảo hộ). Build lại `lineart.js` và `chibi.js`.
+- Đã thử: `build_lineart.sh`, `build_chibi.sh`; `khuon_canh.py` với `casting.json` dạng `roles`, `vai` và danh sách; `nhac_nen.py --nhac-san` trên video giả (có tiếng, ghép đúng, báo lỗi khi đi cùng `--kieu`); dựng lại dự án "Thị trấn Lời Khen" bằng bản mới, `hyperframes check` 0 lỗi. Render bản cuối 511 giây cho 90,8 giây video (khổ dọc, chibi tay chân que, khoảng 5,6 giây máy cho 1 giây video), ghép nhạc bằng `nhac_nen.py --nhac-san`, `chuan_am.sh`, `check_output.py` ĐẠT (-14,2 LUFS). Chưa chạy lại `setup.sh`, `tts.py`, `new_project.sh`, `inject.py` từ đầu vì các script này không đổi.
+
 ## [1.48.0] - 2026-12-07
 
 Thêm skin `tho-may` cho dàn nhân vật line-art và chibi, theo yêu cầu người dùng khi làm video "Thị trấn Lời Khen" (anh Tuấn vai thợ may).

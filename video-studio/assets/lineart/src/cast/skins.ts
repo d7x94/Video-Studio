@@ -70,5 +70,6 @@ export function withSkin(spec: Spec, skinId?: string): Spec {
   const glasses = (spec.extras ?? []).includes('glasses');
   const extras = [...(sk.outfit.extras ?? [])];
   if (glasses && !extras.includes('glasses')) extras.push('glasses');
-  return { ...spec, ...sk.outfit, extras };
+  // Skin thay TOAN BO bo do: mu va dao cu khong khai thi bo, khong giu cua bo do goc trong roster.
+  return { ...spec, hat: 'none', hatColor: undefined, prop: 'none', propColor: undefined, ...sk.outfit, extras };
 }
