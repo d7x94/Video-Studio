@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.50.0] - 2026-12-07
+
+`ve-net`: thêm hình có khối và bóng, vì phản hồi hình quá phẳng và đơn điệu (chấm 5/10). Không đổi hàm cũ.
+
+- `assets/venet/venet.js`: thêm `S.fill`, `S.shadow`, `S.floor`, `S.box`, `S.cylinder`, `S.sphere`, `S.figure` (người có khối), tùy chọn `clip` và `bong` cho `S.hatch` (gạch bóng cắt theo hình bất kỳ), tùy chọn `push` cho `V.scene` (camera phóng nhẹ trong cảnh, bàn tay vẫn bám đầu bút).
+- `references/ve-net.md`: mục "Hình có khối và bóng", kèm quy tắc dựng và ngân sách số nét theo độ dài cảnh.
+- Đã thử: video mẫu 2,9 giây khổ dọc (hộp, trụ, cầu, người có khối): `hyperframes check` 0 lỗi, `ve_net_kiem_tra.sh` kịp giờ, `render.sh` 11 giây, `check_output.py` ĐẠT. Chưa thử khổ ngang, `push` cùng `tiep`, và chưa đo lại render cho video dài.
+- Phát hiện khi thử: mỗi nét tốn tối thiểu khoảng 0,3 giây (bút di chuyển cộng thời gian vẽ), nên cảnh ngắn chứa được ít nét. Hình khối đã gộp nét (hộp 3, trụ 3, cầu 4, người 8). Phần nền tĩnh (tiêu đề, mặt đất, bóng, vật chính) đặt trong `S.san`, chỉ vẽ dần những gì cần.
+
 ## [1.49.1] - 2026-12-07
 
 Ba mục còn lại trong đề xuất sau video "Thị trấn Lời Khen" (5 đến 7), chỉ đổi tài liệu, không đổi script, template hay nhân vật.

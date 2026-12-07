@@ -352,9 +352,98 @@ export function createStage(svg, opts = {}) {
 
       // Net gach cheo ziczac phu mot da giac loi (xem poly.circle, poly.rect, poly.ellipse)
       // o: angle (do, mac dinh 45), gap (khoang cach net, mac dinh 16), w (do day net)
+      // o.clip: duong SVG (chuoi d) cat net gach theo hinh bat ky (ke ca hinh lom); evenodd: true cho vet liem (hai duong chong nhau)
       hatch(pts, o2 = {}) {
-        const d = hatchPath(pts, o2.angle == null ? 45 : o2.angle, o2.gap || 16, rand, o2.inset == null ? 3 : o2.inset);
-        return strokeItem(d, Object.assign({ w: 3.5 }, o2));
+        const d = hatchPath(pts, o2.angle == null ? 45 : o2.angle, o2.gap || 16, rand, o2.clip ? 0 : (o2.inset == null ? 3 : o2.inset));
+        const it = strokeItem(d, Object.assign({ w: 3.5 }, o2));
+        if (o2.bong) it.nat = Math.min(it.nat, o2.bong);   // gach bong: gioi han thoi gian ve de khoi an thoi gian cua canh
+        if (o2.clip) {
+          const cid = `vn-k${uid}-${s.items.length}`;
+          const cp = el("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }, defs);
+          el("path", { d: o2.clip, "clip-rule": o2.evenodd ? "evenodd" : "nonzero" }, cp);
+          // clip-path dat tren nhom bao de khong de len stroke-dasharray cua chinh net
+          const grp = el("g", { "clip-path": `url(#${cid})` }, c);
+          grp.appendChild(it.el);
+        }
+        return it;
+      },
+
+      // ---- KHOI VA DO BONG: hinh co chieu sau, ve bang net + gach bong + mang mau (khong filter)
+      // To mang mau (nhu to bang but da): hien dan tu trai sang phai, nen dat TRUOC net vien de mau nam duoi net.
+      // d: duong SVG kin; o: color, alpha (0.22), at, dur
+      fill(d, o2 = {}) {
+        const p = el("path", { d, fill: col(o2.color || "gray"), "fill-opacity": o2.alpha == null ? 0.22 : o2.alpha, stroke: "none" }, c);
+        return wipeItem(p, () => p.getBBox(), { at: o2.at, dur: o2.dur }, o2.nat || 0.3, 0.5);
+      },
+      // Bong do xuong dat duoi vat (elip det). Nen goi truoc khi ve vat de vat "dung" tren bong.
+      shadow(cx, cy, rx, ry, o2 = {}) {
+        const d = `M${f1(cx - rx)} ${f1(cy)} A${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx + rx)} ${f1(cy)} A${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx - rx)} ${f1(cy)} Z`;
+        return api.fill(d, Object.assign({ color: "ink", alpha: 0.16 }, o2));
+      },
+      // Mat dat: dai mau nhat co gach xien ngan phia duoi, cho cam giac vat dung tren mat phang
+      floor(x1, x2, y, o2 = {}) {
+        const h = o2.h || 70;
+        api.fill(`M${f1(x1)} ${f1(y)} L${f1(x2)} ${f1(y)} L${f1(x2 + h * 0.5)} ${f1(y + h)} L${f1(x1 - h * 0.5)} ${f1(y + h)} Z`, { color: o2.color || "gray", alpha: o2.alpha == null ? 0.12 : o2.alpha });
+        return api.line(x1, y, x2, y, Object.assign({ w: 5 }, o2));
+      },
+      // Khoi hop (chieu xien): mat truoc, mat tren, mat ben; mat ben gach bong, mat tren to mau nhat.
+      // (x, y) goc tren trai mat truoc; w, h; depth do sau (xien len phai). o: color, w
+      box(x, y, w, h, depth, o2 = {}) {
+        const color = o2.color || "ink";
+        const dx = depth * 0.62, dy = depth * 0.5, lw = o2.w || 7;
+        const top = [[x, y], [x + dx, y - dy], [x + w + dx, y - dy], [x + w, y]];
+        const side = [[x + w, y], [x + w + dx, y - dy], [x + w + dx, y + h - dy], [x + w, y + h]];
+        const P2 = (pp) => pp.map((p) => `${f1(p[0])} ${f1(p[1])}`).join(" L");
+        if (o2.fill !== false) api.fill(`M${f1(x)} ${f1(y)} h${f1(w)} v${f1(h)} h${f1(-w)} Z M${P2(top)} Z`, { color, alpha: 0.12, nat: 0.2 });
+        // mot net duy nhat: mat truoc + mat tren + canh ben (it net hon = ve nhanh hon, ban tay do nhac but)
+        api.path(`M${f1(x)} ${f1(y)} L${f1(x + w)} ${f1(y)} L${f1(x + w)} ${f1(y + h)} L${f1(x)} ${f1(y + h)} Z M${P2(top)} Z M${f1(x + w + dx)} ${f1(y - dy)} L${f1(x + w + dx)} ${f1(y + h - dy)} L${f1(x + w)} ${f1(y + h)}`, { color, w: lw });
+        api.hatch(side, { color, w: Math.max(2.5, lw * 0.5), angle: 62, gap: o2.gap || 11, bong: 0.6 });
+      },
+      // Tru tron (xi lanh/thung/coc): elip tren, hai canh, cung duoi; nua phai gach bong.
+      // (cx, y) tam elip tren; rx ban kinh ngang; h chieu cao. o: color, w, tilt (ry/rx, 0.32)
+      cylinder(cx, y, rx, h, o2 = {}) {
+        const color = o2.color || "ink", lw = o2.w || 7, ry = rx * (o2.tilt || 0.32);
+        const body = `M${f1(cx - rx)} ${f1(y)} L${f1(cx - rx)} ${f1(y + h)} A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx + rx)} ${f1(y + h)} L${f1(cx + rx)} ${f1(y)} Z`;
+        if (o2.fill !== false) api.fill(body, { color, alpha: 0.12 });
+        api.path(`M${f1(cx - rx)} ${f1(y)} A${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx + rx)} ${f1(y)} A${f1(rx)} ${f1(ry)} 0 1 0 ${f1(cx - rx)} ${f1(y)} L${f1(cx - rx)} ${f1(y + h)} A${f1(rx)} ${f1(ry)} 0 0 0 ${f1(cx + rx)} ${f1(y + h)} L${f1(cx + rx)} ${f1(y)}`, { color, w: lw });
+        api.hatch(poly.rect(cx + rx * 0.3, y, rx * 0.7, h + ry), { color, w: Math.max(2.5, lw * 0.5), angle: 62, gap: o2.gap || 11, clip: body, bong: 0.6 });
+      },
+      // Hinh cau: vong tron + vet liem bong o phia duoi phai + net sang nho phia tren trai.
+      sphere(cx, cy, r, o2 = {}) {
+        const color = o2.color || "ink", lw = o2.w || 7;
+        if (o2.fill !== false) api.fill(`M${f1(cx - r)} ${f1(cy)} A${f1(r)} ${f1(r)} 0 1 0 ${f1(cx + r)} ${f1(cy)} A${f1(r)} ${f1(r)} 0 1 0 ${f1(cx - r)} ${f1(cy)} Z`, { color, alpha: 0.1 });
+        api.circle(cx, cy, r, { color, w: lw });
+        const ox = cx - r * 0.42, oy = cy - r * 0.42, R = r * 1.02;
+        const crescent = `M${f1(cx - r * 1.2)} ${f1(cy)} A${f1(r * 1.2)} ${f1(r * 1.2)} 0 1 0 ${f1(cx + r * 1.2)} ${f1(cy)} A${f1(r * 1.2)} ${f1(r * 1.2)} 0 1 0 ${f1(cx - r * 1.2)} ${f1(cy)} Z ` +
+          `M${f1(ox - R)} ${f1(oy)} A${f1(R)} ${f1(R)} 0 1 0 ${f1(ox + R)} ${f1(oy)} A${f1(R)} ${f1(R)} 0 1 0 ${f1(ox - R)} ${f1(oy)} Z`;
+        api.hatch(poly.circle(cx, cy, r, null), { color, w: Math.max(2.5, lw * 0.5), angle: 55, gap: o2.gap || 11, clip: crescent, evenodd: true, bong: 0.6 });
+        const a0 = (-150 * Math.PI) / 180, a1 = (-110 * Math.PI) / 180, rr = r * 0.7;
+        api.path(`M${f1(cx + rr * Math.cos(a0))} ${f1(cy + rr * Math.sin(a0))} A${f1(rr)} ${f1(rr)} 0 0 1 ${f1(cx + rr * Math.cos(a1))} ${f1(cy + rr * Math.sin(a1))}`, { color, w: lw * 0.5, alpha: 0.55 });
+      },
+      // Nguoi co khoi (thay cho nguoi que khi can the hien nguoi that su): dau to mau, than hinh bau to mau + gach bong,
+      // tay chan day net, bong duoi chan. (cx, cy) tam than; s ~ chieu cao ban than (cao nguoi khoang 2.6 s).
+      // o: color (ao), skin, arm: "down" | "up" | "point" | "both-up", w
+      figure(cx, cy, s2, o2 = {}) {
+        const color = o2.color || "blue", skin = o2.skin || "orange", lw = o2.w || Math.max(6, s2 * 0.075);
+        const top = cy - s2 * 0.5, bot = cy + s2 * 0.5;
+        api.shadow(cx + s2 * 0.08, bot + s2 * 0.64, s2 * 0.5, s2 * 0.1);
+        const bean = `M${f1(cx - s2 * 0.3)} ${f1(top + s2 * 0.12)} Q${f1(cx - s2 * 0.3)} ${f1(cy)} ${f1(cx - s2 * 0.22)} ${f1(bot)} L${f1(cx + s2 * 0.22)} ${f1(bot)} Q${f1(cx + s2 * 0.3)} ${f1(cy)} ${f1(cx + s2 * 0.3)} ${f1(top + s2 * 0.12)} Q${f1(cx)} ${f1(top - s2 * 0.1)} ${f1(cx - s2 * 0.3)} ${f1(top + s2 * 0.12)} Z`;
+        api.fill(bean, { color, alpha: 0.3 });
+        api.path(bean + ` M${f1(cx - s2 * 0.14)} ${f1(bot)} L${f1(cx - s2 * 0.17)} ${f1(bot + s2 * 0.62)} M${f1(cx + s2 * 0.14)} ${f1(bot)} L${f1(cx + s2 * 0.19)} ${f1(bot + s2 * 0.62)}`, { color: "ink", w: lw });
+        api.hatch(poly.rect(cx + s2 * 0.08, top, s2 * 0.32, s2 * 1.05), { color: "ink", w: lw * 0.45, angle: 62, gap: Math.max(8, s2 * 0.07), clip: bean, bong: 0.5 });
+        const arm = o2.arm || "down";
+        const sh = [cx + s2 * 0.3, top + s2 * 0.2], shL = [cx - s2 * 0.3, top + s2 * 0.2];
+        const Q = (pp) => "M" + pp.map((p) => `${f1(p[0])} ${f1(p[1])}`).join(" L");
+        let armR = [sh, [cx + s2 * 0.5, cy], [cx + s2 * 0.44, bot - s2 * 0.1]];
+        if (arm === "up") armR = [sh, [cx + s2 * 0.58, top - s2 * 0.1], [cx + s2 * 0.62, top - s2 * 0.38]];
+        else if (arm === "point") armR = [sh, [cx + s2 * 0.62, top + s2 * 0.24], [cx + s2 * 0.98, top + s2 * 0.2]];
+        let armL = [shL, [cx - s2 * 0.5, cy], [cx - s2 * 0.44, bot - s2 * 0.1]];
+        if (arm === "both-up") armL = [shL, [cx - s2 * 0.58, top - s2 * 0.1], [cx - s2 * 0.62, top - s2 * 0.38]];
+        api.path(Q(armR) + " " + Q(armL), { color: "ink", w: lw });
+        const hr = s2 * 0.24, hy = top - s2 * 0.33;
+        api.fill(`M${f1(cx - hr)} ${f1(hy)} A${f1(hr)} ${f1(hr)} 0 1 0 ${f1(cx + hr)} ${f1(hy)} A${f1(hr)} ${f1(hr)} 0 1 0 ${f1(cx - hr)} ${f1(hy)} Z`, { color: skin, alpha: 0.35 });
+        api.circle(cx, hy, hr, { color: "ink", w: lw });
+        api.hatch(poly.circle(cx, hy, hr, "right"), { color: "ink", w: lw * 0.4, angle: 62, gap: Math.max(7, s2 * 0.06), bong: 0.4, clip: `M${f1(cx + hr * 0.15)} ${f1(hy - hr * 1.2)} L${f1(cx + hr * 1.2)} ${f1(hy - hr * 1.2)} L${f1(cx + hr * 1.2)} ${f1(hy + hr * 1.2)} L${f1(cx + hr * 0.15)} ${f1(hy + hr * 1.2)} Z` });
       },
       // To mau bang net to, gap day (nhu bay mau): hatch voi net day va doi mau nhe
       shade(pts, o2 = {}) {
@@ -737,7 +826,12 @@ export function createStage(svg, opts = {}) {
     return found;
   }
 
-  const toScreen = (s, p) => [s.ox + p[0] * s.k, s.oy + p[1] * s.k];
+  // Day camera (push): phong nhe to giay quanh tam canh trong suot canh, tat dinh theo t. s.push = 0 thi khong doi gi.
+  const zoomOf = (s, lt) => 1 + (s.push || 0) * ease(clamp(lt / Math.max(0.5, s.end - s.start), 0, 1));
+  const toScreen = (s, p, z = 1) => {
+    const cx = s.space[0] / 2, cy = s.space[1] / 2;
+    return [s.ox + cx * s.k + (p[0] - cx) * s.k * z, s.oy + cy * s.k + (p[1] - cy) * s.k * z];
+  };
 
   // Vi tri camera tren bang chung: dung o canh dang ve, truot (ease) trong T_CAM giay dau cua canh noi tiep
   function camAt(t) {
@@ -756,10 +850,12 @@ export function createStage(svg, opts = {}) {
     const real = s.items.filter((it) => it.kind !== "wait" && !it.san);
     if (!s.hand || !real.length) return null;
     let prev = out;
+    const zz = zoomOf(s, lt);
+    const toScreenZ = (q, p) => toScreen(q, p, zz);
     const arc = (p, q, e) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); const up = Math.min(60, dd * 0.18) * Math.sin(Math.PI * e); return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e - up]; };
     for (let i = 0; i < real.length; i++) {
       const it = real[i];
-      const a = toScreen(s, it.pt(0));
+      const a = toScreenZ(s, it.pt(0));
       const t0 = it.start - it.tr;
       if (lt < t0) return i === 0 ? null : prev.concat([0]);
       if (lt < it.start) {
@@ -767,8 +863,8 @@ export function createStage(svg, opts = {}) {
         const lift = i === 0 ? 1 - e : Math.sin(Math.PI * e);
         return arc(prev, a, e).concat([lift]);
       }
-      if (lt <= it.start + it.dur) return toScreen(s, it.pt(pace(it.pa, (lt - it.start) / it.dur))).concat([0]);
-      prev = toScreen(s, it.pt(1));
+      if (lt <= it.start + it.dur) return toScreenZ(s, it.pt(pace(it.pa, (lt - it.start) / it.dur))).concat([0]);
+      prev = toScreenZ(s, it.pt(1));
     }
     const t1 = real[real.length - 1].start + real[real.length - 1].dur;
     if (lt > t1 + T_OUT) return null;
@@ -787,6 +883,10 @@ export function createStage(svg, opts = {}) {
       const o = bd.fo > 0 && toEnd < bd.fo ? toEnd / bd.fo : 1;
       s.g.setAttribute("opacity", clamp(o, 0, 1).toFixed(3));
       const lt = t - s.start;
+      if (s.push) {
+        const z = zoomOf(s, lt), cx = s.space[0] / 2, cy = s.space[1] / 2;
+        s.c.setAttribute("transform", `translate(${f1(s.ox + cx * s.k * (1 - z))} ${f1(s.oy + cy * s.k * (1 - z))}) scale(${(s.k * z).toFixed(4)})`);
+      }
       for (const it of s.items) {
         if (it.kind === "wait") continue;
         if (it.measure) it.measure();
