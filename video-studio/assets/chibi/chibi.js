@@ -272,7 +272,7 @@ function withSkin(spec, skinId) {
   const glasses = (spec.extras ?? []).includes("glasses");
   const extras = [...sk.outfit.extras ?? []];
   if (glasses && !extras.includes("glasses")) extras.push("glasses");
-  return { ...spec, ...sk.outfit, extras };
+  return { ...spec, hat: "none", hatColor: void 0, prop: "none", propColor: void 0, ...sk.outfit, extras };
 }
 
 // lineart/src/cast/tinh-cach.ts
