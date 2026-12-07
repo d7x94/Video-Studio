@@ -43,6 +43,10 @@ const LIST: Skin[] = [
     id: 'nhan-vien-van-phong', label: 'Nhan vien van phong',
     outfit: { top: 'shirt', topColor: '#ece6d6', sleeve: 'long', bottom: 'trousers', bottomColor: '#2f3540', extras: ['tie'], prop: 'briefcase' },
   },
+  {
+    id: 'tho-may', label: 'Tho may',
+    outfit: { top: 'shirt', topColor: '#d9c7a0', sleeve: 'long', bottom: 'trousers', bottomColor: '#4a3f36', hat: 'none', extras: [], prop: 'none', shoeColor: '#3a2f28' },
+  },
   // Bo do theo nghe da co trong dan: ai cung mac duoc
   fromRoster('bac-si-minh', 'bac-si'),
   fromRoster('dieu-duong-lan', 'dieu-duong'),

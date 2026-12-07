@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.48.0] - 2026-12-07
+
+Thêm skin `tho-may` cho dàn nhân vật line-art và chibi, theo yêu cầu người dùng khi làm video "Thị trấn Lời Khen" (anh Tuấn vai thợ may).
+
+- `assets/lineart/src/cast/skins.ts`: skin `tho-may` (sơ mi be tay dài, quần nâu sẫm, tắt mũ, không đạo cụ), chỉ dùng bộ phận đã vẽ sẵn ở cả hai rig. Build lại `lineart.js` và `chibi.js`.
+- `references/nhan-vat-line-art.md`, `references/nhan-vat-chibi.md`: thêm dòng `tho-may` vào bảng skin.
+- Đã thử: `build_lineart.sh`, `build_chibi.sh` chạy được; skin dùng trong video thật (chibi tay chân que, khổ dọc), `hyperframes check` 0 lỗi, render 498 giây cho 90,8 giây video, `check_output.py` ĐẠT (kết quả ở video, chưa chạy lại video mẫu riêng theo CLAUDE.md).
+
 ## [1.47.2] - 2026-12-06
 
 Ghi bài học từ video "Xe buýt đêm tuyến 07" (quy tắc quỷ dị, chibi tay chân que, chạy không giám sát). Chỉ đổi tài liệu, không đổi mã, quy tắc kiểm chứng, bản quyền, khóa nhân vật, không tự đăng.
