@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.49.1] - 2026-12-07
+
+Ba mục còn lại trong đề xuất sau video "Thị trấn Lời Khen" (5 đến 7), chỉ đổi tài liệu, không đổi script, template hay nhân vật.
+
+- `SKILL.md` bước 7 mục 0a và `agents/qa.md`: cảnh có hiệu ứng xảy ra muộn (đồ rơi, đếm ngược, cú lật) chụp thêm ở 30% và 85%; QA soát đủ các ảnh của cảnh. Lý do: mốc 60% bỏ sót hiệu ứng xảy ra muộn trong cảnh.
+- `agents/dung-canh.md`: đặt nhãn `data-giu` sát vật cần cận, không đặt cao ở đầu cảnh khi vật ở nửa dưới (khung bao quá cao làm máy zoom ít và đẩy cảnh xuống).
+- `SKILL.md` mục "Khi người dùng không có mặt": casting bỏ thử vai bằng ảnh và nghe thử giọng, không tự thêm skin hay nhân vật ngoài dàn đã khóa; vai cần bộ đồ chưa có thì dùng bộ gần nhất và báo ở tin nhắn cuối.
+- Chỉ đổi tài liệu nên không chạy video mẫu; đã kiểm `build_lineart.sh --check`, `build_chibi.sh --check` và số phiên bản khớp.
+
 ## [1.49.0] - 2026-12-07
 
 Bốn cải tiến rút ra từ video "Thị trấn Lời Khen" (đề xuất 1 đến 4).

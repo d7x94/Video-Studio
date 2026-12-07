@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.49.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.49.1 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -246,6 +246,7 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
    T=$(python3 -c "import json;t=json.load(open('timeline.json'));print(','.join(str(round(s['visual_start']+s['visual_duration']*0.6,2)) for s in t['scenes']))")
    (cd build/<khổ> && hyperframes snapshot --at $T --no-end -o ../../qa/snap-<khổ>)
    ```
+   Cảnh có hiệu ứng xảy ra muộn hoặc theo thời gian (đồ vật rơi, đếm ngược, vật hiện dần, cú lật) thì mốc 60% có thể chưa thấy hiệu ứng: chụp thêm ở 30% và 85% của riêng các cảnh đó (`visual_start + visual_duration * 0.3` và `* 0.85`), ghi các mốc cách nhau dấu phẩy vào cùng lệnh `--at`, và nói rõ trong lời giao việc cho QA cảnh nào có nhiều ảnh. Chạy không giám sát thì đây là bước duy nhất kiểm hiệu ứng trước khi render, nên không bỏ.
    Người dùng đã duyệt bản xem trước ở bước 6 thì QA soát trên ảnh của bản xem trước (`qa/preview`) thay cho ảnh chụp. Sửa lỗi theo mục 5, 6 dưới đây, chạy lại `kiem_bo_cuc.py`, chụp lại cảnh đã sửa và tự xem.
 1. Render bản cuối mỗi khổ: `render.sh build/<khổ> final renders/final_<khổ>.mp4`. Đo trên workspace 2 nhân: khoảng 1,3 giây render cho mỗi giây video với cảnh 2D ít chuyển động, khoảng 3,5 giây với cảnh line-art 2 nhân vật, khoảng 4,5 giây với cảnh chibi 2 nhân vật (video dài nhiều cảnh đổi khung liên tục: đã đo tới khoảng 6,2 giây, ước tính theo mức này khi video trên 30 cảnh), khoảng 7 giây với cảnh vẽ tay, khoảng 3,3 giây với cảnh vẽ nét, khoảng 13 đến 15 giây với cảnh có nhân vật 3D. Với 3D, mọi lần render (cả bản xem trước ở bước 6) đều chạy nền (Bash `run_in_background`) và báo người dùng thời gian dự kiến. Render tuần tự từng khổ, không chạy song song (hai lần render tranh nhau CPU).
 1a. Kiểu `ve-net`, tùy chọn: tiếng bút theo từng nét (`tieng_but.py`, xem mục "Tiếng bút" của `references/ve-net.md`); tạo trước khi ghép nhạc, `nhac_nen.py` tự trộn `audio/hieu-ung.wav`.
@@ -299,7 +300,7 @@ Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble
 
 ## Khi người dùng không có mặt
 
-Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi động theo lịch: không dừng ở các cổng duyệt (vẫn chạy `khoa_kich_ban.py khoa` đúng chỗ cổng 1 sẽ đứng, và ghi vào tin nhắn cuối rằng kịch bản chưa được người duyệt; kể cả cổng casting; khi đó tự chọn phương án đầu cho mỗi vai và vẫn ghi `casting.json`, `casting.md`; kể cả cổng chọn ý tưởng ở bước 0a: khi đó chọn ý điểm cao nhất toàn bảng và ghi lý do ở đầu tin nhắn đầu tiên). Không render bản xem trước ở bước 6 (không ai xem; chỉ chụp khung hình, xem thứ tự ở bước 7). Ghi ở đầu tin nhắn đầu tiên cách hiểu yêu cầu đã chọn, làm hết 8 bước, và trong tin nhắn cuối liệt kê những gì lẽ ra đã hỏi ở cổng duyệt để người dùng xem lại.
+Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi động theo lịch: không dừng ở các cổng duyệt (vẫn chạy `khoa_kich_ban.py khoa` đúng chỗ cổng 1 sẽ đứng, và ghi vào tin nhắn cuối rằng kịch bản chưa được người duyệt; kể cả cổng casting; khi đó tự chọn phương án đầu cho mỗi vai, bỏ thử vai bằng ảnh và nghe thử giọng (không ai chọn; vai vẫn phải đúng người, đúng tuổi, và được soát trên ảnh khung hình ở bước 0a của bước 7), vẫn ghi `casting.json`, `casting.md`, và không tự thêm skin hay nhân vật ngoài dàn đã khóa (vai cần bộ đồ chưa có thì dùng bộ gần nhất và ghi vào tin nhắn cuối để người dùng quyết có thêm vào repo không); kể cả cổng chọn ý tưởng ở bước 0a: khi đó chọn ý điểm cao nhất toàn bảng và ghi lý do ở đầu tin nhắn đầu tiên). Không render bản xem trước ở bước 6 (không ai xem; chỉ chụp khung hình, xem thứ tự ở bước 7). Ghi ở đầu tin nhắn đầu tiên cách hiểu yêu cầu đã chọn, làm hết 8 bước, và trong tin nhắn cuối liệt kê những gì lẽ ra đã hỏi ở cổng duyệt để người dùng xem lại.
 
 ## Tham khảo
 
