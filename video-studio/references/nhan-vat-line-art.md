@@ -92,6 +92,7 @@ L.at(T.s04, () => { sep.noi(3.4); sep.act("ra-lenh", 3.4); });   // "ra-lenh" ->
 | `sep` | áo vest tối, cà vạt, quần tối |
 | `luat-su` | áo vest xám, quần tối, cầm hồ sơ (đạo cụ `books`) |
 | `nhan-vien-van-phong` | sơ mi, cà vạt, cặp da |
+| `tho-may` | sơ mi be tay dài, quần nâu sẫm, không mũ, không đạo cụ |
 | `bac-si` | áo blouse, ống nghe |
 | `dieu-duong` | đồng phục xanh ngọc, mũ, khẩu trang |
 | `can-bo-kiem-dich` | áo xanh nhạt, mũ kê-pi, thẻ đeo, bìa hồ sơ |
