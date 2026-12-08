@@ -121,6 +121,33 @@ Khoanh, gạch chân chữ trong ảnh: đọc tọa độ trên mảnh cắt c�
 
 Ảnh và clip của người dùng: xem từng khung trước khi dùng. Tem người bán, logo sàn thương mại điện tử trên túi giao hàng, mã vận đơn hay lộ ra vài khung; cắt mốc clip tránh đoạn đó (hoặc làm chậm đoạn sạch bằng `setpts`). Ảnh chụp sách hướng dẫn mà người dùng chỉ gửi để tham khảo thì chỉ dùng làm nguồn, không đưa lên hình.
 
+## Vẽ xong thì cử động: `S.dong`
+
+Hình vẽ xong đứng yên trông tẻ. Bọc các nét của một vật trong `S.dong` để vật đó cử động sau khi vẽ xong; người dùng thấy "thú vị hơn rất nhiều" (video áo đạp xe, 08/12/2026). Dùng cho vật chính của cảnh vẽ trên giấy; không dùng cho tiêu đề và nhãn cần đọc.
+
+```js
+S.circle(300, 700, 120);                                   // vành đứng yên
+S.dong(() => {                                             // nan hoa quay
+  S.line(190, 700, 410, 700); S.line(300, 590, 300, 810);
+}, "quay", { tam: [300, 700], toc: 1.2 });
+S.dong(() => { S.rect(600, 760, 100, 90, { color: "red" }); }, "nay", { cao: 24, at: 3.2 });
+```
+
+| Kiểu | Chuyển động | Tùy chọn (mặc định) |
+|---|---|---|
+| `quay` | quay tròn quanh `tam` | `toc` vòng mỗi giây (1) |
+| `lac` | lắc qua lại quanh `tam` | `goc` độ (5), `toc` (1) |
+| `nay` | nảy lên | `cao` (14), `toc` số lần mỗi giây (1,6) |
+| `phong` | phồng nhẹ quanh `tam` | `he` (0,08), `toc` (1,4) |
+| `truot` | trượt đi `dx`, `dy` rồi dừng | `thoi` giây (1), `lap: true` để lặp lại |
+| `nhay` | nhấp nháy | `mo` độ mờ thấp nhất (0,25), `toc` (2) |
+
+- Bắt đầu: ngay khi nét cuối của nhóm vẽ xong; `at` (giây từ đầu cảnh) chỉ lùi muộn hơn được, để khớp lời đọc.
+- Chuyển động riêng (ví dụ chân đạp xe): truyền một hàm `(u, g)` thay cho tên kiểu, `u` là giây từ lúc bắt đầu, `g` là nhóm SVG. Hàm `fn(g)` có thể tự thêm phần tử vào `g`; phần tử tự thêm phải ẩn khi `u = 0` hoặc trùng tư thế vừa vẽ. Chỉ tính từ `u`, không dùng `Date.now`, `Math.random` hay biến cộng dồn, để tua khung nào cũng ra đúng hình đó.
+- Tọa độ `tam`, `dx`, `dy`, `cao` theo không gian thiết kế của cảnh.
+- Cần chừa thời gian xem: nên còn ít nhất khoảng 2 giây sau khi cử động bắt đầu. `ve_net_kiem_tra.sh` chỉ cảnh báo khi còn dưới 0,3 giây.
+- Cảnh ngắn: vẽ nền bằng `S.san`, giảm `dur` của nét để kịp cử động.
+
 ## Biến ý trừu tượng thành hình
 
 Cảnh giải thích dễ thành "chữ và biểu tượng xếp cạnh nhau". Muốn người xem hiểu bằng mắt, biên kịch dựng `visual` theo ba bước:

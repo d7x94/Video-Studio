@@ -186,6 +186,23 @@ const T_MOVE = 0.14;      // thoi gian nhac but di chuyen giua hai net
 const T_OUT = 0.5;        // thoi gian ban tay roi khung sau net cuoi
 const T_CAM = 0.8;        // thoi gian camera truot sang canh noi tiep tren cung mot bang
 const D_JOIN = 0.5;       // giay cho truoc net dau cua canh noi tiep (camera dang truot)
+// Cac kieu cu dong co san cua S.dong: (u giay, k do lon 0..1 tang em trong 0,3 giay dau, o tuy chon, g) => transform
+const SONG_SIN = (u, toc) => Math.sin(2 * Math.PI * u * toc);
+const DONG = {
+  quay: (u, k, o) => { const [x, y] = o.tam || [0, 0]; return `rotate(${((u * 360 * (o.toc == null ? 1 : o.toc)) % 360).toFixed(2)} ${x} ${y})`; },
+  lac: (u, k, o) => { const [x, y] = o.tam || [0, 0]; return `rotate(${(k * (o.goc || 5) * SONG_SIN(u, o.toc || 1)).toFixed(2)} ${x} ${y})`; },
+  nay: (u, k, o) => `translate(0 ${(-k * (o.cao || 14) * Math.abs(SONG_SIN(u, (o.toc || 1.6) / 2))).toFixed(2)})`,
+  phong: (u, k, o) => {
+    const [x, y] = o.tam || [0, 0], z = 1 + k * (o.he || 0.08) * Math.abs(SONG_SIN(u, (o.toc || 1.4) / 2));
+    return `translate(${x} ${y}) scale(${z.toFixed(4)}) translate(${-x} ${-y})`;
+  },
+  truot: (u, k, o) => {
+    const T = o.thoi || 1, v = o.lap ? (u % T) / T : Math.min(1, u / T), e = v * v * (3 - 2 * v);
+    return `translate(${((o.dx || 0) * e).toFixed(2)} ${((o.dy || 0) * e).toFixed(2)})`;
+  },
+  nhay: (u, k, o, g) => { g.setAttribute("opacity", (1 - k * (1 - (o.mo == null ? 0.25 : o.mo)) * Math.abs(SONG_SIN(u, (o.toc || 2) / 2))).toFixed(3)); },
+};
+
 const DIR = { phai: [1, 0], trai: [-1, 0], xuong: [0, 1], len: [0, -1] };
 
 export function createStage(svg, opts = {}) {
@@ -222,7 +239,7 @@ export function createStage(svg, opts = {}) {
     const s = Object.assign({
       start: 0, end: null, delay: o && o.tiep ? D_JOIN : 0.2, draw: null, fadeOut: 0.35, space: [1000, 1000], hand: true,
       seed: 11 + uid * 17,
-    }, o, { id, items: [] });
+    }, o, { id, items: [], dongs: [] });
     uid++;
     const rand = rng(s.seed);
     const k = Math.min(area.w / s.space[0], area.h / s.space[1]);
@@ -766,6 +783,29 @@ export function createStage(svg, opts = {}) {
         for (let i = n; i < s.items.length; i++) s.items[i].san = true;
       },
 
+      // Ve xong thi cu dong: moi net, chu, mang to tao trong fn duoc gom vao mot nhom <g>, nhom chi bat dau cu dong
+      // sau khi net cuoi cua nhom ve xong (o.at, giay tu dau canh, chi co the lui muon hon). Moi chuyen dong tinh tu thoi gian
+      // cua canh nen tua lui van dung. fn co the tu them phan tu SVG vao nhom (tham so g) cho chuyen dong rieng.
+      // kieu: "quay" (o.tam, o.toc vong/giay), "lac" (o.tam, o.goc do, o.toc), "nay" (o.cao, o.toc), "phong" (o.tam, o.he, o.toc),
+      //       "truot" (o.dx, o.dy, o.thoi giay, o.lap), "nhay" (o.mo do mo thap nhat, o.toc),
+      //       hoac ham (u, g) => chuoi transform | undefined; u la giay tu luc bat dau, u = 0 phai la tu the vua ve xong.
+      dong(fn, kieu, o2 = {}) {
+        const n = s.items.length, truoc = c.childNodes.length;
+        const g = el("g", {}, c);
+        fn(g);
+        // chuyen cac phan tu fn vua tao (nam sau g) vao nhom, giu thu tu ve; phan tu fn tu them vao g nam tren
+        const moi = Array.from(c.childNodes).slice(truoc + 1);
+        const rieng = g.firstChild;
+        moi.forEach((node) => g.insertBefore(node, rieng));
+        let k2 = kieu;
+        if (typeof kieu !== "function" && !(kieu in DONG)) {
+          warnings.push(`canh ${id}: cu dong "${kieu}" khong co (chon ${Object.keys(DONG).join(", ")} hoac mot ham)`);
+          k2 = null;
+        }
+        s.dongs.push({ g, kieu: k2, o: o2, items: s.items.slice(n), t0: 0 });
+        return g;
+      },
+
       // Dung but nghi (ban tay giu nguyen) mot luc, de khop nhip loi doc
       wait(sec) { return add({ kind: "wait", dur: sec, nat: sec, explicit: true, set() {}, pt: null }); },
     };
@@ -817,6 +857,11 @@ export function createStage(svg, opts = {}) {
     if (g < 0.999 && typeof console !== "undefined") console.log("[fit] " + s.id + " g=" + g.toFixed(2));
     s.fit = g;
     s.drawEnd = cur;
+    for (const m of s.dongs) {
+      const xong = m.items.reduce((a, it) => (it.san || it.kind === "wait" ? a : Math.max(a, it.start + it.dur)), 0);
+      m.t0 = Math.max(xong, m.o.at || 0);
+      if (m.t0 > life - s.fo - 0.3) warnings.push(`canh ${s.id}: cu dong bat dau luc ${m.t0.toFixed(2)}s, canh dai ${life.toFixed(2)}s nen khong kip thay`);
+    }
     if (cur + T_OUT > life + 0.05 && real.length) {
       const msg = `canh ${s.id}: ve xong luc ${cur.toFixed(2)}s nhung canh chi dai ${life.toFixed(2)}s (them bot net hoac keo dai canh)`;
       warnings.push(msg);
@@ -945,6 +990,12 @@ export function createStage(svg, opts = {}) {
         if (it.kind === "wait") continue;
         if (it.measure) it.measure();
         it.set(pace(it.pa, (lt - it.start) / it.dur));
+      }
+      for (const m of s.dongs) {
+        if (!m.kieu) continue;
+        const u = Math.max(0, lt - m.t0), k = Math.min(1, u / 0.3);
+        const tr = typeof m.kieu === "function" ? m.kieu(u, m.g) : DONG[m.kieu](u, k, m.o, m.g);
+        if (tr) m.g.setAttribute("transform", tr);
       }
       cur = s;
     }
