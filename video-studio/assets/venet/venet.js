@@ -783,6 +783,49 @@ export function createStage(svg, opts = {}) {
         for (let i = n; i < s.items.length; i++) s.items[i].san = true;
       },
 
+      // Gom moi net, chu, mang to tao trong fn vao mot nhom <g> (tra ve nhom). fn(g) co the tu them phan tu SVG vao g (nam tren).
+      nhom(fn) {
+        const truoc = c.childNodes.length;
+        const g = el("g", {}, c);
+        fn(g);
+        const moi = Array.from(c.childNodes).slice(truoc + 1);   // phan tu fn vua tao nam sau g: chuyen vao, giu thu tu ve
+        const rieng = g.firstChild;
+        moi.forEach((node) => g.insertBefore(node, rieng));
+        return g;
+      },
+      // Tao mot phan tu SVG trong nhom (dung trong nhom, toMau, dong)
+      hinh(g, tag, attrs) { return el(tag, attrs, g); },
+
+      // Hinh khoi co mau: but ve vien truoc (cac lenh ve thuong), roi to mau. fn(g) tao hinh mau bang S.hinh; tay cam but
+      // quet zic zac va mau hien theo vet quet. o.vung [x, y, w, h] la vung quet (bat buoc, phai phu kin hinh), o.be be rong
+      // vet, o.at, o.dur (0,8 giay), o.che: nhom net vien (tu S.nhom) se an di khi to xong, de hinh cu dong khong de lai net cu.
+      toMau(fn, o2 = {}) {
+        const [x, y, w, h] = o2.vung || [0, 0, s.space[0], s.space[1]];
+        const be = o2.be || Math.max(40, Math.min(w, h) * 0.28);
+        const mid = `vn-m${uid}-${s.items.length}`;
+        const mask = el("mask", { id: mid, maskUnits: "userSpaceOnUse", x: x - be, y: y - be, width: w + 2 * be, height: h + 2 * be }, defs);
+        const so = Math.max(2, Math.ceil(h / (be * 0.4)));
+        let d = `M${f1(x)} ${f1(y)}`;
+        for (let i = 1; i <= so; i++) d += ` L${f1(i % 2 ? x + w : x)} ${f1(y + (h * i) / so)}`;
+        const co = el("path", { d, fill: "none", stroke: "#fff", "stroke-width": be, "stroke-linecap": "round", "stroke-linejoin": "round" }, mask);
+        const len = co.getTotalLength();
+        co.setAttribute("stroke-dasharray", `${f1(len)} ${f1(len + 2 * be)}`);
+        const g = el("g", { opacity: 0 }, c);
+        fn(g);
+        const dur = o2.dur || 0.8;
+        const it = { kind: "paint", at: o2.at, dur, nat: dur };
+        it.pt = (u) => { const q = co.getPointAtLength(len * clamp(u, 0, 1)); return [q.x, q.y]; };
+        it.set = (u) => {
+          const v = clamp(u, 0, 1);
+          g.setAttribute("opacity", v > 0 ? 1 : 0);
+          co.setAttribute("stroke-dashoffset", f1(len * (1 - v)));
+          if (v >= 1) g.removeAttribute("mask"); else g.setAttribute("mask", `url(#${mid})`);
+          if (o2.che) o2.che.setAttribute("visibility", v >= 1 ? "hidden" : "visible");
+        };
+        add(it);
+        return g;
+      },
+
       // Ve xong thi cu dong: moi net, chu, mang to tao trong fn duoc gom vao mot nhom <g>, nhom chi bat dau cu dong
       // sau khi net cuoi cua nhom ve xong (o.at, giay tu dau canh, chi co the lui muon hon). Moi chuyen dong tinh tu thoi gian
       // cua canh nen tua lui van dung. fn co the tu them phan tu SVG vao nhom (tham so g) cho chuyen dong rieng.
@@ -790,13 +833,8 @@ export function createStage(svg, opts = {}) {
       //       "truot" (o.dx, o.dy, o.thoi giay, o.lap), "nhay" (o.mo do mo thap nhat, o.toc),
       //       hoac ham (u, g) => chuoi transform | undefined; u la giay tu luc bat dau, u = 0 phai la tu the vua ve xong.
       dong(fn, kieu, o2 = {}) {
-        const n = s.items.length, truoc = c.childNodes.length;
-        const g = el("g", {}, c);
-        fn(g);
-        // chuyen cac phan tu fn vua tao (nam sau g) vao nhom, giu thu tu ve; phan tu fn tu them vao g nam tren
-        const moi = Array.from(c.childNodes).slice(truoc + 1);
-        const rieng = g.firstChild;
-        moi.forEach((node) => g.insertBefore(node, rieng));
+        const n = s.items.length;
+        const g = api.nhom(fn);
         let k2 = kieu;
         if (typeof kieu !== "function" && !(kieu in DONG)) {
           warnings.push(`canh ${id}: cu dong "${kieu}" khong co (chon ${Object.keys(DONG).join(", ")} hoac mot ham)`);

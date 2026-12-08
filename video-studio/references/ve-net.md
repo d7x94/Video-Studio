@@ -121,6 +121,24 @@ Khoanh, gạch chân chữ trong ảnh: đọc tọa độ trên mảnh cắt c�
 
 Ảnh và clip của người dùng: xem từng khung trước khi dùng. Tem người bán, logo sàn thương mại điện tử trên túi giao hàng, mã vận đơn hay lộ ra vài khung; cắt mốc clip tránh đoạn đó (hoặc làm chậm đoạn sạch bằng `setpts`). Ảnh chụp sách hướng dẫn mà người dùng chỉ gửi để tham khảo thì chỉ dùng làm nguồn, không đưa lên hình.
 
+## Vật chính có khối: viền, tô màu, rồi cử động
+
+Hình chỉ có nét và màu nhạt trông phẳng. Vật chính của cảnh vẽ trên giấy nên có khối và đủ màu, theo thứ tự: bút vẽ viền, tô màu, cử động (người dùng chọn cách này ở video áo đạp xe, 08/12/2026). Tiêu đề và nhãn đứng yên; không cho mọi thứ cùng chuyển động.
+
+```js
+const VIEN = S.nhom(() => { S.circle(500, 420, 230, { dur: 0.6 }); });   // 1. bút vẽ viền
+S.toMau((g) => {                                                          // 2. tô màu
+  S.hinh(g, "circle", { cx: 500, cy: 420, r: 230, fill: "#a8368a", stroke: "#2a2320", "stroke-width": 7 });
+  S.hinh(g, "ellipse", { cx: 420, cy: 330, rx: 60, ry: 36, fill: "#fff", opacity: 0.35 });
+}, { vung: [270, 190, 460, 460], che: VIEN });
+```
+
+- `S.nhom(fn)`: gom nét, chữ, mảng tô tạo trong `fn` vào một nhóm SVG và trả về nhóm đó.
+- `S.toMau(fn, o)`: `fn(g)` dựng hình màu bằng `S.hinh(g, tag, thuộc_tính)` (phần tử SVG thường, không dùng lệnh vẽ nét bên trong). Tay cầm bút quét zíc zắc và màu hiện theo vệt quét. `vung` `[x, y, rộng, cao]` phải phủ kín hình; `be` bề rộng vệt; `at`, `dur` (0,8 giây); `che` là nhóm viền sẽ ẩn khi tô xong, để hình cử động không để lại nét cũ. Vì viền bị ẩn, hình màu tự mang viền của nó và phải trùng viền bút đã vẽ.
+- Khối: chuyển sắc (`linearGradient` trong `<defs>`, đặt `id` riêng cho từng cảnh), một mảng sáng một phía, một mảng tối phía kia, viền đậm.
+- Cử động cả vật: đặt `S.nhom` và `S.toMau` bên trong `S.dong`. Cử động từng phần: tạo nhóm con trong `fn(g)` rồi đổi `transform` bằng một `S.dong` dùng hàm riêng.
+- Hình bám theo vật thật trong video thì xem ảnh vật thật trước khi vẽ; không vẽ logo hay chữ thương hiệu.
+
 ## Vẽ xong thì cử động: `S.dong`
 
 Hình vẽ xong đứng yên trông tẻ. Bọc các nét của một vật trong `S.dong` để vật đó cử động sau khi vẽ xong; người dùng thấy "thú vị hơn rất nhiều" (video áo đạp xe, 08/12/2026). Dùng cho vật chính của cảnh vẽ trên giấy; không dùng cho tiêu đề và nhãn cần đọc.
