@@ -902,6 +902,17 @@ echo "<!-- sua -->" >> "$DT/canh/s02/build/index.html"
 rm -rf "$DT"
 pass "dung_tung_canh.py (tach, can-render)"
 
+python3 - "$S" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1]); from chu_ky import lich, bieu_thuc, CHO
+canh = [{"id": "s01", "visual_start": 0.0}, {"id": "s02", "visual_start": 2.0}]
+moc, het = lich(canh, {"s02": (0.1, 0.2)}, ("s02", 1.5))
+assert moc == [(0.0, *CHO[0]), (2.0, 0.1, 0.2)] and het == 3.5
+assert lich(canh, {}, None)[1] is None
+assert bieu_thuc([(0.0, 5), (2.0, 7)]) == "if(gte(t,1.990),7,5)"
+PY
+pass "chu_ky.py (lich vi tri)"
+
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"

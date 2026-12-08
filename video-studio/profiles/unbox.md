@@ -24,7 +24,7 @@ Hỏi một lần ở bước 0, gom thành một tin:
 5. Hàng nào là hàng mua, hàng nào là quà tặng kèm.
 6. Có tài trợ hay không. Mặc định là không; không đọc câu "không tài trợ" trong video.
 7. Đã có ai dùng thử chưa (người quay hoặc người nhà) và nhận xét gì. Có thì đưa vào lời, đọc rõ là người nhà hay người quay nhận xét, không viết như kết luận khách quan; chưa thì lời nói rõ là chưa dùng thử. Đổi thông tin này sau khi đã lồng tiếng thì phải cập nhật khóa kịch bản và đọc lại cảnh liên quan.
-8. Có ghi tên kênh lên video không, và tên đúng từng ký tự. Cách đặt mặc định: một nhãn nhỏ `@ten-kenh` ở góc ảnh cảnh kết, cùng kiểu với nhãn tiêu đề, hiện ít nhất 2 giây sau khi ảnh đã hiện đủ, không đè sản phẩm hay phụ đề; không ghi cả đường link. Chữ mờ suốt video chỉ làm khi người dùng chọn.
+8. Có ghi tên kênh lên video không, và tên đúng từng ký tự. Cách đặt mặc định: một nhãn nhỏ `@ten-kenh` ở góc ảnh cảnh kết, cùng kiểu với nhãn tiêu đề, hiện ít nhất 2 giây sau khi ảnh đã hiện đủ, không đè sản phẩm hay phụ đề; không ghi cả đường link. Chữ mờ suốt video chỉ làm khi người dùng chọn (thường vì sợ bị lấy video): `scripts/chu_ky.py` đóng chữ mờ đổi chỗ theo cảnh; có nhãn ở cảnh kết thì thêm `--het-canh <id>:<giây nhãn hiện>` để không ghi hai lần. Nói với người dùng là cách này làm khó lấy lại chứ không chặn được.
 9. Nhạc nhẹ chạy xuyên video hay chỉ ở đoạn ảnh tĩnh, và đoạn ảnh tĩnh có lời hay không (xem `references/che-do-video-co-san.md`, mục 4c).
 
 ## Giọng

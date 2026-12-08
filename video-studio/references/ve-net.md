@@ -33,12 +33,12 @@ Video 60 giây hai khổ, mỗi khổ 1 bản nháp và 1 bản cuối: khoảng
 
 ## Bàn tay
 
-Bàn tay cầm bút là ảnh PNG nền trong (`assets/venet/hand.png`, bóng `hand-shadow.png`), `new_project.sh` chép vào `build/<khổ>/assets/`. Bản trước vẽ tay bằng SVG trong code, nhìn cứng và giả nên đã thay. Ảnh do người dùng tạo bằng Grok (prompt kiểu minh họa nét mảnh nâu, nền xanh lá thuần `#00FF00`, tay phải cầm bút xanh chéo 45 độ lên trên trái, tay áo xanh nhạt bị cắt ở góc dưới phải), tách nền bằng `tools/tach_ban_tay.py`.
+Bàn tay cầm bút là ảnh PNG nền trong (`assets/venet/hand.png`, bóng `hand-shadow.png`), dùng chung cho `ve-net` và `ve-tay`; `new_project.sh` chép vào `build/<khổ>/assets/`. Bản trước vẽ tay bằng SVG trong code, nhìn cứng và giả nên đã thay. Ảnh do người dùng tạo bằng Grok (prompt kiểu minh họa nét mảnh nâu, nền xanh lá thuần `#00FF00`, tay phải cầm bút xanh chéo 45 độ lên trên trái, tay áo xanh nhạt bị cắt ở góc dưới phải), tách nền bằng `tools/tach_ban_tay.py`.
 
 - Đầu bút nằm ở góc tọa độ của nhóm tay: `venet.js` đặt ảnh lệch `(-10,08, -10,08)` để đầu bút trùng đúng đầu nét; xoay quanh đầu bút.
-- Ảnh gốc bị cắt ở mép dưới, nên `venet.js` vẽ thêm một dải tay áo (polygon cùng màu, hai cạnh theo hướng cánh tay) kéo xuống đáy khung. Đã soát bằng ảnh chụp ở nhiều vị trí; còn một mối nối màu rất nhạt ở đáy ảnh gốc.
+- Ảnh gốc bị cắt ở mép dưới, nên `venet.js` vẽ thêm một dải tay áo (polygon cùng màu, hai cạnh theo hướng cánh tay) kéo xuống đáy khung. Đã soát bằng ảnh chụp ở nhiều vị trí; đáy và mép phải tay áo trong ảnh đã pha dần về đúng màu dải kéo dài nên không còn vệt nối.
 - Chỉ một tư thế cầm bút, ngón tay không cử động; chưa thử khổ ngang (dùng cùng ảnh, tỉ lệ theo `handScale`).
-- Đổi bàn tay khác: tạo ảnh cùng bố cục, chạy `python3 tools/tach_ban_tay.py anh.jpg thu-muc-ra`, chép `hand.png`, `hand-shadow.png` vào `assets/venet/`, rồi đo lại đầu bút, màu tay áo và hai cạnh tay áo, sửa các số có chú thích trong `venet.js` (hàm `createStage`, đoạn `HK`). Chạy thử trọn một video trước khi commit. Script ra ảnh gần giống bản đã commit nhưng không trùng từng điểm ảnh.
+- Đổi bàn tay khác: tạo ảnh cùng bố cục, chạy `python3 tools/tach_ban_tay.py anh.jpg thu-muc-ra`, chép `hand.png`, `hand-shadow.png` vào `assets/venet/`, rồi đo lại đầu bút, màu tay áo và hai cạnh tay áo, sửa các số có chú thích trong `venet.js` (hàm `createStage`, đoạn `HK`) và trong `vetay.js` (hàm `drawHand`). Chạy thử trọn một video trước khi commit. Script ra ảnh gần giống bản đã commit nhưng không trùng từng điểm ảnh, và không làm bước pha đáy, mép phải tay áo về màu dải kéo dài (làm tay nếu thấy vệt nối).
 - Muốn bỏ bàn tay: `hand: false` ở `V.scene`.
 
 ## Thư viện `venet.js`
