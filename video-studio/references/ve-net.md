@@ -22,6 +22,7 @@ Khi brief ghi "kiểu hình: ve-net", hoặc người dùng nói "vẽ từng n�
 | Loại | Render đo được (workspace 2 nhân, 1080p) |
 |---|---|
 | Vẽ nét | khoảng 3,3 giây cho mỗi giây video (video mẫu 16,8 giây: 55 giây mỗi khổ) |
+| Vẽ nét có `S.toMau`, `S.dong` | khoảng 3,2 đến 3,9 giây cho mỗi giây video (ba video mẫu 7,5 đến 9,4 giây, 24 đến 35 giây mỗi khổ) |
 
 Video 60 giây hai khổ, mỗi khổ 1 bản nháp và 1 bản cuối: khoảng 13 phút render. Mỗi lần render một khổ quá khoảng 7 phút thì chạy nền.
 
@@ -161,7 +162,7 @@ S.dong(() => { S.rect(600, 760, 100, 90, { color: "red" }); }, "nay", { cao: 24,
 | `nhay` | nhấp nháy | `mo` độ mờ thấp nhất (0,25), `toc` (2) |
 
 - Bắt đầu: ngay khi nét cuối của nhóm vẽ xong; `at` (giây từ đầu cảnh) chỉ lùi muộn hơn được, để khớp lời đọc.
-- Chuyển động riêng (ví dụ chân đạp xe): truyền một hàm `(u, g)` thay cho tên kiểu, `u` là giây từ lúc bắt đầu, `g` là nhóm SVG. Hàm `fn(g)` có thể tự thêm phần tử vào `g`; phần tử tự thêm phải ẩn khi `u = 0` hoặc trùng tư thế vừa vẽ. Chỉ tính từ `u`, không dùng `Date.now`, `Math.random` hay biến cộng dồn, để tua khung nào cũng ra đúng hình đó.
+- Chuyển động riêng (ví dụ chân đạp xe): truyền một hàm `(u, g)` thay cho tên kiểu, `u` là giây từ lúc bắt đầu, `g` là nhóm SVG; hàm trả về chuỗi `transform`, hoặc `undefined` để nhóm đứng ở tư thế vừa vẽ (không giữ `transform` của khung trước). Hàm `fn(g)` có thể tự thêm phần tử vào `g`; phần tử tự thêm phải ẩn khi `u = 0` hoặc trùng tư thế vừa vẽ. Chỉ tính từ `u`, không dùng `Date.now`, `Math.random` hay biến cộng dồn, để tua khung nào cũng ra đúng hình đó.
 - Tọa độ `tam`, `dx`, `dy`, `cao` theo không gian thiết kế của cảnh.
 - Cần chừa thời gian xem: nên còn ít nhất khoảng 2 giây sau khi cử động bắt đầu. `ve_net_kiem_tra.sh` chỉ cảnh báo khi còn dưới 0,3 giây.
 - Cảnh ngắn: vẽ nền bằng `S.san`, giảm `dur` của nét để kịp cử động.

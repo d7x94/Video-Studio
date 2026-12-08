@@ -239,8 +239,8 @@ export function createStage(svg, opts = {}) {
     const s = Object.assign({
       start: 0, end: null, delay: o && o.tiep ? D_JOIN : 0.2, draw: null, fadeOut: 0.35, space: [1000, 1000], hand: true,
       seed: 11 + uid * 17,
-    }, o, { id, items: [], dongs: [] });
-    uid++;
+    }, o, { id, items: [], dongs: [], uid });
+    uid++;   // s.uid: so thu tu rieng cua canh, dung dat id cho clipPath/mask (uid chung tang theo moi canh moi tao)
     const rand = rng(s.seed);
     const k = Math.min(area.w / s.space[0], area.h / s.space[1]);
     s.k = k;
@@ -284,7 +284,7 @@ export function createStage(svg, opts = {}) {
 
     // ---- hop cat quet chu/vet to: hien dan tu trai sang phai
     function wipeItem(node, measure, o2, nat, tipY) {
-      const cid = `vn-c${uid}-${s.items.length}`;
+      const cid = `vn-c${s.uid}-${s.items.length}`;
       const cp = el("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }, defs);
       const r = el("rect", { x: 0, y: 0, width: 0, height: 0 }, cp);
       node.setAttribute("clip-path", `url(#${cid})`);
@@ -375,7 +375,7 @@ export function createStage(svg, opts = {}) {
         const it = strokeItem(d, Object.assign({ w: 3.5 }, o2));
         if (o2.bong) it.nat = Math.min(it.nat, o2.bong);   // gach bong: gioi han thoi gian ve de khoi an thoi gian cua canh
         if (o2.clip) {
-          const cid = `vn-k${uid}-${s.items.length}`;
+          const cid = `vn-k${s.uid}-${s.items.length}`;
           const cp = el("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }, defs);
           el("path", { d: o2.clip, "clip-rule": o2.evenodd ? "evenodd" : "nonzero" }, cp);
           // clip-path dat tren nhom bao de khong de len stroke-dasharray cua chinh net
@@ -732,7 +732,7 @@ export function createStage(svg, opts = {}) {
 
       // ---- CO TO ANH: tay cam but to tung goc anh truoc, nghi mot nhip, roi to kin ca anh
       paint(href, x, y, w, h, o2 = {}) {
-        const n = "pt" + (uid) + "-" + s.items.length;
+        const n = "pt" + s.uid + "-" + s.items.length;
         const cp = el("clipPath", { id: n + "c", clipPathUnits: "userSpaceOnUse" }, defs);
         el("rect", { x, y, width: w, height: h, rx: 18 }, cp);
         const mask = el("mask", { id: n + "m", maskUnits: "userSpaceOnUse", x: x - 10, y: y - 10, width: w + 20, height: h + 20 }, defs);
@@ -802,7 +802,7 @@ export function createStage(svg, opts = {}) {
       toMau(fn, o2 = {}) {
         const [x, y, w, h] = o2.vung || [0, 0, s.space[0], s.space[1]];
         const be = o2.be || Math.max(40, Math.min(w, h) * 0.28);
-        const mid = `vn-m${uid}-${s.items.length}`;
+        const mid = `vn-m${s.uid}-${s.items.length}`;
         const mask = el("mask", { id: mid, maskUnits: "userSpaceOnUse", x: x - be, y: y - be, width: w + 2 * be, height: h + 2 * be }, defs);
         const so = Math.max(2, Math.ceil(h / (be * 0.4)));
         let d = `M${f1(x)} ${f1(y)}`;
@@ -831,7 +831,7 @@ export function createStage(svg, opts = {}) {
       // cua canh nen tua lui van dung. fn co the tu them phan tu SVG vao nhom (tham so g) cho chuyen dong rieng.
       // kieu: "quay" (o.tam, o.toc vong/giay), "lac" (o.tam, o.goc do, o.toc), "nay" (o.cao, o.toc), "phong" (o.tam, o.he, o.toc),
       //       "truot" (o.dx, o.dy, o.thoi giay, o.lap), "nhay" (o.mo do mo thap nhat, o.toc),
-      //       hoac ham (u, g) => chuoi transform | undefined; u la giay tu luc bat dau, u = 0 phai la tu the vua ve xong.
+      //       hoac ham (u, g) => chuoi transform | undefined (undefined: bo transform, ve tu the vua ve xong); u la giay tu luc bat dau, u = 0 phai la tu the vua ve xong.
       dong(fn, kieu, o2 = {}) {
         const n = s.items.length;
         const g = api.nhom(fn);
@@ -1033,7 +1033,8 @@ export function createStage(svg, opts = {}) {
         if (!m.kieu) continue;
         const u = Math.max(0, lt - m.t0), k = Math.min(1, u / 0.3);
         const tr = typeof m.kieu === "function" ? m.kieu(u, m.g) : DONG[m.kieu](u, k, m.o, m.g);
-        if (tr) m.g.setAttribute("transform", tr);
+        // ham rieng tra ve undefined: bo transform (ve tu the vua ve xong), khong giu transform cua khung render truoc
+        if (tr) m.g.setAttribute("transform", tr); else m.g.removeAttribute("transform");
       }
       cur = s;
     }
