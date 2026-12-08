@@ -841,6 +841,42 @@ else
   echo "[BO QUA] bi_nhac.py: may khong co cv2"
 fi
 
+# 5c. Ve theo net: tach net "tranh" va "anh", ghi net.js; canh khong co "net" thi bo qua (bo qua neu thieu cv2)
+if python3 -c "import cv2" 2>/dev/null; then
+  VN="$(mktemp -d)"
+  mkdir -p "$VN/tranh" "$VN/build/landscape/img" "$VN/build/portrait/img"
+  : > "$VN/build/landscape/index.html"; : > "$VN/build/portrait/index.html"
+  echo '{"scenes":[{"id":"s01","net":"tranh"},{"id":"s02","net":"anh","net_khung":[0.3,0.15,0.7,0.85]},{"id":"s03"}]}' > "$VN/scenes.json"
+  python3 - "$VN" <<'PY'
+import sys, cv2, numpy as np
+p = sys.argv[1]
+img = np.full((1080, 1920, 3), 235, np.uint8)
+cv2.rectangle(img, (700, 250), (1220, 830), (90, 160, 90), -1)
+cv2.rectangle(img, (700, 250), (1220, 830), (30, 30, 30), 5)
+cv2.circle(img, (960, 540), 150, (30, 30, 30), 5)
+for sid in ("s01", "s02"):
+    cv2.imwrite(f"{p}/tranh/{sid}.jpg", img)
+    cv2.imwrite(f"{p}/build/landscape/img/{sid}.jpg", img)
+    cv2.imwrite(f"{p}/build/portrait/img/{sid}.jpg", cv2.resize(img[:, 656:1264], (1080, 1920)))
+PY
+  python3 "$S/ve_theo_net.py" "$VN" > /dev/null
+  python3 "$S/ve_theo_net.py" "$VN" --only s02 > /dev/null
+  python3 -I - "$VN" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+for f, w, h in (("landscape", 1920, 1080), ("portrait", 1080, 1920)):
+    n = json.loads((p / "build" / f / "net.js").read_text().split("=", 1)[1].strip().rstrip(";"))
+    assert sorted(n) == ["s01", "s02"], (f, sorted(n))
+    assert all(0 <= x < w and 0 <= y < h for s in n.values() for st in s for x, y in st), f
+    assert (p / "net-xem" / f"s02-{f}.png").exists()
+PY
+  rm -rf "$VN"
+  pass "ve_theo_net.py (tranh, anh, hai kho, chay lai mot canh)"
+else
+  echo "[BO QUA] ve_theo_net.py: may khong co cv2"
+fi
+
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"

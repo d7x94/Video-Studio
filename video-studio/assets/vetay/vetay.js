@@ -7,6 +7,7 @@
 // API:
 //   const V = VT.createStage(svg, { width, height });
 //   V.scene("s01", { start: T.s01, color: "img/s01.jpg", sketch: "img/s01-sketch.jpg" });
+//   Ve theo net (tuy chon): them net: NET.s01 (net.js do scripts/ve_theo_net.py ghi). Khong co net thi dung vet co.
 //   ... trong render(t): V.render(t);
 
 const NS = "http://www.w3.org/2000/svg";
@@ -108,7 +109,7 @@ export function createStage(svg, opts = {}) {
 
   function scene(id, o) {
     const s = Object.assign({
-      start: 0, end: null, delay: 0.25, draw: null, sketchShare: 0.42,
+      start: 0, end: null, delay: 0.25, draw: null, sketchShare: o.net && o.net.length ? 0.65 : 0.42,
       margin: 0.045, rows: null, seed: 7 + uid * 13, zoom: 0.035, fadeOut: 0.45,
       hand: true,
     }, o, { id });
@@ -129,7 +130,27 @@ export function createStage(svg, opts = {}) {
       p.setAttribute("stroke-dashoffset", len);
       return { mid, p, len };
     };
-    s.A = s.sketch ? mk(rowsA, s.seed) : null;
+    // Luot phac theo net: moi net mot duong trong mat na; quang nhac but tinh 35% khoang cach
+    const mkNet = (net) => {
+      const mid = `vt-m${uid++}`;
+      const mask = el("mask", { id: mid, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, defs);
+      let len = 0, prev = null;
+      const items = net.map((pts) => {
+        const p = el("path", {
+          d: "M" + pts.map((q) => q.join(" ")).join(" L"), fill: "none", stroke: "#fff",
+          "stroke-width": 16, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0,
+        }, mask);
+        const l = p.getTotalLength();
+        p.setAttribute("stroke-dasharray", `${l} ${l}`);
+        const gap = prev ? Math.hypot(pts[0][0] - prev[0], pts[0][1] - prev[1]) * 0.35 : 0;
+        const it = { p, l, from: len + gap, prev, first: pts[0] };
+        len = it.from + l;
+        prev = pts[pts.length - 1];
+        return it;
+      });
+      return { mid, len, items };
+    };
+    s.A = s.sketch ? (s.net && s.net.length ? mkNet(s.net) : mk(rowsA, s.seed)) : null;
     s.B = mk(rowsB, s.seed + 101);
     if (s.sketch) s.imA = el("image", { href: s.sketch, x: 0, y: 0, width: W, height: H, preserveAspectRatio: "xMidYMid slice", mask: `url(#${s.A.mid})` }, g);
     s.imB = el("image", { href: s.color, x: 0, y: 0, width: W, height: H, preserveAspectRatio: "xMidYMid slice", mask: `url(#${s.B.mid})` }, g);
@@ -149,9 +170,20 @@ export function createStage(svg, opts = {}) {
     finalize.done = true;
   }
 
+  // Dau but khi ve theo net: dang tren mot net, hoac dang luot sang net ke tiep
+  function netPoint(pass, d) {
+    let i = 0;
+    while (i < pass.items.length - 1 && d > pass.items[i].from + pass.items[i].l) i++;
+    const it = pass.items[i];
+    if (d >= it.from || !it.prev) return it.p.getPointAtLength(Math.max(0, d - it.from));
+    const before = pass.items[i - 1].from + pass.items[i - 1].l;
+    const u = (d - before) / Math.max(it.from - before, 1e-6);
+    return { x: it.prev[0] + (it.first[0] - it.prev[0]) * u, y: it.prev[1] + (it.first[1] - it.prev[1]) * u };
+  }
+
   // Vi tri diem tren vet co, doi qua phong to cua canh
   function at(s, pass, p, z) {
-    const pt = pass.p.getPointAtLength(pass.len * p);
+    const pt = pass.items ? netPoint(pass, pass.len * p) : pass.p.getPointAtLength(pass.len * p);
     return [W / 2 + (pt.x - W / 2) * z, H / 2 + (pt.y - H / 2) * z];
   }
 
@@ -171,10 +203,21 @@ export function createStage(svg, opts = {}) {
       const pa = share ? clamp(p / share, 0, 1) : 1;
       const pb = clamp((p - share) / (1 - share), 0, 1);
       if (s.A) {
-        s.A.p.setAttribute("stroke-dashoffset", (s.A.len * (1 - pa)).toFixed(1));
+        if (s.A.items) {
+          for (const it of s.A.items) {
+            const u = clamp(s.A.len * pa - it.from, 0, it.l);
+            it.p.setAttribute("opacity", u > 0 ? 1 : 0);
+            it.p.setAttribute("stroke-dashoffset", (it.l - u).toFixed(1));
+          }
+        } else s.A.p.setAttribute("stroke-dashoffset", (s.A.len * (1 - pa)).toFixed(1));
         s.imA.setAttribute("opacity", pb >= 1 || pa <= 0 ? 0 : 1);
       }
       s.B.p.setAttribute("stroke-dashoffset", (s.B.len * (1 - pb)).toFixed(1));
+      // Ve theo net: to xong thi go mat na de khong sot manh giay (anh chup lo ro). Vet co thuong giu mep nhu cu.
+      if (s.A && s.A.items) {
+        if (pb >= 1) s.imB.removeAttribute("mask");
+        else s.imB.setAttribute("mask", `url(#${s.B.mid})`);
+      }
       s.imB.setAttribute("opacity", pb <= 0 ? 0 : 1);   // tien do 0: dau net tron van ve mot cham
       if (!s.hand || t > s.end) continue;
       // Ban tay: hien khi bat dau ve, roi khung sau khi ve xong

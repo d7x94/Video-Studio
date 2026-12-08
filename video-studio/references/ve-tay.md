@@ -108,6 +108,30 @@ Lớp chữ: `.tag` (mảnh giấy góc trên trái, có `<small>` cho dòng nh�
 tl.from("#sc-s07 .tag", { y: -40, opacity: 0, duration: 0.5, ease: "back.out(2)" }, T.s07 + 0.6);
 ```
 
+## Vẽ theo nét (tùy chọn, thêm ở 1.52.0)
+
+Mặc định tranh hiện theo vệt cọ zig-zag. Cảnh nào có trường `net` trong `scenes.json` thì ở lượt phác bút đi theo đúng đường nét tách từ tranh, rồi tô màu như cũ. Dùng khi người dùng nói "vẽ theo nét", "phác sản phẩm rồi hiện ảnh thật".
+
+| `net` | Đầu vào | Bản phác |
+|---|---|---|
+| `"tranh"` | tranh vẽ có đường viền tối, rõ (`muc-den`, `mau-phang` có viền) | giữ bản phác chì của `ve_tay_anh.py` |
+| `"anh"` | ảnh chụp thật do người dùng gửi (sản phẩm, đồ vật) | chính các nét tách được, trên màu giấy |
+
+Với `"anh"` thêm `net_khung: [x0, y0, x1, y1]` là khung bao vật, tỷ lệ 0 đến 1 trên `tranh/<id>.jpg` (điều phối viên nhìn ảnh rồi ghi; có `<id>-doc.jpg` thì thêm `net_khung_doc`). Ảnh chụp mà chọn `"tranh"` thì vân nền thành nét.
+
+Sau `ve_tay_anh.py`, chạy (cùng `--paper`; chạy lại `ve_tay_anh.py` thì phải chạy lại lệnh này):
+
+```bash
+python3 SKILL/scripts/ve_theo_net.py <PROJECT> --paper "#f6f1e7"
+```
+
+Mở `<PROJECT>/net-xem/<id>-<khổ>.png` xem từng cảnh: nét rối hoặc lẫn nền thì chỉnh `net_khung`, hoặc bỏ trường `net` (rồi chạy lại `ve_tay_anh.py` và lệnh trên). Trong `index.html` thêm `net: NET.<id>` vào `V.scene(...)`; template đã nạp `net.js`. Cảnh không tách được nét thì `NET.<id>` không có và tự dùng vệt cọ.
+
+- Lượt phác mặc định chiếm 0,65 thời gian vẽ (vệt cọ: 0,42). Cảnh nhiều nét nên để `draw` từ 5 giây trở lên.
+- Tô màu xong thì gỡ mặt nạ, tranh hiện kín khung.
+- Hạn chế: không hiểu hình, nên chi tiết nhỏ (mắt, miệng) có thể vẽ sau cùng; vùng răng cưa, hoa văn ra nét rối. Mới thử với một tranh viền sạch do studio dựng và một ảnh chụp sản phẩm; chưa thử tranh màu nước.
+- Ảnh chụp: chỉ dùng ảnh của người dùng; che thông tin nhạy cảm trước khi đưa vào (quy tắc chung).
+
 ## Quy tắc đã rút ra khi thử
 
 - **Tất định**: vệt cọ sinh từ hạt giống cố định; không dùng `Math.random`, `Date.now`.

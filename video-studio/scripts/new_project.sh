@@ -46,6 +46,7 @@ elif [ "$MODE" = vetay ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-vetay.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/vetay/vetay.js" "$OUT/"
   mkdir -p "$OUT/img"
+  echo "window.NET = {};" > "$OUT/net.js"   # ve_theo_net.py ghi lai khi canh co truong "net"
 elif [ "$MODE" = venet ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-venet.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/venet/venet.js" "$OUT/"

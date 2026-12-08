@@ -87,7 +87,7 @@ def main():
         for f in formats:
             W, H = SIZES[f]
             p = find(src, sid + "-doc") if f == "portrait" else None
-            img = Image.open(p or land).convert("RGB")
+            img = ImageOps.exif_transpose(Image.open(p or land)).convert("RGB")
             if min(img.width / W, img.height / H) < 0.7 and max(img.width / W, img.height / H) < 1.0:
                 small.append(f"{sid} ({f}): {img.width}x{img.height}")
             focus = 0.5 if p else float(sc.get("focus", 0.5))
