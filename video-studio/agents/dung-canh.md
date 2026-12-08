@@ -62,7 +62,7 @@ Bạn sửa bốn chỗ như line-art: khối `SCENES`, `// SETUP:BEGIN` ... `//
 
 ## Cảnh vẽ tay
 
-Khi brief ghi "kiểu hình: ve-tay", dự án được tạo bằng `new_project.sh ... vetay` và tranh đã nằm trong `build/<khổ>/img/` (`<id>.jpg`, `<id>-sketch.jpg`, do `ve_tay_anh.py` làm). Đọc `<SKILL>/references/ve-tay.md` trước khi viết: API `vetay.js`, lớp chữ `.tag`, `.big`, `.source`, màu giấy theo phong cách.
+Khi brief ghi "kiểu hình: ve-tay", dự án được tạo bằng `new_project.sh ... vetay` và tranh đã nằm trong `build/<khổ>/img/` (`<id>.jpg`, `<id>-sketch.jpg`, do `ve_tay_anh.py` làm). Đọc `<SKILL>/references/ve-tay.md` trước khi viết: API `vetay.js`, lớp chữ `.tag`, `.big`, `.source`, màu giấy theo phong cách. Cảnh có trường `net` trong `scenes.json` (đã chạy `ve_theo_net.py`): thêm `net: NET.<id>` vào `V.scene` của cảnh đó, để `draw` từ 5 giây nếu cảnh đủ dài.
 
 Bạn sửa bốn chỗ: khối `SCENES` (mỗi cảnh một `<section id="sc-...">`, thường chứa một nhãn `.tag` từ `on_screen.title`), `// SETUP:BEGIN` ... `// SETUP:END` (mỗi cảnh một dòng `V.scene(...)` với `start: T.<id>`), `// ANIMATION` (tween lớp chữ) và biến `--paper` trong `:root` nếu phong cách không dùng giấy mặc định. Không thêm `filter` lên tranh. Tranh thiếu (script báo cảnh thiếu) thì dừng và báo, không tự vẽ thay. Video vẽ tay render khoảng 7 giây cho mỗi giây video, vẫn render bản nháp như video 2D.
 

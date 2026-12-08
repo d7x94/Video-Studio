@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.52.0] - 2026-12-08
+
+`ve-tay`: thêm tùy chọn "vẽ theo nét". Mặc định không đổi (vệt cọ). Ý tưởng từ chức năng vector hóa đường tâm của OpenToonz; không dùng mã hay gói của OpenToonz.
+
+- `scripts/ve_theo_net.py` (mới): cảnh có `net: "tranh"` (tranh viền tối) hoặc `net: "anh"` (ảnh chụp, tách vật bằng GrabCut theo `net_khung`) được tách thành đường nét, ghi `build/<khổ>/net.js` và ảnh xem trước `net-xem/`. Chỉ dùng numpy và OpenCV đã ghim.
+- `assets/vetay/vetay.js`: nhận `net: NET.<id>`, bút đi theo từng nét ở lượt phác; tô xong thì gỡ mặt nạ. Cảnh không có `net` dựng như cũ.
+- `templates/*-vetay.html`, `scripts/new_project.sh`: nạp `net.js` (rỗng nếu không dùng).
+- `scripts/ve_tay_anh.py`: xoay ảnh theo EXIF (ảnh chụp bằng điện thoại).
+- `references/ve-tay.md` mục "Vẽ theo nét", `SKILL.md`, `agents/dung-canh.md`; `tools/smoke_test.sh` thêm bài thử.
+- Đã thử: video mẫu 11,4 giây 3 cảnh (`tranh`, `anh`, vệt cọ cũ): `setup.sh`, `tts.py`, hai khổ `new_project.sh`, `inject.py`, `render.sh final` (hyperframes check 0 lỗi, 1 cảnh báo `nested_structure_needs_subcomposition`; 62 giây khổ ngang, 60 giây khổ dọc), `check_output.py` ĐẠT. Khung hình cảnh vệt cọ giống bản `vetay.js` trước (0 điểm ảnh khác ở 2 mốc, khổ dọc). Log render có một lỗi tải 404 không chặn ở cả hai khổ, chưa rõ nguyên nhân.
+- Chưa thử: tranh màu nước, nhiều chi tiết; `net_khung_doc`. Ảnh có EXIF xoay mới kiểm kích thước sau xoay (PIL và OpenCV cùng cho một chiều), chưa dựng video.
+
 ## [1.51.0] - 2026-12-08
 
 Bài học từ video mở hộp kẹp quai ba lô (`ve-net` kết hợp tô ảnh thật, 21 cảnh, khoảng 2 phút). Người dùng chấm 7/10, góp ý: lời xưng "mình" quá nhiều, rào đón quá rõ, đoạn khui hộp nghe như biên bản, tên "K&F Concept" đọc lỗi.

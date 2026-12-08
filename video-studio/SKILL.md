@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.51.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.52.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -194,7 +194,7 @@ bash SKILL/scripts/new_project.sh ~/studio/<slug> landscape    # nếu có YouTu
 
 Có nhân vật line-art: thêm tham số `lineart` cho từng lệnh trên (không cần tải gì); nhân vật chibi: thêm tham số `chibi`. Với cả hai, trong lời giao việc cho dựng cảnh thêm dòng `Casting: <PROJECT>/casting.json (đã chốt, dùng đúng mã nhân vật; không đổi)`. Vai có `skin_theo_canh`: chép thêm phần "Khung hiện" mà `vai.py kiem-casting` in ra vào lời giao việc. Vai có `tinh_cach`: dựng cảnh thêm `tinhCach` vào `C.add`/`L.add` và dùng `noi()`, `nghe()` cùng tên cử chỉ, biểu cảm của tính cách. Ở bước 6 và QA, nhân vật trên hình sai so với `casting.md` là lỗi mức "Chặn".
 
-Kiểu `ve-tay`: thêm tham số `vetay` cho từng lệnh trên, rồi chuẩn bị tranh cho mọi khổ đã tạo: `python3 SKILL/scripts/ve_tay_anh.py ~/studio/<slug>` (thêm `--paper <màu>` nếu phong cách không dùng giấy mặc định; màu này phải trùng biến `--paper` trong `index.html`). Trong lời giao việc cho dựng cảnh, thêm dòng `Kiểu hình ve-tay, phong cách <mã>: đọc SKILL/references/ve-tay.md`. Video vẽ tay agent tự render bản nháp như 2D.
+Kiểu `ve-tay`: thêm tham số `vetay` cho từng lệnh trên, rồi chuẩn bị tranh cho mọi khổ đã tạo: `python3 SKILL/scripts/ve_tay_anh.py ~/studio/<slug>` (thêm `--paper <màu>` nếu phong cách không dùng giấy mặc định; màu này phải trùng biến `--paper` trong `index.html`). Trong lời giao việc cho dựng cảnh, thêm dòng `Kiểu hình ve-tay, phong cách <mã>: đọc SKILL/references/ve-tay.md`. Video vẽ tay agent tự render bản nháp như 2D. Người dùng muốn bút đi theo đúng đường nét của tranh hoặc phác sản phẩm rồi hiện ảnh thật: ghi trường `net` cho cảnh và chạy `ve_theo_net.py`, xem mục "Vẽ theo nét" của `references/ve-tay.md`.
 
 Kiểu `ve-net`: thêm tham số `venet` cho từng lệnh trên (không cần tải gì, không có bước chuẩn bị tranh). Trong lời giao việc cho dựng cảnh, thêm dòng `Kiểu hình ve-net: đọc SKILL/references/ve-net.md`. Sau `inject.py`, chạy `bash SKILL/scripts/ve_net_kiem_tra.sh build/<khổ>` để chắc mọi nét vẽ kịp trước khi cảnh kết thúc. Video vẽ nét agent tự render bản nháp như video 2D.
 
