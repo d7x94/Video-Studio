@@ -24,7 +24,8 @@ Hỏi một lần ở bước 0, gom thành một tin:
 5. Hàng nào là hàng mua, hàng nào là quà tặng kèm.
 6. Có tài trợ hay không. Mặc định là không; không đọc câu "không tài trợ" trong video.
 7. Đã có ai dùng thử chưa (người quay hoặc người nhà) và nhận xét gì. Có thì đưa vào lời, đọc rõ là người nhà hay người quay nhận xét, không viết như kết luận khách quan; chưa thì lời nói rõ là chưa dùng thử. Đổi thông tin này sau khi đã lồng tiếng thì phải cập nhật khóa kịch bản và đọc lại cảnh liên quan.
-8. Nhạc nhẹ chạy xuyên video hay chỉ ở đoạn ảnh tĩnh, và đoạn ảnh tĩnh có lời hay không (xem `references/che-do-video-co-san.md`, mục 4c).
+8. Có ghi tên kênh lên video không, và tên đúng từng ký tự. Cách đặt mặc định: một nhãn nhỏ `@ten-kenh` ở góc ảnh cảnh kết, cùng kiểu với nhãn tiêu đề, hiện ít nhất 2 giây sau khi ảnh đã hiện đủ, không đè sản phẩm hay phụ đề; không ghi cả đường link. Chữ mờ suốt video chỉ làm khi người dùng chọn.
+9. Nhạc nhẹ chạy xuyên video hay chỉ ở đoạn ảnh tĩnh, và đoạn ảnh tĩnh có lời hay không (xem `references/che-do-video-co-san.md`, mục 4c).
 
 ## Giọng
 
@@ -35,6 +36,17 @@ Mặc định viết câu không chủ ngữ, kể theo hành động ("Xé lớ
 Chưa dùng thử: nói **một lần**, gọn, ở đầu ("Hàng vừa về tới nơi, khui ra xem có gì đã") hoặc ở cuối ("phải đi một chuyến mới biết"). Không lặp ở từng cảnh ("cái này mình chưa thử", "bền hay không chưa biết"), không câu kiểu "đừng coi đây là bài đánh giá", không khung chữ đánh dấu "đã dùng thử: chưa". Câu "chưa dùng thử, không tài trợ" đầy đủ để ở mô tả. Người dùng có thể bỏ cả lời nói này; khi đó mô tả vẫn phải ghi chưa dùng thử.
 
 Mở đầu: một câu nói nhu cầu, không rào trước ("Đi chơi muốn quay lại đường đi, mà tay thì cứ bận cầm đồ. Thế là tậu cái kẹp này"). Đoạn khui hộp kể việc đang làm trên hình, không giới thiệu ("Xé túi giao hàng ra là một cái hộp giấy, có in tên hãng" nghe như đọc biên bản). Mở đầu mẫu: "Hàng về rồi. Vỏ thùng chỉ nhăn nhẹ ở góc, không bị móp méo." Mô tả tình trạng thùng, vật chèn, hộp, dây là quan sát từ khung hình, không phải kiểm bằng tay: ghi rõ trong `kiem-chung.md` để người quay xác nhận. Mỗi cảnh có số liệu nên có một quan sát hoặc cảm nhận đi kèm.
+
+**Lời gọn: không đọc lại thứ hình đã cho thấy.** Người dùng video kem nền dạng thỏi (2026-12-08) chấm 7/10 và tự cắt lời ở 6 cảnh. Soát từng câu theo bốn lỗi này trước cổng duyệt 1:
+
+| Lỗi | Bản bị cắt | Còn lại |
+|---|---|---|
+| Tả thứ đang hiện trên hình | "Quấn kỹ ghê. Nhìn xuyên qua mấy lớp bọt khí, chỉ thấy thấp thoáng một vật màu đen." | "Quấn kỹ ghê." |
+| Tả vật vừa lộ ra | "Rồi, lộ diện. Một chiếc hộp đen, dài và thon." | "Rồi, lộ diện." |
+| Nhắc lại bối cảnh (mua tặng ai, món quà) | "...của hãng X. Món này mua để tặng." | "...của hãng X." |
+| Câu tổng kết, vế hiển nhiên | "Vậy là món quà này gồm một cây gọn gàng, kem một đầu..." ; "tháo ra được, xong gắn lại như cũ" | "Kem một đầu..." ; "tháo ra được." |
+
+Bối cảnh (quà tặng, đã đặt cho ai) nói tối đa một hai chỗ có việc để nói (lời khen của người nhận, lời chúc cuối). Chữ viết trên hình và tiêu đề cảnh cũng không giữ ý đã cắt khỏi lời. Cắt lời làm video ngắn lại: người dùng yêu cầu thời lượng tối thiểu thì kiểm lại `total` sau khi đọc.
 
 ## Phân loại thông tin (bắt buộc)
 
@@ -69,6 +81,7 @@ Dòng nguồn trên hình ở cảnh dùng thông tin ngoài là bắt buộc (x
 - Chữ nhỏ hoặc biểu tượng nhỏ trên bao bì (như dấu FDA): cắt ảnh tĩnh phóng to từ khung rõ nhất.
 - Nền chữ: dải gradient đặt ở nền phần tử cảnh (không dùng z-index âm), bóng chữ nhẹ.
 - Khung hình lộ thông tin cá nhân: không dùng, hoặc làm mờ.
+- Logo đơn vị giao hàng trên băng keo, tem thùng: tránh hoặc làm mờ, kể cả trong clip đang chạy (xem khung mỗi 0,25 giây); còn sót thì nói với người dùng.
 - Không dùng logo, nhạc, hình của bên thứ ba ngoài chính sản phẩm.
 
 ## Soát trước khi gọi QA

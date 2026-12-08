@@ -146,3 +146,11 @@ Mở `<PROJECT>/net-xem/<id>-<khổ>.png` xem từng cảnh: nét rối hoặc l
 ## Ghi công
 
 Ghi vào `credits.md`: "Tranh minh họa: do người dùng tạo bằng <công cụ>"; "Hiệu ứng vẽ tay, bàn tay: đồ họa tự vẽ của studio (SVG)". Nhãn nội dung AI khi đăng do người dùng quyết; nhắc họ rằng tranh là ảnh do AI tạo.
+
+## Trộn `ve-tay` với `ve-net` trong một video
+
+Dựng từng cảnh riêng (`references/dung-tung-canh.md`), mỗi cảnh một kiểu. Đã làm ở video kem nền (4 cảnh `ve-tay`, 20 cảnh `ve-net`):
+- Cùng màu giấy: `ve_tay_anh.py` và `ve_theo_net.py` chạy với `--paper "#f8f4ea"`, đổi biến `--paper` trong `index.html` của cảnh `ve-tay` cho khớp.
+- Ảnh chụp sản phẩm: ghép sẵn thành thẻ ảnh có viền trên nền giấy 1080x1920 (chừa chỗ phụ đề), truyền `box` đúng vùng thẻ.
+- `net: "anh"`: đặt `net_khung_doc` ôm sát vật. Khung rộng bắt cả vân gỗ, ra hàng trăm nét rối.
+- Hai kiểu dùng hai bàn tay khác nhau (tay vẽ hoạt hình của `ve-tay`, ảnh tay cầm bút của `ve-net`). Chưa có tùy chọn dùng chung; nói trước với người dùng.

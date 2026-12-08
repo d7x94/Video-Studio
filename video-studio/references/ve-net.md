@@ -117,6 +117,8 @@ const end = S.paint("img/s04_0.jpg", 60, 330, 960, 620, { id: "pg0", at: 0.5, co
 - Lịch vẽ tự co: nếu tổng nét không kịp trước khi cảnh kết thúc, thư viện rút ngắn các nét và chữ khác (không rút nét tô ảnh) tới tối đa còn khoảng 0,22 lần, ghi hệ số vào `fit` của báo cáo. Vẫn chạy `ve_net_kiem_tra.sh`: còn `KHONG KIP` thì giảm `corner`, `fill` hoặc bớt nét.
 - Chỉ đo trên khổ dọc 1080x1920, cảnh 3,6 đến 9,2 giây, có `at` trên chữ; chưa thử khổ ngang.
 
+Khoanh, gạch chân chữ trong ảnh: đọc tọa độ trên mảnh cắt cỡ 1:1, không ước theo ảnh xem trước đã thu nhỏ (video kem nền phải sửa 2 cảnh vì gạch đè lên chữ hoặc lệch dòng); chụp khung kiểm lại.
+
 Ảnh và clip của người dùng: xem từng khung trước khi dùng. Tem người bán, logo sàn thương mại điện tử trên túi giao hàng, mã vận đơn hay lộ ra vài khung; cắt mốc clip tránh đoạn đó (hoặc làm chậm đoạn sạch bằng `setpts`). Ảnh chụp sách hướng dẫn mà người dùng chỉ gửi để tham khảo thì chỉ dùng làm nguồn, không đưa lên hình.
 
 ## Biến ý trừu tượng thành hình

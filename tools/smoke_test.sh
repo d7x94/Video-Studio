@@ -877,6 +877,31 @@ else
   echo "[BO QUA] ve_theo_net.py: may khong co cv2"
 fi
 
+# Dung tung canh: tach timeline tron khung, canh nao chua render hoac doi noi dung thi bao can render
+DT="$(mktemp -d)"; cp -r "$P/audio" "$P/scenes.json" "$P/timeline.json" "$DT/"
+for i in s01 s02; do
+  mkdir -p "$DT/canh/$i/build"
+  sed "s/<!-- SCENES:BEGIN -->/<!-- SCENES:BEGIN -->\n<section id=\"sc-$i\" class=\"clip scene\" data-start=\"0\" data-duration=\"1\"><\/section>/" "$T/portrait.html" > "$DT/canh/$i/build/index.html"
+done
+python3 "$S/dung_tung_canh.py" tach "$DT" >/dev/null
+[ "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" = "s01 s02" ]
+python3 - "$S" "$DT" <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); from dung_tung_canh import van_tay
+p = Path(sys.argv[2]); (p / "renders" / "canh").mkdir(parents=True)
+for i in ("s01", "s02"):
+    t = json.loads((p / "canh" / i / "timeline.json").read_text())
+    assert t["scenes"][0]["visual_start"] == 0 and abs(t["total"] * 30 - round(t["total"] * 30)) < 0.01
+    (p / "renders" / "canh" / f"{i}.mp4").write_bytes(b"")
+    (p / "canh" / i / "da-render.sha256").write_text(van_tay(p / "canh" / i / "build"))
+PY
+[ -z "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" ]
+echo "<!-- sua -->" >> "$DT/canh/s02/build/index.html"
+[ "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" = "s02" ]
+rm -rf "$DT"
+pass "dung_tung_canh.py (tach, can-render)"
+
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"

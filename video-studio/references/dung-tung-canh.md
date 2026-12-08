@@ -11,7 +11,15 @@ canh/<id>/scenes.json   scenes.json chỉ có cảnh đó (để inject.py lấy
 renders/canh/<id>.mp4   bản render của cảnh
 ```
 
-Một script dựng của dự án (ví dụ `build.py`) đọc `timeline.json` chung và tạo các thư mục trên. Mỗi cảnh:
+Script dựng của dự án (ví dụ `build.py`) chỉ lo nội dung: chép composition gốc của `new_project.sh` vào `canh/<id>/build` rồi viết `index.html`. Phần còn lại dùng `scripts/dung_tung_canh.py`, không viết tay lại:
+
+```bash
+python3 SKILL/scripts/dung_tung_canh.py tach <PROJECT> [s03 ...]     # timeline, scenes, audio từng cảnh + inject --tung-tu
+python3 SKILL/scripts/dung_tung_canh.py can-render <PROJECT>         # cảnh chưa render hoặc đã đổi
+python3 SKILL/scripts/dung_tung_canh.py render <PROJECT> [s03 ...]   # không nêu tên thì render đúng các cảnh trên
+```
+
+Sau khi sửa: dựng lại, `tach`, rồi `render` (không cần liệt kê tay cảnh nào đổi). Lệnh `render` chạy lâu thì chạy nền. `tach` làm các việc sau cho mỗi cảnh:
 - Độ dài lấy theo khung: `f0 = round(visual_start*30)`, `f1 = round((visual_start+visual_duration)*30)`, `D = (f1-f0)/30`. Ghi `visual_duration` trong timeline riêng là `D` **làm tròn xuống** 4 chữ số; làm tròn thường có lúc ra thừa 1 khung, video ghép bị lệch dần.
 - `start` của đoạn lời trong timeline riêng là `start - f0/30` (khoảng nghỉ trước cảnh nằm trong cảnh trước).
 - Chạy `inject.py <canh>/timeline.json <canh>/build/index.html --tung-tu` cho từng cảnh.
@@ -29,6 +37,13 @@ python3 SKILL/scripts/check_output.py <PROJECT>/timeline.json <PROJECT>/renders/
 ```
 
 `ghep_tung_canh.py` nối bằng `-c:v copy` nên ghép 2 phút mất vài giây. Nó dừng với `[LOI]` và tên cảnh nếu số khung một cảnh lệch timeline.
+
+## Cảnh ngắn dưới 3,5 giây
+
+Người dùng hay cắt lời, làm cảnh còn 1,5 đến 3 giây. `S.paint` mặc định mất hơn 1,5 giây mới hiện đủ ảnh, nên:
+- Ảnh: `S.san(() => S.paint(href, x, y, w, h))` để ảnh đủ ngay khung đầu, chỉ vẽ dần nét khoanh hay chữ. Đã thử bằng video mẫu (cảnh 2,5 giây).
+- Clip: cho `<video>` chạy từ 0, không tô khung đầu.
+- Cảnh vẫn quá gấp thì tăng `pause_before` của cảnh **sau** nó thêm 0,3 đến 0,6 giây (`tts.py --retime`, không phải đọc lại).
 
 ## Khi sửa lời một cảnh
 
