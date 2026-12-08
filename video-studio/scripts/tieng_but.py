@@ -7,7 +7,7 @@ Dung:
   python3 tieng_but.py PROJECT --bao-cao khac.json --muc -22 --seed 3
 
 Doc PROJECT/venet-report.json (moi canh co "ev": [{t, d, k}], t la giay tinh tu dau video, d la do dai net,
-k la "stroke" | "write" | "wipe") va PROJECT/timeline.json (lay tong thoi luong). Ghi audio/hieu-ung.wav
+k la "stroke" | "write" | "wipe" | "paint") va PROJECT/timeline.json (lay tong thoi luong). Ghi audio/hieu-ung.wav
 (48 kHz, 2 kenh). nhac_nen.py tu tron file nay vao video khi no ton tai (khong qua bo nen theo loi doc,
 nen giu nho; mac dinh dinh -18 dBFS, khoang 11 dB duoi giong doc).
 
@@ -15,6 +15,7 @@ Cac tieng (tat ca la nhieu trang loc bang numpy, khong dung mau am thanh ben ngo
   stroke: cay but ma sat tren giay, bao do theo nua song sin (xuong luc ra dau va cuoi net), chap chon nhe
   write:  but viet chu, ngat thanh tung dot ngan (moi dot la mot net chu) bien do ngau nhien
   wipe:   but da quang to vet, nhieu rong va tram hon, em hon
+  paint:  vet co to anh (S.paint), cung tieng voi wipe
   moi net bat dau bang mot tieng cham dau but rat ngan; moi canh moi co tieng lat giay nhe
 Tat dinh: cung PROJECT, bao cao va seed thi ra cung mot file (seed mac dinh lay tu ten thu muc du an).
 Day la am thanh tong hop, chua duoc nghe thu bang tai nguoi: nghe lai va chinh --muc truoc khi giao.
@@ -117,7 +118,7 @@ def main():
         for e in s.get("ev", []):
             t, d, k = float(e["t"]), max(float(e["d"]), 0.05), e.get("k", "stroke")
             pan = float(rng.uniform(-0.25, 0.25))
-            if k == "wipe":
+            if k in ("wipe", "paint"):
                 add(buf, scratch(rng, d, 400, 3200), t, 0.45, pan)
             elif k == "write":
                 add(buf, scratch(rng, d, 1500, 6500, gate_hz=9), t, 1.0, pan)

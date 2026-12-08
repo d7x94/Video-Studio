@@ -713,6 +713,51 @@ export function createStage(svg, opts = {}) {
         return out[0];
       },
 
+      // ---- CO TO ANH: tay cam but to tung goc anh truoc, nghi mot nhip, roi to kin ca anh
+      paint(href, x, y, w, h, o2 = {}) {
+        const n = "pt" + (uid) + "-" + s.items.length;
+        const cp = el("clipPath", { id: n + "c", clipPathUnits: "userSpaceOnUse" }, defs);
+        el("rect", { x, y, width: w, height: h, rx: 18 }, cp);
+        const mask = el("mask", { id: n + "m", maskUnits: "userSpaceOnUse", x: x - 10, y: y - 10, width: w + 20, height: h + 20 }, defs);
+        const pg = el("g", { id: o2.id || n, "clip-path": `url(#${n}c)` }, c);
+        const img = el("image", { href, x, y, width: w, height: h, preserveAspectRatio: "none", mask: `url(#${n}m)` }, pg);
+        const r = rng(s.seed * 7 + 3);
+        const brush = (pts, bw, deg, at, dur, isLast) => {
+          const d = hatchPath(pts, deg, bw * 0.6, r, 0).replace(/ M/g, " L");
+          const mk = (sw, a) => el("path", { d, fill: "none", stroke: "#fff", "stroke-opacity": a, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0 }, mask);
+          const soft = mk(bw * 1.3, 0.42), core = mk(bw, 1);
+          const len = core.getTotalLength();
+          const it = { kind: "paint", at, dur, nat: dur };
+          it.pt = (u) => { const q = core.getPointAtLength(len * clamp(u, 0, 1)); return [clamp(q.x, x, x + w), clamp(q.y, y, y + h)]; };
+          it.set = (u) => {
+            for (const p of [soft, core]) {
+              p.setAttribute("opacity", u <= 0 ? 0 : 1);
+              p.setAttribute("stroke-dasharray", `${len.toFixed(1)} ${(len + 400).toFixed(1)}`);
+              p.setAttribute("stroke-dashoffset", (len * (1 - clamp(u, 0, 1))).toFixed(1));
+            }
+            if (isLast) { if (u >= 1) img.removeAttribute("mask"); else img.setAttribute("mask", `url(#${n}m)`); }
+          };
+          add(it);
+        };
+        const rx = w * 0.40, ry = h * 0.34;
+        const corner = (cx, cy, sx, sy) => {
+          const pts = [[cx, cy]];
+          for (let i = 0; i <= 10; i++) {
+            const a = (i / 10) * Math.PI / 2, g = 0.88 + r() * 0.12;
+            pts.push([cx + sx * rx * g * Math.cos(a), cy + sy * ry * g * Math.sin(a)]);
+          }
+          return pts;
+        };
+        const bw = Math.min(w, h) * 0.12;
+        const t0 = o2.at == null ? 0.5 : o2.at, cd = o2.corner || 0.5, fd = o2.fill || 1.3;
+        [[x, y, 1, 1, 45], [x + w, y, -1, 1, 135], [x + w, y + h, -1, -1, 45], [x, y + h, 1, -1, 135]].forEach((q, i) => {
+          brush(corner(q[0], q[1], q[2], q[3]), bw, q[4], t0 + i * (cd + 0.14), cd, false);
+        });
+        const fa = t0 + 4 * (cd + 0.14) + 0.3;
+        brush([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], bw * 1.5, 38, fa, fd, true);
+        return fa + fd;
+      },
+
       // Hien san: moi net, chu tao trong fn co du tren hinh ngay tu khung dau cua canh (khong ve dan, khong co ban tay,
       // khong tinh vao lich ve). Dung cho khung mo dau video de khong bat dau bang to giay trang.
       san(fn) {
@@ -751,17 +796,26 @@ export function createStage(svg, opts = {}) {
     const fixed = s.items.reduce((a, it) => a + (!it.san && it.explicit ? it.dur : 0), 0);
     const flow = s.items.reduce((a, it) => a + (it.san || it.explicit ? 0 : it.nat), 0);
     const f = hasAt || flow === 0 ? 1 : clamp((s.draw - travel - fixed) / flow, 0.35, 2.0);
-    let cur = s.delay, first = true;
-    for (const it of s.items) {
-      if (it.san) continue;
-      if (it.kind === "wait") { it.start = cur; cur += it.dur; continue; }
-      it.tr = first ? T_IN : T_MOVE;
-      first = false;
-      it.start = cur + it.tr;
-      if (it.at != null) it.start = Math.max(it.start, it.at);
-      if (!it.explicit) it.dur = it.nat * f;
-      cur = it.start + it.dur;
-    }
+    // xep lich; neu khong kip thi rut ngan cac net/chu (khong dung co to anh) cho vua canh
+    s.items.forEach((it) => { if (!it.san && it.kind !== "wait") { if (!it.explicit) it.dur = it.nat * f; it.base = it.dur; } });
+    const plan = (g) => {
+      let cur = s.delay, first = true;
+      for (const it of s.items) {
+        if (it.san) continue;
+        if (it.kind === "wait") { it.start = cur; cur += it.dur * g; continue; }
+        it.tr = first ? T_IN : T_MOVE * (it.kind === "paint" ? 1 : Math.max(g, 0.55));
+        first = false;
+        it.start = cur + it.tr;
+        if (it.at != null) it.start = Math.max(it.start, it.at);
+        if (it.kind !== "paint") it.dur = it.base * g;
+        cur = it.start + it.dur;
+      }
+      return cur;
+    };
+    let g = 1, cur = plan(1);
+    while (cur + T_OUT > life - 0.2 && g > 0.22) { g -= 0.02; cur = plan(g); }
+    if (g < 0.999 && typeof console !== "undefined") console.log("[fit] " + s.id + " g=" + g.toFixed(2));
+    s.fit = g;
     s.drawEnd = cur;
     if (cur + T_OUT > life + 0.05 && real.length) {
       const msg = `canh ${s.id}: ve xong luc ${cur.toFixed(2)}s nhung canh chi dai ${life.toFixed(2)}s (them bot net hoac keo dai canh)`;
@@ -920,7 +974,7 @@ export function createStage(svg, opts = {}) {
     if (!finalized) finalize();
     // ev: thoi diem (giay, tinh tu dau video) va do dai tung net, de scripts/tieng_but.py dung tieng but
     return scenes.map((s) => ({
-      id: s.id, start: s.start, end: s.end, drawEnd: +(s.start + s.drawEnd).toFixed(2), items: s.items.length,
+      id: s.id, fit: s.fit, start: s.start, end: s.end, drawEnd: +(s.start + s.drawEnd).toFixed(2), items: s.items.length,
       giu: +Math.max(0, s.end - s.fo - s.start - s.drawEnd).toFixed(2),
       ev: s.items.filter((it) => it.kind !== "wait" && !it.san).map((it) => ({ t: +(s.start + it.start).toFixed(3), d: +it.dur.toFixed(3), k: it.kind })),
     }));
