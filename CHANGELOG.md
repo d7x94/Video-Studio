@@ -2,6 +2,24 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.53.0] - 2026-12-08
+
+Bài học từ video mở hộp kem nền dạng thỏi (trộn `ve-tay` và `ve-net`, 24 cảnh, khoảng 2 phút). Người dùng chấm 7/10; chưa nói rõ lý do trừ điểm, các mục dưới đây rút từ những chỗ họ sửa và lỗi gặp khi làm.
+
+- `scripts/dung_tung_canh.py` (mới): `tach`, `can-render`, `render`. Thay phần tính khung, tách timeline và vòng render trước đây mỗi dự án tự viết; tự nhận cảnh đã đổi.
+- `profiles/unbox.md`: bốn lỗi lời thừa theo đúng các câu người dùng cắt; hỏi tên kênh ở bước 0 và cách đặt nhãn kênh; logo giao hàng trong clip.
+- `references/dung-tung-canh.md`: cách dùng script mới; xử lý cảnh ngắn dưới 3,5 giây.
+- `references/ve-net.md`: đọc tọa độ khoanh, gạch trên mảnh cắt 1:1.
+- `references/ve-tay.md`: mục trộn `ve-tay` với `ve-net`.
+- `tools/smoke_test.sh`: bài thử `dung_tung_canh.py`, `chu_ky.py`.
+- `assets/vetay/vetay.js`, `scripts/new_project.sh`: `ve-tay` dùng chung bàn tay ảnh với `ve-net`; bỏ bàn tay vẽ SVG (người dùng chê xấu sau khi nhận video).
+- `assets/venet/hand.png`: pha đáy và mép phải tay áo về màu dải kéo dài, hết vệt nối.
+- `scripts/chu_ky.py` (mới): chữ ký kênh mờ suốt video, đổi chỗ theo cảnh; người dùng yêu cầu sau khi nhận video.
+- Sửa dòng ghi công bàn tay trong `SKILL.md`, `agents/metadata.md`, `references/ve-tay.md`: ảnh tạo bằng Grok, không phải đồ họa studio tự vẽ.
+- Đã thử: `smoke_test.sh` đạt; timeline từng cảnh do script tính trùng cả 24 cảnh của video thật; video mẫu 9,3 giây khổ dọc 3 cảnh (2 `ve-net`, 1 `ve-tay`) qua `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` (0 lỗi, 1 cảnh báo mỗi cảnh), `render` (41 giây), `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py` ĐẠT. `setup.sh` đã chạy đầu phiên với bản 1.52.0, không đổi. Chưa thử khổ ngang.
+- Đã thử phần bổ sung (bàn tay, `chu_ky.py`): `smoke_test.sh` đạt; `setup.sh`, `tts.py`, `new_project.sh` (`ve-tay` hai khổ, `ve-net` khổ dọc), `inject.py`, `hyperframes check` 0 lỗi (còn cảnh báo `container_overflow`, `line_unread`, `nested_structure_needs_subcomposition`), `render.sh final` (30 giây mỗi khổ cho video `ve-tay` 6,3 giây, 16 giây cho `ve-net` 4 giây), `chuan_am.sh`, `chu_ky.py` (cả chạy lại), `check_output.py --chuan-am` ĐẠT. `chu_ky.py` chưa thử cùng `nhac_nen.py`.
+- Sửa sau rà soát PR: `chu_ky.py` ghi file tạm `tam-chu-ky_final_<khổ>.mp4` (không bắt đầu bằng `final_` để `nhac_nen.py` không ghép nhầm) và xóa file tạm khi ffmpeg lỗi; dấu vân tay của cảnh trong `dung_tung_canh.py` tính thêm file lời đọc, nên đọc lại lời mà độ dài không đổi vẫn được nhận ra; `smoke_test.sh` thêm ca thử này.
+
 ## [1.52.0] - 2026-12-08
 
 `ve-tay`: thêm tùy chọn "vẽ theo nét". Mặc định không đổi (vệt cọ). Ý tưởng từ chức năng vector hóa đường tâm của OpenToonz; không dùng mã hay gói của OpenToonz.

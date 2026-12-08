@@ -1,6 +1,6 @@
 # Cảnh vẽ tay (kiểu hình `ve-tay`)
 
-Mỗi cảnh là một bức tranh minh họa. Tranh hiện dần theo vệt cọ ngoằn ngoèo, có bàn tay cầm bút chạy theo đầu vệt, kiểu "whiteboard animation". Mỗi cảnh vẽ hai lượt: lượt phác chì (nét mực trên giấy, mảng màu rất nhạt), rồi lượt tô màu. Chuyển động, bàn tay và giấy do studio tự vẽ bằng code. **Tranh do người dùng tạo** bằng công cụ tạo ảnh AI (ChatGPT, Gemini...) theo câu lệnh studio viết, vì studio không tạo được ảnh dạng này.
+Mỗi cảnh là một bức tranh minh họa. Tranh hiện dần theo vệt cọ ngoằn ngoèo, có bàn tay cầm bút chạy theo đầu vệt, kiểu "whiteboard animation". Mỗi cảnh vẽ hai lượt: lượt phác chì (nét mực trên giấy, mảng màu rất nhạt), rồi lượt tô màu. Chuyển động và giấy do studio tự vẽ bằng code; bàn tay là cùng ảnh PNG với `ve-net` (`references/ve-net.md`, mục "Bàn tay"). **Tranh do người dùng tạo** bằng công cụ tạo ảnh AI (ChatGPT, Gemini...) theo câu lệnh studio viết, vì studio không tạo được ảnh dạng này.
 
 Cập nhật 2026-11-18 (vai trò ảnh tham chiếu, khối màu, trường `y_chinh`, `vat_bat_buoc`, `lien_mach`): chỉ sửa tài liệu, chưa thử với công cụ tạo ảnh thật; xem CHANGELOG 1.11.0.
 
@@ -145,4 +145,12 @@ Mở `<PROJECT>/net-xem/<id>-<khổ>.png` xem từng cảnh: nét rối hoặc l
 
 ## Ghi công
 
-Ghi vào `credits.md`: "Tranh minh họa: do người dùng tạo bằng <công cụ>"; "Hiệu ứng vẽ tay, bàn tay: đồ họa tự vẽ của studio (SVG)". Nhãn nội dung AI khi đăng do người dùng quyết; nhắc họ rằng tranh là ảnh do AI tạo.
+Ghi vào `credits.md`: "Tranh minh họa: do người dùng tạo bằng <công cụ>"; "Hiệu ứng vẽ tay: đồ họa tự vẽ của studio (SVG). Bàn tay cầm bút: ảnh do người dùng tạo bằng Grok (xAI)". Nhãn nội dung AI khi đăng do người dùng quyết; nhắc họ rằng tranh là ảnh do AI tạo.
+
+## Trộn `ve-tay` với `ve-net` trong một video
+
+Dựng từng cảnh riêng (`references/dung-tung-canh.md`), mỗi cảnh một kiểu. Đã làm ở video kem nền (4 cảnh `ve-tay`, 20 cảnh `ve-net`):
+- Cùng màu giấy: `ve_tay_anh.py` và `ve_theo_net.py` chạy với `--paper "#f8f4ea"`, đổi biến `--paper` trong `index.html` của cảnh `ve-tay` cho khớp.
+- Ảnh chụp sản phẩm: ghép sẵn thành thẻ ảnh có viền trên nền giấy 1080x1920 (chừa chỗ phụ đề), truyền `box` đúng vùng thẻ.
+- `net: "anh"`: đặt `net_khung_doc` ôm sát vật. Khung rộng bắt cả vân gỗ, ra hàng trăm nét rối.
+- Hai kiểu dùng chung một bàn tay (ảnh `assets/venet/hand.png`) nên trộn không bị đổi tay giữa các cảnh.

@@ -61,38 +61,12 @@ export function scribble(box, rows, seed, jitter = 0.35) {
   return "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
 }
 
-// Ban tay phai cam but, ve bang SVG. Goc toa do = dau ngoi but; tay nam phia duoi ben phai.
-// Ngon tay ve bang "khuc xuc xich": net vien dam roi net mau da mong hon chong len.
-const SKIN = "#f1c7a1", SKIN_D = "#d9a27c", INK = "#3b2620";
-function finger(g, pts, w) {
-  const d = "M" + pts.map((q) => q.join(" ")).join(" L");
-  el("path", { d, fill: "none", stroke: INK, "stroke-width": w + 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-  el("path", { d, fill: "none", stroke: SKIN, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-}
-function drawHand(g) {
-  const o = { stroke: INK, "stroke-width": 4.5, "stroke-linejoin": "round" };
-  // Ong tay ao va co tay ao
-  el("path", Object.assign({ d: "M212 300 L560 560 L660 430 L282 222 Z", fill: "#fbfaf6" }, o), g);
-  el("path", Object.assign({ d: "M206 296 L278 216 L312 236 L238 322 Z", fill: "#e6e1d4" }, o), g);
-  // Ngon cai (phia duoi but)
-  finger(g, [[150, 178], [98, 150], [44, 94]], 30);
-  // Long ban tay
-  el("path", Object.assign({ d: "M114 116 C150 94 214 110 252 160 C282 202 272 262 232 292 C192 320 140 302 120 262 C100 222 94 152 114 116 Z", fill: SKIN }, o), g);
-  // Ngon giua, ap ut cuon vao long tay
-  finger(g, [[208, 272], [180, 274]], 24);
-  finger(g, [[188, 248], [152, 242]], 28);
-  finger(g, [[168, 220], [124, 202]], 30);
-  // But: dau ngoi, than but
-  el("path", Object.assign({ d: "M0 0 L21.5 17.2 L6.3 26.8 Z", fill: "#e8dcc4" }, o), g);
-  el("path", { d: "M0 0 L7 5.6 L2 8.8 Z", fill: INK }, g);
-  el("path", Object.assign({ d: "M21.5 17.2 L138.4 202.2 L123.2 211.8 L6.3 26.8 Z", fill: "#4f6d8f" }, o), g);
-  el("path", { d: "M17 22 L131 205", stroke: "#86a3c2", "stroke-width": 4, "stroke-linecap": "round" }, g);
-  // Ngon tro nam doc tren than but
-  finger(g, [[170, 140], [116, 124], [44, 46]], 30);
-  el("ellipse", { cx: 46, cy: 44, rx: 9, ry: 6, transform: "rotate(57 46 44)", fill: "#f7dcc4", stroke: SKIN_D, "stroke-width": 2.5 }, g);
-  // Nep gap khop tay
-  el("path", { d: "M84 98 C90 92 98 92 102 98", fill: "none", stroke: SKIN_D, "stroke-width": 3.5, "stroke-linecap": "round" }, g);
-  el("path", { d: "M196 170 C214 182 230 184 244 178", fill: "none", stroke: SKIN_D, "stroke-width": 4, "stroke-linecap": "round" }, g);
+// Ban tay cam but: cung anh voi ve-net (assets/hand.png, new_project.sh chep vao). Goc toa do = dau ngoi but.
+// Cac so (dau but 10.08, da giac tay ao keo dai) gan voi dung anh nay, giong venet.js; doi anh thi sua ca hai.
+function drawHand(g, shadow) {
+  const gg = el("g", { transform: "scale(0.833333) translate(-10.08 -10.08)" }, g);
+  el("polygon", { points: "536,720 1968,3902 1297,3902 349,900 439,900 439,720", fill: shadow ? "#282019" : "#a6ccee" }, gg);
+  el("image", { href: shadow ? "assets/hand-shadow.png" : "assets/hand.png", x: 0, y: 0, width: 559, height: 902 }, gg);
 }
 
 export function createStage(svg, opts = {}) {
@@ -102,8 +76,10 @@ export function createStage(svg, opts = {}) {
   const layer = el("g", {}, svg);
   const handG = el("g", { opacity: 0 }, svg);
   const handScale = opts.handScale || (Math.min(W, H) / 1080) * 1.2;
+  const shade = el("g", { opacity: 0.14 }, handG);
+  drawHand(shade, true);
   const hand = el("g", {}, handG);
-  drawHand(hand);
+  drawHand(hand, false);
   const scenes = [];
   let uid = 0;
 
@@ -237,6 +213,7 @@ export function createStage(svg, opts = {}) {
     if (handPos) {
       handG.setAttribute("opacity", handAlpha.toFixed(3));
       hand.setAttribute("transform", `translate(${handPos[0].toFixed(1)} ${handPos[1].toFixed(1)}) scale(${handScale.toFixed(3)})`);
+      shade.setAttribute("transform", `translate(${(handPos[0] + 12 * handScale).toFixed(1)} ${(handPos[1] + 14 * handScale).toFixed(1)}) scale(${handScale.toFixed(3)})`);
     } else {
       handG.setAttribute("opacity", 0);
     }
