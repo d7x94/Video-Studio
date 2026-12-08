@@ -99,6 +99,26 @@ Quy tắc dựng để bớt phẳng và đơn điệu:
 
 Đo ngày 2026-12-07: video mẫu 2,9 giây khổ dọc, render 11 giây, `check_output.py` ĐẠT. Chưa thử khổ ngang và `push` cùng `tiep`.
 
+## Tô ảnh thật: `S.paint`
+
+Hiện một ảnh (ảnh chụp, khung đầu của clip) như đang được bút tô ra: bút tô bốn góc trước, nghỉ một nhịp, rồi tô kín cả ảnh. Người dùng gọi là "bút tô để xuất hiện từng góc ảnh rồi mới hiện cả ảnh". Dùng cho video mở hộp, review trên ảnh và cảnh quay thật; kết hợp được với mọi nét khác (khoanh, mũi tên, chữ viết) vẽ đè lên ảnh.
+
+```js
+const end = S.paint("img/s04_0.jpg", 60, 330, 960, 620, { id: "pg0", at: 0.5, corner: 0.2, fill: 0.55 });
+```
+
+- Tọa độ theo không gian thiết kế của cảnh (thử với `space: [1080, 1920]` và `area` phủ cả khung). Ảnh phải được cắt sẵn đúng tỉ lệ khung (`preserveAspectRatio` là `none`).
+- `at`: giây bắt đầu; `corner`: thời gian tô mỗi góc (mặc định 0,5); `fill`: thời gian tô kín (mặc định 1,3). Trả về thời điểm tô xong: `at + 4*(corner+0.14) + 0.3 + fill`.
+- `id` đặt cho nhóm ảnh, để tween trong `ANIMATION` (ví dụ làm mờ ảnh khi clip bắt đầu chạy).
+- Tô xong thì gỡ mặt nạ, ảnh hiện nguyên vẹn.
+- Cảnh ngắn: góc 0,1 đến 0,2 giây, tô kín 0,3 đến 0,45 giây là đủ. Số lớn hơn làm hình đến chậm so với lời đọc (QA đã báo khi góc 0,26 và kín 0,7).
+- Clip thật: tô khung đầu của clip bằng `S.paint`, đặt `<video>` cùng vị trí bên dưới giấy, bắt đầu chạy đúng lúc tô xong (`data-start` bằng giá trị trả về cộng 0,05) và tween ảnh tô về `opacity: 0` ngay sau đó.
+- Tiếng bút: mốc tô có `k: "paint"` trong báo cáo `--json`; `tieng_but.py` cho nó tiếng giống vệt dạ quang.
+- Lịch vẽ tự co: nếu tổng nét không kịp trước khi cảnh kết thúc, thư viện rút ngắn các nét và chữ khác (không rút nét tô ảnh) tới tối đa còn khoảng 0,22 lần, ghi hệ số vào `fit` của báo cáo. Vẫn chạy `ve_net_kiem_tra.sh`: còn `KHONG KIP` thì giảm `corner`, `fill` hoặc bớt nét.
+- Chỉ đo trên khổ dọc 1080x1920, cảnh 3,6 đến 9,2 giây, có `at` trên chữ; chưa thử khổ ngang.
+
+Ảnh và clip của người dùng: xem từng khung trước khi dùng. Tem người bán, logo sàn thương mại điện tử trên túi giao hàng, mã vận đơn hay lộ ra vài khung; cắt mốc clip tránh đoạn đó (hoặc làm chậm đoạn sạch bằng `setpts`). Ảnh chụp sách hướng dẫn mà người dùng chỉ gửi để tham khảo thì chỉ dùng làm nguồn, không đưa lên hình.
+
 ## Biến ý trừu tượng thành hình
 
 Cảnh giải thích dễ thành "chữ và biểu tượng xếp cạnh nhau". Muốn người xem hiểu bằng mắt, biên kịch dựng `visual` theo ba bước:

@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.51.0] - 2026-12-08
+
+Bài học từ video mở hộp kẹp quai ba lô (`ve-net` kết hợp tô ảnh thật, 21 cảnh, khoảng 2 phút). Người dùng chấm 7/10, góp ý: lời xưng "mình" quá nhiều, rào đón quá rõ, đoạn khui hộp nghe như biên bản, tên "K&F Concept" đọc lỗi.
+
+- `assets/venet/venet.js`: thêm `S.paint(href, x, y, w, h, { id, at, corner, fill })`, bút tô bốn góc ảnh rồi tô kín cả ảnh (mặt nạ vệt cọ, gỡ mặt nạ khi xong). Lịch vẽ tự co: không kịp thì rút ngắn các nét và chữ khác (không rút nét tô) tới khoảng 0,22 lần, ghi `fit` vào báo cáo.
+- `scripts/tieng_but.py`: nhận mốc `k: "paint"` (tiếng như vệt dạ quang).
+- `scripts/ghep_tung_canh.py` (mới): ghép video dựng từng cảnh riêng: kiểm số khung từng cảnh khớp `timeline.json`, gộp `venet-report.json`, nối `-c:v copy` cùng lời đọc. `references/dung-tung-canh.md` (mới) mô tả cách dựng để sửa đoạn nào chỉ làm lại đoạn đó.
+- `scripts/nghe_thu.py` (mới): chép lại file giọng bằng Whisper để bắt âm thừa khi đọc tên riêng; giải mã bằng ffmpeg.
+- `profiles/unbox.md`: câu không chủ ngữ là mặc định, "mình" tối đa 2 lần (kiểm bằng `kiem_loi_doc.py --xung-ho-toi-da 2`), nói chưa dùng thử một lần, gộp "sách ghi" theo chuỗi cảnh (dòng nguồn trên hình giữ nguyên ở mọi cảnh); thêm lựa chọn kiểu hình `ve-net` với `S.paint`.
+- `references/giong-doc.md`: "Kây" bị đọc thêm âm thừa, dùng "Cây"; cách kiểm tên riêng bằng `nghe_thu.py` trên cả câu thật.
+- `references/ve-net.md`: mục "Tô ảnh thật: `S.paint`", lưu ý tem người bán, logo sàn trong cảnh quay và ảnh sách chỉ để tham khảo.
+- Đã thử trên chính video này: 21 cảnh dựng bằng `new_project.sh` (khổ dọc, `ve-net`) với `venet.js` mới, `inject.py`, `ve_net_kiem_tra.sh` không còn `KHONG KIP`, `render.sh` từng cảnh (20 đến 35 giây mỗi cảnh, khoảng 9 phút cả 21 cảnh, tương đương khoảng 3,9 giây máy cho 1 giây video với video 140 giây), `ghep_tung_canh.py`, `tieng_but.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT. `nghe_thu.py` thử sau `setup.sh --dich` (av 17.0.0). Chưa thử khổ ngang và chưa có người nghe xác nhận cách đọc "Cây en ép Con sép".
+
 ## [1.50.0] - 2026-12-07
 
 `ve-net`: thêm hình có khối và bóng, vì phản hồi hình quá phẳng và đơn điệu (chấm 5/10). Không đổi hàm cũ.

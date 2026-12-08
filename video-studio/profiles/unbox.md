@@ -11,7 +11,7 @@
 | Giọng | Chọn ở cổng duyệt 1 theo xưng hô: "mình" hợp giọng miền Bắc (Hải Đăng, Trúc Ly); "tui" cần giọng miền Nam |
 | Nhạc nền | `nhe-nhang`, mức -16 dB; người dùng muốn thì tắt |
 | Tốc độ | 1.0 |
-| Kiểu hình | 2D trên cảnh quay thật của người dùng (clip cắt theo cảnh) |
+| Kiểu hình | 2D trên cảnh quay thật của người dùng (clip cắt theo cảnh); người dùng muốn "bút tô ảnh, vẽ nét" thì `ve-net` với `S.paint` (`references/ve-net.md`), dựng từng cảnh riêng (`references/dung-tung-canh.md`) |
 | Kiểm chứng | **Mức vừa**: thông tin ngoài phải có nguồn khách quan; chữ trên bao bì lấy từ cảnh quay của người dùng |
 
 ## Đầu vào cần có
@@ -28,12 +28,18 @@ Hỏi một lần ở bước 0, gom thành một tin:
 
 ## Giọng
 
-Người mua đang mở hộp và nhìn tận tay, không phải nhân viên cửa hàng đọc thông số. Dùng "mình thấy", "mình chưa rõ", "mình chưa thử". Không khuyên mua, không dùng từ khen tuyệt đối. Người dùng có thể yêu cầu giảm đại từ xưng hô: viết câu không chủ ngữ ("Hàng đã về rồi", "Mở nắp, đầu thỏi là..."), chỉ giữ "mình" khi thật cần. Mở đầu mẫu: "Hàng về rồi. Vỏ thùng chỉ nhăn nhẹ ở góc, không bị móp méo." Mô tả tình trạng thùng, vật chèn, hộp, dây là quan sát từ khung hình, không phải kiểm bằng tay: ghi rõ trong `kiem-chung.md` để người quay xác nhận. Mỗi cảnh có số liệu nên có một quan sát hoặc cảm nhận đi kèm.
+Người mua đang mở hộp và nhìn tận tay, không phải nhân viên cửa hàng đọc thông số. Không khuyên mua, không dùng từ khen tuyệt đối.
+
+Mặc định viết câu không chủ ngữ, kể theo hành động ("Xé lớp túi đỏ, lòi ra cái hộp nhỏ xíu", "Lật ra sau thấy ghi...", "Cắt tem, mở nắp"). Đại từ "mình" tối đa 2 lần cả video; kiểm bằng `python3 SKILL/scripts/kiem_loi_doc.py <PROJECT> --xung-ho-toi-da 2`. Người dùng video kẹp quai ba lô (2026-12-08) chấm bản đầu 7/10 vì "mình" quá nhiều và lời rào đón quá rõ, muốn người xem tự hiểu.
+
+Chưa dùng thử: nói **một lần**, gọn, ở đầu ("Hàng vừa về tới nơi, khui ra xem có gì đã") hoặc ở cuối ("phải đi một chuyến mới biết"). Không lặp ở từng cảnh ("cái này mình chưa thử", "bền hay không chưa biết"), không câu kiểu "đừng coi đây là bài đánh giá", không khung chữ đánh dấu "đã dùng thử: chưa". Câu "chưa dùng thử, không tài trợ" đầy đủ để ở mô tả. Người dùng có thể bỏ cả lời nói này; khi đó mô tả vẫn phải ghi chưa dùng thử.
+
+Mở đầu: một câu nói nhu cầu, không rào trước ("Đi chơi muốn quay lại đường đi, mà tay thì cứ bận cầm đồ. Thế là tậu cái kẹp này"). Đoạn khui hộp kể việc đang làm trên hình, không giới thiệu ("Xé túi giao hàng ra là một cái hộp giấy, có in tên hãng" nghe như đọc biên bản). Mở đầu mẫu: "Hàng về rồi. Vỏ thùng chỉ nhăn nhẹ ở góc, không bị móp méo." Mô tả tình trạng thùng, vật chèn, hộp, dây là quan sát từ khung hình, không phải kiểm bằng tay: ghi rõ trong `kiem-chung.md` để người quay xác nhận. Mỗi cảnh có số liệu nên có một quan sát hoặc cảm nhận đi kèm.
 
 ## Phân loại thông tin (bắt buộc)
 
 Mỗi câu thuộc đúng một loại, và lời đọc nói rõ loại đó:
-- **Lời ghi trên bao bì**: "Hộp ghi...", "đây là lời ghi trên bao bì, mình không biết thật hư ra sao". Mọi tuyên bố như an toàn thực phẩm, kháng khuẩn, FDA, bền, chịu nhiệt thuộc loại này, trừ khi có nguồn ngoài.
+- **Lời ghi trên bao bì**: "Hộp ghi...", "Sách ghi...". Một chuỗi cảnh liền nhau cùng lấy từ sách thì nói "sách ghi" ở câu đầu chuỗi, các câu sau nói thẳng thông số; dòng nguồn trên hình ("Theo sách hướng dẫn của hãng") giữ ở mọi cảnh đó. Không thêm "mình không biết thật hư ra sao" vào từng câu. Mọi tuyên bố như an toàn thực phẩm, kháng khuẩn, FDA, bền, chịu nhiệt thuộc loại này, trừ khi có nguồn ngoài.
 - **Điều mình quan sát**: kích thước đo bằng mắt, cảm giác, tình trạng hộp. Không dùng từ chưa đo như "to nhất", "dày nhất"; dùng điều đã biết ("cỡ túi lớn nhất").
 - **Thông tin ngoài có nguồn**: chỉ từ cơ quan quản lý, tiêu chuẩn, tài liệu kỹ thuật. Có dòng nguồn trên hình ở cảnh dùng nó; quy chuẩn trích dẫn phải kiểm còn hiệu lực ở trang chính thống, nếu chỉ suy ra từ văn bản khác thì ghi rõ.
 
