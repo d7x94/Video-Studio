@@ -18,6 +18,7 @@ Bài học từ video mở hộp kem nền dạng thỏi (trộn `ve-tay` và `v
 - Sửa dòng ghi công bàn tay trong `SKILL.md`, `agents/metadata.md`, `references/ve-tay.md`: ảnh tạo bằng Grok, không phải đồ họa studio tự vẽ.
 - Đã thử: `smoke_test.sh` đạt; timeline từng cảnh do script tính trùng cả 24 cảnh của video thật; video mẫu 9,3 giây khổ dọc 3 cảnh (2 `ve-net`, 1 `ve-tay`) qua `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` (0 lỗi, 1 cảnh báo mỗi cảnh), `render` (41 giây), `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py` ĐẠT. `setup.sh` đã chạy đầu phiên với bản 1.52.0, không đổi. Chưa thử khổ ngang.
 - Đã thử phần bổ sung (bàn tay, `chu_ky.py`): `smoke_test.sh` đạt; `setup.sh`, `tts.py`, `new_project.sh` (`ve-tay` hai khổ, `ve-net` khổ dọc), `inject.py`, `hyperframes check` 0 lỗi (còn cảnh báo `container_overflow`, `line_unread`, `nested_structure_needs_subcomposition`), `render.sh final` (30 giây mỗi khổ cho video `ve-tay` 6,3 giây, 16 giây cho `ve-net` 4 giây), `chuan_am.sh`, `chu_ky.py` (cả chạy lại), `check_output.py --chuan-am` ĐẠT. `chu_ky.py` chưa thử cùng `nhac_nen.py`.
+- Sửa sau rà soát PR: `chu_ky.py` ghi file tạm `tam-chu-ky_final_<khổ>.mp4` (không bắt đầu bằng `final_` để `nhac_nen.py` không ghép nhầm) và xóa file tạm khi ffmpeg lỗi; dấu vân tay của cảnh trong `dung_tung_canh.py` tính thêm file lời đọc, nên đọc lại lời mà độ dài không đổi vẫn được nhận ra; `smoke_test.sh` thêm ca thử này.
 
 ## [1.52.0] - 2026-12-08
 

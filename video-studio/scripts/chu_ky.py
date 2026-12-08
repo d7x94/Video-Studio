@@ -113,13 +113,17 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         png = Path(tmp) / "chu.png"
         ve_chu(a.ten, round(min(rong, cao) * 0.05), a.mo, png)
-        part = video.with_name(video.stem + ".part.mp4")
+        part = video.with_name("tam-chu-ky_" + video.name)   # khong bat dau bang final_ de nhac_nen.py khong ghep nham
         # hinh lay tu ban chua dong chu, tieng lay tu ban cuoi hien tai
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(goc), "-i", str(png), "-i", str(video),
-                        "-filter_complex", f"[0:v][1:v]overlay=x='{x}':y='{y}'{bat}[v]",
-                        "-map", "[v]", "-map", "2:a?", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
-                        "-c:a", "copy", "-metadata", f"comment={DAU}{a.ten}", "-movflags", "+faststart", str(part)],
-                       check=True)
+        cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(goc), "-i", str(png), "-i", str(video),
+               "-filter_complex", f"[0:v][1:v]overlay=x='{x}':y='{y}'{bat}[v]",
+               "-map", "[v]", "-map", "2:a?", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+               "-c:a", "copy", "-metadata", f"comment={DAU}{a.ten}", "-movflags", "+faststart", str(part)]
+        try:
+            subprocess.run(cmd, check=True)
+        except BaseException:
+            part.unlink(missing_ok=True)   # loi giua chung: khong de file do dang lai
+            raise
     # giu moc gio: nhac_nen.py so moc gio de biet ban nao moi render
     st = video.stat()
     os.utime(part, (st.st_atime, st.st_mtime))

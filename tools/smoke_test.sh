@@ -888,17 +888,28 @@ python3 "$S/dung_tung_canh.py" tach "$DT" >/dev/null
 python3 - "$S" "$DT" <<'PY'
 import json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[1]); from dung_tung_canh import van_tay
+sys.path.insert(0, sys.argv[1]); from dung_tung_canh import van_tay_canh
 p = Path(sys.argv[2]); (p / "renders" / "canh").mkdir(parents=True)
 for i in ("s01", "s02"):
     t = json.loads((p / "canh" / i / "timeline.json").read_text())
     assert t["scenes"][0]["visual_start"] == 0 and abs(t["total"] * 30 - round(t["total"] * 30)) < 0.01
     (p / "renders" / "canh" / f"{i}.mp4").write_bytes(b"")
-    (p / "canh" / i / "da-render.sha256").write_text(van_tay(p / "canh" / i / "build"))
+    (p / "canh" / i / "da-render.sha256").write_text(van_tay_canh(p / "canh" / i))
 PY
 [ -z "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" ]
 echo "<!-- sua -->" >> "$DT/canh/s02/build/index.html"
 [ "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" = "s02" ]
+# doc lai loi (file giong doi, build khong doi) cung phai bi nhan ra
+python3 - "$S" "$DT" <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); from dung_tung_canh import van_tay_canh
+r = Path(sys.argv[2]) / "canh" / "s01"
+(r / "da-render.sha256").write_text(van_tay_canh(r))
+a = r / json.loads((r / "timeline.json").read_text())["scenes"][0]["audio"]
+a.write_bytes(a.read_bytes() + b"\0")
+PY
+[ "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" = "s01 s02" ]
 rm -rf "$DT"
 pass "dung_tung_canh.py (tach, can-render)"
 

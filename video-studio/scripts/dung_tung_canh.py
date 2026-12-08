@@ -9,7 +9,7 @@ Dung:
   python3 dung_tung_canh.py can-render PROJECT            # in cac canh phai render (lai)
   python3 dung_tung_canh.py render PROJECT [s03 ...]      # render; khong neu ten thi render cac canh can render
 
-"Can render": chua co renders/canh/<id>.mp4, hoac dau van tay cua canh (moi file trong build/, tru log)
+"Can render": chua co renders/canh/<id>.mp4, hoac dau van tay cua canh (moi file trong build/, tru log, cong file loi doc)
 khac voi luc render xong. Nho vay doi loi, doi pause_before hay sua hinh deu duoc nhan ra.
 """
 import argparse
@@ -55,6 +55,17 @@ def van_tay(build):
     return h.hexdigest()
 
 
+def van_tay_canh(root):
+    """Van tay build/ cong voi file loi doc cua canh: doc lai loi ma do dai khong doi van bi nhan ra."""
+    h = hashlib.sha256(van_tay(root / "build").encode())
+    tl = root / "timeline.json"
+    if tl.exists():
+        audio = doc(tl)["scenes"][0].get("audio")
+        if audio and (root / audio).is_file():
+            h.update((root / audio).read_bytes())
+    return h.hexdigest()
+
+
 def tach(p, ids, tu_tung_tu=True):
     tl = doc(p / "timeline.json")
     scenes = doc(p / "scenes.json")
@@ -84,7 +95,7 @@ def can_render(p):
         dau = root / "da-render.sha256"
         moi = (p / "renders" / "canh" / f"{sid}.mp4").exists() and dau.exists() and (root / "timeline.json").exists()
         if moi:
-            moi = (dau.read_text().strip() == van_tay(root / "build")
+            moi = (dau.read_text().strip() == van_tay_canh(root)
                    and doc(root / "timeline.json") == timeline_mot_canh(tl, sid))
         if not moi:
             ra.append(sid)
@@ -102,7 +113,7 @@ def render(p, ids):
             r = subprocess.run(["bash", str(SCRIPTS / "render.sh"), str(root / "build"), "final", str(out)],
                                stdout=f, stderr=subprocess.STDOUT, env=dict(os.environ, FORCE="1"))
         if r.returncode == 0:
-            (root / "da-render.sha256").write_text(van_tay(root / "build"))
+            (root / "da-render.sha256").write_text(van_tay_canh(root))
             print(f"OK {sid}", flush=True)
         else:
             loi.append(sid)
