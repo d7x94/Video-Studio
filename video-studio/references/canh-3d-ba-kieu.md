@@ -49,7 +49,7 @@ Video "Chớp trước, sấm sau" (2026-12-09) bị chê "tia sét tệ quá", 
 
 ## Quy tắc đã rút ra
 
-- **Chữ viết cứng trong mã cảnh không được khóa kịch bản bắt.** Nhãn như `S.label("10.000 độ C", ...)` nằm trong `canh_src/<id>.js`, không nằm trong `scenes.json`, nên `khoa_kich_ban.py`, bảng khẳng định và cả agent kiểm chứng đều không thấy. Ở video này con số 10.000 độ C thấp hơn nguồn và chỉ lộ ra khi soát ảnh chụp sau khi kiểm chứng đã xong. Khi có số liệu, tìm lại mọi số trong `canh_src/` (`grep -n "[0-9]" canh_src/*.js`) và đưa chữ nhãn vào `on_screen` hoặc cho agent kiểm chứng đọc cả mã cảnh; khi sửa một số liệu thì sửa cả chữ trong mã.
+- **Chữ viết cứng trong mã cảnh không được khóa kịch bản bắt.** Nhãn như `S.label("10.000 độ C", ...)` nằm trong `canh_src/<id>.js`, không nằm trong `scenes.json`, nên `khoa_kich_ban.py`, bảng khẳng định và cả agent kiểm chứng đều không thấy. Ở video này con số 10.000 độ C thấp hơn nguồn và chỉ lộ ra khi soát ảnh chụp sau khi kiểm chứng đã xong. Khi có số liệu, tìm mọi chữ hiện trên hình trong `canh_src/` (`grep -nE "\.(label|text)\(" canh_src/*.js`: `S.label` của `shell.js` và `.text` của `venet.js`; tìm mọi chữ số thì lẫn tọa độ và màu, quá nhiễu) và đưa chữ nhãn vào `on_screen` hoặc cho agent kiểm chứng đọc cả mã cảnh; khi sửa một số liệu thì sửa cả chữ trong mã.
 
 - Mỗi cảnh là một composition riêng, dựng bằng `dung_tung_canh.py`. Cảnh chibi cần `speech.js` riêng của cảnh để nhép miệng, nên script dựng phải cắt `voiceover.wav` theo cảnh (xem `voice()` trong `build_mau.py`).
 - `inject.py --cum-ngan` chạy trên từng cảnh sau `tach --khong-tung-tu`.

@@ -13,6 +13,7 @@ Người dùng nhờ rút kinh nghiệm từ video "Chớp trước, sấm sau" 
 - `references/canh-3d-ba-kieu.md`: chữ viết cứng trong mã cảnh (`S.label(...)`) không nằm trong `scenes.json` nên khóa kịch bản và agent kiểm chứng không bắt; cách soát.
 - `references/dung-tung-canh.md` mục sửa lời: đổi `subtitle`, `tu_khoa`, `on_screen`, `visual` cùng `narration`; dựng lại mọi cảnh từ cảnh đổi đến hết vì mốc khung làm tròn lệch 1 khung; dùng `sfx` theo mốc cảnh thay giây tuyệt đối.
 - Chưa chạy trọn một video mẫu từ `setup.sh` bằng bản repo này: các thay đổi code là một file JS thêm mới và hai loại tiếng thêm vào bảng có sẵn; còn lại là tài liệu. `night.js` đã chạy trong video thật nói trên qua `build_mau.py`, `render.sh`, `check_output.py` ĐẠT, nhưng bản trong repo chép từ dự án đó, chưa qua `new_project.sh` mới.
+- `SKILL.md` bước 2: nhắc giao agent kiểm chứng độc lập khi hồ sơ yêu cầu, để quy tắc mới của `kien-thuc` không chỉ nằm trong hồ sơ.
 - Không đổi: quy tắc kiểm chứng, khóa nhân vật, hồ sơ mức cao (`opus`); mục kiến thức chỉ thêm yêu cầu kiểm độc lập (sonnet).
 
 ## [1.57.0] - 2026-12-09
