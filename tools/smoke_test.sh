@@ -927,4 +927,10 @@ pass "chu_ky.py (lich vi tri)"
 # 6. Script shell: cu phap
 for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"
+# 7. Thu vien canh 3D diorama: cu phap js va python (khong chay trinh duyet)
+D="$ROOT/video-studio/assets/diorama3d"
+for f in "$D"/*.js "$D"/vi-du/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+python3 -I -m py_compile "$D/build_mau.py" "$D/sheet.py" "$ROOT/tools/tay3d.py"
+bash -n "$D/snap.sh"
+pass "assets/diorama3d (cu phap)"
 echo "Tat ca dat."

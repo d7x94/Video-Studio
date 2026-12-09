@@ -6,10 +6,12 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 Bài học từ video "Cái ống nhòm cầm ngược" (trộn 3D, chibi, vẽ nét, 20 cảnh dựng từng cảnh, người dùng chấm 7/10, yêu cầu mở PR cải thiện skill).
 
+- `scripts/new_project.sh`: thêm kiểu `dio` (chép three, thư viện diorama3d, chibi.js, venet.js).
+- `tools/smoke_test.sh`: kiểm cú pháp `assets/diorama3d`.
 - `assets/diorama3d/` (mới): thư viện diorama 3D Three.js, bàn tay cầm bút 3D (`tay3d.js`, `tay.json`), bộ nối cho chibi (`chibi_kit.js`) và ve-net (`venet_kit.js`), ví dụ script dựng từng cảnh và công cụ chụp khung.
 - `tools/tay3d.py` (mới): sinh lưới bàn tay 3D.
 - `references/canh-3d-ba-kieu.md` (mới), `SKILL.md`: cách dùng, quy tắc và lỗi hay gặp.
-- Đã thử: video thật 85,8 giây, 20 cảnh, `setup.sh`, `tts.py`, `inject.py --cum-ngan`, `hyperframes lint` và `check` không lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `check_output.py --chuan-am` ĐẠT (độ ồn -14,2 LUFS). Chưa chạy `smoke_test.sh`; `new_project.sh` chưa tích hợp thư viện mới (chép tay).
+- Đã thử: video thật 85,8 giây, 20 cảnh, `setup.sh`, `tts.py`, `inject.py --cum-ngan`, `hyperframes lint` và `check` không lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `check_output.py --chuan-am` ĐẠT (độ ồn -14,2 LUFS). Dự án mẫu 3 cảnh (3D, chibi, vẽ nét) dựng bằng `new_project.sh . portrait dio` và `build_mau.py` từ chính bản skill này, `hyperframes lint` 0 lỗi, render 3 cảnh đạt.
 
 ## [1.54.0] - 2026-12-08
 

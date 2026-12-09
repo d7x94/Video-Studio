@@ -1,0 +1,10 @@
+const upd=K.harbor(scene);const bk=D.basket(scene,-1.5,0.62,0.4);const bk2=D.basket(scene,1.7,0.62,0.7);
+let nam;
+const C=K.stage((C)=>{nam=C.add("chi-nam",{x:1400,y:1590,scale:2.35,dir:-1,limbs:"que",tinhCach:"soi-noi"});
+  C.at(0,()=>nam.runTo(540));
+  C.at(1.5,()=>{nam.say(2.4);nam.expr("wink",0.8);nam.act("talk",1.2);});
+  C.at(2.75,()=>{nam.expr("happy",1.4);nam.act("nod",1.2);});});
+const bub=S.bubble("Thật <b>trăm phần trăm</b>!",{x:540,y:450,at:2.8,w:720,size:60});
+S.run(DUR,(t)=>{upd(t);bub(t);C.render(t);K.shadows([nam]);
+  [bk,bk2].forEach(b=>b.fs.forEach((f,i)=>{f.rotation.z=Math.sin(t*11+i*2.1)*0.22;}));
+  K.cam(camera,t,DUR,1.1);st.render();});

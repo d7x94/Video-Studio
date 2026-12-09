@@ -5,6 +5,7 @@
 #   them "lineart" de dung canh co nhan vat net muc (SVG + thu vien lineart.js, dan nhan vat da khoa)
 #   them "chibi" de dung canh co nhan vat chibi nhin chinh dien (SVG + thu vien chibi.js, cung dan nhan vat)
 #   them "vetay" de dung canh ve tay: tranh hien dan theo vet co, co ban tay cam but (thu vien vetay.js)
+#   them "dio" de dung canh 3D diorama tron voi chibi va ve net, dung tung canh (xem references/canh-3d-ba-kieu.md): chep three, thu vien diorama3d, chibi.js, venet.js; KHONG tao index.html mau (assets/diorama3d/build_mau.py dung tung canh)
 #   them "venet" de dung canh ve net: but ve tung net that (vong tron, tia sang, gach cheo, chu viet ra), khong can anh (thu vien venet.js)
 # Ket qua: PROJECT_DIR/build/<format>/ voi index.html, gsap.min.js, fonts/ san sang.
 set -euo pipefail
@@ -12,7 +13,7 @@ source "${STUDIO_HOME:-$HOME/studio}/studio.env"
 
 PROJECT="$1"; FORMAT="$2"; MODE="${3:-2d}"
 case "$FORMAT" in portrait|landscape) ;; *) echo "FORMAT phai la portrait hoac landscape"; exit 1;; esac
-case "$MODE" in 2d|3d|lineart|chibi|vetay|venet) ;; *) echo "Tham so thu ba chi nhan 3d, lineart, chibi, vetay hoac venet"; exit 1;; esac
+case "$MODE" in 2d|3d|lineart|chibi|vetay|venet|dio) ;; *) echo "Tham so thu ba chi nhan 3d, lineart, chibi, vetay, venet hoac dio"; exit 1;; esac
 
 OUT="$PROJECT/build/$FORMAT"
 # Khong ghi de composition da dung: chay lai lenh nay se xoa het canh agent da viet.
@@ -49,6 +50,16 @@ elif [ "$MODE" = vetay ]; then
   echo "window.NET = {};" > "$OUT/net.js"   # ve_theo_net.py ghi lai khi canh co truong "net"
   mkdir -p "$OUT/assets"
   cp "$STUDIO_SKILL/assets/venet/hand.png" "$STUDIO_SKILL/assets/venet/hand-shadow.png" "$OUT/assets/"   # chung ban tay voi ve-net
+elif [ "$MODE" = dio ]; then
+  cp "$STUDIO_SKILL/templates/$FORMAT.html" "$OUT/index.html"   # cho co file; build_mau.py ghi index.html rieng cua tung canh
+  TH="$STUDIO_TOOLS/node_modules/three"
+  [ -d "$TH" ] || { echo "[LOI] Chua cai three. Chay lai setup.sh"; exit 1; }
+  cp "$TH/build/three.module.min.js" "$TH/build/three.core.min.js" "$OUT/"
+  cp "$STUDIO_SKILL"/assets/diorama3d/*.js "$STUDIO_SKILL/assets/diorama3d/tay.json" "$OUT/"
+  cp "$STUDIO_SKILL/assets/chibi/chibi.js" "$STUDIO_SKILL/assets/venet/venet.js" "$STUDIO_SKILL/assets/venet/venet-chu.js" "$OUT/"
+  echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"
+  echo "window.TINH_CACH = {};" > "$OUT/tinh-cach.js"
+  cp "$STUDIO_SKILL/assets/venet/hand.png" "$STUDIO_SKILL/assets/venet/hand-shadow.png" "$OUT/assets/"
 elif [ "$MODE" = venet ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-venet.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/venet/venet.js" "$OUT/"

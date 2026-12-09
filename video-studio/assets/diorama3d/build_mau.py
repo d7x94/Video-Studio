@@ -4,13 +4,17 @@
 import json, os, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
-P = Path(__file__).resolve().parent.parent
-T = P / "tools"
+# Dung:  python3 build_mau.py PROJECT [s01 s02 ...]   (can new_project.sh PROJECT portrait dio truoc)
+# Ma tung canh: PROJECT/canh_src/<id>.js (xem vi-du/). Sua canh nao thi chay lai voi id do roi render canh do.
+P = Path(sys.argv[1]).resolve()
+sys.argv = [sys.argv[0]] + sys.argv[2:]
 SKILL = Path(os.environ["STUDIO_SKILL"])
+T = P / "canh_src"
+LIB = P / "build" / "portrait"
 tl = json.loads((P / "timeline.json").read_text())
 sc = {s["id"]: s for s in json.loads((P / "scenes.json").read_text())["scenes"]}
 tls = {s["id"]: s for s in tl["scenes"]}
-BASE = {"3d": P / "mau/build/portrait", "chibi": P / "casting/build/portrait", "venet": P / "vn/build/portrait"}
+BASE = {"3d": LIB, "chibi": LIB, "venet": LIB}
 KIEU = {"ve-tay": "3d", "chibi": "chibi", "ve-net": "venet"}
 
 HEAD = """<!doctype html>
@@ -93,12 +97,8 @@ def build(sid):
     d = P / "canh" / sid / "build"
     if d.exists():
         shutil.rmtree(d)
-    shutil.copytree(BASE[kieu], d, ignore=shutil.ignore_patterns("snaps", "audio", "diorama.js", "sim3d.js", "index.html", "*.log"))
-    for f in ["world.js", "tay3d.js", "shell.js", "chibi_kit.js", "venet_kit.js"]:
-        shutil.copy2(T / f, d / f)
-    for f in ["three.module.min.js", "three.core.min.js", "tay.json", "speech.js"]:
-        shutil.copy2(BASE["3d"] / f, d / f)
-    (d / "index.html").write_text(page(kieu, sid, (T / "canh" / f"{sid}.js").read_text()), encoding="utf-8")
+    shutil.copytree(BASE[kieu], d, ignore=shutil.ignore_patterns("snaps", "audio", "index.html", "*.log", ".hyperframes"))
+    (d / "index.html").write_text(page(kieu, sid, (T / f"{sid}.js").read_text()), encoding="utf-8")
     voice(sid)
     env = [sys.executable, str(SKILL / "scripts/dung_tung_canh.py"), "tach", str(P), sid, "--khong-tung-tu"]
     subprocess.run(env, check=True, stdout=subprocess.DEVNULL)
@@ -106,7 +106,7 @@ def build(sid):
     subprocess.run([sys.executable, str(SKILL / "scripts/inject.py"), str(root / "timeline.json"), str(d / "index.html"), "--cum-ngan"], check=True, stdout=subprocess.DEVNULL)
     print("dung", sid, kieu, flush=True)
 
-ids = sys.argv[1:] or [s for s in tls if (T / "canh" / f"{s}.js").exists()]
+ids = sys.argv[1:] or [s for s in tls if (T / f"{s}.js").exists()]
 for i in ids:
     (P / "canh" / i).mkdir(parents=True, exist_ok=True)
     build(i)

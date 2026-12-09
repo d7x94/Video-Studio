@@ -1,0 +1,13 @@
+const sea=D.sea(scene);D.mountains(scene);D.lighthouse(scene,-5.4,-10,1.1);const amb=D.ambient(scene);const spl=D.splashes(scene);
+const rig=new THREE.Group();scene.add(rig);rig.rotation.y=0.12;D.boat(rig);const fish=D.fish(rig);
+const dock=D.dock(scene);dock.position.set(-1.75,0,3.2);dock.rotation.y=-0.1;
+const nam=D.person(dock,"nam",{x:0.45,y:0.62,z:1.1,ry:Math.PI-0.55,s:0.95});const bk=D.basket(dock,-0.8,0.62,2.2);
+const reveal=await S.brush(0.65);
+S.run(DUR,(t)=>{sea.update(t);amb(t);spl(t);fish.update(t);
+  const grow=0.16+0.84*S.back((t-0.5)/0.8);const sink=D.sm((t-2.3)/1.1)*0.5;
+  rig.position.y=0.38-sink+Math.sin(t*2.2)*0.07;rig.rotation.z=Math.sin(t*1.7)*0.028+sink*0.1;
+  fish.g.position.set(-0.15,0.45+1.27*grow+Math.abs(Math.sin(t*2.6))*0.07,0);fish.g.rotation.z=0.05+Math.sin(t*2.6)*0.025;
+  fish.g.scale.set(grow*(1+Math.sin(t*3.4)*0.008),grow*(1+Math.sin(t*3.4+1.6)*0.022),grow);
+  nam.head.rotation.z=Math.sin(t*2)*0.08;nam.arms[1].rotation.z=D.sm((t-1.4)/0.4)*(1.5+Math.sin(t*7)*0.18);nam.arms[0].rotation.z=-D.sm((t-1.6)/0.4)*1.4;
+  bk.fs.forEach((f,i)=>{f.rotation.z=Math.sin(t*11+i*2.1)*0.22;});
+  const k=D.sm(t/DUR);camera.position.set(2.8-1.8*k,6.1-0.5*k,19.4-2.2*k);camera.lookAt(-0.25,1.55,0);st.render();reveal(t);});

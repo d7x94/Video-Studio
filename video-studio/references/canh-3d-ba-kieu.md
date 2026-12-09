@@ -1,6 +1,6 @@
 # Cảnh 3D diorama trộn với chibi và vẽ nét (dựng từng cảnh)
 
-Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 cảnh, khổ dọc, người dùng chấm 7/10). Người dùng chê hình phẳng, muốn có khối, có chuyển động, và bàn tay cầm bút 3D. Cách làm dưới đây được duyệt mẫu rồi chạy trọn quy trình: `check_output.py --chuan-am` ĐẠT. Chưa chạy `tools/smoke_test.sh` cho phần này.
+Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 cảnh, khổ dọc, người dùng chấm 7/10). Người dùng chê hình phẳng, muốn có khối, có chuyển động, và bàn tay cầm bút 3D. Cách làm dưới đây được duyệt mẫu rồi chạy trọn quy trình: `check_output.py --chuan-am` ĐẠT. Đã kiểm lại từ chính skill (không dùng thư mục dự án cũ): `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` 3 cảnh ví dụ (3D, chibi, vẽ nét).
 
 ## Thành phần (`assets/diorama3d/`)
 
@@ -9,8 +9,20 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
 - `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
 - `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`.
-- `build_mau.py`: ví dụ script dựng từng cảnh (mỗi cảnh một `tools/canh/<id>.js`). Sửa đường dẫn trước khi dùng.
+- `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
+
+## Cách dùng
+
+```bash
+bash SKILL/scripts/new_project.sh PROJECT portrait dio      # chép three, thư viện diorama3d, chibi.js, venet.js vào PROJECT/build/portrait
+# viết mã từng cảnh: PROJECT/canh_src/<id>.js (mẫu ở SKILL/assets/diorama3d/vi-du/: 3D có bàn tay, chibi trên nền 3D, vẽ nét)
+python3 SKILL/assets/diorama3d/build_mau.py PROJECT [s01 ...]   # ghi canh/<id>/build, tách timeline, inject --cum-ngan
+bash SKILL/assets/diorama3d/snap.sh PROJECT s01 "1,2.5"          # chụp khung; sheet.py ghép lưới để soát
+python3 SKILL/scripts/dung_tung_canh.py render PROJECT          # render cảnh đã đổi (chạy nền)
+```
+
+Kiểu của cảnh lấy từ trường `kieu` trong `scenes.json`: `ve-tay` là 3D có bàn tay, `chibi`, `ve-net`. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
 
 ## Quy tắc đã rút ra
 
