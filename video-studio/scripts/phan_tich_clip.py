@@ -169,8 +169,9 @@ def main():
     # Khung giua moi canh; canh it (chuyen canh mem, mot canh dai) thi them khung chia deu de van thay dien bien
     times = [(s + e) / 2 for s, e in shots]
     if len(times) > a.toi_da:
-        step = len(times) / a.toi_da
-        times = [times[int(i * step)] for i in range(a.toi_da)]
+        # chia deu nhung luon giu canh dau va canh cuoi (cach cu bo canh cuoi nen doan ket khong co khung)
+        n = len(times)
+        times = [times[round(i * (n - 1) / (a.toi_da - 1))] for i in range(a.toi_da)] if a.toi_da > 1 else times[:1]
     if len(times) < 8:
         extra = [dur * (k + 0.5) / 8 for k in range(8)]
         times = sorted(times + [t for t in extra if all(abs(t - u) > 0.5 for u in times)])
