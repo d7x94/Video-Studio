@@ -17,6 +17,8 @@
 // Tuy chon: nhin [x,y,z] diem nhin; huong goc ngang (rad, 0 la nhin tu phia +z); day: 0..0.3 do day vao suot dur;
 //   nghieng: goc lech may (rad, 0.12 den 0.2) cho canh bat an; lia: true thi 0,22 giay dau may quet ngang nhanh vao khung
 //   (thay cho cat thang o nhip doi canh dot ngot); rung: [[t0, dur, bien_do]] rung khi va cham, chop, no.
+//   san: do cao mat dat (mac dinh 0, mat tren cua D.land y=-0.35); may khong xuong thap hon san + 0,15
+//   (nhin-len voi diem nhin thap hoac kc lon se chui xuong dat neu khong chan).
 const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const sm = (u) => { u = cl(u); return u * u * (3 - 2 * u); };
 
@@ -43,6 +45,7 @@ export function goc(camera, t, o = {}) {
     const d = k.kc * (o.kc || 1) * push;
     px = nx + Math.sin(h) * d; pz = nz + Math.cos(h) * d; py = ny + k.cao * (o.kc || 1) * (o.kieu === "tu-tren" ? push : 1);
   }
+  py = Math.max(py, (o.san || 0) + 0.15);
   let yawOff = 0;
   if (o.lia) { const u = cl(t / 0.22); yawOff = (1 - sm(u)) * (o.lia === "phai" ? -0.9 : 0.9); }
   let sx = 0, sy = 0;

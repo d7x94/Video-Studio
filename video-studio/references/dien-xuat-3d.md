@@ -11,7 +11,7 @@ Clip mẫu dùng chung một khung người cho mọi vai; cái phân biệt vai
 3. **Bảng màu theo phe**: người thường màu ấm, nhạt; phản diện đen đỏ, có một điểm phát sáng (kính che mặt đỏ, quả cầu lửa trên vai); vai quyền lực có kim loại vàng.
 4. **Chất liệu là thân phận** khi luật của truyện dính tới cơ thể (đất sét, gốm sứ, thép đen, kim cương). Chất liệu thấy được bằng mắt nên luật cũng thấy được.
 
-Áp vào skill (không đổi dàn đã khóa): diễn viên 3D của `world.js` giữ đúng màu `roster.ts`. Khác biệt theo vai trong một video đi qua **skin** hoặc đạo cụ do casting chốt (`references/casting.md`), ghi vào `casting.json`; đổi chất liệu tạm thời trong truyện thì dùng `E.chatLieu` (mục 4), không sửa `WHO`. Khi casting cho truyện 3D, kiểm: hai vai có thoại đứng cạnh nhau ở cảnh toàn có phân biệt được bằng bóng đầu hoặc màu áo không; nếu không, xin người dùng chốt thêm mũ hoặc món đồ riêng.
+Áp vào skill (không đổi dàn đã khóa): diễn viên 3D của `world.js` giữ đúng màu `roster.ts`. `D.person` hiện không có tham số skin hay đạo cụ gắn người, và `references/casting.md` ghi nhân vật 3D chưa đổi skin được; nên khác biệt theo vai dựa vào chính dàn đã khóa (bóng đầu: búi tóc, nón, mũ, khẩu trang; màu áo), cộng đạo cụ đặt trong cảnh (vật đặt cạnh hoặc trên tay nhân vật bằng `D.mesh`) do casting chốt và ghi vào `casting.md`. Đổi chất liệu tạm thời trong truyện thì dùng `E.chatLieu` (mục 4), không sửa `WHO`. Khi casting cho truyện 3D, kiểm: hai vai có thoại đứng cạnh nhau ở cảnh toàn có phân biệt được bằng bóng đầu hoặc màu áo không; nếu không, chọn diễn viên khác trong dàn hoặc báo người dùng; muốn thêm mũ hay món đồ riêng gắn vào người thì phải cập nhật `world.js` qua repo.
 
 **Dấu vết trên người là vật chứng.** Hai trong ba clip cài manh mối lên chính cơ thể nhân vật: bàn tay mẻ của người cha (giấu sau tạp dề), đôi tay đầy bụi vôi trắng (lộ ra dưới đèn đỏ khi kẻ đeo mặt nạ chìa tay, người xem nhận ra đó là cha). Cách làm: nhịp 2 hoặc 4 cho thấy dấu vết một lần ở cảnh trung; nhịp 6 cắt sang cảnh `chen-vat` hoặc `sat-mat` đúng dấu vết đó. Biên kịch ghi dấu vết vào `visual` của cả hai cảnh.
 
@@ -101,7 +101,7 @@ S.run(DUR, (t) => { /* ... */ M.goc(camera, t, { kieu: "nhin-len", nhin: [0, 1.9
 | `qua-vai` | đối đầu, hỏi và đáp (`tu: [x, z]` của người đứng gần máy) |
 | `chen-vat` | dấu vết trên tay, màn hình, đồng hồ |
 
-Tùy chọn: `day` (độ đẩy vào suốt cảnh, mặc định 0,12), `huong` (xoay quanh điểm nhìn), `kc` (hệ số khoảng cách, khoảng cách mặc định tính cho người `s` khoảng 1,3), `nghieng` (0,12 đến 0,2 rad cho cảnh bất an), `lia: true` (0,22 giây đầu máy quét ngang vào khung, thay cho cắt thẳng khi đổi cảnh đột ngột), `rung: [[t0, dur, biên độ]]` (khi va chạm; biên độ 0,04 đến 0,08).
+Tùy chọn: `san` (độ cao mặt đất, mặc định 0 là mặt trên của `D.land` đặt y -0,35; máy không xuống thấp hơn `san` + 0,15, nên `nhin-len` với điểm nhìn thấp vẫn ở trên đất, điểm nhìn nên khoảng 1,9 cho người `s` 1,3), `day` (độ đẩy vào suốt cảnh, mặc định 0,12), `huong` (xoay quanh điểm nhìn), `kc` (hệ số khoảng cách, khoảng cách mặc định tính cho người `s` khoảng 1,3), `nghieng` (0,12 đến 0,2 rad cho cảnh bất an), `lia: true` (0,22 giây đầu máy quét ngang vào khung, thay cho cắt thẳng khi đổi cảnh đột ngột), `rung: [[t0, dur, biên độ]]` (khi va chạm; biên độ 0,04 đến 0,08).
 
 Quy tắc dựng:
 - Hai cảnh liền nhau khác `kieu` (giống `references/ngon-ngu-hinh-canh-doi-thuong.md`). Biên kịch ghi `kieu` máy đầu dòng `visual` ("nhìn lên: ...").

@@ -15,6 +15,7 @@ Người dùng gửi 3 video TikTok truyện "quy luật kỳ lạ" kiểu nhân
 - `SKILL.md` bước 0: thêm `dio` vào danh sách kiểu hình với các cách gọi ("diorama", "đồ chơi đất sét", "chê hình phẳng"), để điều phối viên chọn đúng khi người dùng không gõ mã.
 - Ba cảnh mẫu `vi-du/s22` đến `s24`.
 - Thử trọn từ skill trong repo: `setup.sh`, `tts.py` (4 cảnh, Hải Đăng), `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (9,9 giây). Render khoảng 10 đến 20 giây máy cho mỗi giây video.
+- Soát lại trước khi gộp: `mat3d.js` lông mày bị lật dấu (giận ra dáng lo, buồn ra dáng cau) và chỉ phủ nửa trong của mắt, sửa và chụp lại đủ 19 biểu cảm; miệng `nhech` khi đang nói giữ dáng lệch, `meu` giữ khóe trễ; nhận đúng khẩu trang khi gọi `F.mat` hai lần trên một người. `may3d.js` thêm `san` và chặn máy không xuống dưới mặt đất (`nhin-len` với điểm nhìn mặc định 1,6 đặt máy ở y -0,1, trong khối đất, mất nền). Mẫu `s22` lùi máy để thấy cả người ngã. `dien-xuat-3d.md` mục 1 sửa chỗ nói diễn viên `world.js` đổi skin được (chưa có). Chạy lại trọn từ skill: `tts.py` 4 cảnh, `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` (4 cảnh 7,1 giây, 85 giây máy), `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT.
 - Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền.
 
 ## [1.58.0] - 2026-12-09

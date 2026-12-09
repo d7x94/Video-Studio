@@ -45,11 +45,11 @@ export const BIEU_CAM = {
 function brows(g, e) {
   const m = e.may; g.lineWidth = 18; g.lineCap = "round"; g.strokeStyle = INK;
   EX.forEach((x, i) => {
-    const d = i ? 1 : -1;                      // -1 mat trai (phia nguoi xem), 1 mat phai
+    const d = i ? 1 : -1;                      // -1 mat trai (phia nguoi xem), 1 mat phai; dau ngoai o x + d*half
     const lift = m.lech && i ? -14 : 0;        // nhuong mot ben
-    const y = EY - 96 + m.y * 1.3 + lift, half = 54, gy = m.g * 58;
-    g.beginPath(); g.moveTo(x - d * half, y - gy * 0.2); g.lineTo(x + d * half * 0.05, y + gy * 0.8 - (m.g < 0 ? 4 : 0));
-    // dau ngoai (x - d*half) va dau trong (gan mui): goc trong ha xuong khi g > 0
+    const y = EY - 96 + m.y * 1.3 + lift, half = 50, gy = m.g * 58;
+    // dau trong (gan mui) ha xuong khi g > 0 (gian, nham hiem), nhuong len khi g < 0 (buon, so)
+    g.beginPath(); g.moveTo(x + d * half, y - gy * 0.3); g.lineTo(x - d * half * 0.9, y + gy * 0.7 - (m.g < 0 ? 4 : 0));
     g.stroke();
   });
 }
@@ -78,11 +78,14 @@ function mouth(g, kind, m, t) {
   const x = W / 2, y = MY; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = INK; g.fillStyle = "#7a2c26";
   const opened = (w, h) => { g.beginPath(); g.ellipse(x, y, w, Math.max(3, h), 0, 0, 7); g.fill(); g.lineWidth = 6; g.stroke();
     if (h > 14) { g.fillStyle = "#e8807a"; g.beginPath(); g.ellipse(x, y + h * 0.5, w * 0.55, h * 0.35, 0, 0, 7); g.fill(); } };
-  // dang noi (m > 0.12) thi mieng mo theo m, giu sac thai cua bieu cam
+  // dang noi (m > 0.12) thi mieng mo theo m; nghien giu rang, nhech mo lech, meu/meu-mo giu khoe mieng tre xuong, con lai mo tron
   if (m > 0.12 && !["cuoi", "ha", "o"].includes(kind)) {
-    const sad = kind.startsWith("meu"), w = kind === "nghien" ? 34 : 26;
+    const w = kind === "nghien" ? 34 : 26;
     if (kind === "nghien") { g.fillStyle = "#fff"; g.fillRect(x - w, y - 8 - 14 * m, w * 2, 16 + 28 * m); g.lineWidth = 6; g.strokeRect(x - w, y - 8 - 14 * m, w * 2, 16 + 28 * m); g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.stroke(); return; }
-    opened(w, 6 + 22 * m); if (sad) { g.lineWidth = 6; } return;
+    if (kind === "nhech") { g.save(); g.translate(x + 6, y); g.rotate(-0.22); g.translate(-x, -y); opened(w, 6 + 18 * m); g.restore(); return; }
+    opened(w, 6 + 22 * m);
+    if (kind.startsWith("meu")) { g.lineWidth = 6; g.beginPath(); g.moveTo(x - w - 8, y + 12); g.quadraticCurveTo(x - w, y + 2, x - w + 4, y); g.moveTo(x + w + 8, y + 12); g.quadraticCurveTo(x + w, y + 2, x + w - 4, y); g.stroke(); }
+    return;
   }
   g.lineWidth = 9;
   switch (kind) {
@@ -121,7 +124,9 @@ export function mat(p, lich = "binh-thuong", o = {}) {
   if (p.flat) throw new Error("mat3d: khong dung cho cai bong (flat)");
   const L = (typeof lich === "string" ? [[0, lich]] : lich).slice().sort((a, b) => a[0] - b[0]);
   for (const [, k] of L) if (!BIEU_CAM[k]) throw new Error("mat3d: chua co bieu cam " + k + ". Co: " + Object.keys(BIEU_CAM).join(", "));
-  const khau = !p.mouth.visible;   // nhan vat deo khau trang (mask): khong ve mieng
+  // nhan vat deo khau trang (mask): khong ve mieng. Ghi co vao p lan dau vi ben duoi an mieng 3D (goi mat() lan hai van dung)
+  if (p._khau == null) p._khau = !p.mouth.visible;
+  const khau = p._khau;
   // an mat, mieng, diem sang, ma 3D goc (cac khoi nho phia truoc dau)
   p.head.children.forEach(c => { if (c.isMesh && c.position.z > 0.3 && c.geometry.parameters && c.geometry.parameters.radius <= 0.081) c.visible = false; });
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");

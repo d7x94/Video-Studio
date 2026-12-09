@@ -15,4 +15,4 @@ const sauM = F.mat(sau, [[0, "gian"], [1.0, "khinh"]]);
 const bui = E.bui(scene, { x: 1.4, y: 0.1, z: 0.2, t0: 0.85, co: 1.2 });
 const sao = E.saoVa(scene, { x: -0.2, y: 2.0, z: 0.4, t0: 0.42 });
 S.run(DUR, (t) => { anD.update(t); sauD.update(t); anM.update(t); sauM.update(t); bui.update(t); sao.update(t);
-  M.goc(camera, t, { kieu: "trung", nhin: [0, 1.5, 0], dur: DUR, rung: [[0.85, 0.3, 0.06]] }); st.render(); });
+  M.goc(camera, t, { kieu: "trung", nhin: [0.4, 1.4, 0], kc: 1.35, dur: DUR, rung: [[0.85, 0.3, 0.06]] }); st.render(); });
