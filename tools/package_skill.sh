@@ -25,5 +25,11 @@ PY
 bash "$ROOT/tools/build_lineart.sh" --check
 bash "$ROOT/tools/build_chibi.sh" --check
 python3 "$ROOT/video-studio/scripts/vai.py" kiem   # ho so vai phai hop le truoc khi dong goi
-( cd "$ROOT" && zip -qr "$OUT" video-studio -x '*/__pycache__/*' '*.pyc' '*/.DS_Store' )
+# Nguon build (assets/lineart/src, assets/chibi/src) chi dung khi sua repo, khong dung luc chay skill: bo khoi zip
+# de khong vuot gioi han 200 file cua claude.ai. Khong tao muc thu muc (-D) vi chung cung co the bi dem.
+( cd "$ROOT" && zip -qrD "$OUT" video-studio -x '*/__pycache__/*' '*.pyc' '*/.DS_Store' \
+    'video-studio/assets/lineart/src/*' 'video-studio/assets/chibi/src/*' )
+N="$(unzip -Z1 "$OUT" | wc -l)"
+[ "$N" -le 200 ] || { echo "Zip co $N file, vuot gioi han 200 cua claude.ai"; exit 1; }
+echo "So file trong zip: $N/200"
 echo "Da dong goi: $OUT ($(du -h "$OUT" | cut -f1))"
