@@ -17,7 +17,17 @@ export { Track, ACTIONS };
 const H = 2.3;  // chieu cao nguoi (don vi world.js, chua nhan co `s`)
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const sin = Math.sin, cos = Math.cos;
-const THIGH = 0.36, SHIN = 0.34;
+// diem thap nhat cua hai chan (dui, ong chan, ban chan), tinh trong he toa do cua g (truoc khi nhan co s): dung de giu chan cham dat
+const _inv = new THREE.Matrix4(), _m = new THREE.Matrix4(), _v = new THREE.Vector3();
+function footLow(p) {
+  p.g.updateMatrixWorld(true); _inv.copy(p.g.matrixWorld).invert(); let low = Infinity;
+  for (const l of p.legs) l.traverse((f) => {
+    if (!f.isMesh) return;
+    _m.multiplyMatrices(_inv, f.matrixWorld); const pos = f.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(_m); if (_v.y < low) low = _v.y; }
+  });
+  return low;
+}
 
 // o: walkYaw (xoay than ve huong di, mac dinh 0.75 rad = goc 3/4), mouthFn (t)=>0..1 de ghi de mieng (khop giong thuc), x/y/z goc lay tu g.position
 export function actor(p, track, o = {}) {
@@ -25,6 +35,9 @@ export function actor(p, track, o = {}) {
   const walkYaw = o.walkYaw == null ? 0.75 : o.walkYaw;
   const pivotY = 0.7;
   const ax = o.axis || [1, 0, 0];     // huong "x cua track" trong the gioi (mac dinh +x)
+  // muc ban chan luc dung nghi (tu the 0), lam chuan cham dat
+  p.legs.forEach(l => { l.rotation.set(0, 0, 0); l.userData.shin.rotation.x = 0; }); b.rotation.set(0, 0, 0); b.position.set(0, 0, 0);
+  const base = footLow(p);
   const api = {
     pose: (t) => track.at(t),
     update(t) {
@@ -33,17 +46,16 @@ export function actor(p, track, o = {}) {
       // chan (hong/goi): crouch quy ra goc
       const crouch = P.crouch;
       const legs = [[P.bL, P.gL, P.kL], [P.bR, P.gR, P.kR]].map(([bb, gg, kk]) => [bb, gg + 1.0 * crouch, kk + 1.9 * crouch]);
-      let hipY = 0;
       legs.forEach(([bb, gg, kk], i) => {
         const d = i ? 1 : -1, l = p.legs[i];
         l.rotation.set(0, 0, 0); l.rotation.x = -gg - P.lean; l.rotation.z = d * bb; l.userData.shin.rotation.x = kk;
-        hipY = Math.max(hipY, THIGH * cos(gg) + SHIN * cos(gg - kk));
       });
-      const drop = hipY - 0.7;                         // ha hong khi ngoi/gap goi: ban chan van cham dat
       // than tren
       const a = P.lean;
       b.rotation.set(a, 0, 0);
-      b.position.set(0, drop + P.y * H + pivotY * (1 - cos(a)), -pivotY * sin(a));   // xoay than quanh hong
+      b.position.set(0, pivotY * (1 - cos(a)), -pivotY * sin(a));   // xoay than quanh hong
+      // ha hong khi ngoi/gap goi/buoc chan: do diem thap nhat cua ban chan, dua ve dung muc luc dung nghi (chan khong lun xuong dat)
+      b.position.y += base - footLow(p) + P.y * H;
       // nga: xoay ca nguoi quanh chan
       b.rotation.z = -P.dir * P.rot;
       // tay

@@ -9,8 +9,9 @@ Người dùng xem video "Thị trấn Bóng Làm Hộ" và yêu cầu: anh que 
 - `assets/diorama3d/motion.js` (mới): chuỗi động tác theo thời gian dùng chung (25 động tác, thở, chớp mắt, đi theo vận tốc, nhảy, ngồi, nằm, nói chuyện).
 - `assets/diorama3d/que.js` (mới): anh que ve-net cử động bằng khung xương, vẽ xong thì cử động, chân chạm đất.
 - `assets/diorama3d/actor3d.js` (mới): diễn viên 3D và `shadowOf` (cái bóng là bản đen của chính nhân vật, cùng khung xương).
-- `assets/diorama3d/world.js`: `person()` có chân (hông, gối), tay (vai, khuỷu), trả thêm `legs`, `elbows`, `eyes`, `who`, `setOpacity`; thêm `flat` để dựng bản đen. Cách gọi cũ vẫn chạy (`arms[i].rotation.z` nay là mở tay ra hai bên với dấu ngược chiều so với trước khi tay chỉ có một đoạn: mở ra ngoài là `d*góc`).
+- `assets/diorama3d/world.js`: `person()` có chân (hông, gối), tay (vai, khuỷu), trả thêm `legs`, `elbows`, `eyes`, `who`, `setOpacity`; thêm `flat` để dựng bản đen. Cách gọi cũ vẫn chạy, chiều xoay `arms[i].rotation.z` giữ như cũ (mở tay ra ngoài là `d*góc`, `d=-1` tay trái, `+1` tay phải); tay nay dài hơn một chút vì có khuỷu.
 - `assets/diorama3d/vi-du/`: thêm hai cảnh mẫu; `references/canh-3d-ba-kieu.md`: mục chuyển động dùng chung và lưu ý.
+- Soát PR: chân 3D luôn chạm đất khi ngồi, khom, bước (đo điểm thấp nhất của chân thay cho công thức gần đúng làm chân lún tới 4% chiều cao người); mắt, miệng trắng của bóng bị vật đặc phía trước che và mờ theo `setOpacity`; `que.js` nhận `w` (độ dày nét).
 - Đã thử: video "Thị trấn Bóng Làm Hộ" 87,7 giây, 14 cảnh dựng lại bằng ba thư viện, `hyperframes check` 0 lỗi, render từng cảnh, ghép, `check_output.py --chuan-am` ĐẠT.
 
 ## [1.55.0] - 2026-12-09

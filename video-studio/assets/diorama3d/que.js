@@ -61,7 +61,7 @@ const sin = Math.sin, cos = Math.cos, max = Math.max;
 export function add(S, o) {
   const { x, y, s, track: tr } = o;
   const color = o.color || "ink";
-  const g = S.dong(() => S.person(x, y, s, { color }), (u, grp) => {
+  const g = S.dong(() => S.person(x, y, s, o.w ? { color, w: o.w } : { color }), (u, grp) => {
     let R = grp.__que;
     if (!R) {
       const orig = Array.from(grp.childNodes);

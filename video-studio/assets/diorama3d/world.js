@@ -157,12 +157,13 @@ const WHO={
 // ten ngan dung trong cac canh cu
 const ALIAS={nam:"chi-nam",sau:"ba-sau",an:"be-an",mai:"be-mai",khoa:"anh-khoa"};
 export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0,flat=false}={}){
-  // flat: ban den phang (cai bong) dung CUNG khung xuong voi nhan vat: flat=true hoac {color,opacity}. Mat hien trang de nhin ro huong.
+  // flat: ban den phang (cai bong) dung CUNG khung xuong voi nhan vat: flat=true hoac {color,opacity}. Mat hien trang de nhin ro huong
+  // (ve sau than bong nho renderOrder, van bi vat dac dung truoc che khuat).
   const c=WHO[ALIAS[who]||who];if(!c)throw new Error("person: chua co nhan vat 3D "+who+" (them vao WHO theo dan da khoa)");const g=new THREE.Group(),b=new THREE.Group();parent.add(g);g.add(b);g.position.set(x,y,z);g.rotation.y=ry;
   g.scale.setScalar(s*(c.small?0.72:1));
   const fl=flat?Object.assign({color:0x14121b,opacity:0.88},flat===true?{}:flat):null,flatMats=[];
   const M=fl?(col,o={})=>{const m=new THREE.MeshBasicMaterial({color:fl.color,transparent:true,opacity:fl.opacity,depthWrite:false,side:o.side||THREE.FrontSide});flatMats.push(m);return m;}:mat;
-  const WHITE=()=>new THREE.MeshBasicMaterial({color:0xffffff,depthWrite:false,depthTest:false,transparent:true});
+  const whiteMats=[],WHITE=()=>{const m=new THREE.MeshBasicMaterial({color:0xffffff,depthWrite:false,transparent:true});whiteMats.push(m);return m;};
   const skin=M(c.skin,{roughness:0.65});
   // chan: hong (0.7) -> goi (0.36 duoi hong) -> mat ca; moi chan la nhom xoay quanh hong, ong chan co goi gap
   const legs=[-1,1].map(d=>{const px=d*0.17,l=new THREE.Group();l.position.set(px,0.7,0);b.add(l);
@@ -198,7 +199,8 @@ export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0,flat=false}={}){
     mesh(new THREE.SphereGeometry(0.475,40,20,0,Math.PI*2,0,Math.PI*0.45),cm,hat);const br=mesh(new THREE.CylinderGeometry(0.3,0.3,0.04,32,1,false,-Math.PI/2,Math.PI),cm,hat,0,0.06,0.36);br.scale.z=1.1;}
   if(c.mask){mesh(new THREE.SphereGeometry(0.458,40,16,Math.PI*0.12,Math.PI*0.76,Math.PI*0.54,Math.PI*0.25),M(0xf2f4f6,{roughness:0.9,side:THREE.DoubleSide}),head);mouth.visible=false;}
   if(fl)g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false;});
-  const setOpacity=(v)=>flatMats.forEach(m=>{m.opacity=v;});
+  // mat, mieng trang mo cung ti le voi than bong (setOpacity(0) thi an het)
+  const setOpacity=(v)=>{flatMats.forEach(m=>{m.opacity=v;});whiteMats.forEach(m=>{m.opacity=fl?Math.min(1,v/fl.opacity):v;});};
   return{g,b,head,arms,elbows,legs,eyes,mouth,hat,who:ALIAS[who]||who,flat:!!fl,setOpacity,s0:g.scale.x};
 }
 
