@@ -76,6 +76,8 @@ Bạn sửa ba chỗ: khối `SCENES` (mỗi cảnh một `<section id="sc-..." 
 
 Truyện đời thường có vật chứng (giấy tờ, màn hình điện thoại, bảng cảnh báo) đọc thêm `<SKILL>/references/ngon-ngu-hinh-canh-doi-thuong.md`: cỡ cảnh, nhịp cắt, tông ánh sáng, cảnh chèn điện thoại.
 
+Cảnh 3D kiểu `dio` có nhân vật kể truyện đọc thêm `<SKILL>/references/dien-xuat-3d.md`: mỗi nhân vật 3D có cảm xúc dùng mặt vẽ `F.mat` (`mat3d.js`) theo biểu cảm ghi trong `visual`, mỗi cảnh một dòng `M.goc` (`may3d.js`) đúng cỡ máy ghi đầu `visual`, hiệu ứng `hieu_ung.js` đặt `t0` đúng mốc từ; hành động then chốt chia ba cảnh (nguyên nhân, va chạm, hệ quả). Soát ảnh chụp theo bảng kiểm mục 7 của tài liệu đó.
+
 Đọc mục "Nhịp hình" của `<SKILL>/references/phu-de-tieng-dong-bo-cuc.md`. Tóm tắt: hành động chính của cảnh rơi đúng từ mà `visual` ghi (lấy mốc bằng `python3 <SKILL>/scripts/moc_tu.py <PROJECT> --tim "<từ>"`, viết tween `T.<id> + (mốc - visual_start)` với `visual_start` trong `timeline.json`); ít cú cắt, cho vật chuyển động trong cảnh (ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: đổi hình khoảng 1,6 đến 2 giây, khung hình đầu là hình mạnh nhất của luật, luật hiện thành chữ hoặc số trong bối cảnh; xem mục biến thể trong hồ sơ; biến thể "Bạn làm ra" của `kien-thuc`: đổi hình khoảng 2 đến 3 giây, mặt cắt là hình chính, nhân vật dẫn đường luôn trong hình làm thước đo, con số hiện thành vật đo trong bối cảnh, xem mục "Hình của biến thể" trong hồ sơ); đèn, lớp tối, biểu tượng hiện mờ dần 0,3 đến 0,5 giây, không bật tắt trong một khung; khổ dọc xếp theo chiều dọc, chiều sâu; nhân vật đi bằng `walkTo`, không tween `x` cả người; đứng hình có chủ ý thì thêm `data-hold`.
 
 ## Chữ trong bối cảnh
