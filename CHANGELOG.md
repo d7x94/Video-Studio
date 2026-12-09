@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.54.0] - 2026-12-08
+
+`ve-net`: vật chính có khối và màu, vẽ xong thì cử động. Người dùng đề nghị sau khi xem video mở hộp áo đạp xe ("sống động hơn và cử động được thì thú vị hơn rất nhiều"; hình nét nên có khối), rồi chọn cách bút vẽ viền trước, tô màu sau.
+
+- `assets/venet/venet.js`: thêm `S.nhom`, `S.hinh`, `S.toMau` (tay quét tô màu, ẩn viền bút khi tô xong).
+- `assets/venet/venet.js`: thêm `S.dong(fn, kieu, o)` với các kiểu `quay`, `lac`, `nay`, `phong`, `truot`, `nhay` hoặc một hàm riêng. Chuyển động chỉ bắt đầu sau khi nhóm vẽ xong và tính từ thời gian của cảnh. Cảnh không gọi `S.dong` chạy như cũ.
+- `references/ve-net.md`, `agents/dung-canh.md`, `SKILL.md`: cách dùng.
+- Sửa sau rà soát: hàm cử động riêng trả về `undefined` thì bỏ `transform` của nhóm (trước đó giữ `transform` của khung render trước, nên tua lùi hay nhảy khung ra hình khác nhau). Id `clipPath`/`mask` của `S.toMau`, `S.paint`, `S.hatch` (có `clip`) và các nét hiện bằng hộp cắt quét (chữ, mảng tô) lấy theo số thứ tự của chính cảnh, không theo số cảnh đã tạo, nên tạo nhiều cảnh trước rồi mới vẽ không còn trùng id.
+- `references/ve-net.md`: thêm số đo render của cảnh có `S.toMau`, `S.dong`.
+- Đã thử: video mẫu 9,4 giây 2 cảnh dùng đủ 6 kiểu và một hàm riêng, hai khổ: `setup.sh`, `tts.py`, `new_project.sh ... venet`, `inject.py`, `ve_net_kiem_tra.sh`, `hyperframes check` 0 lỗi, `render.sh final` (khổ dọc 32 giây), `check_output.py` ĐẠT. Một cảnh thật của video áo đạp xe (khóa áo tự kéo, gạch lưới nhấp nháy, gấu phồng, ba túi nảy) render và ghép vào bản 104 giây, `check_output.py --chuan-am` ĐẠT. `smoke_test.sh` đạt (không kiểm `venet.js` vì không có trình duyệt).
+- Đã thử `S.toMau`: video mẫu 9,1 giây 2 cảnh, hai khổ: `tts.py`, `new_project.sh ... venet`, `inject.py`, `ve_net_kiem_tra.sh`, `hyperframes check` đạt, `render.sh final` (dọc 35 giây, ngang 34 giây), `check_output.py` ĐẠT. Cảnh chiếc áo của video thật dựng bằng `S.toMau`, bản 104 giây `check_output.py --chuan-am` ĐẠT.
+- Đã thử sau khi sửa: video mẫu 7,5 giây 2 cảnh (hai cảnh tạo trước rồi mới vẽ; bánh xe `quay`, một hàm riêng trả về `undefined`, bóng `S.toMau` trong `S.dong` kiểu `nay`), hai khổ: `setup.sh`, `tts.py`, `new_project.sh ... venet`, `inject.py`, `ve_net_kiem_tra.sh`, `hyperframes check` 0 lỗi, `render.sh final` (dọc 26 giây, ngang 24 giây), `check_output.py` ĐẠT.
+
 ## [1.53.0] - 2026-12-08
 
 Bài học từ video mở hộp kem nền dạng thỏi (trộn `ve-tay` và `ve-net`, 24 cảnh, khoảng 2 phút). Người dùng chấm 7/10; chưa nói rõ lý do trừ điểm, các mục dưới đây rút từ những chỗ họ sửa và lỗi gặp khi làm.

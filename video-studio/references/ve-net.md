@@ -22,6 +22,7 @@ Khi brief ghi "kiểu hình: ve-net", hoặc người dùng nói "vẽ từng n�
 | Loại | Render đo được (workspace 2 nhân, 1080p) |
 |---|---|
 | Vẽ nét | khoảng 3,3 giây cho mỗi giây video (video mẫu 16,8 giây: 55 giây mỗi khổ) |
+| Vẽ nét có `S.toMau`, `S.dong` | khoảng 3,2 đến 3,9 giây cho mỗi giây video (ba video mẫu 7,5 đến 9,4 giây, 24 đến 35 giây mỗi khổ) |
 
 Video 60 giây hai khổ, mỗi khổ 1 bản nháp và 1 bản cuối: khoảng 13 phút render. Mỗi lần render một khổ quá khoảng 7 phút thì chạy nền.
 
@@ -120,6 +121,51 @@ const end = S.paint("img/s04_0.jpg", 60, 330, 960, 620, { id: "pg0", at: 0.5, co
 Khoanh, gạch chân chữ trong ảnh: đọc tọa độ trên mảnh cắt cỡ 1:1, không ước theo ảnh xem trước đã thu nhỏ (video kem nền phải sửa 2 cảnh vì gạch đè lên chữ hoặc lệch dòng); chụp khung kiểm lại.
 
 Ảnh và clip của người dùng: xem từng khung trước khi dùng. Tem người bán, logo sàn thương mại điện tử trên túi giao hàng, mã vận đơn hay lộ ra vài khung; cắt mốc clip tránh đoạn đó (hoặc làm chậm đoạn sạch bằng `setpts`). Ảnh chụp sách hướng dẫn mà người dùng chỉ gửi để tham khảo thì chỉ dùng làm nguồn, không đưa lên hình.
+
+## Vật chính có khối: viền, tô màu, rồi cử động
+
+Hình chỉ có nét và màu nhạt trông phẳng. Vật chính của cảnh vẽ trên giấy nên có khối và đủ màu, theo thứ tự: bút vẽ viền, tô màu, cử động (người dùng chọn cách này ở video áo đạp xe, 08/12/2026). Tiêu đề và nhãn đứng yên; không cho mọi thứ cùng chuyển động.
+
+```js
+const VIEN = S.nhom(() => { S.circle(500, 420, 230, { dur: 0.6 }); });   // 1. bút vẽ viền
+S.toMau((g) => {                                                          // 2. tô màu
+  S.hinh(g, "circle", { cx: 500, cy: 420, r: 230, fill: "#a8368a", stroke: "#2a2320", "stroke-width": 7 });
+  S.hinh(g, "ellipse", { cx: 420, cy: 330, rx: 60, ry: 36, fill: "#fff", opacity: 0.35 });
+}, { vung: [270, 190, 460, 460], che: VIEN });
+```
+
+- `S.nhom(fn)`: gom nét, chữ, mảng tô tạo trong `fn` vào một nhóm SVG và trả về nhóm đó.
+- `S.toMau(fn, o)`: `fn(g)` dựng hình màu bằng `S.hinh(g, tag, thuộc_tính)` (phần tử SVG thường, không dùng lệnh vẽ nét bên trong). Tay cầm bút quét zíc zắc và màu hiện theo vệt quét. `vung` `[x, y, rộng, cao]` phải phủ kín hình; `be` bề rộng vệt; `at`, `dur` (0,8 giây); `che` là nhóm viền sẽ ẩn khi tô xong, để hình cử động không để lại nét cũ. Vì viền bị ẩn, hình màu tự mang viền của nó và phải trùng viền bút đã vẽ.
+- Khối: chuyển sắc (`linearGradient` trong `<defs>`, đặt `id` riêng cho từng cảnh), một mảng sáng một phía, một mảng tối phía kia, viền đậm.
+- Cử động cả vật: đặt `S.nhom` và `S.toMau` bên trong `S.dong`. Cử động từng phần: tạo nhóm con trong `fn(g)` rồi đổi `transform` bằng một `S.dong` dùng hàm riêng.
+- Hình bám theo vật thật trong video thì xem ảnh vật thật trước khi vẽ; không vẽ logo hay chữ thương hiệu.
+
+## Vẽ xong thì cử động: `S.dong`
+
+Hình vẽ xong đứng yên trông tẻ. Bọc các nét của một vật trong `S.dong` để vật đó cử động sau khi vẽ xong; người dùng thấy "thú vị hơn rất nhiều" (video áo đạp xe, 08/12/2026). Dùng cho vật chính của cảnh vẽ trên giấy; không dùng cho tiêu đề và nhãn cần đọc.
+
+```js
+S.circle(300, 700, 120);                                   // vành đứng yên
+S.dong(() => {                                             // nan hoa quay
+  S.line(190, 700, 410, 700); S.line(300, 590, 300, 810);
+}, "quay", { tam: [300, 700], toc: 1.2 });
+S.dong(() => { S.rect(600, 760, 100, 90, { color: "red" }); }, "nay", { cao: 24, at: 3.2 });
+```
+
+| Kiểu | Chuyển động | Tùy chọn (mặc định) |
+|---|---|---|
+| `quay` | quay tròn quanh `tam` | `toc` vòng mỗi giây (1) |
+| `lac` | lắc qua lại quanh `tam` | `goc` độ (5), `toc` (1) |
+| `nay` | nảy lên | `cao` (14), `toc` số lần mỗi giây (1,6) |
+| `phong` | phồng nhẹ quanh `tam` | `he` (0,08), `toc` (1,4) |
+| `truot` | trượt đi `dx`, `dy` rồi dừng | `thoi` giây (1), `lap: true` để lặp lại |
+| `nhay` | nhấp nháy | `mo` độ mờ thấp nhất (0,25), `toc` (2) |
+
+- Bắt đầu: ngay khi nét cuối của nhóm vẽ xong; `at` (giây từ đầu cảnh) chỉ lùi muộn hơn được, để khớp lời đọc.
+- Chuyển động riêng (ví dụ chân đạp xe): truyền một hàm `(u, g)` thay cho tên kiểu, `u` là giây từ lúc bắt đầu, `g` là nhóm SVG; hàm trả về chuỗi `transform`, hoặc `undefined` để nhóm đứng ở tư thế vừa vẽ (không giữ `transform` của khung trước). Hàm `fn(g)` có thể tự thêm phần tử vào `g`; phần tử tự thêm phải ẩn khi `u = 0` hoặc trùng tư thế vừa vẽ. Chỉ tính từ `u`, không dùng `Date.now`, `Math.random` hay biến cộng dồn, để tua khung nào cũng ra đúng hình đó.
+- Tọa độ `tam`, `dx`, `dy`, `cao` theo không gian thiết kế của cảnh.
+- Cần chừa thời gian xem: nên còn ít nhất khoảng 2 giây sau khi cử động bắt đầu. `ve_net_kiem_tra.sh` chỉ cảnh báo khi còn dưới 0,3 giây.
+- Cảnh ngắn: vẽ nền bằng `S.san`, giảm `dur` của nét để kịp cử động.
 
 ## Biến ý trừu tượng thành hình
 
