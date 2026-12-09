@@ -130,7 +130,7 @@ def loi_theo_canh(path, shots):
         for d in doan:
             ov = min(e, d["end"]) - max(s, d["start"])
             if ov >= 0.2 or (ov > 0 and ov >= 0.5 * (d["end"] - d["start"])):
-                ts.append(d["goc"].replace("|", "/").strip())
+                ts.append(" ".join(d["goc"].replace("|", "/").split()))  # bo xuong dong de khong vo bang
         out.append(" ".join(ts))
     return out
 
@@ -175,6 +175,9 @@ def main():
     if len(times) < 8:
         extra = [dur * (k + 0.5) / 8 for k in range(8)]
         times = sorted(times + [t for t in extra if all(abs(t - u) > 0.5 for u in times)])
+    # xoa khung cua lan chay truoc: lan truoc co the nhieu khung hon, tep thua lam sai so khung va contact sheet
+    for q in (out / "khung-hinh").glob("k[0-9][0-9].png"):
+        q.unlink()
     frames = []
     for i, t in enumerate(times, 1):
         p = out / "khung-hinh" / f"k{i:02d}.png"
