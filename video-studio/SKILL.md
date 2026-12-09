@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.57.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.58.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -266,6 +266,8 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
 python3 SKILL/scripts/package.py ~/studio/<slug> --thumb-at <giây của khung hình đẹp nhất>
 ```
 
+Ảnh bìa TikTok khổ dọc tự làm (có hình, tóm tắt nội dung) phải nằm trong vùng an toàn và chép đè lên `thumbnail_9x16.png` sau `package.py`: xem `references/anh-bia-tiktok.md`.
+
 Gửi từng file trong `output/` bằng công cụ gửi file (không gửi thư mục). Video có nhân vật: lưu vai vào thư viện hồ sơ vai bằng `python3 SKILL/scripts/vai.py xuat ~/studio/<slug>/casting.json ~/studio/<slug>/output/vai --video <slug> --kieu <kiểu hình>` (vai mới thành hồ sơ mới, vai dùng lại được thêm video vào `da_dong`; tính cách mới của video được chép vào `output/vai/tinh-cach/`), gửi các file đó, và nói ngắn với người dùng: muốn video sau dùng lại các vai và tính cách này thì thêm các file vào `video-studio/vai/` và `video-studio/tinh-cach/` của repo rồi cài lại skill (workspace không giữ sang chat khác). Video có nhân vật (line-art, chibi hoặc 3D): nếu casting có vai không có trong dàn và phải dùng người gần nhất, hoặc tạo nhân vật mới chưa có trong dàn diễn viên, hỏi người dùng có muốn thêm vào dàn diễn viên của skill để tập sau dùng lại không (thêm bằng cách cập nhật skill, vì workspace không giữ lại sang cuộc chat khác). Tin nhắn cuối ngắn: gói gồm gì, thời lượng, điểm cần người dùng tự làm khi đăng (chọn nhãn nội dung AI nếu nền tảng yêu cầu, tải phụ đề .srt lên YouTube, ghim bình luận nguồn nếu hồ sơ yêu cầu).
 
 ## Quy tắc chung
@@ -322,6 +324,7 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/nhan-vat-chibi.md`: cảnh có nhân vật chibi: cùng dàn 12 nhân vật vẽ kiểu hoạt hình đầu to nhìn chính diện, biểu cảm, nhép miệng theo lời đọc, tùy chọn tay chân que (ngồi, chạy, đèn pin, cảnh tối, 10 động tác mocap), API `chibi.js`, nền ảnh mờ, bố cục theo khổ, thời gian render
 - `references/ve-tay.md`: cảnh vẽ tay: quy trình tranh do người dùng tạo, mẫu câu lệnh tạo ảnh, bộ phong cách tranh, soát tranh, API `vetay.js`, thời gian render
 - `references/ve-net.md`: cảnh vẽ nét: bút vẽ từng nét thật bằng code (không cần ảnh), so sánh với `ve-tay`, API `venet.js`, bố cục, tô ảnh thật bằng `S.paint`, vật chính vẽ viền rồi tô khối bằng `S.toMau`, vẽ xong thì cử động bằng `S.dong`, kiểm tra thời gian vẽ, thời gian render
+- `references/anh-bia-tiktok.md`: vùng an toàn của ảnh bìa TikTok khổ dọc (TikTok cắt khoảng 240 px mỗi đầu), cách làm ảnh bìa có hình và tóm tắt, `package.py` ghi đè bìa
 - `references/dung-tung-canh.md`: dựng và render từng cảnh riêng (`scripts/dung_tung_canh.py`), ghép bằng `scripts/ghep_tung_canh.py`, để sửa đoạn nào chỉ làm lại đoạn đó; dùng khi người dùng muốn sửa từng đoạn về sau hoặc video dài nhiều cảnh nặng
 - `references/canh-3d-ba-kieu.md`: cảnh 3D diorama (Three.js, bàn tay 3D) trộn với chibi và vẽ nét, dựng từng cảnh; dùng khi người dùng chê hình phẳng, muốn có khối và bàn tay 3D
 - `references/nhan-vat-3d.md`: cảnh có nhân vật 3D: dàn 12 diễn viên người lớn đã khóa theo nghề, nguồn tải (GitHub Release, Google Drive dự phòng), danh mục nhân vật gốc, thư viện `sim3d.js`, thời gian render, quy tắc dựng

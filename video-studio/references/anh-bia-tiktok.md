@@ -1,0 +1,18 @@
+# Ảnh bìa TikTok khổ dọc: vùng an toàn
+
+`package.py` tạo `thumbnail_9x16.png` bằng cách lấy một khung hình của video, nên chữ tiêu đề không có và không tránh được chỗ TikTok cắt. Người dùng chê ảnh bìa đầu tiên của "Chớp trước, sấm sau" "1/10", làm lại có hình và tóm tắt nội dung, rồi bị TikTok cắt mất chữ. Ghi lại để lần sau làm đúng ngay.
+
+## Số đo (từ ảnh chụp màn hình của người dùng, 2026-12-09, ảnh 1080x1920)
+
+- Lưới hồ sơ hiển thị ô 3:4: chỉ thấy y = 240 đến 1680.
+- Màn hình chọn ảnh bìa lúc đăng hiển thị khoảng y = 192 đến 1729.
+- Đặt mọi chữ và hình quan trọng trong y = 255 đến 1665, chừa lề ngang 40 px. TikTok có thể đổi giao diện, kiểm lại bằng ảnh chụp mới của người dùng khi nghi ngờ.
+
+## Cách làm
+
+- Nền và hoạ tiết kéo hết khung 9:16; tiêu đề, ruy băng, khung hình, dải thông tin nằm trong vùng an toàn.
+- Xuất kèm bản cắt 3:4 (1080x1440, y 240 đến 1680) để tự xem hai kiểu cắt.
+- Chữ Việt có dấu dưới (Ạ, Ộ) dễ bị dòng dưới che: cách dòng kế ít nhất 30 px.
+- Ghép bằng Pillow; nền lấy từ khung hình render của chính video (bản sao cảnh đã bỏ chữ nhãn và phụ đề rồi chụp bằng `hyperframes snapshot`); font Anton có đủ dấu tiếng Việt.
+- `package.py` luôn ghi đè `thumbnail_9x16.png` bằng khung hình của video. Ảnh bìa tự làm thì chép đè lại **sau** `package.py`.
+- Bìa phải có hình và nói được nội dung video trong một nhìn, không chỉ là khung hình giữa video.

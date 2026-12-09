@@ -12,7 +12,7 @@ Truong "sfx" cua canh trong scenes.json (moi muc mot tieng):
   {"loai": "vut", "luc": 0.3}                  luc: giay tinh tu dau hinh canh (T.<id>), cung moc voi tween
   {"loai": "ding", "tu": "xa phong"}           tu: tieng dong vang dung luc cum tu nay duoc doc (trong canh do;
                                                khong phan biet dau va hoa thuong; moc tu moc_tu.py)
-  {"loai": "nuoc", "luc": 0, "dai": 3.5}       dai: giay, cho tieng keo dai (buoc-chan, vo-tay, nuoc, tim-dap, dong-ho)
+  {"loai": "nuoc", "luc": 0, "dai": 3.5}       dai: giay, cho tieng keo dai (buoc-chan, vo-tay, nuoc, tim-dap, dong-ho, sam)
   them "muc" (dB cong them, vd -6) va "pan" (-1 trai .. 1 phai) neu can.
 "tu" va "luc" cung co thi lay moc cua tu roi cong them "luc".
 
@@ -246,6 +246,32 @@ def s_dong_ho(rng, dai):
     return norm(out)
 
 
+def s_sam(rng, dai):
+    # sam ron: nhieu tram loc thap, phong len cham roi tat dan, co vai dot rien nua (tong hop, khong dung mau)
+    dai = dai or 3.0
+    n = int(dai * SR)
+    t = np.arange(n) / SR
+    x = bandpass(rng.standard_normal(n), 25, 190)
+    x += 0.3 * bandpass(rng.standard_normal(n), 60, 420)
+    k = max(2, int(dai * 2.2) + 2)
+    swell = 0.55 + 0.45 * np.interp(np.linspace(0, k - 1, n), np.arange(k), rng.random(k))
+    env = np.minimum(1, t / 0.35) * np.exp(-t / (dai / 2.6)) * swell
+    for c in rng.uniform(0.25 * dai, 0.7 * dai, 2):
+        env += 0.55 * np.exp(-((t - c) / 0.35) ** 2) * np.exp(-t / dai)
+    return fade_out(norm(x * env), 0.1)
+
+
+def s_set_no(rng, dai):
+    # set danh gan: tieng nut sac (cao), than (giua) va cu thump tram, dai khoang 0,9 giay
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    hi = bandpass(rng.standard_normal(n), 900, 9000) * np.exp(-t / 0.045)
+    mid = bandpass(rng.standard_normal(n), 150, 2200) * np.exp(-t / 0.22) * np.minimum(1, t / 0.004)
+    low = np.sin(TAU * np.cumsum(70 * np.exp(-t / 0.35) + 32) / SR) * np.exp(-t / 0.3)
+    x = norm(hi) + 0.7 * norm(mid) + 0.9 * norm(low)
+    return attack(fade_out(norm(x), 0.05), 0.002)
+
+
 LOAI = {
     "vut":       (s_vut, False, "vut gio khi chuyen canh, vat bay vao"),
     "bop":       (s_bop, False, "bop nhe khi chu, bieu tuong hien ra"),
@@ -262,10 +288,13 @@ LOAI = {
     "nuoc":      (s_nuoc, True, "nuoc chay tu voi (dai mac dinh 3 giay)"),
     "tim-dap":   (s_tim_dap, True, "tim dap 72 nhip/phut (dai mac dinh 2,5 giay)"),
     "dong-ho":   (s_dong_ho, True, "dong ho tich tac (dai mac dinh 3 giay)"),
+    "sam":       (s_sam, True, "sam ron tram, tat dan (dai mac dinh 3 giay); dat sau chop theo luat giay chia 3"),
+    "set-no":    (s_set_no, False, "set danh gan: nut sac roi sam, dung cung luc voi chop"),
 }
 # muc rieng tung loai (dB) de cac tieng nghe can nhau truoc khi chuan dinh chung
 GAIN = {"vut": -4, "bop": -6, "cham": -8, "ding": -6, "dung": -6, "sai": -7, "chuong": -6, "ting": -8,
-        "go-cua": -3, "giay": -6, "buoc-chan": -4, "vo-tay": -6, "nuoc": -9, "tim-dap": -2, "dong-ho": -9}
+        "go-cua": -3, "giay": -6, "buoc-chan": -4, "vo-tay": -6, "nuoc": -9, "tim-dap": -2, "dong-ho": -9,
+        "sam": -4, "set-no": -2}
 
 
 def place(buf, sig, at, gain_db, pan):

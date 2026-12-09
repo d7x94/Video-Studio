@@ -35,6 +35,7 @@ python3 SKILL/scripts/inject.py timeline.json build/landscape/index.html --no-bu
 | `ting` | sạch sẽ, sáng bóng |
 | `go-cua`, `giay` | gõ cửa; lật hồ sơ, giấy tờ |
 | `buoc-chan`, `vo-tay`, `nuoc`, `tim-dap`, `dong-ho` | tiếng kéo dài, ghi thêm `dai` (giây) |
+| `set-no`, `sam` | sét đánh gần (nứt sắc, thịch trầm); sấm rền kéo dài, ghi thêm `dai`. Sấm đặt sau chớp theo luật giây chia 3 (3 giây một cây số) |
 
 Biên kịch hoặc điều phối ghi vào trường `sfx` của cảnh trong `scenes.json`:
 

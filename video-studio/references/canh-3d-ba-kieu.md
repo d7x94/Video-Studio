@@ -35,7 +35,21 @@ Người dùng chê nhân vật 3D cứng, anh que đứng yên, cái bóng kh�
 - Ví dụ: `vi-du/s20-dien-vien-3d.js`, `vi-du/s21-que.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
 - Lưu ý: vị trí ban đầu của nhân vật lấy từ `D.person`; `x` của track là độ lệch so với chỗ đó. Bóng nằm (`lie`) ngã sang phải màn hình; đặt `x` đủ xa mép. Muốn bóng nằm im hay ngủ, dùng một cue `lie` dài (`lie(-1,{dur:100})`), đừng thêm `sleep` chồng lên.
 
+## Cảnh đêm và tia chớp (`night.js`)
+
+Video "Chớp trước, sấm sau" (2026-12-09) bị chê "tia sét tệ quá", nên tia chớp được dựng lại và đưa vào thư viện dùng chung. `new_project.sh` chép mọi `diorama3d/*.js` nên cảnh chỉ cần `import * as N from "./night.js"`:
+
+- `N.night(st)`: đổi trời, sương và đèn của `D.stage` thành ban đêm; trả `{flash(k)}` (`k` 0 đến 1 là độ chớp, đồng thời rung nhẹ khung hình).
+- `N.stars`, `N.field`, `N.cloud`: sao, mặt đất có nhà, mây.
+- `N.bolt(scene,{x,z,top,seed,width})`: tia chớp gấp khúc kiểu chia đôi điểm giữa, 4 lớp cộng sáng (lõi, giữa, quầng, quầng rộng), có nhánh, 3 dạng đổi qua từng nhịp, quầng sáng trên mặt đất và đèn điểm. Cập nhật mỗi khung bằng `bolt.update(u, alive, t, t0)`: `u` là độ dài tia (0 đến 1), `t` là thời gian cảnh, `t0` là lúc tia đánh. Tia nhấp nháy 4 nhịp quanh `t0`. Không truyền `t` thì tia đứng yên một dạng.
+- `N.flashAt(t, [{at,dur}])`: độ chớp lấp lánh 4 nhịp tại các mốc, đưa vào `night().flash`.
+- Tiếng đi cùng: `tieng_dong.py` có loại `set-no` (đánh gần) và `sam` (rền); dùng trường `sfx` theo mốc cảnh, xem `references/phu-de-tieng-dong-bo-cuc.md`.
+
+Đã thử trong video 64,5 giây 12 cảnh (3D, chibi, vẽ nét); chỉ đo mức âm thanh của tiếng sét và sấm, chưa ai nghe bằng tai.
+
 ## Quy tắc đã rút ra
+
+- **Chữ viết cứng trong mã cảnh không được khóa kịch bản bắt.** Nhãn như `S.label("10.000 độ C", ...)` nằm trong `canh_src/<id>.js`, không nằm trong `scenes.json`, nên `khoa_kich_ban.py`, bảng khẳng định và cả agent kiểm chứng đều không thấy. Ở video này con số 10.000 độ C thấp hơn nguồn và chỉ lộ ra khi soát ảnh chụp sau khi kiểm chứng đã xong. Khi có số liệu, tìm lại mọi số trong `canh_src/` (`grep -n "[0-9]" canh_src/*.js`) và đưa chữ nhãn vào `on_screen` hoặc cho agent kiểm chứng đọc cả mã cảnh; khi sửa một số liệu thì sửa cả chữ trong mã.
 
 - Mỗi cảnh là một composition riêng, dựng bằng `dung_tung_canh.py`. Cảnh chibi cần `speech.js` riêng của cảnh để nhép miệng, nên script dựng phải cắt `voiceover.wav` theo cảnh (xem `voice()` trong `build_mau.py`).
 - `inject.py --cum-ngan` chạy trên từng cảnh sau `tach --khong-tung-tu`.
