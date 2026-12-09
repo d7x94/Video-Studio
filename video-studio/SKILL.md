@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.54.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.55.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -323,4 +323,5 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/ve-tay.md`: cảnh vẽ tay: quy trình tranh do người dùng tạo, mẫu câu lệnh tạo ảnh, bộ phong cách tranh, soát tranh, API `vetay.js`, thời gian render
 - `references/ve-net.md`: cảnh vẽ nét: bút vẽ từng nét thật bằng code (không cần ảnh), so sánh với `ve-tay`, API `venet.js`, bố cục, tô ảnh thật bằng `S.paint`, vật chính vẽ viền rồi tô khối bằng `S.toMau`, vẽ xong thì cử động bằng `S.dong`, kiểm tra thời gian vẽ, thời gian render
 - `references/dung-tung-canh.md`: dựng và render từng cảnh riêng (`scripts/dung_tung_canh.py`), ghép bằng `scripts/ghep_tung_canh.py`, để sửa đoạn nào chỉ làm lại đoạn đó; dùng khi người dùng muốn sửa từng đoạn về sau hoặc video dài nhiều cảnh nặng
+- `references/canh-3d-ba-kieu.md`: cảnh 3D diorama (Three.js, bàn tay 3D) trộn với chibi và vẽ nét, dựng từng cảnh; dùng khi người dùng chê hình phẳng, muốn có khối và bàn tay 3D
 - `references/nhan-vat-3d.md`: cảnh có nhân vật 3D: dàn 12 diễn viên người lớn đã khóa theo nghề, nguồn tải (GitHub Release, Google Drive dự phòng), danh mục nhân vật gốc, thư viện `sim3d.js`, thời gian render, quy tắc dựng

@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.55.0] - 2026-12-09
+
+Bài học từ video "Cái ống nhòm cầm ngược" (trộn 3D, chibi, vẽ nét, 20 cảnh dựng từng cảnh, người dùng chấm 7/10, yêu cầu mở PR cải thiện skill).
+
+- `assets/diorama3d/` (mới): thư viện diorama 3D Three.js, bàn tay cầm bút 3D (`tay3d.js`, `tay.json`), bộ nối cho chibi (`chibi_kit.js`) và ve-net (`venet_kit.js`), ví dụ script dựng từng cảnh và công cụ chụp khung.
+- `tools/tay3d.py` (mới): sinh lưới bàn tay 3D.
+- `references/canh-3d-ba-kieu.md` (mới), `SKILL.md`: cách dùng, quy tắc và lỗi hay gặp.
+- Đã thử: video thật 85,8 giây, 20 cảnh, `setup.sh`, `tts.py`, `inject.py --cum-ngan`, `hyperframes lint` và `check` không lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `check_output.py --chuan-am` ĐẠT (độ ồn -14,2 LUFS). Chưa chạy `smoke_test.sh`; `new_project.sh` chưa tích hợp thư viện mới (chép tay).
+
 ## [1.54.0] - 2026-12-08
 
 `ve-net`: vật chính có khối và màu, vẽ xong thì cử động. Người dùng đề nghị sau khi xem video mở hộp áo đạp xe ("sống động hơn và cử động được thì thú vị hơn rất nhiều"; hình nét nên có khối), rồi chọn cách bút vẽ viền trước, tô màu sau.
