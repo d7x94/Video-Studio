@@ -12,6 +12,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
 - `motion.js`, `actor3d.js`, `que.js`: chuyển động nhân vật 3D, bóng và anh que dùng chung (mục dưới).
+- `mat3d.js` (mặt vẽ biểu cảm), `hieu_ung.js` (bụi, sao va, lấp lánh, đèn báo, mưa, đổi chất liệu, dấu in, dừng thời gian), `may3d.js` (cỡ máy đặt sẵn): cách dùng ở `references/dien-xuat-3d.md`.
 
 ## Cách dùng
 
@@ -32,7 +33,7 @@ Người dùng chê nhân vật 3D cứng, anh que đứng yên, cái bóng kh�
 - `motion.js`: chuỗi động tác theo thời gian (`Track`), là hàm của thời gian nên tua lui, chụp khung, render song song đều đúng. Động tác: `walk` (có `carry:true`), `run`, `jump`, `hop`, `wave`, `cheer`, `clap`, `point`, `shrug`, `think`, `bow`, `sit`, `dance`, `scared`, `laugh`, `cry`, `talk`, `nod`, `shake`, `sleep`, `stretch`, `carry`, `turn`, `lie`, `fall`. Mỗi cue có `dur`, `dx` (đi ngang, đơn vị chiều cao người), tuỳ chọn riêng (`h`, `arm`, `rate`, `amp`). Hai cue chồng giờ thì cue bắt đầu sau thắng, nên muốn vừa đi vừa ôm vật dùng `walk` với `carry:true`, đừng chồng `carry`. Thở, chớp mắt, đầu và tay đung đưa luôn chạy dưới mọi động tác.
 - `que.js` (cảnh ve-net): `Q.add(S1,{x,y,s,color,track})` vẽ người que như `S.person` rồi cho cử động bằng khung xương hai đoạn (khuỷu, gối), chân tự chạm đất khi ngồi hay nhảy. `Q.track({s})` nhận `dxPx` (di chuyển tính bằng điểm ảnh). Track chạy từ lúc bút vẽ xong người (như `S.dong`), nên cảnh ngắn thì để người que vẽ đầu tiên.
 - `actor3d.js` (cảnh 3D): `A.actor(person, track)` cho nhân vật `D.person` thở, chớp mắt, nói (miệng), đi (xoay 3/4 theo hướng đi), ngồi, nhảy; `person()` nay có chân (hông, gối) và tay (vai, khuỷu). `A.shadowOf(scene, who, {track, op})` tạo cái bóng là bản đen phẳng của chính nhân vật `who`, cùng khung xương nên chân, tay, đầu cử động đúng như người, mắt trắng chớp được; bóng đi, nằm, ôm đồ bằng track riêng. Gọi `actor.update(t)` mỗi khung trong `S.run`.
-- Ví dụ: `vi-du/s20-dien-vien-3d.js`, `vi-du/s21-que.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
+- Ví dụ: `vi-du/s20-dien-vien-3d.js`, `vi-du/s21-que.js`; mặt vẽ, hiệu ứng, góc máy: `vi-du/s22-dien-xuat.js`, `s23-phan-dien.js`, `s24-hoa-kim-cuong.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
 - Lưu ý: vị trí ban đầu của nhân vật lấy từ `D.person`; `x` của track là độ lệch so với chỗ đó. Bóng nằm (`lie`) ngã sang phải màn hình; đặt `x` đủ xa mép. Muốn bóng nằm im hay ngủ, dùng một cue `lie` dài (`lie(-1,{dur:100})`), đừng thêm `sleep` chồng lên.
 
 ## Cảnh đêm và tia chớp (`night.js`)

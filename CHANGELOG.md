@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.59.0] - 2026-12-09
+
+Người dùng gửi 3 video TikTok truyện "quy luật kỳ lạ" kiểu nhân vật khối game (155 đến 160 giây) và nhờ tìm cách cải thiện nội dung, tạo hình nhân vật, hiệu ứng và cử động để đưa vào skill. Phân tích đầy đủ ở tài liệu dự án `claude/phan-tich-dien-xuat-3d.md`.
+
+- `assets/diorama3d/mat3d.js` (mới): mặt vẽ 2D dán lên đầu diễn viên 3D (`D.person`), 19 biểu cảm (lông mày, hình mắt, miệng, nước mắt, mồ hôi, dấu giận, má hồng, vạch u ám), đổi theo lịch `[[giây, tên]]`, nảy nhẹ khi đổi; đọc độ mở miệng và chớp mắt của `actor3d.js` nên nhép miệng vẫn chạy. Lý do: mặt 3D cũ chỉ có mắt chấm và miệng, mọi cảm xúc trông giống nhau, trong khi clip mẫu dựa vào mặt để kể.
+- `assets/diorama3d/hieu_ung.js` (mới): `bui`, `saoVa`, `lapLanh`, `denBao`, `mua`, `chatLieu` (hóa kim cương, đá, vàng, đất sét, sứ, thép đen, băng), `dauIn`, `thoiGian` (dừng thời gian). Đều là hàm của thời gian.
+- `assets/diorama3d/may3d.js` (mới): 8 cỡ máy đặt sẵn (`toan`, `trung`, `can`, `sat-mat`, `nhin-len`, `tu-tren`, `qua-vai`, `chen-vat`), đẩy vào, nghiêng, lia vào, rung.
+- `references/dien-xuat-3d.md` (mới): tạo hình theo vai (bóng đầu, món đồ riêng, màu theo phe, chất liệu là thân phận), dấu vết trên người làm vật chứng, một hành động ba cảnh, bảng biểu cảm, hiệu ứng, góc máy, ánh sáng theo nhịp, bảng kiểm.
+- `profiles/ke-chuyen.md`: mục "Cài manh mối" cho biến thể quy luật kỳ lạ (chuyện lạ kể như chuyện tầm phào, dấu vết trên người, điều ai cũng mong là cái bẫy).
+- `agents/bien-kich.md`, `agents/dung-canh.md`, `references/canh-3d-ba-kieu.md`, `SKILL.md`: trỏ tới tài liệu mới; `visual` của cảnh 3D mở đầu bằng cỡ máy và ghi biểu cảm từng người.
+- Ba cảnh mẫu `vi-du/s22` đến `s24`.
+- Thử trọn từ skill trong repo: `setup.sh`, `tts.py` (4 cảnh, Hải Đăng), `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (9,9 giây). Render khoảng 10 đến 20 giây máy cho mỗi giây video.
+- Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền.
+
 ## [1.58.0] - 2026-12-09
 
 Người dùng nhờ rút kinh nghiệm từ video "Chớp trước, sấm sau" (60 đến 90 giây, TikTok, trộn chibi, vẽ nét, 3D) để cải thiện skill. Video đã qua bốn vòng sửa theo góp ý của người dùng: tia chớp, tiếng sét, người que cử động, ảnh bìa (hai lần), rồi kiểm chứng độc lập và sửa lời.

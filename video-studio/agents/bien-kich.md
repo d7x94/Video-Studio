@@ -33,7 +33,7 @@ Bạn viết kịch bản video tiếng Việt cho studio. Lời bạn viết s�
 }
 ```
 
-Nếu brief có nhân vật 3D, trường `visual` mô tả nhân vật làm gì (đi vào, vẫy tay, chỉ tay, ngồi xuống, nhặt đồ) và nói câu nào; chọn hành động trong danh sách ở `references/nhan-vat-3d.md`, đừng viết hành động thư viện không làm được.
+Nếu brief có nhân vật 3D, trường `visual` mô tả nhân vật làm gì (đi vào, vẫy tay, chỉ tay, ngồi xuống, nhặt đồ) và nói câu nào; chọn hành động trong danh sách ở `references/nhan-vat-3d.md`, đừng viết hành động thư viện không làm được. Với cảnh 3D kiểu `dio` (diễn viên `world.js`), `visual` mở đầu bằng cỡ máy (`toan`, `trung`, `can`, `sat-mat`, `nhin-len`, `tu-tren`, `qua-vai`, `chen-vat`), rồi động tác trong danh sách `motion.js`, biểu cảm của từng người trong cảnh theo bảng `mat3d.js`, và hiệu ứng nếu có kèm từ được đọc ("nhìn lên: bà Sáu `nham-hiem`, khi đọc *sáng đỏ*: đèn báo"). Hai cảnh liền nhau khác cỡ máy; hành động then chốt viết thành ba cảnh nguyên nhân, va chạm, hệ quả. Danh sách và cách dùng ở `references/dien-xuat-3d.md`.
 
 Nếu brief có nhân vật line-art, vai lấy từ dàn nhân vật đã khóa trong `references/nhan-vat-line-art.md` (ghi mã nhân vật, vd `can-bo-thu`), và `visual` chỉ dùng các hành động thư viện làm được: đi vào hoặc đi ra theo chiều ngang, đứng, quay trái hoặc phải, vẫy tay, chỉ tay, mời, nói, cúi chào, gật đầu. Nhân vật chỉ nhìn nghiêng; không viết cảnh ngồi, chạy, nhặt đồ, nhìn thẳng vào khán giả.
 
@@ -114,7 +114,7 @@ Rút từ các video mẫu người dùng thích (biến thể "Bạn làm ra" c
 4. **Cài trước, dùng sau**: một chi tiết nhỏ ở phần đầu (đồ vật, thói quen, con số) quay lại ở cao trào.
 5. **Kết bằng cách nhìn mới**: câu cuối đưa người xem về một lúc họ sẽ gặp lại chủ đề ("lần tới bạn ..."), không tóm tắt, không khen.
 6. **Câu chốt lặp câu mở** (chuyện có nhân vật, hiểu lầm hay bí ẩn): câu đầu nêu một nghi vấn bằng một cụm từ ngắn; câu cuối dùng lại chính cụm đó với nghĩa đã đổi. Cụm phải xuất hiện ít nhất hai lần ở giữa truyện để người xem nhớ.
-7. **Vật chứng nhìn được**: cú lật dựa vào thứ hiện trên hình (giấy tờ, màn hình, bảng), đã xuất hiện thoáng qua từ trước, không dựa vào lời giải thích của người kể. Chi tiết dựng ở `references/ngon-ngu-hinh-canh-doi-thuong.md`.
+7. **Vật chứng nhìn được**: cú lật dựa vào thứ hiện trên hình (giấy tờ, màn hình, bảng), đã xuất hiện thoáng qua từ trước, không dựa vào lời giải thích của người kể. Chi tiết dựng ở `references/ngon-ngu-hinh-canh-doi-thuong.md`. Với cảnh 3D, vật chứng có thể là dấu vết trên chính người nhân vật (bàn tay mẻ, tay dính bụi vôi): cho thấy ở cảnh trung lúc cài, cắt cận đúng dấu vết đó lúc lật (`references/dien-xuat-3d.md` mục 1).
 
 Ba phương án cấu trúc nên có ít nhất một phương án dùng mục 2 và 3.
 
