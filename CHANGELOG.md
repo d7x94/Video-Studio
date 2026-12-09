@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.58.0] - 2026-12-09
+
+Người dùng nhờ rút kinh nghiệm từ video "Chớp trước, sấm sau" (60 đến 90 giây, TikTok, trộn chibi, vẽ nét, 3D) để cải thiện skill. Video đã qua bốn vòng sửa theo góp ý của người dùng: tia chớp, tiếng sét, người que cử động, ảnh bìa (hai lần), rồi kiểm chứng độc lập và sửa lời.
+
+- `assets/diorama3d/night.js` (mới): cảnh đêm và tia chớp dùng chung (`night`, `stars`, `field`, `cloud`, `bolt`, `flashAt`), mô tả ở `references/canh-3d-ba-kieu.md`.
+- `scripts/tieng_dong.py`: thêm hai loại tiếng `set-no` và `sam` (tổng hợp bằng numpy, cùng cách với các loại cũ). Thử: `--danh-sach`, `--nghe-thu` (17 loại, không NaN, đỉnh trong ngưỡng) và chạy trên bản sao dự án thật với `sfx` theo `luc`: tiếng `set-no` rơi đúng 11,04 giây (đầu cảnh 3 cộng 0,18). Chưa ai nghe bằng tai.
+- `references/anh-bia-tiktok.md` (mới) và `SKILL.md` bước 8: vùng an toàn ảnh bìa TikTok khổ dọc (số đo từ ảnh chụp màn hình của người dùng), `package.py` ghi đè bìa tự làm nên phải chép đè sau.
+- `profiles/kien-thuc.md`: kịch bản có khuyến cáo an toàn thì giao agent kiểm chứng độc lập trước khi giao. Lý do: agent độc lập tìm ra một số liệu thấp hơn nguồn (nhiệt độ tia sét), hai câu trích không xác nhận lại được và hai chỗ lời chắc hơn nguồn, mà bảng của điều phối viên đã ghi "Đúng".
+- `references/canh-3d-ba-kieu.md`: chữ viết cứng trong mã cảnh (`S.label(...)`) không nằm trong `scenes.json` nên khóa kịch bản và agent kiểm chứng không bắt; cách soát.
+- `references/dung-tung-canh.md` mục sửa lời: đổi `subtitle`, `tu_khoa`, `on_screen`, `visual` cùng `narration`; dựng lại mọi cảnh từ cảnh đổi đến hết vì mốc khung làm tròn lệch 1 khung; dùng `sfx` theo mốc cảnh thay giây tuyệt đối.
+- Chưa chạy trọn một video mẫu từ `setup.sh` bằng bản repo này: các thay đổi code là một file JS thêm mới và hai loại tiếng thêm vào bảng có sẵn; còn lại là tài liệu. `night.js` đã chạy trong video thật nói trên qua `build_mau.py`, `render.sh`, `check_output.py` ĐẠT, nhưng bản trong repo chép từ dự án đó, chưa qua `new_project.sh` mới.
+- `SKILL.md` bước 2: nhắc giao agent kiểm chứng độc lập khi hồ sơ yêu cầu, để quy tắc mới của `kien-thuc` không chỉ nằm trong hồ sơ.
+- Không đổi: quy tắc kiểm chứng, khóa nhân vật, hồ sơ mức cao (`opus`); mục kiến thức chỉ thêm yêu cầu kiểm độc lập (sonnet).
+
 ## [1.57.0] - 2026-12-09
 
 Người dùng nhờ học hỏi các repo GitHub cho Claude "xem" video để cải thiện skill. Đã đọc mã `skills/watch/scripts/frames.py` của [bradautomates/claude-video](https://github.com/bradautomates/claude-video) (MIT) và đối chiếu với `scripts/phan_tich_clip.py`; không thêm phụ thuộc hay repo nào vào skill.

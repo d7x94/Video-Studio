@@ -10,7 +10,7 @@
 | Giọng | Hải Đăng (nam, Bắc, tự nhiên) hoặc Trúc Ly (nữ, Bắc, tự nhiên) |
 | Nhạc nền | `vui` (chủ đề nghiêm túc: `nhe-nhang`), studio tự sáng tác bằng `nhac_nen.py`; người dùng muốn thì tắt |
 | Tốc độ | 1.0 |
-| Kiểm chứng | **Mức vừa**: số liệu, mốc lịch sử, thông số kỹ thuật, tên tính năng và vị trí menu |
+| Kiểm chứng | **Mức vừa**: số liệu, mốc lịch sử, thông số kỹ thuật, tên tính năng và vị trí menu. Kịch bản có **khuyến cáo an toàn** (sét, thiên tai, điện, hóa chất): bắt buộc thêm một agent kiểm chứng độc lập, chưa dùng chung ngữ cảnh với điều phối, dùng sonnet, đọc lại cả bảng và nguồn trước cổng duyệt 1 (xem dưới) |
 
 ## Cấu trúc kịch bản
 
@@ -111,3 +111,12 @@ Thân thiện, tò mò, như người bạn giỏi đang giải thích. Không g
 ## Cần tránh
 
 Đơn giản hóa đến mức sai. Khen chê sản phẩm của hãng (đó là việc của hồ sơ review).
+
+## Khuyến cáo an toàn trong video kiến thức
+
+Video "Chớp trước, sấm sau" (khuyến cáo tránh sét) đã qua bảng kiểm chứng do điều phối viên tự lập; sau đó một agent kiểm chứng độc lập đọc lại nguồn và báo: một con số nói thấp hơn nguồn (nhiệt độ tia sét 10.000 độ C trong khi National Weather Service nêu khoảng 50.000 độ F, hơn 27.000 độ C: https://www.weather.gov/safety/lightning-temperature), hai câu trích gán cho JetStream không xác nhận lại được, "đúng một cây số" chắc hơn nguồn cho phép, và khuyến cáo "xe mui cứng" thiếu điều kiện đóng kín cửa kính. Vì vậy:
+
+- Với khuyến cáo an toàn, giao agent kiểm chứng độc lập **trước cổng duyệt 1** (hoặc trước khi giao nếu người dùng yêu cầu sau), không để điều phối viên tự kiểm.
+- Trích dẫn trong bảng phải là câu có trên trang nguồn; nguồn Việt Nam hạng 1 chưa tìm thấy thì ghi rõ trong `credits.md` rằng khuyến cáo theo cơ quan nước ngoài.
+- Soát cả chữ viết cứng trong mã cảnh (xem `references/canh-3d-ba-kieu.md`), vì agent chỉ đọc `scenes.json`.
+- Lời nên dùng "khoảng", "có thể" đúng như nguồn; điều kiện của khuyến cáo (cửa kính đóng, nhà có điện nước) nêu trong lời hoặc ghi vào bảng là chưa đưa vào.
