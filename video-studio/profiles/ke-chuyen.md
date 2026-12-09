@@ -88,6 +88,7 @@ Ba cách cài cho cú lật bất ngờ mà công bằng, dùng một hai cách 
 - **Chuyện lạ kể như chuyện tầm phào** ở nhịp 4 hoặc 5: người kể nhắc "hai chuyện khá lạ" về một nhân vật (luôn trùm kín người, con chim đậu nửa tiếng không nhúc nhích). Người xem nghe như chi tiết màu mè; cú lật giải thích đúng hai chuyện đó.
 - **Dấu vết trên người**: một vết riêng trên tay, áo, giày của một vai (đã nói ở nhịp 4 hoặc 5) lộ ra ở cảnh cận lúc lật và cho biết người đó là ai. Hợp với cú lật danh tính: kẻ bám theo, người đeo mặt nạ hóa ra là người quen.
 - **Điều ai cũng mong là cái bẫy**: luật thưởng cho thứ mọi người ao ước (lên ngôi, điểm cao nhất), cú lật cho thấy cái giá thật của nó. Câu chốt nói lại điều ước đó theo nghĩa ngược.
+- **Luật có con số cộng dồn** (thẻ cân, bộ đếm): lập bảng số theo cảnh trước khi viết, tính cả lúc số về 0 và xuống âm; cho người xem thấy luật chìa khóa ở quy mô nhỏ trước cú lật (video "Thị trấn Tuyết Rơi": em bé thì thầm làm thẻ cân tụt 2 ký ở nấc 2, cú lật làm tụt 300 ký). Thẻ cân dựng bằng `assets/diorama3d/tuyet.js` (`references/canh-3d-ba-kieu.md`).
 
 Mỗi manh mối ghi vào `visual` ở cả cảnh cài và cảnh trả, kèm cỡ máy cận cho cảnh trả. Dựng 3D theo `references/dien-xuat-3d.md`.
 

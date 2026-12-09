@@ -17,6 +17,8 @@ Như casting diễn viên trước khi quay: chốt ai đóng vai nào, trông t
 
 **Chibi** (cùng dàn nhân vật đã khóa, xem `references/nhan-vat-chibi.md`, không tải gì): làm như line-art ở trên, chỉ khác lệnh thử vai: `bash SKILL/scripts/new_project.sh ~/studio/<slug>/casting portrait chibi`, đặt các ứng viên đứng thành hàng (cách nhau khoảng 300 px ở `scale` 1,4, cùng quay phải, nhiều hơn 3 người thì xếp nhiều hàng), cho mỗi người một biểu cảm (`expr`) để người dùng thấy nét mặt. Chốt `casting.json` và `casting.md` như line-art.
 
+**Kiểu `dio`** (nhân vật `world.js` của diorama, không tải model): chọn vai trong 5 mã đã khóa (`chi-nam`, `ba-sau`, `be-an`, `be-mai`, `anh-khoa`), ghi `character` (không phải `model`) trong `casting.json`, dạng `{"vai": [ {role, character, voice, tinh_cach, scenes}, ... ]}` (danh sách, không phải từ điển theo tên vai). Không thử vai bằng ảnh riêng: soát nhân vật trên ảnh chụp khung hình ở bước 7. `vai.py xuat` chưa lưu được nhân vật `world.js` vào thư viện hồ sơ vai (chỉ hiểu `assets/sim3d/cast.json`), nên bỏ bước lưu vai ở bước 8 với kiểu này. Chi tiết: `references/canh-3d-ba-kieu.md`.
+
 **3D** (các mục 1 đến 6 dưới đây):
 
 1. **Danh sách vai**: lấy từ mục "Danh sách vai" của `kich-ban.md` đã duyệt. Người dẫn chuyện không cần casting hình, chỉ cần giọng (mặc định theo brief).

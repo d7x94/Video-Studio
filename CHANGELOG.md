@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.60.0] - 2026-12-09
+
+Người dùng làm video kể chuyện "Thị trấn Tuyết Rơi, quà càng giả càng nặng" (Giáng sinh, quy luật kỳ lạ, TikTok dọc, `dio`, 41 cảnh, 141,5 giây) rồi nhờ rút bài học đưa vào skill. Hai lần sửa theo góp ý: cảnh nền nứt, và bông tuyết vuông thành tròn trên toàn video.
+
+- `assets/diorama3d/tuyet.js` (mới): thư viện cảnh Giáng sinh dựng theo bảng thông số `TU.canh(ctx, spec)`, mọi mốc thời gian là tỉ lệ của độ dài cảnh. Gồm tuyết rơi (bông tròn), cây thông, thẻ số (thẻ cân), hộp quà, tượng tuyết lún/nghiêng/bay, vết nứt nền tự nhiên, đám đông, đạo cụ (loa, kẹo, tắt), `nguoi[]` dùng diễn viên khóa của `world.js`. Chú thích đầu file ghi từng trường.
+- `assets/diorama3d/vi-du/s30-giang-sinh.js` (mới): cảnh mẫu đêm Giáng sinh dùng `tuyet.js`.
+- `references/canh-3d-ba-kieu.md`: mục mới về cảnh Giáng sinh và bài học: sinh `canh_src/` từ bảng thông số cho video 40 cảnh; bông tuyết `Points` mặc định vuông, phải dùng map tròn (người dùng thấy ô trắng trên đầu nhân vật); vết nứt bằng hộp thẳng bị chê, bản gồ ghề thu nhỏ dần có nhánh tự nhiên hơn; góc `tu-tren` kém cho hiệu ứng trên sàn; đám đông che nhân vật chính; hệ số `kc` theo cỡ máy là số đo bằng mắt, không phải quy luật; lỗi `ve-net` khi mốc tính bằng giây tuyệt đối; `soat_canh` ước 147 giây so với giọng thật 141,5 giây.
+- `references/casting.md`: kiểu `dio` ghi vai bằng danh sách `vai`, không thử ảnh; `vai.py xuat` chưa hỗ trợ diễn viên `world.js`.
+- `profiles/ke-chuyen.md`: "Luật có con số cộng dồn" trong mục cài manh mối.
+- Thử trọn từ skill trong repo (dự án mẫu 1 cảnh dùng `vi-du/s30-giang-sinh.js`, 4,2 giây): `new_project.sh . portrait dio` (chép `tuyet.js`), `tts.py`, `build_mau.py`, `hyperframes lint` 0 lỗi (1 cảnh báo cấu trúc, có sẵn ở mọi cảnh), `dung_tung_canh.py render`, `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT. Dựng lại cả video Giáng sinh 41 cảnh: khoảng 22 phút cho 141,5 giây (khoảng 9,3 giây máy cho mỗi giây video, máy 2 nhân), cũng ĐẠT.
+- Chưa làm: chưa ai nghe lại âm thanh; người dùng chưa xác nhận bản vết nứt mới và tuyết tròn; `vai.py xuat` chưa hỗ trợ diễn viên `world.js`.
+- Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền.
+
 ## [1.59.0] - 2026-12-09
 
 Người dùng gửi 3 video TikTok truyện "quy luật kỳ lạ" kiểu nhân vật khối game (155 đến 160 giây) và nhờ tìm cách cải thiện nội dung, tạo hình nhân vật, hiệu ứng và cử động để đưa vào skill. Phân tích đầy đủ ở tài liệu dự án `claude/phan-tich-dien-xuat-3d.md`.
