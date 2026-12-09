@@ -5,7 +5,7 @@
 #   them "lineart" de dung canh co nhan vat net muc (SVG + thu vien lineart.js, dan nhan vat da khoa)
 #   them "chibi" de dung canh co nhan vat chibi nhin chinh dien (SVG + thu vien chibi.js, cung dan nhan vat)
 #   them "vetay" de dung canh ve tay: tranh hien dan theo vet co, co ban tay cam but (thu vien vetay.js)
-#   them "dio" de dung canh 3D diorama tron voi chibi va ve net, dung tung canh (xem references/canh-3d-ba-kieu.md): chep three, thu vien diorama3d, chibi.js, venet.js; KHONG tao index.html mau (assets/diorama3d/build_mau.py dung tung canh)
+#   them "dio" de dung canh 3D diorama tron voi chibi va ve net, dung tung canh (xem references/canh-3d-ba-kieu.md): chi kho doc; chep three, thu vien diorama3d, chibi.js, venet.js; index.html chep tu template chi de giu cho, assets/diorama3d/build_mau.py ghi index.html rieng tung canh
 #   them "venet" de dung canh ve net: but ve tung net that (vong tron, tia sang, gach cheo, chu viet ra), khong can anh (thu vien venet.js)
 # Ket qua: PROJECT_DIR/build/<format>/ voi index.html, gsap.min.js, fonts/ san sang.
 set -euo pipefail
@@ -14,6 +14,7 @@ source "${STUDIO_HOME:-$HOME/studio}/studio.env"
 PROJECT="$1"; FORMAT="$2"; MODE="${3:-2d}"
 case "$FORMAT" in portrait|landscape) ;; *) echo "FORMAT phai la portrait hoac landscape"; exit 1;; esac
 case "$MODE" in 2d|3d|lineart|chibi|vetay|venet|dio) ;; *) echo "Tham so thu ba chi nhan 3d, lineart, chibi, vetay, venet hoac dio"; exit 1;; esac
+[ "$MODE" != dio ] || [ "$FORMAT" = portrait ] || { echo "[LOI] Kieu dio hien chi co kho doc (portrait): build_mau.py dung trang 1080x1920"; exit 1; }
 
 OUT="$PROJECT/build/$FORMAT"
 # Khong ghi de composition da dung: chay lai lenh nay se xoa het canh agent da viet.

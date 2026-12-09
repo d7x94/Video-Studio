@@ -10,6 +10,7 @@ Bài học từ video "Cái ống nhòm cầm ngược" (trộn 3D, chibi, vẽ 
 - `tools/smoke_test.sh`: kiểm cú pháp `assets/diorama3d`.
 - `assets/diorama3d/` (mới): thư viện diorama 3D Three.js, bàn tay cầm bút 3D (`tay3d.js`, `tay.json`), bộ nối cho chibi (`chibi_kit.js`) và ve-net (`venet_kit.js`), ví dụ script dựng từng cảnh và công cụ chụp khung.
 - `tools/tay3d.py` (mới): sinh lưới bàn tay 3D.
+- Soát PR: nhân vật 3D `person()` lấy đúng màu dàn đã khóa (trước đó Anh Khoa sai màu áo, quần, thiếu mũ và khẩu trang; da chung một màu), nhận mã đầy đủ (`chi-nam`...); `build_mau.py` báo lỗi rõ khi thiếu `kieu` hoặc chưa chạy `new_project.sh`, nhận thêm `3d`, `venet`; kiểu `dio` chỉ khổ dọc; `venet_kit.run` báo lỗi rõ khi không có ảnh bàn tay; README ghi công Three.js, scikit-image.
 - `references/canh-3d-ba-kieu.md` (mới), `SKILL.md`: cách dùng, quy tắc và lỗi hay gặp.
 - Đã thử: video thật 85,8 giây, 20 cảnh, `setup.sh`, `tts.py`, `inject.py --cum-ngan`, `hyperframes lint` và `check` không lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `check_output.py --chuan-am` ĐẠT (độ ồn -14,2 LUFS). Dự án mẫu 3 cảnh (3D, chibi, vẽ nét) dựng bằng `new_project.sh . portrait dio` và `build_mau.py` từ chính bản skill này, `hyperframes lint` 0 lỗi, render 3 cảnh đạt.
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Dung: bash snap.sh PROJECT s01 "1,2.5" [s02 "0.4,3"] ...   -> PROJECT/canh/<id>/snaps (anh chup khung)
 P="$1"; shift
 source "${STUDIO_HOME:-$HOME/studio}/studio.env"

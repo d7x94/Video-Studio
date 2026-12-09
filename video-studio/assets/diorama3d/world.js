@@ -144,18 +144,22 @@ export function splashes(scene){
     drops.forEach(d=>{const u=((t+d.o)%1.1);const y=d.v*u-3.4*u*u;d.m.visible=y>0;d.m.position.set(Math.cos(d.a)*(d.r+u*0.8),y,Math.sin(d.a)*(1.1+u*0.8));});};
 }
 
-// ---------- Nhan vat 3D kieu do choi, mau khop dan chibi ----------
+// ---------- Nhan vat 3D kieu do choi, mau lay dung tu dan da khoa ----------
+// Mau ao, quan, non: assets/lineart/src/cast/roster.ts; da, toc: assets/chibi/src/rig.ts (LOOKS).
+// Doi dan nhan vat thi sua ca hai noi do truoc, roi chep lai o day.
 const WHO={
-  nam:{shirt:0xa8573e,pants:0x2b2b30,hair:0x241c1c,hat:true},
-  sau:{shirt:0x6e5a86,pants:0x2b2b30,hair:0xb9b2a6,bun:true},
-  an:{shirt:0xfdfdf8,pants:0x2f4468,hair:0x2a2020,scarf:true,small:true},
-  mai:{shirt:0xd9826b,pants:0xd9826b,hair:0x3a2620,tails:true,small:true},
-  khoa:{shirt:0xdac7a0,pants:0x4a3f38,hair:0x2e2420},
+  "chi-nam":{shirt:0xa9573f,pants:0x2b2b2b,skin:0xe8be9c,hair:0x2b211e,hat:0xe9d7a3},
+  "ba-sau":{shirt:0x6e5a86,pants:0x2b2b2b,skin:0xefcdb2,hair:0xb8b2a6,bun:true},
+  "be-an":{shirt:0xfdfdfc,pants:0x2f4466,skin:0xf6d6bf,hair:0x2b211e,scarf:true,small:true},
+  "be-mai":{shirt:0xd9826e,pants:0xd9826e,skin:0xf8dccb,hair:0x3a2621,tails:true,small:true},
+  "anh-khoa":{shirt:0x5f7a66,pants:0x3d4f6b,skin:0xefcfb4,hair:0x2e2420,cap:0x2b2b2b,mask:true},
 };
+// ten ngan dung trong cac canh cu
+const ALIAS={nam:"chi-nam",sau:"ba-sau",an:"be-an",mai:"be-mai",khoa:"anh-khoa"};
 export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0}={}){
-  const c=WHO[who],g=new THREE.Group(),b=new THREE.Group();parent.add(g);g.add(b);g.position.set(x,y,z);g.rotation.y=ry;
+  const c=WHO[ALIAS[who]||who];if(!c)throw new Error("person: chua co nhan vat 3D "+who+" (them vao WHO theo dan da khoa)");const g=new THREE.Group(),b=new THREE.Group();parent.add(g);g.add(b);g.position.set(x,y,z);g.rotation.y=ry;
   g.scale.setScalar(s*(c.small?0.72:1));
-  const skin=mat(0xeec0a0,{roughness:0.65});
+  const skin=mat(c.skin,{roughness:0.65});
   [-0.17,0.17].forEach(px=>{mesh(new THREE.CapsuleGeometry(0.11,0.45,6,14),mat(c.pants),b,px,0.34,0);mesh(new THREE.SphereGeometry(0.13,16,12),mat(0x2a1d1a),b,px,0.08,0.05).scale.set(1,0.7,1.4);});
   mesh(new THREE.CylinderGeometry(0.25,c.tails?0.52:0.42,0.82,28),mat(c.shirt),b,0,1.02,0);
   if(c.scarf){const k=mesh(new THREE.ConeGeometry(0.17,0.3,4),mat(0xd8392f),b,0,1.27,0.27);k.rotation.x=Math.PI+0.25;}
@@ -170,7 +174,10 @@ export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0}={}){
   if(c.bun)mesh(new THREE.SphereGeometry(0.19,24,18),hm,head,0,0.47,-0.16);
   if(c.tails)[-1,1].forEach(d=>mesh(new THREE.CapsuleGeometry(0.13,0.24,8,14),hm,head,d*0.52,-0.1,-0.05).rotation.z=d*0.35);
   let hat=null;
-  if(c.hat){hat=new THREE.Group();hat.position.y=0.5;head.add(hat);mesh(new THREE.ConeGeometry(0.9,0.46,56),mat(0xf0d79a),hat);[0.34,0.64].forEach((r,i)=>mesh(new THREE.TorusGeometry(r,0.013,8,56),mat(0xc9a862),hat,0,0.06-i*0.14,0).rotation.x=Math.PI/2);}
+  if(c.hat){hat=new THREE.Group();hat.position.y=0.5;head.add(hat);mesh(new THREE.ConeGeometry(0.9,0.46,56),mat(c.hat),hat);[0.34,0.64].forEach((r,i)=>mesh(new THREE.TorusGeometry(r,0.013,8,56),mat(0xc9a862),hat,0,0.06-i*0.14,0).rotation.x=Math.PI/2);}
+  if(c.cap){hat=new THREE.Group();hat.position.y=0.12;head.add(hat);const cm=mat(c.cap,{roughness:0.7});
+    mesh(new THREE.SphereGeometry(0.475,40,20,0,Math.PI*2,0,Math.PI*0.45),cm,hat);const br=mesh(new THREE.CylinderGeometry(0.3,0.3,0.04,32,1,false,-Math.PI/2,Math.PI),cm,hat,0,0.06,0.36);br.scale.z=1.1;}
+  if(c.mask){mesh(new THREE.SphereGeometry(0.458,40,16,Math.PI*0.12,Math.PI*0.76,Math.PI*0.54,Math.PI*0.25),mat(0xf2f4f6,{roughness:0.9,side:THREE.DoubleSide}),head);mouth.visible=false;}
   return{g,b,head,arms,mouth,hat};
 }
 

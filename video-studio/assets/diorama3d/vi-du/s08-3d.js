@@ -1,7 +1,7 @@
 const sea=D.sea(scene);D.mountains(scene);D.lighthouse(scene,-5.4,-10,1.1);const amb=D.ambient(scene);const spl=D.splashes(scene);
 const rig=new THREE.Group();scene.add(rig);rig.rotation.y=0.12;D.boat(rig);const fish=D.fish(rig);
 const dock=D.dock(scene);dock.position.set(-1.75,0,3.2);dock.rotation.y=-0.1;
-const nam=D.person(dock,"nam",{x:0.45,y:0.62,z:1.1,ry:Math.PI-0.55,s:0.95});const bk=D.basket(dock,-0.8,0.62,2.2);
+const nam=D.person(dock,"chi-nam",{x:0.45,y:0.62,z:1.1,ry:Math.PI-0.55,s:0.95});const bk=D.basket(dock,-0.8,0.62,2.2);
 const reveal=await S.brush(0.65);
 S.run(DUR,(t)=>{sea.update(t);amb(t);spl(t);fish.update(t);
   const grow=0.16+0.84*S.back((t-0.5)/0.8);const sink=D.sm((t-2.3)/1.1)*0.5;

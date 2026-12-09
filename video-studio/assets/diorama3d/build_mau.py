@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dung canh/<id>/build cho tung canh. Sua mot canh: sua tools/canh/<id>.js roi
-   python3 tools/build.py <id> ; python3 $STUDIO_SKILL/scripts/dung_tung_canh.py render . <id> ; ghep lai."""
+"""Dung canh/<id>/build cho tung canh (chi kho doc). Sua mot canh: sua PROJECT/canh_src/<id>.js roi
+   python3 build_mau.py PROJECT <id> ; python3 $STUDIO_SKILL/scripts/dung_tung_canh.py render PROJECT <id> ; ghep lai."""
 import json, os, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
@@ -14,8 +14,11 @@ LIB = P / "build" / "portrait"
 tl = json.loads((P / "timeline.json").read_text())
 sc = {s["id"]: s for s in json.loads((P / "scenes.json").read_text())["scenes"]}
 tls = {s["id"]: s for s in tl["scenes"]}
+if not (LIB / "world.js").exists():
+    sys.exit(f"[LOI] Chua co {LIB}/world.js. Chay truoc: bash $STUDIO_SKILL/scripts/new_project.sh {P} portrait dio")
 BASE = {"3d": LIB, "chibi": LIB, "venet": LIB}
-KIEU = {"ve-tay": "3d", "chibi": "chibi", "ve-net": "venet"}
+# truong "kieu" cua tung canh trong scenes.json: 3d (hoac ve-tay, ten cu), chibi, ve-net (hoac venet)
+KIEU = {"3d": "3d", "ve-tay": "3d", "chibi": "chibi", "ve-net": "venet", "venet": "venet"}
 
 HEAD = """<!doctype html>
 <html lang="vi" data-resolution="portrait"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
@@ -93,7 +96,10 @@ def voice(sid):
     sf.write(str(P / "canh" / sid / "voiceover.wav"), out, sr)
 
 def build(sid):
-    kieu = KIEU[sc[sid]["kieu"]]
+    k = sc[sid].get("kieu")
+    if k not in KIEU:
+        sys.exit(f"[LOI] Canh {sid}: truong kieu trong scenes.json la {k!r}; chi nhan {', '.join(KIEU)}")
+    kieu = KIEU[k]
     d = P / "canh" / sid / "build"
     if d.exists():
         shutil.rmtree(d)
