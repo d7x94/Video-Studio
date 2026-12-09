@@ -12,6 +12,7 @@ Người dùng gửi 3 video TikTok truyện "quy luật kỳ lạ" kiểu nhân
 - `references/dien-xuat-3d.md` (mới): tạo hình theo vai (bóng đầu, món đồ riêng, màu theo phe, chất liệu là thân phận), dấu vết trên người làm vật chứng, một hành động ba cảnh, bảng biểu cảm, hiệu ứng, góc máy, ánh sáng theo nhịp, bảng kiểm.
 - `profiles/ke-chuyen.md`: mục "Cài manh mối" cho biến thể quy luật kỳ lạ (chuyện lạ kể như chuyện tầm phào, dấu vết trên người, điều ai cũng mong là cái bẫy).
 - `agents/bien-kich.md`, `agents/dung-canh.md`, `references/canh-3d-ba-kieu.md`, `SKILL.md`: trỏ tới tài liệu mới; `visual` của cảnh 3D mở đầu bằng cỡ máy và ghi biểu cảm từng người.
+- `SKILL.md` bước 0: thêm `dio` vào danh sách kiểu hình với các cách gọi ("diorama", "đồ chơi đất sét", "chê hình phẳng"), để điều phối viên chọn đúng khi người dùng không gõ mã.
 - Ba cảnh mẫu `vi-du/s22` đến `s24`.
 - Thử trọn từ skill trong repo: `setup.sh`, `tts.py` (4 cảnh, Hải Đăng), `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (9,9 giây). Render khoảng 10 đến 20 giây máy cho mỗi giây video.
 - Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền.
