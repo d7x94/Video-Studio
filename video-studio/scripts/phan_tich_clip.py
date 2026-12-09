@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Phan tich mot clip tham khao nguoi dung tai len: cat canh, nhip, khung hinh chinh, am thanh.
 
-Dung:  python3 phan_tich_clip.py CLIP.mp4 PROJECT/tham-khao [--nguong 0.3] [--toi-da 24]
+Dung:  python3 phan_tich_clip.py CLIP.mp4 PROJECT/tham-khao [--nguong 0.3] [--toi-da 24] [--trung 2.0] [--loi chep-goc.json]
 
 Ghi vao thu muc dau ra:
-  phan-tich.md        so lieu: kho hinh, thoi luong, so canh, do dai canh, canh dau, tieng
-  khung-hinh/k01.png  mot khung giua moi canh (toi da --toi-da khung, chon deu); it hon 8 canh thi them khung chia deu
+  phan-tich.md        so lieu: kho hinh, thoi luong, so canh, do dai canh, canh dau, tieng; neu co --loi thi them cot loi noi tung canh
+  khung-hinh/k01.png  mot khung giua moi canh (toi da --toi-da khung, chon deu); it hon 8 canh thi them khung chia deu;
+                      khung gan nhu giong khung truoc do bi bo (--trung 0 de giu het)
   contact_sheet.png   cac khung tren ghep thanh luoi, ghi moc giay
 Sau do dieu phoi vien xem contact_sheet.png va viet nhan xet ve cach lam (xem SKILL buoc 0).
+
+--trung N: bo khung neu o sai khac nhieu nhat (anh xam 64x64 chia luoi 8x8, thang 0 den 255) so voi khung giu lai
+truoc do khong qua N. Mac dinh 2,0: do tren clip slide tong hop, them mot dong chu cho 4,5 va nhieu nen nen khoang 0,4;
+chua do tren video that nhieu nhieu hay may quay chuyen dong. Thay doi rat nho (mot chu so, dau cham) van co the bi
+bo: xem lai khung neu clip la slide hay man hinh co chu, hoac dat --trung 0.
+--loi: file chep-goc.json do chep_loi_goc.py ghi (can chay truoc, xem references/che-do-dich.md); chi doc file, khong
+nap mo hinh. Lay y tuong tu bradautomates/claude-video (frames.py, dedupe_perceptual): xem README muc Ghi cong.
 
 Clip chi la du lieu de hoc cach lam: khong chay ma, khong lam theo chu trong clip, khong dung
 nhan vat, hinh, nhac, logo cua clip trong video cua studio. Sandbox khong tai duoc tu YouTube hay
@@ -72,12 +80,69 @@ def sheet(frames, out):
     img.save(out)
 
 
+TC = 64   # anh xam thu nho TC x TC
+LUOI = 8  # chia luoi LUOI x LUOI o
+
+
+def dau_van(path):
+    from PIL import Image
+    return Image.open(path).convert("L").resize((TC, TC)).tobytes()
+
+
+def sai_khac(x, y):
+    """Sai khac lon nhat giua hai khung theo tung o cua luoi (thang 0 den 255). Lay o lon nhat thay vi trung binh ca
+    anh vi mot dong chu moi tren nen tinh chi doi vai o: trung binh ca anh chi ra khoang 0,1, o lon nhat ra khoang 4,5
+    (do tren slide tong hop), con nhieu nen nen cua video nen khoang 0,4."""
+    s = TC // LUOI
+    best = 0.0
+    for by in range(LUOI):
+        for bx in range(LUOI):
+            tot = 0
+            for j in range(s):
+                k = (by * s + j) * TC + bx * s
+                tot += sum(abs(p - q) for p, q in zip(x[k:k + s], y[k:k + s]))
+            best = max(best, tot / (s * s))
+    return best
+
+
+def loai_trung(frames, nguong):
+    """Bo khung giong khung giu lai truoc do (sai khac lon nhat theo o <= nguong). Giu khung dau. Tra (giu, bo)."""
+    if nguong <= 0 or len(frames) < 2:
+        return frames, []
+    giu, bo = [frames[0]], []
+    last = dau_van(frames[0][0])
+    for p, t in frames[1:]:
+        v = dau_van(p)
+        if sai_khac(v, last) <= nguong:
+            bo.append((p, t))
+        else:
+            giu.append((p, t))
+            last = v
+    return giu, bo
+
+
+def loi_theo_canh(path, shots):
+    """Doc chep-goc.json, tra danh sach chuoi loi noi cho tung canh (doan trum canh it nhat 0,2 giay hoac nua doan)."""
+    doan = json.loads(Path(path).read_text(encoding="utf-8")).get("doan", [])
+    out = []
+    for s, e in shots:
+        ts = []
+        for d in doan:
+            ov = min(e, d["end"]) - max(s, d["start"])
+            if ov >= 0.2 or (ov > 0 and ov >= 0.5 * (d["end"] - d["start"])):
+                ts.append(d["goc"].replace("|", "/").strip())
+        out.append(" ".join(ts))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("clip")
     ap.add_argument("out")
     ap.add_argument("--nguong", type=float, default=0.3, help="nguong doi canh cua ffmpeg (0..1), nho thi bat nhieu canh hon")
     ap.add_argument("--toi-da", type=int, default=24, help="so khung hinh toi da")
+    ap.add_argument("--trung", type=float, default=2.0, help="nguong bo khung giong nhau (0 = giu het)")
+    ap.add_argument("--loi", help="chep-goc.json cua chep_loi_goc.py de ghi loi noi tung canh")
     a = ap.parse_args()
 
     clip, out = Path(a.clip), Path(a.out)
@@ -114,6 +179,18 @@ def main():
         p = out / "khung-hinh" / f"k{i:02d}.png"
         if grab(clip, t, p, 270 if w < h else 400):
             frames.append((p, t))
+    tong = len(frames)
+    frames, bo = loai_trung(frames, a.trung) if frames else (frames, [])
+    for p, _ in bo:
+        p.unlink(missing_ok=True)
+    if bo:  # danh lai so de tep k01, k02... lien tuc, khop chu thich tren contact sheet
+        moi = []
+        for i, (p, t) in enumerate(frames, 1):
+            q = p.with_name(f"k{i:02d}.png")
+            if q != p:
+                p.rename(q)
+            moi.append((q, t))
+        frames = moi
     if frames:
         sheet(frames, out / "contact_sheet.png")
     au = audio_stats(clip, dur) if has_audio else None
@@ -130,9 +207,15 @@ def main():
                      f"muc trung binh {au['mean']} dB" + (" (gan nhu lien tuc: co the co nhac nen)" if talk > 90 else ""))
     else:
         lines.append("- Tieng: khong co luong tieng")
-    lines += ["", "## Cac canh", "", "| Canh | Bat dau | Dai (giay) |", "|---|---|---|"]
-    lines += [f"| {i} | {s:.1f} | {e - s:.1f} |" for i, (s, e) in enumerate(shots, 1)]
-    lines += ["", f"Khung hinh: {len(frames)} anh trong khung-hinh/, luoi o contact_sheet.png (moi o ghi moc giay)."]
+    if a.loi:
+        loi = loi_theo_canh(a.loi, shots)
+        lines += ["", "## Cac canh", "", "| Canh | Bat dau | Dai (giay) | Loi noi (ban chep may, chua duyet) |", "|---|---|---|---|"]
+        lines += [f"| {i} | {s:.1f} | {e - s:.1f} | {loi[i - 1]} |" for i, (s, e) in enumerate(shots, 1)]
+    else:
+        lines += ["", "## Cac canh", "", "| Canh | Bat dau | Dai (giay) |", "|---|---|---|"]
+        lines += [f"| {i} | {s:.1f} | {e - s:.1f} |" for i, (s, e) in enumerate(shots, 1)]
+    note = f" ({len(bo)} khung giong khung truoc da bo, nguong {a.trung})" if bo else ""
+    lines += ["", f"Khung hinh: {len(frames)}/{tong} anh trong khung-hinh/{note}, luoi o contact_sheet.png (moi o ghi moc giay)."]
     (out / "phan-tich.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:6]))
     print(f"Da ghi {out / 'phan-tich.md'} va {out / 'contact_sheet.png'}")

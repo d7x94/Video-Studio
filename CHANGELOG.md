@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.57.0] - 2026-12-09
+
+Người dùng nhờ học hỏi các repo GitHub cho Claude "xem" video để cải thiện skill. Đã đọc mã `skills/watch/scripts/frames.py` của [bradautomates/claude-video](https://github.com/bradautomates/claude-video) (MIT) và đối chiếu với `scripts/phan_tich_clip.py`; không thêm phụ thuộc hay repo nào vào skill.
+
+- `scripts/phan_tich_clip.py`: bỏ khung hình giống khung giữ lại trước đó (`--trung`, mặc định 2,0; `0` để giữ hết) và `--loi chep-goc.json` ghi cột lời nói từng cảnh vào `phan-tich.md`. Khác claude-video: so ảnh xám 64x64 theo ô lớn nhất trong lưới 8x8 thay vì trung bình ảnh 16x16, vì thêm một dòng chữ trên nền tĩnh chỉ làm sai khác trung bình khoảng 0,1 (bị bỏ nhầm) nhưng làm một ô lệch khoảng 4,5.
+- Đã thử trên 4 clip tổng hợp bằng ffmpeg: slide tĩnh (10 khung còn 3, giữ cả khung thêm một dòng chữ), cùng clip có nhiễu nén (3 khung), nội dung chuyển động `testsrc2` (giữ 9/9), `--trung 0` (10/10). Nhiễu nền đo được khoảng 0,4. Chưa thử trên video thật nhiều nhiễu hay máy quay chuyển động; chưa chạy trọn một video mẫu (thay đổi chỉ chạm script phân tích clip tham khảo, không chạm quy trình dựng).
+- `SKILL.md` bước 0, `README.md` mục Ghi công, `references/LICENSE-claude-video.txt`.
+- Không lấy: tải video qua yt-dlp (sandbox không tải được, đã có OmniDL), Whisper API và Gemini (cần khóa API, trái hướng chạy cục bộ).
+
 ## [1.56.0] - 2026-12-09
 
 Người dùng xem video "Thị trấn Bóng Làm Hộ" và yêu cầu: anh que cử động tự do (đi qua đi lại, nhảy, nhiều động tác), cái bóng giống nhân vật và chân cử động đúng (không dính khối), nhân vật 3D hết cứng (nói chuyện, đa dạng động tác), làm sao để dự án khác dùng lại ngay, khỏi tốn công dựng lại.
