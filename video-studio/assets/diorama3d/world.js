@@ -156,29 +156,50 @@ const WHO={
 };
 // ten ngan dung trong cac canh cu
 const ALIAS={nam:"chi-nam",sau:"ba-sau",an:"be-an",mai:"be-mai",khoa:"anh-khoa"};
-export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0}={}){
+export function person(parent,who,{x=0,y=0,z=0,s=1,ry=0,flat=false}={}){
+  // flat: ban den phang (cai bong) dung CUNG khung xuong voi nhan vat: flat=true hoac {color,opacity}. Mat hien trang de nhin ro huong.
   const c=WHO[ALIAS[who]||who];if(!c)throw new Error("person: chua co nhan vat 3D "+who+" (them vao WHO theo dan da khoa)");const g=new THREE.Group(),b=new THREE.Group();parent.add(g);g.add(b);g.position.set(x,y,z);g.rotation.y=ry;
   g.scale.setScalar(s*(c.small?0.72:1));
-  const skin=mat(c.skin,{roughness:0.65});
-  [-0.17,0.17].forEach(px=>{mesh(new THREE.CapsuleGeometry(0.11,0.45,6,14),mat(c.pants),b,px,0.34,0);mesh(new THREE.SphereGeometry(0.13,16,12),mat(0x2a1d1a),b,px,0.08,0.05).scale.set(1,0.7,1.4);});
-  mesh(new THREE.CylinderGeometry(0.25,c.tails?0.52:0.42,0.82,28),mat(c.shirt),b,0,1.02,0);
-  if(c.scarf){const k=mesh(new THREE.ConeGeometry(0.17,0.3,4),mat(0xd8392f),b,0,1.27,0.27);k.rotation.x=Math.PI+0.25;}
-  const arms=[-1,1].map(d=>{const a=new THREE.Group();a.position.set(d*0.3,1.32,0);b.add(a);mesh(new THREE.CapsuleGeometry(0.095,0.46,6,12),mat(c.shirt),a,d*0.17,-0.2,0).rotation.z=d*0.7;mesh(new THREE.SphereGeometry(0.11,16,12),skin,a,d*0.38,-0.45,0);return a;});
+  const fl=flat?Object.assign({color:0x14121b,opacity:0.88},flat===true?{}:flat):null,flatMats=[];
+  const M=fl?(col,o={})=>{const m=new THREE.MeshBasicMaterial({color:fl.color,transparent:true,opacity:fl.opacity,depthWrite:false,side:o.side||THREE.FrontSide});flatMats.push(m);return m;}:mat;
+  const WHITE=()=>new THREE.MeshBasicMaterial({color:0xffffff,depthWrite:false,depthTest:false,transparent:true});
+  const skin=M(c.skin,{roughness:0.65});
+  // chan: hong (0.7) -> goi (0.36 duoi hong) -> mat ca; moi chan la nhom xoay quanh hong, ong chan co goi gap
+  const legs=[-1,1].map(d=>{const px=d*0.17,l=new THREE.Group();l.position.set(px,0.7,0);b.add(l);
+    mesh(new THREE.CapsuleGeometry(0.11,0.14,6,14),M(c.pants),l,0,-0.18,0);
+    mesh(new THREE.SphereGeometry(0.105,14,10),M(c.pants),l,0,-0.36,0);const sh=new THREE.Group();sh.position.set(0,-0.36,0);l.add(sh);
+    mesh(new THREE.CapsuleGeometry(0.1,0.14,6,14),M(c.pants),sh,0,-0.17,0);
+    mesh(new THREE.SphereGeometry(0.13,16,12),M(0x2a1d1a),sh,0,-0.28,0.05).scale.set(1,0.7,1.4);
+    l.userData.shin=sh;return l;});
+  mesh(new THREE.CylinderGeometry(0.25,c.tails?0.52:0.42,0.82,28),M(c.shirt),b,0,1.02,0);
+  if(c.scarf){const k=mesh(new THREE.ConeGeometry(0.17,0.3,4),M(0xd8392f),b,0,1.27,0.27);k.rotation.x=Math.PI+0.25;}
+  // tay: vai -> khuyu -> ban tay; arms[i] van la nhom o vai nhu cu (rotation.z, rotation.x), them elbows[i] gap khuyu
+  const elbows=[];
+  const arms=[-1,1].map(d=>{const a=new THREE.Group();a.position.set(d*0.3,1.32,0);b.add(a);
+    const ua=new THREE.Group();ua.rotation.z=d*0.7;a.add(ua);
+    mesh(new THREE.CapsuleGeometry(0.095,0.16,6,12),M(c.shirt),ua,0,-0.175,0);
+    mesh(new THREE.SphereGeometry(0.092,14,10),M(c.shirt),ua,0,-0.35,0);const fa=new THREE.Group();fa.position.set(0,-0.35,0);ua.add(fa);
+    mesh(new THREE.CapsuleGeometry(0.088,0.16,6,12),M(c.shirt),fa,0,-0.17,0);
+    mesh(new THREE.SphereGeometry(0.11,16,12),skin,fa,0,-0.36,0);
+    elbows.push(fa);return a;});
   const head=new THREE.Group();head.position.set(0,1.82,0);b.add(head);
   mesh(new THREE.SphereGeometry(0.44,40,30),skin,head);
-  const hm=mat(c.hair,{roughness:0.55});
+  const hm=M(c.hair,{roughness:0.55});
   mesh(new THREE.SphereGeometry(0.465,40,30,0,Math.PI*2,0,Math.PI*0.56),hm,head,0,0.02,-0.02).rotation.x=-0.45;
-  [-0.16,0.16].forEach(px=>{mesh(new THREE.SphereGeometry(0.062,16,12),mat(0x241512,{roughness:0.15}),head,px,-0.02,0.4);mesh(new THREE.SphereGeometry(0.018,8,6),mat(0xffffff,{emissive:0xffffff}),head,px+0.02,0.005,0.458);
-    mesh(new THREE.SphereGeometry(0.08,14,10),mat(0xf0948a),head,px*1.65,-0.14,0.355).scale.set(1,0.6,0.35);});
-  const mouth=mesh(new THREE.SphereGeometry(0.07,16,12),mat(0x7a2c26),head,0,-0.18,0.41);mouth.scale.set(1.2,0.35,0.4);
+  const eyes=[-0.16,0.16].map(px=>{const e=mesh(new THREE.SphereGeometry(0.062,16,12),fl?WHITE():mat(0x241512,{roughness:0.15}),head,px,-0.02,0.4);
+    if(fl)e.renderOrder=999;else mesh(new THREE.SphereGeometry(0.018,8,6),mat(0xffffff,{emissive:0xffffff}),head,px+0.02,0.005,0.458);
+    if(!fl)mesh(new THREE.SphereGeometry(0.08,14,10),mat(0xf0948a),head,px*1.65,-0.14,0.355).scale.set(1,0.6,0.35);return e;});
+  const mouth=mesh(new THREE.SphereGeometry(0.07,16,12),fl?WHITE():mat(0x7a2c26),head,0,-0.18,0.41);mouth.scale.set(1.2,0.35,0.4);if(fl)mouth.renderOrder=999;
   if(c.bun)mesh(new THREE.SphereGeometry(0.19,24,18),hm,head,0,0.47,-0.16);
   if(c.tails)[-1,1].forEach(d=>mesh(new THREE.CapsuleGeometry(0.13,0.24,8,14),hm,head,d*0.52,-0.1,-0.05).rotation.z=d*0.35);
   let hat=null;
-  if(c.hat){hat=new THREE.Group();hat.position.y=0.5;head.add(hat);mesh(new THREE.ConeGeometry(0.9,0.46,56),mat(c.hat),hat);[0.34,0.64].forEach((r,i)=>mesh(new THREE.TorusGeometry(r,0.013,8,56),mat(0xc9a862),hat,0,0.06-i*0.14,0).rotation.x=Math.PI/2);}
-  if(c.cap){hat=new THREE.Group();hat.position.y=0.12;head.add(hat);const cm=mat(c.cap,{roughness:0.7});
+  if(c.hat){hat=new THREE.Group();hat.position.y=0.5;head.add(hat);mesh(new THREE.ConeGeometry(0.9,0.46,56),M(c.hat),hat);[0.34,0.64].forEach((r,i)=>mesh(new THREE.TorusGeometry(r,0.013,8,56),M(0xc9a862),hat,0,0.06-i*0.14,0).rotation.x=Math.PI/2);}
+  if(c.cap){hat=new THREE.Group();hat.position.y=0.12;head.add(hat);const cm=M(c.cap,{roughness:0.7});
     mesh(new THREE.SphereGeometry(0.475,40,20,0,Math.PI*2,0,Math.PI*0.45),cm,hat);const br=mesh(new THREE.CylinderGeometry(0.3,0.3,0.04,32,1,false,-Math.PI/2,Math.PI),cm,hat,0,0.06,0.36);br.scale.z=1.1;}
-  if(c.mask){mesh(new THREE.SphereGeometry(0.458,40,16,Math.PI*0.12,Math.PI*0.76,Math.PI*0.54,Math.PI*0.25),mat(0xf2f4f6,{roughness:0.9,side:THREE.DoubleSide}),head);mouth.visible=false;}
-  return{g,b,head,arms,mouth,hat};
+  if(c.mask){mesh(new THREE.SphereGeometry(0.458,40,16,Math.PI*0.12,Math.PI*0.76,Math.PI*0.54,Math.PI*0.25),M(0xf2f4f6,{roughness:0.9,side:THREE.DoubleSide}),head);mouth.visible=false;}
+  if(fl)g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=false;});
+  const setOpacity=(v)=>flatMats.forEach(m=>{m.opacity=v;});
+  return{g,b,head,arms,elbows,legs,eyes,mouth,hat,who:ALIAS[who]||who,flat:!!fl,setOpacity,s0:g.scale.x};
 }
 
 export function house(parent,x,z,{wall=0xf3e3c2,roof=0xc05a3c,s=1,ry=0,y=0}={}){

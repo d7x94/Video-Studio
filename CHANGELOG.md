@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.56.0] - 2026-12-09
+
+Người dùng xem video "Thị trấn Bóng Làm Hộ" và yêu cầu: anh que cử động tự do (đi qua đi lại, nhảy, nhiều động tác), cái bóng giống nhân vật và chân cử động đúng (không dính khối), nhân vật 3D hết cứng (nói chuyện, đa dạng động tác), làm sao để dự án khác dùng lại ngay, khỏi tốn công dựng lại.
+
+- `assets/diorama3d/motion.js` (mới): chuỗi động tác theo thời gian dùng chung (25 động tác, thở, chớp mắt, đi theo vận tốc, nhảy, ngồi, nằm, nói chuyện).
+- `assets/diorama3d/que.js` (mới): anh que ve-net cử động bằng khung xương, vẽ xong thì cử động, chân chạm đất.
+- `assets/diorama3d/actor3d.js` (mới): diễn viên 3D và `shadowOf` (cái bóng là bản đen của chính nhân vật, cùng khung xương).
+- `assets/diorama3d/world.js`: `person()` có chân (hông, gối), tay (vai, khuỷu), trả thêm `legs`, `elbows`, `eyes`, `who`, `setOpacity`; thêm `flat` để dựng bản đen. Cách gọi cũ vẫn chạy (`arms[i].rotation.z` nay là mở tay ra hai bên với dấu ngược chiều so với trước khi tay chỉ có một đoạn: mở ra ngoài là `d*góc`).
+- `assets/diorama3d/vi-du/`: thêm hai cảnh mẫu; `references/canh-3d-ba-kieu.md`: mục chuyển động dùng chung và lưu ý.
+- Đã thử: video "Thị trấn Bóng Làm Hộ" 87,7 giây, 14 cảnh dựng lại bằng ba thư viện, `hyperframes check` 0 lỗi, render từng cảnh, ghép, `check_output.py --chuan-am` ĐẠT.
+
 ## [1.55.0] - 2026-12-09
 
 Bài học từ video "Cái ống nhòm cầm ngược" (trộn 3D, chibi, vẽ nét, 20 cảnh dựng từng cảnh, người dùng chấm 7/10, yêu cầu mở PR cải thiện skill).
