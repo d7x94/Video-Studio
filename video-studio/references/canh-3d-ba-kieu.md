@@ -15,7 +15,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `to_manh.js`, `con_vat.js`, `san_nha.js`, `anh_nang.js`, `nhan_vang.js`, `canh_cho.js`: kiểu cảnh `to-manh` (3D hoạt hình tô mảng, chó có xương, mặt trời theo giờ, nhãn vàng chỉ vật); xem `references/mot-boi-canh-mot-ngay.md`.
 - `motion.js`, `actor3d.js`, `que.js`: chuyển động nhân vật 3D, bóng và anh que dùng chung (mục dưới).
 - `phim.js`: pass chỉnh màu kiểu phim, tùy chọn từng cảnh 3D và chibi trên nền 3D (vùng sáng ấm, vùng tối lạnh, đường cong S, tối góc, hạt phim). Cách dùng ở mục "Chỉnh màu kiểu phim" dưới đây.
-- `pho.js` (khu phố, xe tải có cabin người lái, thùng rác, ô tô, cây) và `K.ghim`, `K.tienCanh` của `chibi_kit.js` (ghim chibi vào điểm 3D theo máy, vật 3D che nhân vật), `L.soNhay`, `L.boDem`, `L.dauHieu` của `nhan_vang.js`: cách dùng ở `references/hoat-hinh-2d-tren-3d.md`.
+- `pho.js` (khu phố, xe tải có cabin người lái, thùng rác, ô tô, cây, bảng bản đồ, đồng hồ số và kim, bậc đuôi xe, tay gắp thùng, hộp thư, hàng rào, cột đèn) và `K.ghim`, `K.tienCanh` của `chibi_kit.js` (ghim chibi vào điểm 3D theo máy, vật 3D che nhân vật), `L.soNhay`, `L.boDem`, `L.dauHieu` của `nhan_vang.js`: cách dùng ở `references/hoat-hinh-2d-tren-3d.md`.
 - `mat3d.js` (mặt vẽ biểu cảm), `hieu_ung.js` (bụi, sao va, lấp lánh, đèn báo, mưa, đổi chất liệu, dấu in, dừng thời gian), `may3d.js` (cỡ máy đặt sẵn): cách dùng ở `references/dien-xuat-3d.md`.
 
 ## Cách dùng

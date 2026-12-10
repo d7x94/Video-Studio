@@ -97,7 +97,21 @@ Giới hạn hiện tại:
 - `K.tienCanh` vẽ lại vật bằng một bộ dựng WebGL thứ hai: bóng của vật khác đổ lên vật tiền cảnh không có ở lớp này, `phim.js` không chỉnh màu lớp này. Chỉ đưa vào vật thật sự nằm giữa máy và nhân vật; vật đưa vào luôn nằm trên nhân vật dù ở sau.
 - Nhân vật ghim không tự đi bộ khớp bước theo quãng đường 3D (truyền `diem` là hàm của `t` thì nhân vật trượt); cần đi thì cho nhân vật đi ngang trong cảnh máy đứng, hoặc ngồi trên xe.
 - `pho.js` là khối hộp đơn giản: chưa có bãi xe có mái, tay máy gắp thùng (chỉ có cần xoay `tayMay`), đổ thùng vào xe, đường đông xe tự chạy, biển tên đường.
-- Chưa có kiểu nhân vật đầu hạt đậu thân khối như clip; dùng chibi tay chân que của dàn đã khóa (trang phục riêng theo vai qua `Spec`, xem `canh-3d-ba-kieu.md`).
+- Nhân vật: clip dùng đầu hạt đậu thân khối. Chibi tay chân que đã gần, thêm dàn phụ (tóc xoăn, đồng phục có nút, ria, mày dày, áo phản quang xanh chanh) ở `references/nhan-vat-chibi.md` mục "Nhân vật phụ ngoài dàn khóa"; chưa đổi hình đầu thành hạt đậu.
+
+## Đạo cụ 3D (`pho.js`, từ 1.68.0)
+
+Cảnh mẫu `assets/diorama3d/vi-du/s32-dao-cu.js` (xe nhìn từ đuôi, đã xem khung và render):
+
+| Hàm | Là gì | Ghi chú |
+|---|---|---|
+| `P.bangBanDo(scene, {x, z, ry, tieuDe})` | bảng trắng có tiêu đề đen và bản đồ đường xanh | mặt bảng quay về +z, muốn quay về máy đặt `ry` quanh `Math.PI`. Chữ trên bảng vẽ bằng canvas: đưa vào `on_screen` để kiểm chứng |
+| `P.dongHo(parent, {x, y, z, ry, s})` rồi `dh.set(so, gio)` | đồng hồ số 3 chữ số xanh lá trên nền đen kèm đồng hồ kim | dùng ở taplô hay mặt đất; `set` chỉ vẽ lại khi giá trị đổi |
+| `P.duoiXe(xe)` | tấm sọc đỏ trắng, bậc đứng, hai tay vịn, đèn hậu | gắn vào đuôi `xe.g` (dùng `xe.dai`) |
+| `P.tayGap(xe)` rồi `tay.set(k)` | tay gắp thùng bên hông xe, `k` 0 đến 1: gắp ở lề đường, nâng, lật đổ vào miệng xe | `k` là hàm của thời gian nên tua lui đúng |
+| `P.hopThu`, `P.hangRao`, `P.cotDen` | hộp thư, hàng rào trắng, cột đèn | |
+
+Giới hạn: `tayGap` gắp bằng một thanh co giãn (chưa có khớp khuỷu), thùng đổ vào xe không rơi rác; bảng bản đồ có đường xanh sinh ngẫu nhiên theo `seed`, chưa vẽ theo tuyến thật; mặt xe sau đang tối vì thân xe nhận ít sáng khi nhìn ngược sáng.
 
 ## Đã chạy thử
 

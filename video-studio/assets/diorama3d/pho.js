@@ -102,7 +102,7 @@ export function xeTai(parent, { x = 0, z = 0, ry = 0, mau = 0x2f8a3c, cabin = 0x
     c1.castShadow = true;
   }
   const o = {
-    g, cho, truoc, vach, banh, tay: canhTay, kinh,
+    g, dai, cho, truoc, vach, banh, tay: canhTay, kinh,
     chay(t, { z0 = z, toc = 0, x: xx = x } = {}) {
       const quang = toc * t; g.position.set(xx, 0, z0 + quang * Math.cos(ry)); g.position.x = xx + quang * Math.sin(ry);
       for (const w of banh) w.rotation.x = quang / 0.48;
@@ -130,4 +130,95 @@ export function oto(parent, x, z, { mau = 0x3b7bd6, ry = 0, s = 1 } = {}) {
     const w = D.mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), D.mat(0x1d1e22), g, sx * 0.8, 0.33, zz); w.rotation.z = Math.PI / 2; banh.push(w);
   }
   return { g, banh };
+}
+
+// ---------------- do dung them (rut tu clip tham khao 2026-12-10, xem references/hoat-hinh-2d-tren-3d.md) ----------------
+const canvasTex = (w, h, ve) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); ve(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { t, c, x }; };
+
+// Bang trang co tieu de va ban do duong di (net xanh). Chu tren bang la chu viet cung: dua vao on_screen de kiem chung.
+//   const bang = P.bangBanDo(scene, { x: 0, y: 0, z: -3, tieuDe: "100 THÙNG" });
+export function bangBanDo(parent, { x = 0, y = 0, z = 0, ry = 0, rong = 3.4, cao = 2.1, tieuDe = "100", s = 1, seed = 4 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); parent.add(g);
+  const R = D.rng(seed);
+  const { t } = canvasTex(680, 420, (c, w, h) => {
+    c.fillStyle = "#f4f4ef"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#e1e6df"; for (let i = 0; i < 7; i++) c.fillRect(30 + i * 90 + R() * 20, 130 + (i % 3) * 70, 60, 40);   // cac khoi pho
+    c.strokeStyle = "#2f9a4a"; c.lineWidth = 9; c.lineJoin = "round"; c.beginPath(); let px = 40, py = 360; c.moveTo(px, py);
+    for (let i = 0; i < 9; i++) { if (i % 2 === 0) px += 60 + R() * 40; else py += (i % 4 === 1 ? -1 : 1) * (50 + R() * 30); px = Math.min(px, 640); py = Math.max(150, Math.min(py, 390)); c.lineTo(px, py); }
+    c.stroke(); c.fillStyle = "#d33"; c.beginPath(); c.arc(40, 360, 12, 0, 7); c.fill();
+    c.fillStyle = "#18202a"; c.fillRect(150, 18, 380, 84); c.fillStyle = "#fff"; c.font = "800 56px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(tieuDe, 340, 62);
+  });
+  box(g, rong + 0.2, cao + 0.2, 0.08, 0x8a8f96, 0, cao / 2 + 0.9, 0);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(rong, cao), new THREE.MeshBasicMaterial({ map: t })); m.position.set(0, cao / 2 + 0.9, 0.05); g.add(m);
+  for (const sx of [-1, 1]) box(g, 0.1, 0.9, 0.1, 0x6d7279, sx * (rong / 2 - 0.2), 0.45, -0.04);
+  return { g };
+}
+
+// Dong ho so 3 chu so (xanh la tren nen den) kem dong ho kim (mat trang), dat tren taplo hay ban.
+//   const dh = P.dongHo(xe.truoc, { x: 0.55, y: 1.95, z: 0.6 }); ... dh.set(97, 15)   // so, gio (kim gio chi gio, 0 den 12)
+export function dongHo(parent, { x = 0, y = 0, z = 0, ry = 0, s = 1 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(-0.35, ry, 0); g.scale.setScalar(s); parent.add(g);
+  const so = canvasTex(256, 112, () => {}); const kim = canvasTex(160, 160, () => {});
+  const mS = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.27), new THREE.MeshBasicMaterial({ map: so.t })), mK = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: kim.t, transparent: true }));
+  box(g, 0.74, 0.38, 0.05, 0x151515, 0, 0, -0.03); mS.position.set(0, 0, 0.0); g.add(mS); mK.position.set(0.55, 0.0, 0.02); g.add(mK);
+  let last = "";
+  return {
+    g,
+    set(n, gio = 3) {
+      const k = String(n) + "|" + gio; if (k === last) return; last = k;
+      const c = so.x; c.fillStyle = "#0a1a0c"; c.fillRect(0, 0, 256, 112); c.fillStyle = "#3dff5a"; c.font = "700 92px monospace"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(Math.round(n)).padStart(3, "0"), 128, 60); so.t.needsUpdate = true;
+      const d = kim.x; d.clearRect(0, 0, 160, 160); d.fillStyle = "#fff"; d.beginPath(); d.arc(80, 80, 72, 0, 7); d.fill(); d.lineWidth = 8; d.strokeStyle = "#222"; d.stroke();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; d.beginPath(); d.moveTo(80 + Math.sin(a) * 60, 80 - Math.cos(a) * 60); d.lineTo(80 + Math.sin(a) * 68, 80 - Math.cos(a) * 68); d.lineWidth = 5; d.stroke(); }
+      const a = gio / 12 * 6.2832, b = (gio % 1) * 6.2832; d.lineWidth = 9; d.lineCap = "round";
+      d.beginPath(); d.moveTo(80, 80); d.lineTo(80 + Math.sin(a) * 36, 80 - Math.cos(a) * 36); d.stroke();
+      d.lineWidth = 5; d.beginPath(); d.moveTo(80, 80); d.lineTo(80 + Math.sin(b) * 56, 80 - Math.cos(b) * 56); d.stroke(); kim.t.needsUpdate = true;
+    },
+  };
+}
+
+// Bac dung o duoi xe (toc do kieu xe rac): tam soc do-trang cheo, ban dap, hai tay vin. Gan vao xe.g tai doi xe.
+export function duoiXe(xe, { rong = 2.3 } = {}) {
+  const g = new THREE.Group(); g.position.set(0, 0, -xe.dai / 2 - 0.02); xe.g.add(g);
+  const { t } = canvasTex(256, 128, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#d62b2b"; for (let i = -4; i < 12; i++) { c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 16, h); c.lineTo(i * 32 + 16 + h * 0.6, 0); c.lineTo(i * 32 + h * 0.6, 0); c.fill(); } });
+  const pa = new THREE.Mesh(new THREE.PlaneGeometry(rong * 0.8, 0.5), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); pa.position.set(0, 2.4, -0.02); pa.rotation.y = Math.PI; g.add(pa);
+  box(g, rong * 0.9, 0.1, 0.7, 0x8d9299, 0, 0.62, -0.38);                          // ban dap
+  for (const sx of [-1, 1]) { box(g, 0.07, 1.1, 0.07, 0xc9ccd2, sx * rong * 0.4, 1.3, -0.62); box(g, 0.07, 0.07, 0.6, 0xc9ccd2, sx * rong * 0.4, 1.85, -0.34); }
+  for (const sx of [-1, 1]) box(g, 0.2, 0.14, 0.05, 0xff3b30, sx * (rong / 2 - 0.2), 2.9, -0.04, { emissive: 0xff3b30, emissiveIntensity: 0.7 });   // den hau
+  return { g };
+}
+
+// Tay gap thung ben hong xe: set(k) 0..1: 0 gap thung ngoai le duong, 0.5 nang len, 1 lat thung do vao mieng xe. Gan vao xe.g.
+export function tayGap(xe, { cao = 4.2, mau = 0xf2a516 } = {}) {
+  const g = new THREE.Group(); xe.g.add(g);
+  const z = -0.8, base = new THREE.Vector3(1.25, 1.6, z);
+  const arm = box(g, 0.14, 1, 0.14, mau, 0, 0, z); const bin = P_thung();
+  g.add(bin.g);
+  function P_thung() { const b = thungRac(new THREE.Group(), 0, 0, { mau: 0x2f7d3a }); return b; }
+  const p0 = new THREE.Vector3(3.1, 0.7, z), p1 = new THREE.Vector3(2.3, 2.6, z), p2 = new THREE.Vector3(0.9, cao + 0.5, z);
+  return {
+    g,
+    set(k) {
+      k = Math.max(0, Math.min(1, k)); const u = k < 0.5 ? D.sm(k / 0.5) : 1, v = k < 0.5 ? 0 : D.sm((k - 0.5) / 0.5);
+      const p = new THREE.Vector3().lerpVectors(p0, p1, u).lerp(p2, v);
+      bin.g.position.copy(p); bin.g.rotation.z = v * 2.3;
+      const d = p.clone().sub(base), L = d.length(); arm.scale.y = L; arm.position.copy(base).addScaledVector(d, 0.5); arm.rotation.z = Math.atan2(-d.x, d.y);
+    },
+  };
+}
+
+export function hopThu(parent, x, z, { mau = 0x2a5fa8, ry = 0 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0.12, z); g.rotation.y = ry; parent.add(g);
+  box(g, 0.1, 1.1, 0.1, 0x6b4a2f, 0, 0.55, 0); box(g, 0.5, 0.28, 0.9, mau, 0, 1.2, 0); box(g, 0.05, 0.28, 0.05, 0xd62b2b, 0.3, 1.38, 0.2);
+  return g;
+}
+export function hangRao(parent, x, z0, z1, { mau = 0xf6f6f0, cao = 0.9 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0.12, 0); parent.add(g);
+  for (let z = z0; z <= z1; z += 0.28) box(g, 0.06, cao, 0.12, mau, 0, cao / 2, z);
+  for (const y of [0.3, 0.68]) box(g, 0.05, 0.08, Math.abs(z1 - z0), mau, 0, y, (z0 + z1) / 2);
+  return g;
+}
+export function cotDen(parent, x, z, { cao = 5.2, ry = 0 } = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
+  D.mesh(new THREE.CylinderGeometry(0.07, 0.1, cao, 8), D.mat(0x3a3f46), g, 0, cao / 2, 0); box(g, 0.9, 0.06, 0.06, 0x3a3f46, 0.4, cao, 0); box(g, 0.4, 0.14, 0.26, 0xe8e0c0, 0.85, cao - 0.06, 0, { emissive: 0xfff2b0, emissiveIntensity: 0.35 });
+  return g;
 }

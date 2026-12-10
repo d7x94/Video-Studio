@@ -191,3 +191,17 @@ C.at(T.s03, () => hung.nghe(2));
 - `nv.nghe(giây)`: nét mặt `nghe` và cử chỉ `khi-nghe` (thường là gật đầu) nếu tính cách có.
 - Lời thoại và nhịp đọc (`loi_thoai`, `giong`) dành cho biên kịch và `vai.py ap-giong`, không ảnh hưởng hình.
 - `tinh-cach.js` do `inject.py` sinh từ thư viện và `PROJECT/tinh-cach/`; ghi `tinhCach` sai mã thì thư viện báo lỗi ngay khi dựng.
+
+
+## Nhân vật phụ ngoài dàn khóa (`dan-phu.ts`, từ 1.68.0)
+
+Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Video cần nhiều vai cùng một nghề (đội xe, xưởng) dùng thêm 4 nhân vật phụ khai báo trong `assets/chibi/src/dan-phu.ts`; `C.add("<id>", {...})` tìm trong dàn phụ trước, không thấy thì tìm trong dàn khóa. Da lấy màu mặc định của chibi, tóc lấy từ `hairColor`. Chỉ có bản chibi: dùng với line-art sẽ lỗi vì chưa vẽ.
+
+| id | Vai | Điểm nhận dạng |
+|---|---|---|
+| `tai-xe-moi` | người mới vào nghề, người lớn | tóc xoăn nâu đậm, áo sơ mi xám, áo phản quang cam, mày dày |
+| `tai-xe-gia` | tài xế lâu năm, cao tuổi | đồng phục xanh lá (cổ áo, hai hàng nút vàng, tay túi ngực, thắt lưng khóa vàng), mũ lưỡi trai xanh, ria bạc, mày dày |
+| `nhan-vien-vang` | nhân viên bốc xếp | áo phản quang xanh chanh có dải bạc, áo trong màu kem |
+| `ong-chu-ria` | chủ xưởng, cao tuổi | áo khoác nâu, tóc bạc, ria, mày dày, cầm bìa kẹp giấy |
+
+Các nét vẽ mới (dùng được trong `Spec` của video qua `C.add(spec, ...)`): `top: "uniform"`, `hair: "curly"`, `extras: ["mustache"]` (ria theo màu `hairColor`), `extras: ["browdam"]` (lông mày dày gấp đôi), `extras: ["vestlime"]` (áo phản quang xanh chanh; `vest` cũ vẫn là màu cam). Muốn thêm một vai phụ, thêm `Spec` vào `DAN_PHU` rồi chạy `bash tools/build_chibi.sh`; không đưa vào `roster.ts` khi người dùng chưa yêu cầu rõ. Cảnh mẫu: `assets/diorama3d/vi-du/s31-dan-phu.js`. Đã xem khung hình: bốn người đứng một hàng cách nhau 1,2 đơn vị, máy cách 12 đơn vị thì lọt đủ khung dọc (cách 1,8 hay máy cách 9,5 thì mất hai người ở mép).

@@ -210,6 +210,86 @@ var byId = (id) => {
   return s;
 };
 
+// chibi/src/dan-phu.ts
+var S = (o) => o;
+var DAN_PHU = [
+  S({
+    id: "tai-xe-moi",
+    name: "T\xE0i x\u1EBF m\u1EDBi",
+    role: "T\xE0i x\u1EBF xe t\u1EA3i, ng\u01B0\u1EDDi m\u1EDBi v\xE0o ngh\u1EC1",
+    build: "adult",
+    sex: "nam",
+    top: "shirt",
+    topColor: "#7b8794",
+    sleeve: "long",
+    bottom: "trousers",
+    bottomColor: "#3a4452",
+    hair: "curly",
+    hairColor: "#3b2417",
+    extras: ["vest", "browdam"],
+    prop: "none",
+    shoeColor: "#2b2b2b"
+  }),
+  S({
+    id: "tai-xe-gia",
+    name: "T\xE0i x\u1EBF l\xE2u n\u0103m",
+    role: "T\xE0i x\u1EBF xe t\u1EA3i, \u0111\u1ED3ng ph\u1EE5c c\xF3 m\u0169",
+    build: "elder",
+    sex: "nam",
+    height: 0.97,
+    stoop: 4,
+    top: "uniform",
+    topColor: "#2f7a3c",
+    sleeve: "long",
+    bottom: "trousers",
+    bottomColor: "#2a5c32",
+    hair: "short",
+    hairColor: "#cfcfcf",
+    hat: "cap",
+    hatColor: "#2f7a3c",
+    extras: ["mustache", "browdam"],
+    prop: "none",
+    shoeColor: "#2b2b2b"
+  }),
+  S({
+    id: "nhan-vien-vang",
+    name: "Nh\xE2n vi\xEAn \xE1o ph\u1EA3n quang",
+    role: "Nh\xE2n vi\xEAn b\u1ED1c x\u1EBFp",
+    build: "adult",
+    sex: "nam",
+    top: "shirt",
+    topColor: "#e8e8e0",
+    sleeve: "long",
+    bottom: "trousers",
+    bottomColor: "#3a4452",
+    hair: "short",
+    hairColor: "#2b211e",
+    extras: ["vestlime"],
+    prop: "none",
+    shoeColor: "#2b2b2b"
+  }),
+  S({
+    id: "ong-chu-ria",
+    name: "\xD4ng ch\u1EE7 c\xF3 ria",
+    role: "Ch\u1EE7 x\u01B0\u1EDFng, ng\u01B0\u1EDDi cao tu\u1ED5i",
+    build: "elder",
+    sex: "nam",
+    height: 0.97,
+    stoop: 6,
+    top: "jacket",
+    topColor: "#8a5a3c",
+    sleeve: "long",
+    bottom: "trousers",
+    bottomColor: "#3b3b3b",
+    hair: "short",
+    hairColor: "#e5e5e5",
+    extras: ["mustache", "browdam"],
+    prop: "clipboard",
+    shoeColor: "#2b2b2b"
+  })
+];
+var danPhuById = (id) => DAN_PHU.find((s) => s.id === id);
+
 // lineart/src/cast/skins.ts
 var fromRoster = (id, label) => {
   const s = byId(id);
@@ -368,21 +448,21 @@ function drawQueArm(parent, s, side) {
   return { side, sleeveO, sleeveI, stick, hand };
 }
 function queArmPoints(side, u1, u2) {
-  const S = [side * 40, -116];
+  const S2 = [side * 40, -116];
   const r1 = -side * u1, r2 = r1 - side * u2;
   const v1 = dirOf(r1), v2 = dirOf(r2);
-  const E = [S[0] + ARM_A * v1[0], S[1] + ARM_A * v1[1]];
+  const E = [S2[0] + ARM_A * v1[0], S2[1] + ARM_A * v1[1]];
   const H = [E[0] + ARM_B * v2[0], E[1] + ARM_B * v2[1]];
-  return { S, E, H, r2 };
+  return { S: S2, E, H, r2 };
 }
 function drawQueArmAt(a, E, H) {
-  const S = [a.side * 40, -116];
-  const C = [2 * E[0] - (S[0] + H[0]) / 2, 2 * E[1] - (S[1] + H[1]) / 2];
-  a.stick.setAttribute("d", `M${P(S)} Q${P(C)} ${P(H)}`);
-  const l1 = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1;
-  const v1 = [(E[0] - S[0]) / l1, (E[1] - S[1]) / l1];
-  const sl = [S[0] + 16 * v1[0], S[1] + 16 * v1[1]];
-  const d = `M${P([S[0] + 2 * v1[0], S[1] + 2 * v1[1]])} L${P(sl)}`;
+  const S2 = [a.side * 40, -116];
+  const C = [2 * E[0] - (S2[0] + H[0]) / 2, 2 * E[1] - (S2[1] + H[1]) / 2];
+  a.stick.setAttribute("d", `M${P(S2)} Q${P(C)} ${P(H)}`);
+  const l1 = Math.hypot(E[0] - S2[0], E[1] - S2[1]) || 1;
+  const v1 = [(E[0] - S2[0]) / l1, (E[1] - S2[1]) / l1];
+  const sl = [S2[0] + 16 * v1[0], S2[1] + 16 * v1[1]];
+  const d = `M${P([S2[0] + 2 * v1[0], S2[1] + 2 * v1[1]])} L${P(sl)}`;
   a.sleeveO.setAttribute("d", d);
   a.sleeveI.setAttribute("d", d);
   a.hand.setAttribute("transform", `translate(${P(H)})`);
@@ -472,12 +552,12 @@ var cache = {};
 var data = (id) => cache[id] ?? (cache[id] = MOCAP[id].d.split(",").map(Number));
 function sampleClip(id, k, out) {
   const c = MOCAP[id], d = data(id);
-  const S = MOCAP_STRIDE;
+  const S2 = MOCAP_STRIDE;
   let u = Math.max(0, k) * c.fps;
   if (c.loop) u = u % (c.n - 1);
   else u = Math.min(u, c.n - 1);
   const i = Math.floor(u), j = Math.min(i + 1, c.n - 1), a = u - i;
-  for (let q = 0; q < S; q++) out[q] = d[i * S + q] * (1 - a) + d[j * S + q] * a;
+  for (let q = 0; q < S2; q++) out[q] = d[i * S2 + q] * (1 - a) + d[j * S2 + q] * a;
   return out;
 }
 
@@ -498,11 +578,12 @@ var LOOKS = {
 };
 var DEFAULT_LOOK = { skin: "#f5d6c0", hair: "#352420" };
 var SUPPORTED = {
-  top: ["shirt", "coat", "aodai", "baba", "dress", "jacket", "scrubs"],
+  top: ["shirt", "coat", "aodai", "baba", "dress", "jacket", "scrubs", "uniform"],
   bottom: ["trousers", "wide", "shorts", "plain"],
-  hair: ["short", "side", "bun", "long", "ponytail", "pigtails"],
+  hair: ["short", "side", "bun", "long", "ponytail", "pigtails", "curly"],
   hat: ["none", "nonla", "cap", "hardhat", "officer", "nurse"],
-  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie"],
+  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie", "vestlime", "mustache", "browdam"],
+  // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
   prop: ["none", "clipboard", "books", "briefcase", "basket", "backpack", "cane", "ganh", "suitcase"],
   build: ["adult", "child", "elder"]
 };
@@ -529,8 +610,11 @@ var BUILD = {
   child: { body: 0.7, head: 0.86, speed: 105 },
   elder: { body: 0.97, head: 0.97, speed: 70 }
 };
+var vestColor = (s) => (s.extras ?? []).includes("vestlime") ? "#c9e63c" : (s.extras ?? []).includes("vest") ? "#ef7d2a" : null;
 function torsoPath(top) {
   switch (top) {
+    case "uniform":
+      return "M-36 -124 Q-52 -120 -54 -100 L-56 -34 Q0 -26 56 -34 L54 -100 Q52 -120 36 -124 Z";
     case "coat":
       return "M-34 -124 Q-50 -120 -52 -100 L-58 -16 Q-30 -12 -3 -16 L3 -16 Q30 -12 58 -16 L52 -100 Q50 -120 34 -124 Z";
     case "aodai":
@@ -574,6 +658,15 @@ function drawTorso(parent, s, look, id) {
   line(t, d, W);
   const thin = W * 0.55;
   switch (s.top) {
+    case "uniform": {
+      fill(t, "M-24 -128 L0 -104 L24 -128 L16 -132 L0 -116 L-16 -132 Z", shade(s.topColor, 1.18), W * 0.8);
+      line(t, "M0 -104 L0 -44", thin);
+      line(t, "M-44 -98 L-24 -98 L-24 -82 L-44 -82 Z M24 -98 L44 -98 L44 -82 L24 -82 Z", thin);
+      fill(t, "M-56 -64 L56 -64 L56 -52 L-56 -52 Z", shade(s.topColor, 0.55), W * 0.7);
+      fill(t, "M-9 -66 L9 -66 L9 -50 L-9 -50 Z", "#e0b030", W * 0.7);
+      if (!under()) for (const x of [-14, 14]) for (const y of [-98, -84, -70]) el("circle", { cx: x, cy: y, r: 3.4, fill: "#e0b030", stroke: OUT, "stroke-width": 1.2 }, t);
+      break;
+    }
     case "shirt":
       fill(t, "M-20 -126 L-2 -104 L-6 -128 Z", s.topColor, W * 0.8);
       fill(t, "M20 -126 L2 -104 L6 -128 Z", s.topColor, W * 0.8);
@@ -614,8 +707,8 @@ function drawTorso(parent, s, look, id) {
       fill(t, "M-6 -86 L6 -86 L6 -76 L-6 -76 Z", shade(s.topColor, 0.8), W * 0.5);
       break;
   }
-  if (ex.includes("vest")) {
-    const o = "#ef7d2a";
+  if (vestColor(s)) {
+    const o = vestColor(s);
     fill(t, "M-30 -126 Q-48 -120 -50 -100 L-52 -48 L-12 -46 L-10 -110 Z", o, W * 0.8);
     fill(t, "M30 -126 Q48 -120 50 -100 L52 -48 L12 -46 L10 -110 Z", o, W * 0.8);
     for (const y of [-84, -64]) {
@@ -723,7 +816,7 @@ function drawArm(parent, s, look, side) {
     fill(root, `M-9 6 L9 6 L9 ${UPPER + 2} L-9 ${UPPER + 2} Z`, look.skin);
     fill(root, "M-12 -6 Q0 -12 12 -6 L12 16 L-12 16 Z", sleeve);
   }
-  if ((s.extras ?? []).includes("vest")) fill(root, "M-12 -6 Q0 -12 12 -6 L12 6 L-12 6 Z", "#ef7d2a", W * 0.7);
+  if (vestColor(s)) fill(root, "M-12 -6 Q0 -12 12 -6 L12 6 L-12 6 Z", vestColor(s), W * 0.7);
   const elbow = g(root);
   if (longSleeve) {
     fill(elbow, `M-11 -4 L11 -4 L10 ${FORE - 4} L-10 ${FORE - 4} Z`, sleeve);
@@ -775,7 +868,12 @@ function drawHead(parent, s, look, hair) {
     long: "M-78 -40 C-84 -116 -44 -148 0 -148 C44 -148 84 -116 78 -40 Q72 -90 40 -104 Q14 -110 0 -98 Q-14 -110 -40 -104 Q-72 -90 -78 -40 Z",
     pigtails: "M-76 -62 C-82 -116 -44 -146 0 -146 C44 -146 82 -116 76 -62 L66 -80 Q50 -94 30 -92 Q24 -82 12 -82 Q4 -96 -8 -90 Q-20 -80 -34 -84 Q-54 -96 -66 -80 Z"
   };
-  fill(head, fringe[s.hair], hair);
+  if (s.hair === "curly") {
+    fill(head, "M-80 -60 C-94 -122 -58 -156 0 -156 C58 -156 94 -122 80 -60 Q68 -98 40 -106 Q0 -114 -40 -106 Q-68 -98 -80 -60 Z", hair);
+    const bump = (x, y, r) => fill(head, `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, hair, W * 0.6);
+    for (const x of [-68, -46, -22, 4, 30, 54, 72]) bump(x, -142 + Math.abs(x) * 0.14, 17);
+    for (const x of [-58, -36, -12, 12, 36, 58]) bump(x, -100 + Math.abs(x) * 0.05, 11);
+  } else fill(head, fringe[s.hair], hair);
   if (s.hair === "side") line(head, "M-28 -88 Q-10 -110 20 -114", W * 0.45, hairDark);
   if (s.hair === "bun" || s.hair === "long") line(head, "M0 -98 L0 -130", W * 0.45, hairDark);
   if (hat === "officer") {
@@ -883,8 +981,9 @@ function drawFace(face, s, look) {
   const browCol = s.hairColor ?? OUT;
   const mb = (name, l, r) => {
     const gg = g(face, { display: "none" });
-    line(gg, l, W * 0.75, browCol);
-    line(gg, r, W * 0.75, browCol);
+    const bw = s.extras?.includes("browdam") ? W * 1.3 : W * 0.75;
+    line(gg, l, bw, browCol);
+    line(gg, r, bw, browCol);
     brows[name] = gg;
   };
   mb("normal", "M-40 -76 Q-29 -81 -18 -77", "M18 -77 Q29 -81 40 -76");
@@ -918,6 +1017,11 @@ function drawFace(face, s, look) {
   });
   mm((gg) => line(gg, "M-10 -23 Q2 -20 12 -28", W * 0.75));
   mm((gg) => line(gg, "M-10 -19 Q0 -27 10 -19", W * 0.75));
+  if (s.extras?.includes("mustache")) {
+    const mc = s.hairColor ?? "#d8d8d8";
+    fill(face, "M0 -33 Q-14 -41 -36 -31 Q-34 -21 -18 -25 Q-8 -23 0 -28 Q8 -23 18 -25 Q34 -21 36 -31 Q14 -41 0 -33 Z", mc, W * 0.65);
+    line(face, "M-26 -30 Q-14 -33 -4 -30 M26 -30 Q14 -33 4 -30", W * 0.3, shade(mc, 0.7));
+  }
   let mask;
   if (ex.includes("mask")) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, "#b8c4cc");
@@ -1240,10 +1344,10 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
 // chibi/src/stage.ts
 var STEP = 1 / 60;
 function speechAt(t) {
-  const S = window.SPEECH;
-  if (!S) return null;
-  const i = Math.floor(t * S.fps);
-  return i >= 0 && i < S.env.length ? S.env[i] : 0;
+  const S2 = window.SPEECH;
+  if (!S2) return null;
+  const i = Math.floor(t * S2.fps);
+  return i >= 0 && i < S2.env.length ? S2.env[i] : 0;
 }
 function createChibiStage(svg, opt) {
   const { width, height } = opt;
@@ -1278,7 +1382,7 @@ function createChibiStage(svg, opt) {
       built = false;
     },
     add(who, o) {
-      const spec = withSkin(typeof who === "string" ? byId(who) : who, o.skin);
+      const spec = withSkin(typeof who === "string" ? danPhuById(who) ?? byId(who) : who, o.skin);
       const w0 = o.from ?? -Infinity, w1 = o.until ?? Infinity;
       checkWindow(spec.id, w0, w1, o.from !== void 0 || o.until !== void 0);
       const c = applyTinhCach(createChibi(people, spec, o, `ch${n++}`, sticker), o.tinhCach);
@@ -1337,6 +1441,7 @@ function createChibiStage(svg, opt) {
   return C;
 }
 export {
+  DAN_PHU,
   EXPRS,
   GESTURES,
   LOOKS,
@@ -1349,6 +1454,7 @@ export {
   byId,
   createChibi,
   createChibiStage,
+  danPhuById,
   el,
   fill,
   flat,

@@ -75,11 +75,11 @@ export interface Chibi {
 }
 
 const SUPPORTED: Record<string, string[]> = {
-  top: ['shirt', 'coat', 'aodai', 'baba', 'dress', 'jacket', 'scrubs'],
+  top: ['shirt', 'coat', 'aodai', 'baba', 'dress', 'jacket', 'scrubs', 'uniform'],
   bottom: ['trousers', 'wide', 'shorts', 'plain'],
-  hair: ['short', 'side', 'bun', 'long', 'ponytail', 'pigtails'],
+  hair: ['short', 'side', 'bun', 'long', 'ponytail', 'pigtails', 'curly'],
   hat: ['none', 'nonla', 'cap', 'hardhat', 'officer', 'nurse'],
-  extras: ['mask', 'glasses', 'stethoscope', 'redscarf', 'vest', 'lanyard', 'tie'],
+  extras: ['mask', 'glasses', 'stethoscope', 'redscarf', 'vest', 'lanyard', 'tie', 'vestlime', 'mustache', 'browdam'],   // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
   prop: ['none', 'clipboard', 'books', 'briefcase', 'basket', 'backpack', 'cane', 'ganh', 'suitcase'],
   build: ['adult', 'child', 'elder'],
 };
@@ -101,8 +101,12 @@ const BUILD = {
   elder: { body: 0.97, head: 0.97, speed: 70 },
 };
 
+/** Mau ao phan quang: 'vest' cam, 'vestlime' xanh chanh; null neu khong mac. */
+const vestColor = (s: Spec): string | null => ((s.extras ?? []) as string[]).includes('vestlime') ? '#c9e63c' : (s.extras ?? []).includes('vest') ? '#ef7d2a' : null;
+
 function torsoPath(top: Spec['top']): string {
-  switch (top) {
+  switch (top as string) {
+    case 'uniform': return 'M-36 -124 Q-52 -120 -54 -100 L-56 -34 Q0 -26 56 -34 L54 -100 Q52 -120 36 -124 Z';
     case 'coat': return 'M-34 -124 Q-50 -120 -52 -100 L-58 -16 Q-30 -12 -3 -16 L3 -16 Q30 -12 58 -16 L52 -100 Q50 -120 34 -124 Z';
     case 'aodai': return 'M-30 -126 Q-48 -120 -50 -100 L-50 -62 Q-49 -54 -42 -50 L-34 -4 Q0 0 34 -4 L42 -50 Q49 -54 50 -62 L50 -100 Q48 -120 30 -126 Z';
     case 'baba': return 'M-34 -124 Q-52 -120 -54 -100 L-60 -40 Q0 -32 60 -40 L54 -100 Q52 -120 34 -124 Z';
@@ -142,7 +146,16 @@ function drawTorso(parent: Element, s: Spec, look: Look, id: string) {
   }
   line(t, d, W);
   const thin = W * 0.55;
-  switch (s.top) {
+  switch (s.top as string) {
+    case 'uniform': {   // dong phuc: co ao, hai hang nut vang, tui nguc, that lung co khoa
+      fill(t, 'M-24 -128 L0 -104 L24 -128 L16 -132 L0 -116 L-16 -132 Z', shade(s.topColor, 1.18), W * 0.8);
+      line(t, 'M0 -104 L0 -44', thin);
+      line(t, 'M-44 -98 L-24 -98 L-24 -82 L-44 -82 Z M24 -98 L44 -98 L44 -82 L24 -82 Z', thin);
+      fill(t, 'M-56 -64 L56 -64 L56 -52 L-56 -52 Z', shade(s.topColor, 0.55), W * 0.7);
+      fill(t, 'M-9 -66 L9 -66 L9 -50 L-9 -50 Z', '#e0b030', W * 0.7);
+      if (!under()) for (const x of [-14, 14]) for (const y of [-98, -84, -70]) el('circle', { cx: x, cy: y, r: 3.4, fill: '#e0b030', stroke: OUT, 'stroke-width': 1.2 }, t);
+      break;
+    }
     case 'shirt':
       fill(t, 'M-20 -126 L-2 -104 L-6 -128 Z', s.topColor, W * 0.8);
       fill(t, 'M20 -126 L2 -104 L6 -128 Z', s.topColor, W * 0.8);
@@ -183,8 +196,8 @@ function drawTorso(parent: Element, s: Spec, look: Look, id: string) {
       fill(t, 'M-6 -86 L6 -86 L6 -76 L-6 -76 Z', shade(s.topColor, 0.8), W * 0.5);
       break;
   }
-  if (ex.includes('vest')) {
-    const o = '#ef7d2a';
+  if (vestColor(s)) {
+    const o = vestColor(s)!;
     fill(t, 'M-30 -126 Q-48 -120 -50 -100 L-52 -48 L-12 -46 L-10 -110 Z', o, W * 0.8);
     fill(t, 'M30 -126 Q48 -120 50 -100 L52 -48 L12 -46 L10 -110 Z', o, W * 0.8);
     for (const y of [-84, -64]) {
@@ -297,7 +310,7 @@ function drawArm(parent: Element, s: Spec, look: Look, side: 1 | -1): Arm {
     fill(root, `M-9 6 L9 6 L9 ${UPPER + 2} L-9 ${UPPER + 2} Z`, look.skin);
     fill(root, 'M-12 -6 Q0 -12 12 -6 L12 16 L-12 16 Z', sleeve);
   }
-  if ((s.extras ?? []).includes('vest')) fill(root, 'M-12 -6 Q0 -12 12 -6 L12 6 L-12 6 Z', '#ef7d2a', W * 0.7);
+  if (vestColor(s)) fill(root, 'M-12 -6 Q0 -12 12 -6 L12 6 L-12 6 Z', vestColor(s)!, W * 0.7);
   const elbow = g(root);
   if (longSleeve) {
     fill(elbow, `M-11 -4 L11 -4 L10 ${FORE - 4} L-10 ${FORE - 4} Z`, sleeve);
@@ -365,7 +378,12 @@ function drawHead(parent: Element, s: Spec, look: Look, hair: string): { face: F
     long: 'M-78 -40 C-84 -116 -44 -148 0 -148 C44 -148 84 -116 78 -40 Q72 -90 40 -104 Q14 -110 0 -98 Q-14 -110 -40 -104 Q-72 -90 -78 -40 Z',
     pigtails: 'M-76 -62 C-82 -116 -44 -146 0 -146 C44 -146 82 -116 76 -62 L66 -80 Q50 -94 30 -92 Q24 -82 12 -82 Q4 -96 -8 -90 Q-20 -80 -34 -84 Q-54 -96 -66 -80 Z',
   };
-  fill(head, fringe[s.hair], hair);
+  if ((s.hair as string) === 'curly') {   // toc xoan: khoi phong, vien lon son theo duong chan toc
+    fill(head, 'M-80 -60 C-94 -122 -58 -156 0 -156 C58 -156 94 -122 80 -60 Q68 -98 40 -106 Q0 -114 -40 -106 Q-68 -98 -80 -60 Z', hair);
+    const bump = (x: number, y: number, r: number) => fill(head, `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, hair, W * 0.6);
+    for (const x of [-68, -46, -22, 4, 30, 54, 72]) bump(x, -142 + Math.abs(x) * 0.14, 17);
+    for (const x of [-58, -36, -12, 12, 36, 58]) bump(x, -100 + Math.abs(x) * 0.05, 11);
+  } else fill(head, fringe[s.hair], hair);
   if (s.hair === 'side') line(head, 'M-28 -88 Q-10 -110 20 -114', W * 0.45, hairDark);
   if (s.hair === 'bun' || s.hair === 'long') line(head, 'M0 -98 L0 -130', W * 0.45, hairDark);
   // mu
@@ -461,7 +479,8 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
   const browCol = s.hairColor ?? OUT;
   const mb = (name: string, l: string, r: string) => {
     const gg = g(face, { display: 'none' });
-    line(gg, l, W * 0.75, browCol); line(gg, r, W * 0.75, browCol); brows[name] = gg;
+    const bw = (s.extras as string[] | undefined)?.includes('browdam') ? W * 1.3 : W * 0.75;   // may dam (nguoi lon tuoi, nghiem)
+    line(gg, l, bw, browCol); line(gg, r, bw, browCol); brows[name] = gg;
   };
   mb('normal', 'M-40 -76 Q-29 -81 -18 -77', 'M18 -77 Q29 -81 40 -76');
   mb('up', 'M-40 -82 Q-29 -90 -18 -84', 'M18 -84 Q29 -90 40 -82');
@@ -490,6 +509,11 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
   // 4: nhech mep (dac y), 5: meu mieng (buon, tuc)
   mm((gg) => line(gg, 'M-10 -23 Q2 -20 12 -28', W * 0.75));
   mm((gg) => line(gg, 'M-10 -19 Q0 -27 10 -19', W * 0.75));
+  if ((s.extras as string[] | undefined)?.includes('mustache')) {   // ria mep ruom ra hai ben, che mep tren cua mieng
+    const mc = s.hairColor ?? '#d8d8d8';
+    fill(face, 'M0 -33 Q-14 -41 -36 -31 Q-34 -21 -18 -25 Q-8 -23 0 -28 Q8 -23 18 -25 Q34 -21 36 -31 Q14 -41 0 -33 Z', mc, W * 0.65);
+    line(face, 'M-26 -30 Q-14 -33 -4 -30 M26 -30 Q14 -33 4 -30', W * 0.3, shade(mc, 0.7));
+  }
   let mask: SVGGElement | undefined;
   if (ex.includes('mask')) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, '#b8c4cc');

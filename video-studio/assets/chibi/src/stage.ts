@@ -9,6 +9,7 @@
 //   function render(t) { C.render(t); }
 import type { Spec } from '../../lineart/src/cast/rig.ts';
 import { byId } from '../../lineart/src/cast/roster.ts';
+import { danPhuById } from './dan-phu.ts';
 import { withSkin } from '../../lineart/src/cast/skins.ts';
 import { applyTinhCach, type Dien } from '../../lineart/src/cast/tinh-cach.ts';
 import { createChibi, type Chibi, type ChibiOptions } from './rig.ts';
@@ -64,7 +65,7 @@ export function createChibiStage(svg: SVGSVGElement, opt: { width: number; heigh
     get time() { return simT; },
     setup(fn) { setupFn = fn; built = false; },
     add(who, o) {
-      const spec = withSkin(typeof who === 'string' ? byId(who) : who, o.skin);
+      const spec = withSkin(typeof who === 'string' ? (danPhuById(who) ?? byId(who)) : who, o.skin);
       const w0 = o.from ?? -Infinity, w1 = o.until ?? Infinity;
       checkWindow(spec.id, w0, w1, o.from !== undefined || o.until !== undefined);
       const c = applyTinhCach(createChibi(people, spec, o, `ch${n++}`, sticker), o.tinhCach);

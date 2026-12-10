@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.68.0] - 2026-12-10
+
+Bổ sung tạo hình nhân vật và đồ dùng theo clip tham khảo của 1.67.0 (xe chở rác, người que viền đen trong thế giới 3D).
+
+- Chibi (`assets/chibi/src/rig.ts`): áo `top: "uniform"` (cổ áo, hai hàng nút vàng, hai túi ngực, thắt lưng khóa vàng), tóc `hair: "curly"` (khối xoăn phồng), `extras: "mustache"` (ria theo `hairColor`), `extras: "browdam"` (mày dày gấp đôi), `extras: "vestlime"` (áo phản quang xanh chanh, cả tay áo). `vest` cũ vẫn màu cam. Build lại `chibi.js`; `lineart.js` không đổi (các nét mới chưa có bản line-art).
+- `assets/chibi/src/dan-phu.ts` (mới): 4 nhân vật phụ ngoài dàn khóa (`tai-xe-moi`, `tai-xe-gia`, `nhan-vien-vang`, `ong-chu-ria`); `C.add("<id>")` tìm dàn phụ trước rồi mới tới dàn khóa. `roster.ts` và `LOOKS` không đổi.
+- `pho.js`: `bangBanDo`, `dongHo` (số 3 chữ số kèm đồng hồ kim), `duoiXe` (tấm sọc đỏ trắng, bậc, tay vịn), `tayGap` (gắp, nâng, lật thùng), `hopThu`, `hangRao`, `cotDen`; `xeTai` trả thêm `dai`. Cảnh mẫu `vi-du/s31-dan-phu.js`, `vi-du/s32-dao-cu.js`.
+- Tài liệu: `nhan-vat-chibi.md` (mục nhân vật phụ), `hoat-hinh-2d-tren-3d.md` (mục đạo cụ 3D), `canh-3d-ba-kieu.md`, `SKILL.md`.
+- Chạy thử: video 2 cảnh (xếp 4 nhân vật phụ một hàng, xe nhìn từ đuôi có đủ đạo cụ), `new_project.sh`, `tts.py`, `build_mau.py`, `snap.sh` (xem khung bằng mắt), `kiem_bo_cuc.py` ĐẠT, `hyperframes check` 0 lỗi, `dung_tung_canh.py render` (29 và 39 giây), `ghep_tung_canh.py`, `tieng_dong.py`, `nhac_nen.py --chi-hieu-ung`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, đỉnh thật -1,5 dBTP, 0 đoạn đen). `build_chibi.sh --check` và `build_lineart.sh --check` khớp. Chưa ai nghe lại âm thanh.
+- Chưa làm: đầu hạt đậu thân khối đúng như clip, bản line-art cho các nét mới, tay gắp có khớp khuỷu, rác rơi khi đổ, vẽ tuyến thật trên bảng bản đồ.
+
 ## [1.67.0] - 2026-12-10
 
 Phân tích một clip TikTok người dùng gửi qua Google Drive (truyện hư cấu cuộc đua giữa hai đội xe chở rác, 78,7 giây, khổ dọc): người que 2D sống trong thế giới 3D, máy bay gần như liên tục, ít cắt, bộ đếm và số bật lên theo lời, không nhạc nền. Chỉ học cách làm; không lấy nhân vật, tình tiết, câu chữ, tên kênh hay logo.
