@@ -57,15 +57,29 @@ Mọi lớp chữ là HTML phía trên canvas 3D, cùng một bộ màu: vàng (
 - Hành động sai được gọi tên bằng một chữ ("Sai.") rồi nói ngay việc đúng, có thứ tự và có điểm dừng ("rồi đưa đi thú y liền").
 - Kết bằng cảnh lặp lại khung mở đầu ở cùng giờ, liệt kê lại các thứ đã sửa, rồi một câu gợi tập sau.
 
-## Áp vào studio
+## Thư viện đã dựng (kiểu cảnh `to-manh`, 2026-12-10)
 
-- Hồ sơ: `suc-khoe.md` cho nội dung chăm sóc vật nuôi (kiểm chứng mức cao; nguồn thú y). Cấu trúc 5 phần của hồ sơ khớp dàn ý trên: mở nghịch lý, vấn đề, hành động, khi nào đi khám, kết; dàn ý trên thêm phần gỡ ngộ nhận và cảnh lặp khung mở đầu.
-- Kiểu hình gần nhất: `dio` (`references/canh-3d-ba-kieu.md`), khổ dọc. Một thế giới 3D dựng một lần, mọi cảnh là một góc máy (`may3d.js`) và một giờ trong ngày của cùng thế giới đó. Chữ trên hình qua lớp HTML như `shell.js`; nhớ đưa mọi chữ số trên hình vào `on_screen` để kiểm chứng (mục "Chữ viết cứng trong mã cảnh" ở `canh-3d-ba-kieu.md`).
-- Phụ đề từng từ: `phu_de_tung_tu.py` (đang ghi cho chế độ video có sẵn; với `dio` chưa thử).
-- Thứ chưa có trong `assets/diorama3d/` (2026-12-10), phải dựng và chạy thử trọn một video trước khi dùng:
-  - con vật bốn chân (chó, mèo, gà con) có khung xương, thở hổn hển, thè lưỡi, nằm, đứng rướn, đi theo bóng;
-  - chất liệu tô mảng có viền (ví dụ `MeshToonMaterial` của Three.js với lưới viền lật mặt) và bóng tím; `world.js` hiện dùng `MeshStandardMaterial` kiểu đất sét;
-  - mặt trời theo giờ: hàm đổi hướng `DirectionalLight` theo chuỗi giờ, kèm đồng hồ HTML đổi số đồng bộ;
-  - bộ nhãn: hộp vàng có đường dẫn chỉ vật 3D (chiếu tọa độ 3D ra màn hình mỗi khung), thanh đo, vòng tròn đứt nét trên nền, dấu X, con dấu SAI, hàng biểu tượng tỉ lệ;
-  - đồ vật: cột xích và xích nhiều mắt, chén nhẹ và chén nặng, lưới che nắng, vòi nước có tia nước (`stream` của `world.js` dùng lại được).
-- Số liệu clip đã nêu (tỉ lệ say nắng không do vận động 12,9 %, ngưỡng 40,6 °C, mức bình thường 38,1 đến 39,2 °C, không trùm khăn ướt): chưa kiểm chứng ở đây; video nào dùng phải qua agent kiểm chứng với nguồn thú y gốc.
+Dựng theo bản phân tích trên, nằm trong `assets/diorama3d/`, chạy trong kiểu `dio`. Trường `kieu` của cảnh trong `scenes.json` là `to-manh` (hoặc `tomanh`); `build_mau.py` dựng trang riêng: một renderer `to_manh.js`, không bàn tay, không khung tiêu đề (CSS ẩn `.scene`), phụ đề cụm ngắn của `inject.py --cum-ngan` (1 đến 3 tiếng, từ khóa tô đỏ, chân chữ ở 74% chiều cao khung) nên khớp kiểu phụ đề của clip mà không cần `phu_de_tung_tu.py`.
+
+| File | Việc |
+|---|---|
+| `to_manh.js` | `stage` (không tone mapping, ánh sáng môi trường tím nhạt, mặt trời có bóng thật), `mat` (`MeshToonMaterial` ba bậc sáng, vùng quay lưng sáng cho 0), `vien` (viền tối kiểu inverted hull, pháp tuyến làm trơn theo vị trí để không hở ở cạnh hộp; mesh có `userData.khongVien` thì bỏ qua) |
+| `con_vat.js` | `cho`: chó có khung xương, chân hai đoạn đặt bàn chân xuống đất bằng IK, thở, chớp mắt, tai, đuôi, hàm, lưỡi, vòng cổ. Tư thế `dung`, `nam`, `ngoi`, `ngu`, `ruon`, `cui`, `tho`; `keys([[t, tư_thế, {x, z, ry, dur, walk, ...}]])` chuyển mượt giữa các tư thế, `walk: true` thì chân bước. `xich`: sợi xích nhiều mắt nối vòng cột với cổ chó, võng theo độ chùng. Mọi thứ là hàm của `t` |
+| `san_nha.js` | Góc sân: nền gạch, tường vàng, cửa sắt xanh, cột đá có vòng sắt (`san.ring` là điểm buộc xích), chậu cây, `luoi` (lưới che nắng căng ra theo `set(u)`), `chen` (chén nhựa nhẹ bị gạt đổ bằng `lat(t)`, chén inox nặng). Tường trái và mái hiên là khối chỉ nhả bóng, không vẽ hình |
+| `anh_nang.js` | `ngay(st, [[t, "HH:MM", {dur}], ...])`: mặt trời đổi hướng và độ cao theo giờ (bóng tường dài lúc sáng, rút dần về trưa), màu nắng ấm lúc thấp, kèm đồng hồ trên hình tua theo mốc |
+| `nhan_vang.js` | `nhan` (nhãn vàng có đường dẫn và chấm bám vật 3D, `phu` là dòng phụ), `thanhDo`, `vongDut` (vòng tầm với nét đứt vẽ dần trên nền), `dauX`, `conDau` (con dấu SAI đập xuống), `hangChan` (hàng biểu tượng bàn chân tô dần và thẻ số), `gioThoi` (nét gió); `chay(t, camera)` mỗi khung |
+| `canh_cho.js` | `dung(st, {...})`: dựng thế giới sân + chó + xích + lưới + chén + mặt trời một lần; mỗi cảnh gọi lại với cùng tham số rồi chỉ đổi góc máy (`may3d.js`), giờ, tư thế và nhãn |
+
+Cách dùng: `new_project.sh PROJECT portrait dio` (chép sẵn mọi `diorama3d/*.js`), `scenes.json` với `"kieu": "to-manh"`, viết `PROJECT/canh_src/<id>.js` rồi chạy các bước dựng từng cảnh trong `references/canh-3d-ba-kieu.md`. Mẫu chạy được ở `assets/diorama3d/vi-du/to-manh/` (kịch bản 7 cảnh `scenes.json` và `s01.js` đến `s07.js`; mốc hành động trong từng cảnh lấy từ `moc_tu.py` của giọng thật, đổi lời thì chỉnh lại). Đặt mốc nhãn theo từ đọc: chạy `moc_tu.py PROJECT` và đọc giây của từ trừ `visual_start` của cảnh.
+
+Chạy trọn video mẫu (2026-12-10, môi trường không GPU, 4 nhân): 7 cảnh, 29,3 giây, giọng Mai Anh, nhạc `vui`; `new_project.sh . portrait dio`, `tts.py`, `moc_tu.py`, `build_mau.py`, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Thời gian render: `dung_tung_canh.py render` cả 7 cảnh mất 197 giây cho 29,3 giây video (khoảng 6,7 giây máy cho 1 giây video) ở lần đo thứ hai, 312 giây (khoảng 10,7) ở lần đo đầu với cùng mã cảnh; chưa rõ vì sao lệch, nên coi là khoảng 7 đến 11 giây máy cho 1 giây video. Chưa ai nghe lại âm thanh; hình đã xem bằng ảnh khung từng cảnh.
+
+Quy tắc như kiểu `dio` thường: render chạy nền (không thêm `&` trong lệnh đã chạy nền, nếu không tiến trình bị hủy khi lệnh cha thoát), báo người dùng thời gian render ở bước 0.
+
+## Giới hạn đã biết
+
+- Chỉ có một loại con vật (chó, dáng corgi, màu lông đổi được bằng `cam`). Mèo, gà con, chim cần dựng thêm trên cùng bộ xương hoặc kiểu mới.
+- Con vật chưa có tư thế bị trùm khăn, đứng chờ dội nước, hay hất chân gạt vật (cảnh `s05` mẫu dùng tư thế `cui` và hẹn giờ `lat` của chén). Tia nước từ vòi: `world.js` có `stream`, chưa nối vào `to_manh.js`.
+- Viền chỉ là lớp vỏ lật mặt: dày đều theo đơn vị cục bộ của từng mesh, không đổi theo khoảng cách máy. Chi tiết nhỏ (mắt) tắt viền bằng `userData.khongVien`.
+- Chất liệu `to_manh` không dùng được chung với `world.js` (đất sét, `MeshStandardMaterial`) trong một cảnh vì ánh sáng khác nhau; mỗi cảnh chọn một kiểu.
+- Con số trên nhãn là chữ cứng trong mã cảnh: đưa vào `on_screen` để kiểm chứng (xem `canh-3d-ba-kieu.md` mục chữ viết cứng). Hồ sơ nên dùng: `suc-khoe.md` với nội dung chăm sóc vật nuôi (kiểm chứng mức cao, nguồn thú y). Số liệu của clip gốc (tỉ lệ say nắng không do vận động, ngưỡng thân nhiệt, lời khuyên không trùm khăn ướt) chưa kiểm chứng ở đây; video thật dùng chúng phải qua agent kiểm chứng. Kịch bản mẫu cố ý chỉ nói điều quan sát được (bóng đổi chỗ, chén nhẹ dễ đổ, lưới cho bóng), không có số liệu y khoa.

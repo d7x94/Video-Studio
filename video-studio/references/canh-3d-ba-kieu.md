@@ -12,6 +12,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`.
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
+- `to_manh.js`, `con_vat.js`, `san_nha.js`, `anh_nang.js`, `nhan_vang.js`, `canh_cho.js`: kiểu cảnh `to-manh` (3D hoạt hình tô mảng, chó có xương, mặt trời theo giờ, nhãn vàng chỉ vật); xem `references/mot-boi-canh-mot-ngay.md`.
 - `motion.js`, `actor3d.js`, `que.js`: chuyển động nhân vật 3D, bóng và anh que dùng chung (mục dưới).
 - `phim.js`: pass chỉnh màu kiểu phim, tùy chọn từng cảnh 3D và chibi trên nền 3D (vùng sáng ấm, vùng tối lạnh, đường cong S, tối góc, hạt phim). Cách dùng ở mục "Chỉnh màu kiểu phim" dưới đây.
 - `mat3d.js` (mặt vẽ biểu cảm), `hieu_ung.js` (bụi, sao va, lấp lánh, đèn báo, mưa, đổi chất liệu, dấu in, dừng thời gian), `may3d.js` (cỡ máy đặt sẵn): cách dùng ở `references/dien-xuat-3d.md`.
@@ -28,7 +29,7 @@ python3 SKILL/scripts/dung_tung_canh.py render PROJECT          # render cảnh 
 
 Cảnh mẫu `vi-du/s15-venet.js` ghi cứng id `s15` (`V.scene("s15", {start: T.s15, ...})`): đặt vào cảnh khác thì đổi cả hai chỗ, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì mốc thời gian của nét vẽ rỗng.
 
-Kiểu dio hiện chỉ có khổ dọc (`new_project.sh` từ chối `landscape`). Mỗi cảnh phải có trường `kieu` trong `scenes.json`: `3d` (3D có bàn tay; `ve-tay` là tên cũ, vẫn nhận), `chibi`, `ve-net`; thiếu hoặc sai thì `build_mau.py` dừng và báo cảnh nào. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
+Kiểu dio hiện chỉ có khổ dọc (`new_project.sh` từ chối `landscape`). Mỗi cảnh phải có trường `kieu` trong `scenes.json`: `3d` (3D có bàn tay; `ve-tay` là tên cũ, vẫn nhận), `chibi`, `ve-net`, `to-manh` (3D hoạt hình tô mảng, không bàn tay, không khung tiêu đề); thiếu hoặc sai thì `build_mau.py` dừng và báo cảnh nào. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
 
 ## Chuyển động nhân vật dùng chung (`motion.js`, `que.js`, `actor3d.js`)
 

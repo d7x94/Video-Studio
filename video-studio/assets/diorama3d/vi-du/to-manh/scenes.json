@@ -1,0 +1,14 @@
+{
+  "title": "Bóng đi, chó đi theo (video mẫu kỹ thuật cảnh to-manh)",
+  "voice": "Mai Anh",
+  "speed": 1.0,
+  "scenes": [
+    {"id":"s01","narration":"Tám giờ hai mươi, cột chó nằm trọn trong bóng mát.","subtitle":"8 giờ 20, cột chó nằm trọn trong bóng mát.","on_screen":{"title":"Bóng mát buổi sáng","source":""},"visual":"trung: chó nằm cạnh cột trong bóng tường, đồng hồ 08:20, nhãn bóng mát","claims":[],"kieu":"to-manh","tu_khoa":["bóng mát"]},
+    {"id":"s02","narration":"Mặt trời đi, bóng cũng đi. Một giờ trưa, nó nằm giữa nắng.","on_screen":{"title":"Bóng đi theo mặt trời","source":""},"visual":"toan từ trên: tua giờ 08:20 đến 13:00, vệt bóng tường rút dần, chó đứng dậy","claims":[],"kieu":"to-manh","tu_khoa":["giữa nắng"],"pause_before":0.25},
+    {"id":"s03","narration":"Sợi xích đứng yên. Bóng mát cách nó chín mươi phân.","subtitle":"Sợi xích đứng yên. Bóng mát cách nó 90 phân.","on_screen":{"title":"Xích đứng yên","source":""},"visual":"trung ngang: chó rướn hết xích, vòng tầm với vẽ dần, thanh đo tới vệt bóng","claims":[],"kieu":"to-manh","tu_khoa":["90 phân"],"pause_before":0.25},
+    {"id":"s04","narration":"Căng tấm lưới che nắng ngay chỗ nó nằm. Thoáng gió, mát cả ngày.","on_screen":{"title":"Lưới che nắng","source":""},"visual":"toan: lưới căng ra trên đầu chó, bóng rơi xuống, nét gió trắng, nhãn lưới che nắng","claims":[],"kieu":"to-manh","tu_khoa":["lưới che nắng"],"pause_before":0.3},
+    {"id":"s05","narration":"Chén nhựa nhẹ hều, nó quẹt chân là đổ. Chén nặng, đáy rộng thì đứng vững.","on_screen":{"title":"Chén nước","source":""},"visual":"trung: chén nhựa bị hất đổ, chén inox nặng đứng yên, hai nhãn","claims":[],"kieu":"to-manh","tu_khoa":["đáy rộng"],"pause_before":0.25},
+    {"id":"s06","narration":"Buộc một chỗ rồi bỏ đi, bóng đổi chỗ mà sợi xích thì không.","on_screen":{"title":"Đừng buộc rồi bỏ đi","source":""},"visual":"tu-tren nghiêng: bóng trượt, xích đứng yên, con dấu SAI và dấu X","claims":[],"kieu":"to-manh","tu_khoa":["sợi xích"],"pause_before":0.4},
+    {"id":"s07","narration":"Một giờ trưa, cùng cái sân đó: lưới che nắng, hai chén nước, và nó ngủ ngon.","on_screen":{"title":"Cùng cái sân, giờ khác","source":""},"visual":"lặp khung s01 lúc 13:00: lưới, hai chén, chó ngủ, hàng ba bàn chân","claims":[],"kieu":"to-manh","tu_khoa":["nó ngủ ngon"],"pause_before":0.5}
+  ]
+}
