@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.61.0] - 2026-12-10
+
+Người dùng nhờ xem repo `michaelheina/threejs-cinematic-skill-for-agents` có dùng được cho video-studio không. Kết luận: không tích hợp nguyên khối (cảnh quan tả thực, chuỗi hậu kỳ phụ thuộc khung trước và nặng cho GPU giả lập, lệch bản three), chỉ lấy phần chỉnh màu.
+
+- `assets/diorama3d/phim.js` (mới): pass chỉnh màu kiểu phim tùy chọn cho cảnh 3D, bật bằng `PH.phim(st, {muc, hat, goc})`; cảnh không gọi thì render như cũ. Nguồn ý tưởng và giấy phép MIT ghi ở đầu file và README mục Ghi công.
+- `references/canh-3d-ba-kieu.md`: mục "Chỉnh màu kiểu phim", gồm cách dùng, giới hạn (chỉ canvas 3D), lưu ý dự án cũ phải chép `phim.js`.
+- Thử: dự án mẫu 2 cảnh 3D (có và không chỉnh màu): `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes snapshot`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` xong. Render chậm hơn khoảng 10% (một lần đo, 39 giây so với 34 giây). Lỗi gặp khi viết: `ShaderMaterial` của three 0.184.0 đã tự chèn đoạn khai báo tone mapping và màu, chèn thêm bị lỗi biên dịch shader và hình ra đen.
+- Chưa làm: chưa chạy trọn một video có giọng đọc thật, ghép và `check_output.py`; chưa có ai xem hình để chốt `muc` mặc định 0,6; hạt phim chưa kiểm tra trên video chuyển động.
+- Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền, phiên bản công cụ ghim.
+
 ## [1.60.2] - 2026-12-10
 
 - `assets/diorama3d/tuyet.js`: `TU.canh` báo lỗi khi tên hiệu ứng trong `fx` không thuộc `bui`, `sao`, `lap`, `den`, `mua` (trước đây bỏ qua âm thầm nên cảnh thiếu hiệu ứng mà không ai biết).
