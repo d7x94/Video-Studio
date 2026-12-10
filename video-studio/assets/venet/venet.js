@@ -243,7 +243,7 @@ export function createStage(svg, opts = {}) {
     el("path", { d: "M -5.5 -26 L -10 -50 L 10 -50 L 5.5 -26 Z", fill: "#cfc9bd", stroke: "#2a2320", "stroke-width": 2, "stroke-linejoin": "round" }, pen);   // ong giu mui
     el("rect", { x: -11, y: -58, width: 22, height: 9, rx: 2.5, fill: metal, stroke: "#2a2320", "stroke-width": 2 }, pen);   // khuyen kim loai
     el("path", { d: "M -11 -58 L -15 -158 L 15 -158 L 11 -58 Z", fill: body, stroke: "#06192a", "stroke-width": 2, "stroke-linejoin": "round" }, pen);   // doan cam, thon dan
-    [-76, -92, -108, -124, -140].forEach((y) => el("line", { x1: -13.6 - (y + 58) * -0.04, y1: y, x2: 13.6 + (y + 58) * -0.04, y2: y, stroke: "#06192a", "stroke-width": 2, opacity: 0.35 }, pen));
+    [-76, -92, -108, -124, -140].forEach((y) => el("line", { x1: -11 + (y + 58) * 0.04, y1: y, x2: 11 - (y + 58) * 0.04, y2: y, stroke: "#06192a", "stroke-width": 2, opacity: 0.35 }, pen));
     el("rect", { x: -15, y: -332, width: 30, height: 176, rx: 4, fill: body, stroke: "#06192a", "stroke-width": 2 }, pen);        // than but
     el("rect", { x: -9.5, y: -322, width: 5, height: 150, rx: 2.5, fill: "#fff", opacity: 0.42 }, pen);                         // vet sang doc than
     el("rect", { x: -15.5, y: -352, width: 31, height: 24, rx: 9, fill: dark, stroke: "#06192a", "stroke-width": 2 }, pen);    // nap duoi
@@ -264,6 +264,10 @@ export function createStage(svg, opts = {}) {
       start: 0, end: null, delay: o && o.tiep ? D_JOIN : 0.2, draw: null, fadeOut: 0.35, space: [1000, 1000], hand: true,
       seed: 11 + uid * 17,
     }, o, { id, items: [], dongs: [], uid });
+    if (s.hand !== true && s.hand !== false && s.hand !== "but") {   // ten la (vd "bút" co dau, "pen"): dung ban tay, bao o warnings
+      warnings.push(`canh ${id}: hand "${s.hand}" khong co (chon true, false, "but"); dung ban tay`);
+      s.hand = true;
+    }
     uid++;   // s.uid: so thu tu rieng cua canh, dung dat id cho clipPath/mask (uid chung tang theo moi canh moi tao)
     const rand = rng(s.seed);
     const k = Math.min(area.w / s.space[0], area.h / s.space[1]);
