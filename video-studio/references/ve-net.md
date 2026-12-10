@@ -40,7 +40,7 @@ Bàn tay cầm bút là ảnh PNG nền trong (`assets/venet/hand.png`, bóng `h
 - Ảnh gốc bị cắt ở mép dưới, nên `venet.js` vẽ thêm một dải tay áo (polygon cùng màu, hai cạnh theo hướng cánh tay) kéo xuống đáy khung. Đã soát bằng ảnh chụp ở nhiều vị trí; đáy và mép phải tay áo trong ảnh đã pha dần về đúng màu dải kéo dài nên không còn vệt nối.
 - Chỉ một tư thế cầm bút, ngón tay không cử động; chưa thử khổ ngang (dùng cùng ảnh, tỉ lệ theo `handScale`).
 - Đổi bàn tay khác: tạo ảnh cùng bố cục, chạy `python3 tools/tach_ban_tay.py anh.jpg thu-muc-ra`, chép `hand.png`, `hand-shadow.png` vào `assets/venet/`, rồi đo lại đầu bút, màu tay áo và hai cạnh tay áo, sửa các số có chú thích trong `venet.js` (hàm `createStage`, đoạn `HK`) và trong `vetay.js` (hàm `drawHand`). Chạy thử trọn một video trước khi commit. Script ra ảnh gần giống bản đã commit nhưng không trùng từng điểm ảnh, và không làm bước pha đáy, mép phải tay áo về màu dải kéo dài (làm tay nếu thấy vệt nối).
-- Muốn bỏ bàn tay: `hand: false` ở `V.scene`.
+- Muốn bỏ bàn tay: `hand: false` ở `V.scene`. Bút nằm trong ảnh `hand.png` nên tắt tay là mất cả bút; muốn chỉ còn cây bút xem mục "Bài học từ video Bóng dài" ở `canh-3d-ba-kieu.md`.
 
 ## Thư viện `venet.js`
 

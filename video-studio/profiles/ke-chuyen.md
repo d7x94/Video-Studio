@@ -99,6 +99,8 @@ Ba cách cài cho cú lật bất ngờ mà công bằng, dùng một hai cách 
 - **Điều ai cũng mong là cái bẫy**: luật thưởng cho thứ mọi người ao ước (lên ngôi, điểm cao nhất), cú lật cho thấy cái giá thật của nó. Câu chốt nói lại điều ước đó theo nghĩa ngược.
 - **Luật có con số cộng dồn** (thẻ cân, bộ đếm): lập bảng số theo cảnh trước khi viết, tính cả lúc số về 0 và xuống âm; cho người xem thấy luật chìa khóa ở quy mô nhỏ trước cú lật (video "Thị trấn Tuyết Rơi": em bé thì thầm làm thẻ cân tụt 2 ký ở nấc 2, cú lật làm tụt 300 ký). Thẻ cân dựng bằng `assets/diorama3d/tuyet.js` (`references/canh-3d-ba-kieu.md`).
 
+- **Luật có ngoại lệ gieo trước** (video "Bóng dài", 2026-12-10): luật "nói dối một câu thì bóng dài thêm một gang"; nhân vật bị luật nhắm tránh nó bằng cách núp dưới ô nên không có bóng; ở nhịp 2 (cảnh có `chia_khoa`) người kể, một thợ gương, nói thoáng "nắng hắt từ gương cũng tính". Cú lật ở nhịp 6 dùng đúng câu đó: người kể vác gương hắt nắng vào chỗ núp, bóng hiện ra dài thêm theo số lời dối. Câu ngoại lệ nằm trong lời giải thích luật nên người xem nghe như chi tiết phụ. Chưa có phản hồi người xem về cú lật này.
+
 Mỗi manh mối ghi vào `visual` ở cả cảnh cài và cảnh trả, kèm cỡ máy cận cho cảnh trả. Dựng 3D theo `references/dien-xuat-3d.md`.
 
 ### Trường riêng trong `scenes.json`

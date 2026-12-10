@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.65.1] - 2026-12-10
+
+Chỉ sửa tài liệu, rút từ một video "quy luật kỳ lạ" khổ dọc 57,9 giây (16 cảnh `chibi`, `ve-net`, `3d`, giọng Hải Đăng) dựng ngoài repo. Không đổi mã, script hay template nên không chạy lại video mẫu.
+
+- `references/canh-3d-ba-kieu.md`: mục "Bài học từ video Bóng dài": không trộn người 3D với chibi trong một video (người dùng chê không liền mạch); cảnh `ve-net` cần khối và chuyển động; cách chỉ còn cây bút không có bàn tay (mã nằm ở dự án, chưa đưa vào thư viện, ghi rõ chỗ dễ vỡ); hệ số `kc` cho cảnh toàn đạo cụ; `y` nhãn khổ dọc; cảnh ngắn nhiều nét vẫn báo `KHONG KIP`; bóng giả bằng hình.
+- `references/ve-net.md`: ghi `hand: false` bỏ cả bút. `profiles/ke-chuyen.md`: cách cài ngoại lệ của luật ở nhịp 2 cho cú lật nhịp 6.
+- Chưa làm: tùy chọn `hand: "but"` trong `venet.js`; bản cuối chưa xem trọn bằng mắt, chưa ai nghe lại âm thanh.
+
 ## [1.65.0] - 2026-12-10
 
 Phân tích thêm ba clip TikTok người dùng gửi qua Google Drive: hai tập "quy luật kỳ lạ" đặt ở làng (182,7 giây mỗi tập, cùng kênh với clip của 1.64.0, lần này khổ dọc gốc) và một truyện ngụ ngôn 59 giây khác kênh. Chỉ học cách làm; không lấy luật, nhân vật, câu chữ, tên kênh hay logo.
