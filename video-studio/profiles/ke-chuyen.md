@@ -275,7 +275,7 @@ Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào
 
 ## Biến thể tùy chọn: cuộc đua có số đếm
 
-Dùng khi người dùng hoặc brief mô tả kiểu này ("cuộc thi giữa hai đội", "đua về đích", "ai xong trước", "cược thua thì..."), hoặc gửi clip kiểu đó nhờ làm tương tự; không phải mặc định. Truyện hư cấu: kiểm chứng mức nhẹ, nhưng nghề, quy trình, luật giao thông nhắc trong truyện vẫn không được sai. Hình theo `references/hoat-hinh-2d-tren-3d.md` (chibi tay chân que sống trong thế giới 3D, máy bay liên tục).
+Dùng khi người dùng hoặc brief mô tả kiểu này ("cuộc thi giữa hai đội", "đua về đích", "ai xong trước", "cược thua thì..."), hoặc gửi clip kiểu đó nhờ làm tương tự; không phải mặc định. Truyện hư cấu: kiểm chứng mức nhẹ, nhưng nghề, quy trình, luật giao thông nhắc trong truyện vẫn không được sai. Hình theo `references/canh-3d-ba-kieu.md` (mục "Hoạt hình người que 2D sống trong thế giới 3D") (chibi tay chân que sống trong thế giới 3D, máy bay liên tục).
 
 Rút từ một clip TikTok người dùng gửi (2026-12-10, 78,7 giây, một giọng kể ngôi thứ ba, không nhạc nền). Chỉ học cách dựng truyện.
 

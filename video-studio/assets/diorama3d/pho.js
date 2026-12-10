@@ -132,7 +132,7 @@ export function oto(parent, x, z, { mau = 0x3b7bd6, ry = 0, s = 1 } = {}) {
   return { g, banh };
 }
 
-// ---------------- do dung them (rut tu clip tham khao 2026-12-10, xem references/hoat-hinh-2d-tren-3d.md) ----------------
+// ---------------- do dung them (rut tu clip tham khao 2026-12-10, xem references/canh-3d-ba-kieu.md) ----------------
 const canvasTex = (w, h, ve) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); ve(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { t, c, x }; };
 
 // Bang trang co tieu de va ban do duong di (net xanh). Chu tren bang la chu viet cung: dua vao on_screen de kiem chung.
