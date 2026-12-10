@@ -5,6 +5,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 ## Thành phần (`assets/diorama3d/`)
 
 - `world.js`: Three.js diorama kiểu đồ chơi đất sét: `stage`, `sea`, `mountains`, `lighthouse`, `boat`, `fish` (chớp mắt, vẫy đuôi), `wings`, `dock`, `pier`, `person(who)` (nhân vật 3D theo mã dàn đã khóa: `chi-nam`, `ba-sau`, `be-an`, `be-mai`, `anh-khoa`; màu áo, quần, nón lấy đúng `roster.ts`, da và tóc đúng `LOOKS` của chibi; tên ngắn `nam`, `sau`, `an`, `mai`, `khoa` vẫn nhận; mã chưa có thì báo lỗi, muốn thêm vai thì chép màu từ hai file đó, không tự chọn màu), `house`, `land`, `palm`, `clothes`, `rack`, `barrel`, `railing`, `crab`, `starfish`, `rainbow`, `stream` (cột nước), `sunBall`, `ambient`, `splashes`.
+- `tuyet.js`: thư viện cảnh Giáng sinh, tuyết (hạt tuyết tròn, cây thông có đèn, hộp quà, thẻ cân, tượng bông gòn, vết nứt nền tuyết, đám đông, dựng cả cảnh từ một đặc tả theo phần trăm thời lượng cảnh); xem mục "Cảnh Giáng sinh" dưới đây và mẫu `vi-du/s30-giang-sinh.js`.
 - `tay3d.js` + `tay.json`: bàn tay cầm bút 3D (lưới sinh bằng `tools/tay3d.py`, cần `scikit-image`). Nền trong suốt, có bóng đổ lên giấy.
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
 - `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
@@ -47,6 +48,25 @@ Video "Chớp trước, sấm sau" (2026-12-09) bị chê "tia sét tệ quá", 
 - Tiếng đi cùng: `tieng_dong.py` có loại `set-no` (đánh gần) và `sam` (rền); dùng trường `sfx` theo mốc cảnh, xem `references/phu-de-tieng-dong-bo-cuc.md`.
 
 Đã thử trong video 64,5 giây 12 cảnh (3D, chibi, vẽ nét); chỉ đo mức âm thanh của tiếng sét và sấm, chưa ai nghe bằng tai.
+
+## Cảnh Giáng sinh, tuyết (`tuyet.js`) và bài học từ video "Thị trấn Tuyết Rơi"
+
+Video thật đầu tiên dùng đủ bộ `mat3d.js`, `hieu_ung.js`, `may3d.js` (2026-12-09, truyện quy luật kỳ lạ chủ đề Giáng sinh, 41 cảnh khổ dọc, 141,5 giây, giọng Hải Đăng 1.05; 39 cảnh 3D và 2 cảnh vẽ nét). `tuyet.js` là phần dựng chung rút ra từ đó; cách dùng và các trường đặc tả ở đầu file. Mẫu: `vi-du/s30-giang-sinh.js`.
+
+Cách làm đã chạy tốt:
+- **Sinh mã cảnh từ một bảng đặc tả.** Viết một script (đặt trong `PROJECT/tools/`) sinh `canh_src/<id>.js` từ bảng đặc tả mỗi cảnh, gọi `TU.canh(...)`. Mọi thời điểm là phần trăm của cảnh nên đổi lời, đổi độ dài cảnh không phải sửa tay từng mốc. Sửa một cảnh: sửa bảng, chạy lại script, `build_mau.py <id>`, `dung_tung_canh.py render <id>`, `ghep_tung_canh.py`.
+- **Vật mang luật có con số thì đưa số lên hình.** Thẻ cân (HUD `the:` hoặc thẻ 3D trên hộp quà) chạy số theo từng nấc; lập bảng số theo cảnh trước khi viết mã (bảng "trạng thái vật mang luật" của `kich-ban.md`) và soát mọi cảnh khớp bảng.
+- **Dàn dựng đủ nhân vật của dàn khóa** (`anh-khoa`, `chi-nam`, `ba-sau`, `be-an`, `be-mai`) phân biệt được ở cảnh toàn bằng bóng đầu và màu áo; đạo cụ gắn tay (`prop`: loa, kẹo gậy, đôi tất) đi theo cánh tay khi diễn.
+- **Ước lượng độ dài lời** bằng `soat_canh.py --kieu dio --muc-tieu 150`: ước 147 giây (578 tiếng), `tts.py` đo thật 141,5 giây (lệch khoảng 4%).
+
+Lỗi đã gặp, tránh lần sau:
+- **Hạt tuyết vuông.** `THREE.Points` mặc định vẽ hạt vuông; khi một hạt rơi gần mặt nhân vật ở cảnh cận nó trông như một ô trắng trên đầu. Dùng `map` hình tròn kèm `alphaTest` (đã làm trong `tuyetRoi`). Đổi hạt tuyết sau khi render là phải render lại mọi cảnh (khoảng 25 phút), nên soát cận cảnh trước khi render hàng loạt.
+- **Vết nứt bằng hộp thẳng dài trông giả.** Làm từ nhiều đoạn ngắn (0,3 đến 0,65 đơn vị) gấp khúc ngẫu nhiên, thon dần ra xa, có vài nhánh phụ, viền sáng mỏng, và lan dần theo thời gian (`nut` trong `tuyet.js`). Người dùng chê bản hộp thẳng (kể cả sau khi làm dày hơn) là chưa tự nhiên; bản gấp khúc là bản làm lại theo góp ý đó, chưa có phản hồi của người dùng khi viết dòng này.
+- **Máy `tu-tren` nhìn thẳng xuống khó hiểu** khi thứ cần xem là hiệu ứng trên nền (vết nứt): dùng `toan` thấp từ phía trước để thấy cả vật và vết nứt chạy ra.
+- **Nhân vật chính bị đám đông che.** Đặt nhân vật chính ở phía gần máy, đám đông lùi ra sau lưng (`dam` nhận `cx`, `cz`, `r0`, `r1`, `goc`).
+- **Khoảng cách máy mặc định quá gần với vật lớn.** `may3d.js` tính cỡ máy cho người `s` khoảng 1,3; với tượng cao 6 đơn vị hay hộp quà rộng 1,6, bản đầu của video này gần như chỉ thấy một phần vật. Hệ số `kc` đã dùng và cho khung hình chấp nhận được: `toan` 1,7, `trung` 1,7, `can` 1,9, `nhin-len` 1,5, `tu-tren` 1,6, `chen-vat` 1,9, `sat-mat` 1,4 (nhân với `kc` mong muốn); `qua-vai` không dùng `kc`, đặt `tu` cách điểm nhìn khoảng 6 đến 7 đơn vị. Đây là số đo bằng mắt trên video này, không phải quy luật; luôn chụp thử.
+- **Cảnh vẽ nét (`ve-net`) trong video dio: mốc `at`, `dur` viết bằng giây tuyệt đối** sẽ vượt độ dài cảnh khi cảnh chỉ 2 đến 4 giây. Viết theo hệ số `const d = DUR / <độ dài thiết kế>` rồi nhân `d` vào mọi mốc.
+- **Casting kiểu `dio`.** Nhân vật lấy từ `world.js` (không tải model), nên không thử vai bằng ảnh mà soát trên ảnh chụp khung hình. `casting.json` phải là danh sách trong khóa `vai` (mỗi phần tử có `role`, `character`, `voice`, `scenes`); dạng từ điển theo tên vai làm `vai.py xuat` lỗi. Ngoài ra `vai.py xuat` hiện chỉ hiểu diễn viên 3D của `assets/sim3d/cast.json` (báo "dien_vien_3d `None` khong co ..."), chưa lưu được nhân vật `world.js` vào thư viện hồ sơ vai; video dio vì vậy không có bước lưu vai.
 
 ## Quy tắc đã rút ra
 
