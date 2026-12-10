@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.62.2] - 2026-12-10
+
+- Chạy trọn một video kiểu `dio` khổ dọc trên nền three 0.187.0, gsap 3.15.1, font 5.3.1: 6 cảnh, 22,5 giây, giọng VieNeu thật (`tts.py`), cảnh mẫu 3D có diễn xuất (`vi-du/s08-3d`, `s22-dien-xuat`), Giáng sinh (`s30`), mặt vẽ và đổi chất liệu (`s24`), chibi (`s06-chibi`), vẽ nét (`s15-venet`). Các bước: `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` cả 6 cảnh (158 giây, khoảng 7 giây máy cho 1 giây video, một lần đo), `ghep_tung_canh.py`, `tieng_but.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Xem ảnh khung từng cảnh: bố cục, chữ, phụ đề đúng. Chưa ai nghe lại âm thanh.
+- `references/canh-3d-ba-kieu.md`: ghi chú `vi-du/s15-venet.js` ghi cứng id cảnh `s15` và `T.s15`; đặt vào cảnh khác phải đổi cả hai, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì báo cáo nét vẽ không có mốc thời gian.
+- Chưa làm: chưa thử `phim.js` trong video có giọng; kiểu `3d` (Quaternius) nhiều nhân vật; nghe âm thanh.
+
 ## [1.62.1] - 2026-12-10
 
 Nâng các bản vá an toàn, so số phiên bản với npm và PyPI ngày 2026-12-10 (chưa đọc changelog của từng gói).

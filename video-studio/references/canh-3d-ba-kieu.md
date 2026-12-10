@@ -26,6 +26,8 @@ bash SKILL/assets/diorama3d/snap.sh PROJECT s01 "1,2.5"          # chụp khung;
 python3 SKILL/scripts/dung_tung_canh.py render PROJECT          # render cảnh đã đổi (chạy nền)
 ```
 
+Cảnh mẫu `vi-du/s15-venet.js` ghi cứng id `s15` (`V.scene("s15", {start: T.s15, ...})`): đặt vào cảnh khác thì đổi cả hai chỗ, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì mốc thời gian của nét vẽ rỗng.
+
 Kiểu dio hiện chỉ có khổ dọc (`new_project.sh` từ chối `landscape`). Mỗi cảnh phải có trường `kieu` trong `scenes.json`: `3d` (3D có bàn tay; `ve-tay` là tên cũ, vẫn nhận), `chibi`, `ve-net`; thiếu hoặc sai thì `build_mau.py` dừng và báo cảnh nào. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
 
 ## Chuyển động nhân vật dùng chung (`motion.js`, `que.js`, `actor3d.js`)
