@@ -76,3 +76,35 @@ export function giot(lay,{kieu="nuoc-mat",t0=0,t1=99,ben=1}={}){const o=over();c
         const p=((t-t0)*1.6+(sd>0?0.5:0))%1,q=P(sd*28,-44+34*u+p*40);d.setAttribute("cx",q.x);d.setAttribute("cy",q.y);d.setAttribute("rx",bw*1.1);d.setAttribute("ry",bw*1.5);d.setAttribute("opacity",1-p);}}
     else{const[sd,v,h]=ve[0];const c=P(sd*huong*76,-104+16*Math.min(1,(t-t0)/1.2)),e=P(sd*huong*76+9,-104),s=Math.hypot(e.x-c.x,e.y-c.y)/2+4;
       v.setAttribute("d",`M${c.x} ${c.y-s*1.6} Q${c.x+s} ${c.y} ${c.x} ${c.y+s} Q${c.x-s} ${c.y} ${c.x} ${c.y-s*1.6} Z`);h.setAttribute("cx",c.x-s*0.3);h.setAttribute("cy",c.y+s*0.1);h.setAttribute("rx",s*0.18);h.setAttribute("ry",s*0.3);}};}
+
+// ---- Anh sang SVG (video "Bong dai"): chum tia, chop, vet sang, den long. Moi ham nhan layer = under() (sau nhan vat) hoac over() (truoc nhan vat).
+// gdef: chuyen sac co do trong suot tung diem dung (defs() o tren khong co stop-opacity). kind "linearGradient" | "radialGradient"; stops [[offset, mau, do-dac]].
+export function gdef(layer,id,kind,attrs,stops){const d=layer.querySelector("defs")||svgEl("defs",{},layer),g=svgEl(kind,Object.assign({id},attrs),d);
+  stops.forEach(([o,c,a])=>svgEl("stop",{offset:o,"stop-color":c,"stop-opacity":a},g));return`url(#${id})`;}
+// tiaSang(layer,x1,y1,x2,y2,w1,w2,id): chum hinh thang thon dan tu (x1,y1) den (x2,y2), 3 lop long nhau cho mep mem, mo dan ve nguon, vai hat bui troi trong tia.
+// Tra {g, set(k,t)}: k 0..1 la do dai da ra, t la thoi gian canh (hat bui troi, tia nhap nhay nhe). id phai duy nhat trong canh.
+export function tiaSang(layer,x1,y1,x2,y2,w1,w2,id){const g=svgEl("g",{},layer),K3=[1,0.62,0.3],A3=[0.3,0.42,0.62];
+  const fill=gdef(layer,id,"linearGradient",{gradientUnits:"userSpaceOnUse",x1,y1,x2,y2},[[0,"#fff8cc",0],[0.15,"#fff3a8",0.7],[0.75,"#ffe48a",0.55],[1,"#ffd75a",0.3]]);
+  const L=K3.map((k,i)=>svgEl("path",{fill,opacity:A3[i]},g));
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  const motes=Array.from({length:14},(_,i)=>svgEl("circle",{r:2+(i%3),fill:"#fffbe6"},g));
+  return{g,set(k,t=0){g.style.display=k>0.01?"":"none";if(k<=0.01)return;
+    const ex=x1+dx*k,ey=y1+dy*k,wa=w1/2,wb=(w1+(w2-w1)*k)/2,br=1+0.05*Math.sin(t*6);
+    L.forEach((p,i)=>{const f=K3[i]*br;p.setAttribute("d",`M ${x1+nx*wa*f} ${y1+ny*wa*f} L ${ex+nx*wb*f} ${ey+ny*wb*f} L ${ex-nx*wb*f} ${ey-ny*wb*f} L ${x1-nx*wa*f} ${y1-ny*wa*f} Z`);});
+    motes.forEach((m,i)=>{const u=((i*0.137+t*0.06*(1+(i%3)*0.4))%1)*k,off=Math.sin(i*2.3+t*0.9)*(wa+(wb-wa)*(u/k))*0.7;
+      m.setAttribute("cx",x1+dx*u+nx*off);m.setAttribute("cy",y1+dy*u+ny*off+Math.sin(t*1.3+i)*6);m.setAttribute("opacity",0.8*Math.sin(Math.PI*(u/k)));});}};}
+// choa(layer,cx,cy,id,r): chop sang 4 canh co quang (mat guong, vat bong). Tra {set(k,t)}, k 0..1 la do sang.
+export function choa(layer,cx,cy,id,r=60){const g=svgEl("g",{},layer),gl=gdef(layer,id,"radialGradient",{cx:0.5,cy:0.5,r:0.5},[[0,"#ffffff",0.95],[0.4,"#fff3a8",0.5],[1,"#ffe27a",0]]);
+  const halo=svgEl("circle",{cx,cy,r:r*2.2,fill:gl},g),s4=svgEl("path",{fill:"#fffdf0"},g);
+  return{set(k,t=0){g.style.display=k>0.01?"":"none";const p=k*(0.85+0.15*Math.sin(t*9)),a=r*1.5*p,b=r*0.18*p;halo.setAttribute("r",r*2.2*p);
+    s4.setAttribute("d",`M ${cx} ${cy-a} L ${cx+b} ${cy-b} L ${cx+a} ${cy} L ${cx+b} ${cy+b} L ${cx} ${cy+a} L ${cx-b} ${cy+b} L ${cx-a} ${cy} L ${cx-b} ${cy-b} Z`);}};}
+// vetSang(layer,cx,cy,rx,ry,id): vet sang elip chuyen sac tron tren mat dat. Tra {set(k)}, k 0..1 (do dac va do rong).
+export function vetSang(layer,cx,cy,rx,ry,id){const gl=gdef(layer,id,"radialGradient",{cx:0.5,cy:0.5,r:0.5},[[0,"#fffbd0",0.95],[0.5,"#ffee9a",0.5],[1,"#ffe27a",0]]);
+  const e=svgEl("ellipse",{cx,cy,rx,ry,fill:gl,opacity:0},layer);return{set(k){e.setAttribute("opacity",k);e.setAttribute("rx",rx*(0.4+0.6*k));}};}
+// denLong(layer,x,y,id): den long do co quang am treo tren day dai 300 diem anh tu (x,y). Tra {set(f)}, f quanh 1 la do chap chon (vd 0.9+0.1*Math.sin(t*7)).
+export function denLong(layer,x,y,id){const g=svgEl("g",{},layer),gl=gdef(layer,id,"radialGradient",{cx:0.5,cy:0.5,r:0.5},[[0,"#ffe9a0",0.9],[0.45,"#ffb940",0.4],[1,"#ff9a20",0]]);
+  const halo=svgEl("circle",{cx:x,cy:y,r:120,fill:gl},g);
+  svgEl("line",{x1:x,y1:y-300,x2:x,y2:y-36,stroke:"#2a1a14","stroke-width":4},g);svgEl("rect",{x:x-22,y:y-40,width:44,height:10,rx:4,fill:"#6b3a1c"},g);
+  svgEl("ellipse",{cx:x,cy:y,rx:30,ry:38,fill:"#e8452c",stroke:"#2a1a14","stroke-width":5},g);svgEl("ellipse",{cx:x,cy:y,rx:14,ry:30,fill:"#ffd75a",opacity:0.85},g);
+  svgEl("rect",{x:x-12,y:y+34,width:24,height:8,rx:3,fill:"#6b3a1c"},g);
+  return{set(f){halo.setAttribute("r",120*f);halo.setAttribute("opacity",0.8+0.2*f);}};}

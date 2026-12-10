@@ -227,6 +227,30 @@ export function createStage(svg, opts = {}) {
   mk(shade, true);
   const hand = el("g", {}, handG);
   mk(hand, false);
+  // Che do hand: "but" (V.scene(id, { hand: "but" })): chi con cay but, khong ban tay. But ve bang SVG (than chuyen sac hinh tru, dau but muc,
+  // khuyen kim loai, hang ren cam, nap but co kep, bong do tren giay). Dau but nam o goc toa do cua nhom, but ngua ve ben phai tren.
+  const penG = el("g", { opacity: 0 }, svg);
+  {
+    const lg = (id, x2, y2, stops) => { const g = el("linearGradient", { id, x1: 0, y1: 0, x2, y2 }, defs); stops.forEach(([o, c, a]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a === undefined ? 1 : a }, g)); return `url(#${id})`; };
+    const body = lg("vnPenBody", 1, 0, [[0, "#0a2a44"], [0.2, "#1f6fa8"], [0.42, "#5db4e6"], [0.62, "#2a82bf"], [1, "#0a2a44"]]);
+    const metal = lg("vnPenMetal", 1, 0, [[0, "#585c64"], [0.35, "#eceef2"], [0.65, "#a8acb4"], [1, "#50545c"]]);
+    const dark = lg("vnPenDark", 1, 0, [[0, "#06192a"], [0.4, "#15557f"], [1, "#06192a"]]);
+    const fade = lg("vnPenFade", 0, 1, [[0, "#282019", 0], [0.55, "#282019", 0.5], [1, "#282019", 1]]);
+    const sh = el("g", {}, penG);   // bong: doc theo than but, dam dan ve dau but
+    el("path", { d: "M -13 -340 Q -13 -346 0 -346 Q 13 -346 13 -340 L 6 -36 L 0 0 L -6 -36 Z", fill: fade }, sh);
+    const pen = el("g", {}, penG);
+    el("path", { d: "M 0 0 L -5.5 -26 L 5.5 -26 Z", fill: "#2a2320" }, pen);                                      // mui but muc
+    el("path", { d: "M -5.5 -26 L -10 -50 L 10 -50 L 5.5 -26 Z", fill: "#cfc9bd", stroke: "#2a2320", "stroke-width": 2, "stroke-linejoin": "round" }, pen);   // ong giu mui
+    el("rect", { x: -11, y: -58, width: 22, height: 9, rx: 2.5, fill: metal, stroke: "#2a2320", "stroke-width": 2 }, pen);   // khuyen kim loai
+    el("path", { d: "M -11 -58 L -15 -158 L 15 -158 L 11 -58 Z", fill: body, stroke: "#06192a", "stroke-width": 2, "stroke-linejoin": "round" }, pen);   // doan cam, thon dan
+    [-76, -92, -108, -124, -140].forEach((y) => el("line", { x1: -11 + (y + 58) * 0.04, y1: y, x2: 11 - (y + 58) * 0.04, y2: y, stroke: "#06192a", "stroke-width": 2, opacity: 0.35 }, pen));
+    el("rect", { x: -15, y: -332, width: 30, height: 176, rx: 4, fill: body, stroke: "#06192a", "stroke-width": 2 }, pen);        // than but
+    el("rect", { x: -9.5, y: -322, width: 5, height: 150, rx: 2.5, fill: "#fff", opacity: 0.42 }, pen);                         // vet sang doc than
+    el("rect", { x: -15.5, y: -352, width: 31, height: 24, rx: 9, fill: dark, stroke: "#06192a", "stroke-width": 2 }, pen);    // nap duoi
+    el("rect", { x: -15.5, y: -332, width: 31, height: 5, fill: metal }, pen);
+    el("path", { d: "M 13 -327 L 20 -327 L 20 -250 Q 20 -246 16 -246 L 13 -246 Z", fill: metal, stroke: "#2a2320", "stroke-width": 2, "stroke-linejoin": "round" }, pen);   // kep but
+    penG.__sh = sh; penG.__pen = pen;
+  }
   // Vung an toan de ve: tranh nhan tren (.tag) va phu de duoi (xem template)
   const area = opts.area || (portrait ? { x: 40, y: 370, w: W - 80, h: 1000 } : { x: 80, y: 140, w: W - 160, h: 800 });
   const scenes = [];
@@ -240,6 +264,10 @@ export function createStage(svg, opts = {}) {
       start: 0, end: null, delay: o && o.tiep ? D_JOIN : 0.2, draw: null, fadeOut: 0.35, space: [1000, 1000], hand: true,
       seed: 11 + uid * 17,
     }, o, { id, items: [], dongs: [], uid });
+    if (s.hand !== true && s.hand !== false && s.hand !== "but") {   // ten la (vd "bút" co dau, "pen"): dung ban tay, bao o warnings
+      warnings.push(`canh ${id}: hand "${s.hand}" khong co (chon true, false, "but"); dung ban tay`);
+      s.hand = true;
+    }
     uid++;   // s.uid: so thu tu rieng cua canh, dung dat id cho clipPath/mask (uid chung tang theo moi canh moi tao)
     const rand = rng(s.seed);
     const k = Math.min(area.w / s.space[0], area.h / s.space[1]);
@@ -1042,7 +1070,18 @@ export function createStage(svg, opts = {}) {
     if (hasBoard) layer.setAttribute("transform", `translate(${f1(-cam[0])} ${f1(-cam[1])})`);
     const pos = cur ? handAt(cur, t - cur.start) : null;
     if (pos && hasBoard) { pos[0] += cur.bx - cam[0]; pos[1] += cur.by - cam[1]; }
-    if (pos) {
+    if (pos && cur.hand === "but") {
+      // cay but: nghieng ve ben phai theo vi tri ngang, nhac len thi dung hon va bong xa hon; rung rat nhe nhu tay cam
+      handG.setAttribute("opacity", 0); penG.setAttribute("opacity", 1);
+      const lift = pos[2] || 0, kk = handScale / 1.2 * (1 + 0.1 * lift);
+      const ang = 26 + 8 * (pos[0] / W - 0.5) - 7 * lift + 1.2 * Math.sin(t * 1.7) + 0.6 * Math.sin(t * 3.9);
+      const x = pos[0] + 0.5 * (0.8 * Math.sin(t * 23.0) + 0.5 * Math.sin(t * 37.0)) * (1 - lift), y = pos[1] + 0.4 * Math.cos(t * 19.0) * (1 - lift);
+      penG.__pen.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${kk.toFixed(3)})`);
+      const so = (7 + 26 * lift) * kk;
+      penG.__sh.setAttribute("opacity", (0.2 - 0.08 * lift).toFixed(3));
+      penG.__sh.setAttribute("transform", `translate(${(x + so).toFixed(1)} ${(y + so * 1.1).toFixed(1)}) rotate(${(ang + 4).toFixed(2)}) scale(${kk.toFixed(3)})`);
+    } else if (pos) {
+      penG.setAttribute("opacity", 0);
       handG.setAttribute("opacity", 1);
       const lift = pos[2] || 0;
       // co tay xoay theo vi tri ngang tren giay, rung rat nhe (ham cua t, tat dinh)
@@ -1055,7 +1094,7 @@ export function createStage(svg, opts = {}) {
       shade.setAttribute("opacity", (0.16 - 0.07 * lift).toFixed(3));
       shade.setAttribute("transform", `translate(${(x + so).toFixed(1)} ${(y + so * 1.15).toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${sc.toFixed(3)})`);
     } else {
-      handG.setAttribute("opacity", 0);
+      handG.setAttribute("opacity", 0); penG.setAttribute("opacity", 0);
     }
   }
 
