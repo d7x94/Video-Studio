@@ -6,9 +6,9 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 Chỉ sửa tài liệu, rút từ một video "quy luật kỳ lạ" khổ dọc 57,9 giây (16 cảnh `chibi`, `ve-net`, `3d`, giọng Hải Đăng) dựng ngoài repo. Không đổi mã, script hay template nên không chạy lại video mẫu.
 
-- `references/canh-3d-ba-kieu.md`: mục "Bài học từ video Bóng dài": không trộn người 3D với chibi trong một video (người dùng chê không liền mạch); cảnh `ve-net` cần khối và chuyển động; cách chỉ còn cây bút không có bàn tay (mã nằm ở dự án, chưa đưa vào thư viện, ghi rõ chỗ dễ vỡ); hệ số `kc` cho cảnh toàn đạo cụ; `y` nhãn khổ dọc; cảnh ngắn nhiều nét vẫn báo `KHONG KIP`; bóng giả bằng hình.
+- `references/canh-3d-ba-kieu.md`: mục "Bài học từ video Bóng dài" (5 bản theo góp ý của người dùng): không trộn người 3D với chibi; bỏ kiểu 3D có bàn tay và cảnh 3D thuần đạo cụ, thay bằng chibi trên nền 3D; trang phục khóa không hợp vai thì khai báo `Spec` riêng của video (không sửa `roster.ts`); tia nắng nhiều lớp mềm thay hình trụ cộng sáng; `toMau` ở mốc 0 vẫn tốn thời gian bút; xếp nhân vật một hàng không chồng nhau; cách bắt lỗi cảnh trống bằng `pageerror`.
 - `references/ve-net.md`: ghi `hand: false` bỏ cả bút. `profiles/ke-chuyen.md`: cách cài ngoại lệ của luật ở nhịp 2 cho cú lật nhịp 6.
-- Chưa làm: tùy chọn `hand: "but"` trong `venet.js`; bản cuối chưa xem trọn bằng mắt, chưa ai nghe lại âm thanh.
+- Chưa làm: tùy chọn `hand: "but"` trong `venet.js`; đưa hàm tia sáng, chớp, đèn lồng vào thư viện; bản cuối chưa xem trọn bằng mắt, chưa ai nghe lại âm thanh.
 
 ## [1.65.0] - 2026-12-10
 
