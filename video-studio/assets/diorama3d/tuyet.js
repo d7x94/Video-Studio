@@ -8,6 +8,7 @@
 //     nguoi:[{id:"anh-khoa",x:1.8,z:0.8,huong:[0,6],prop:"loa",mat:[[0,"lo"],[0.5,"quyet-tam"]],tr:[["talk",0.2,0.5]]}],
 //     dam:{n:80,ho:[[0,0],[1,1]]}, fx:[["sao",{x:0,y:1,z:0,t0:0.4}]], may:{kieu:"toan",nhin:[0,2,-1],kc:1.5} });
 // MOI THOI DIEM trong dac ta la PHAN TRAM cua canh (0..1), canh() doi sang giay theo DUR: doi loi doc, do dai canh doi theo, khong phai sua tay.
+// Ca fx: t0, t1, dur deu la phan tram (bo dur thi dung mac dinh cua hieu_ung.js, tinh bang giay).
 // nguoi[].tr = [[ten dong tac, bat dau, dai, tuy chon]] (ten theo motion.js); nguoi[].mat = [[moc, bieu cam]] (theo mat3d.js); prop: "loa", "keo", "tat".
 // may: tham so cua may3d.goc; kc la he so khoang cach NHAN THEM voi kc mac dinh cua kieu may (xem references/canh-3d-ba-kieu.md ve he so da dung).
 import * as THREE from "three";
@@ -89,7 +90,7 @@ export function tuong(scene, { x = 0, z = -1.5, s = 1 } = {}) {
   [0.7, 1.15].forEach(r => D.mesh(new THREE.TorusGeometry(r, 0.025, 8, 40), D.mat(0xc9a862), sg, 0, 4.82, 0).rotation.x = Math.PI / 2);
   [-0.33, 0.33].forEach(d => D.mesh(new THREE.SphereGeometry(0.09, 10, 8), D.mat(0x241512), sg, d, 4.2, 0.88));
   const mo = D.mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 24, Math.PI), D.mat(0x7a2c26), sg, 0, 3.8, 0.88); mo.rotation.z = Math.PI;
-  const mr = [-0.33, 0.33].map(d => { const b = D.mesh(new THREE.BoxGeometry(0.34, 0.06, 0.05), D.mat(0x241512), sg, d, 4.38, 0.9); b.rotation.z = d * -0.5; return b; });
+  [-0.33, 0.33].forEach(d => { const b = D.mesh(new THREE.BoxGeometry(0.34, 0.06, 0.05), D.mat(0x241512), sg, d, 4.38, 0.9); b.rotation.z = d * -0.5; });
   [-0.4, 0.4].forEach(d => { const m = D.mesh(new THREE.SphereGeometry(0.16, 10, 8), D.mat(0xf2a9a0), sg, d * 1.3, 3.95, 0.8); m.scale.set(1, 0.6, 0.3); });
   return { g, buc, sg, set({ lun = 0, nghieng = 0, bay = 0, t = 0, bucAn = false, chan = false } = {}) { sg.position.y = 0.38 - lun * 1.1 + bay; g.rotation.z = nghieng; sg.rotation.z = bay > 0 ? Math.sin(t * 2) * 0.08 : 0; buc.position.y = -lun * 0.5; buc.rotation.z = -nghieng * 0.6; buc.visible = !bucAn; legs.forEach((l, i) => { l.visible = !!chan; l.rotation.x = Math.sin(t * 9 + i * 2.2) * 0.7; l.rotation.z = (i ? 1 : -1) * 0.12; }); } };
 }
@@ -130,14 +131,14 @@ export function dam(scene, { n = 70, r0 = 4.6, r1 = 8.5, seed = 3, cx = 0, cz = 
     D.mesh(new THREE.SphereGeometry(0.36, 16, 10, 0, 6.3, 0, 1.4), D.mat(0x2b211e), p, 0, 1.74, -0.04);
     const ar = [-1, 1].map(d => D.mesh(new THREE.CapsuleGeometry(0.09, 0.5, 4, 8), D.mat(cols[i % cols.length]), p, d * 0.38, 1.1, 0));
     P.push({ p, ar, ph: R() * 6.28 }); }
-  return { g, update(t, ho = 0, mat = 0) { P.forEach(({ p, ar, ph }) => { p.position.y = Math.abs(Math.sin(t * 6 + ph)) * 0.3 * ho; ar.forEach((a, i) => { a.rotation.z = (i ? -1 : 1) * (0.2 + ho * (1.8 + Math.sin(t * 8 + ph) * 0.3)); a.position.y = 1.1 + ho * 0.35; }); p.rotation.z = Math.sin(t * 1.5 + ph) * 0.03 * (1 - ho); p.visible = true; }); } };
+  return { g, update(t, ho = 0) { P.forEach(({ p, ar, ph }) => { p.position.y = Math.abs(Math.sin(t * 6 + ph)) * 0.3 * ho; ar.forEach((a, i) => { a.rotation.z = (i ? -1 : 1) * (0.2 + ho * (1.8 + Math.sin(t * 8 + ph) * 0.3)); a.position.y = 1.1 + ho * 0.35; }); p.rotation.z = Math.sin(t * 1.5 + ph) * 0.03 * (1 - ho); p.visible = true; }); } };
 }
 
 function prop(p, ten) {
   const fa = p.elbows[1], g = new THREE.Group(); g.position.set(0, -0.36, 0.1); fa.add(g);
   if (ten === "loa") { const c = D.mesh(new THREE.CylinderGeometry(0.24, 0.07, 0.55, 20), D.mat(0xd8392f, { roughness: 0.4 }), g, 0, 0.05, 0.28); c.rotation.x = Math.PI / 2; D.mesh(new THREE.BoxGeometry(0.1, 0.22, 0.1), D.mat(0x2a2320), g, 0, -0.1, 0); }
   if (ten === "keo") { for (let i = 0; i < 6; i++) D.mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.15, 10), D.mat(i % 2 ? 0xffffff : 0xd8392f), g, 0, 0.1 + i * 0.15, 0.05);
-    const h = D.mesh(new THREE.TorusGeometry(0.17, 0.055, 8, 16, Math.PI), D.mat(0xd8392f), g, -0.17, 0.98, 0.05); }
+    D.mesh(new THREE.TorusGeometry(0.17, 0.055, 8, 16, Math.PI), D.mat(0xd8392f), g, -0.17, 0.98, 0.05); }
   if (ten === "tat") { D.mesh(new THREE.BoxGeometry(0.2, 0.5, 0.12), D.mat(0xd8392f), g, 0, 0.1, 0.05); D.mesh(new THREE.BoxGeometry(0.24, 0.1, 0.14), D.mat(0xffffff), g, 0, 0.38, 0.05); }
   return g;
 }
@@ -186,7 +187,7 @@ export function canh(ctx, sp = {}) {
   });
   // hieu ung
   (sp.fx || []).forEach(([k, o]) => {
-    const q = Object.assign({}, o); if (q.t0 != null) q.t0 = T(q.t0); if (q.t1 != null) q.t1 = T(q.t1);
+    const q = Object.assign({}, o); if (q.t0 != null) q.t0 = T(q.t0); if (q.t1 != null) q.t1 = T(q.t1); if (q.dur != null) q.dur = T(q.dur);
     let e = null;
     if (k === "bui") e = E.bui(scene, q); else if (k === "sao") e = E.saoVa(scene, q); else if (k === "lap") e = E.lapLanh(scene, q);
     else if (k === "den") e = E.denBao(st, q); else if (k === "mua") e = E.mua(scene, q);
