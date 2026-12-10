@@ -24,7 +24,7 @@ HyperFrames cố tải chrome-headless-shell riêng và thất bại vì mạng.
 
 ## Lỗi đã biết
 
-**onnxruntime 1.29 từ chối nạp VieNeu từ bộ nhớ đệm HuggingFace.** Lỗi "External data path escapes model directory": file `.onnx` và `.data` nằm ở hai thư mục blobs khác nhau qua symlink. `tts.py` đã vá bằng cách đặt mô hình vào thư mục thường `~/studio/.tools/models/` (tự tải theo `assets/voice-models.json`, kiểm sha256, rồi chạy offline với `HF_HUB_OFFLINE=1`). Nếu vieneu đổi danh sách file cần nạp, `tts.py` báo lỗi "vieneu doi hoi file chua co trong assets/voice-models.json": cập nhật danh mục và Release. Nếu bản vieneu mới đổi cấu trúc nội bộ (`_v3_turbo_engine.onnx_runtime_lite.OnnxV3LiteEngine._fetch`) thì vá này cần cập nhật.
+**onnxruntime (1.29.0 và 1.32.0, đã thử cả hai) từ chối nạp VieNeu từ bộ nhớ đệm HuggingFace.** Lỗi "External data path escapes model directory": file `.onnx` và `.data` nằm ở hai thư mục blobs khác nhau qua symlink. `tts.py` đã vá bằng cách đặt mô hình vào thư mục thường `~/studio/.tools/models/` (tự tải theo `assets/voice-models.json`, kiểm sha256, rồi chạy offline với `HF_HUB_OFFLINE=1`). Nếu vieneu đổi danh sách file cần nạp, `tts.py` báo lỗi "vieneu doi hoi file chua co trong assets/voice-models.json": cập nhật danh mục và Release. Nếu bản vieneu mới đổi cấu trúc nội bộ (`_v3_turbo_engine.onnx_runtime_lite.OnnxV3LiteEngine._fetch`) thì vá này cần cập nhật.
 
 **Render báo `[non-blocking] Failed to load resource: 404`.** Trình duyệt hỏi favicon. `hyperframes check` không báo lỗi console nào; bỏ qua.
 
@@ -49,4 +49,6 @@ Render càng nhiều chuyển động liên tục càng chậm (HyperFrames bỏ
 
 ## Phiên bản đã kiểm chung với nhau
 
-hyperframes 0.9.38, gsap 3.15.1, @fontsource/be-vietnam-pro 5.3.1, three 0.187.0, vieneu 3.8.7, onnxruntime 1.29.0, Node 22, ffmpeg 6.1. Pin trong `setup.sh`. Muốn nâng phiên bản: đổi pin, chạy một video thử 3 cảnh qua đủ các bước, rồi mới dùng thật.
+hyperframes 0.9.38, gsap 3.15.1, @fontsource/be-vietnam-pro 5.3.1, three 0.187.0, vieneu 3.8.7, onnxruntime 1.32.0, opencv 5.1.0.95, Node 22, ffmpeg 6.1. Pin trong `setup.sh`. Muốn nâng phiên bản: đổi pin, chạy một video thử 3 cảnh qua đủ các bước, rồi mới dùng thật.
+
+**Không nâng hyperframes lên 0.9.41 trở đi khi chưa đo lại tốc độ render.** Đo 2026-12-10 trên cùng một cảnh 3D 4,7 giây (`vi-du/s08-3d`, khổ dọc, chế độ chụp màn hình, GPU giả lập, 4 nhân): 0.9.38, 0.9.39, 0.9.40 chụp khung hết khoảng 31 giây (cả render 37 giây); 0.9.41, 0.9.42, 0.9.50, 0.9.65, 0.9.99, 0.10.0 và 0.10.29 hết khoảng 57 đến 61 giây (cả render 63 đến 68 giây), chậm gấp khoảng 1,9 lần. Đo lặp lại hai lần với 0.9.38 và 0.10.29 cho kết quả như nhau; `--workers 1, 2, 3` và `--no-browser-gpu` không giúp gì. Chưa tìm nguyên nhân, chưa đo cảnh 2D (một video 2D 5,7 giây mất 11 giây với 0.9.38 và 14 giây với 0.10.29). Cờ `lint`, `render -o -q --quiet`, `snapshot --at --no-end -o` và biến `HYPERFRAMES_BROWSER_PATH`, `HYPERFRAMES_SKIP_SKILLS` vẫn còn ở 0.10.29.

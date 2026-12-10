@@ -15,17 +15,17 @@ TOOLS="$STUDIO_HOME/.tools"
 ENV_FILE="$STUDIO_HOME/studio.env"
 
 # Phien ban da kiem chung cung nhau (2026-11-12). Doi pin thi chay lai buoc test dau cuoi.
-HF_VER="0.9.38"
+HF_VER="0.9.38"      # KHONG nang len 0.9.41 tro di: render chay cham gap 1,9 lan (xem references/moi-truong.md)
 GSAP_VER="3.15.1"
 FONT_VER="5.3.1"
 VIENEU_VER="3.8.7"     # nang tu 3.8.4, kiem chung 2026-12-06 (setup, tts, video mau 2D)
-ONNX_VER="1.29.0"
+ONNX_VER="1.32.0"      # nang tu 1.29.0, thu 2026-12-10: tts.py, tts.py --kiem, rapidocr (xem CHANGELOG 1.62.3)
 THREE_VER="0.187.0"
-OPENCV_VER="5.0.0.93"   # che do video co san (lam mo, kiem khung); kiem chung 2026-11-17
+OPENCV_VER="5.1.0.95"   # che do video co san (lam mo, kiem khung); kiem chung 2026-11-17; 5.1.0.95 thu 2026-12-10 (dau ra giong het 5.0.0.93)
 FWHISPER_VER="1.2.1"    # che do dich (setup.sh --dich): chep loi goc bang Whisper; kiem chung 2026-11-18
 CT2_VER="4.9.2"         # ctranslate2: ban da do toc do Whisper (CHANGELOG 1.13.0); 4.9.2 thu 2026-12-10 (chep_loi_goc.py --ban small)
 SHERPA_VER="2.0.4"      # sherpa-onnx: chay FireRedASR2 (ONNX) cho chep_loi_firered.py; kiem chung 2026-11-19 (from_fire_red_asr, 2 loi CPU); 2.0.4 thu 2026-12-10
-RAPIDOCR_VER="3.10.1"   # rapidocr: doc chu tren hinh (chu_tren_hinh.py), mo hinh PP-OCRv6 small di kem goi; kiem chung 2026-11-20 (Python 3.13, onnxruntime 1.29.0); 3.10.1 thu 2026-12-10 (onnxruntime van 1.29.0)
+RAPIDOCR_VER="3.10.1"   # rapidocr: doc chu tren hinh (chu_tren_hinh.py), mo hinh PP-OCRv6 small di kem goi; kiem chung 2026-11-20 (Python 3.13, onnxruntime 1.29.0); 3.10.1 thu 2026-12-10 voi onnxruntime 1.29.0 va 1.32.0
 OPENCC_VER="1.4.2"      # opencc: doi phon the sang gian the khi so Whisper voi FireRed (chep_loi_firered.py); kiem chung 2026-11-19 (t2s, Python 3.13)
 TORCH_VER="2.15.0"      # torch cho FireRedLID (setup.sh --lid); ban pypi kem goi CUDA (khoang 4 GB) vi download.pytorch.org bi chan; kiem chung 2026-11-20 (CPU, Python 3.13)
 KALDIIO_VER="2.18.1"    # kaldiio: doc cmvn.ark cua FireRedLID; kiem chung 2026-11-20
