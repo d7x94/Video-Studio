@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.60.2] - 2026-12-10
+
+- `assets/diorama3d/tuyet.js`: `TU.canh` báo lỗi khi tên hiệu ứng trong `fx` không thuộc `bui`, `sao`, `lap`, `den`, `mua` (trước đây bỏ qua âm thầm nên cảnh thiếu hiệu ứng mà không ai biết).
+- `.github/workflows/package.yml`: bước kiểm cú pháp quét thêm `assets/diorama3d/*.py`; bước thử nhanh cài `opencc==1.4.2` (bản ghim trong `setup.sh`) để chạy cả phần thử `chep_loi_firered.py` và `chu_tren_hinh.py` trên CI.
+- Thử: `node --check`, `smoke_test.sh` (đủ opencc, opencv), `package_skill.sh` đạt. Chạy trọn một video mẫu kiểu `dio` khổ dọc (2 cảnh dùng `TU.canh`, 10 giây, cảnh 2 có `fx` `bui` kèm `dur` theo phần trăm): `setup.sh`, `tts.py`, `new_project.sh ... portrait dio`, `build_mau.py`, `hyperframes check` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py` ĐẠT (-14,0 LUFS, 0 đoạn đen). Render 2 cảnh mất 168 giây cho 10 giây video (khoảng 17 giây mỗi giây video, trong mức 10 đến 20 đã ghi). Gõ sai tên `fx` (`buii`) thì `hyperframes check` báo `page_error` kèm thông điệp mới. Thử thêm khổ ngang 2D (2 cảnh, 10 giây): `new_project.sh ... landscape`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh` (16 giây), `nhac_nen.py`, `chuan_am.sh`, `kiem_bo_cuc.py` 0 LỖI, `check_output.py` ĐẠT (1920x1080, -14,0 LUFS). Không thử `new_project.sh` ở các kiểu hình khác (không đổi template).
+
 ## [1.60.1] - 2026-12-10
 
 - `assets/diorama3d/tuyet.js`: trong `fx` của `TU.canh`, `dur` nay cũng là phần trăm của cảnh như `t0`, `t1` (trước đây `dur` bị hiểu là giây, trái với chú thích "mọi thời điểm là phần trăm"); bỏ `dur` thì vẫn dùng mặc định của `hieu_ung.js` tính bằng giây. Mẫu `vi-du/s30-giang-sinh.js` không ghi `dur` nên không đổi. Bỏ biến thừa (`mr`, `h`, tham số `mat` của `dam().update`).

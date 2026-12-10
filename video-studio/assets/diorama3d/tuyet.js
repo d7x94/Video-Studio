@@ -191,6 +191,7 @@ export function canh(ctx, sp = {}) {
     let e = null;
     if (k === "bui") e = E.bui(scene, q); else if (k === "sao") e = E.saoVa(scene, q); else if (k === "lap") e = E.lapLanh(scene, q);
     else if (k === "den") e = E.denBao(st, q); else if (k === "mua") e = E.mua(scene, q);
+    else throw new Error("tuyet.canh: fx khong co ten '" + k + "' (chi co bui, sao, lap, den, mua)");
     if (e) U.push((t) => e.update(t));
   });
   const mc = Object.assign({}, sp.may || {}); mc.dur = DUR; if (mc.rung) mc.rung = mc.rung.map(([f, d, a]) => [T(f), T(d), a]);
