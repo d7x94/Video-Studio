@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.62.1] - 2026-12-10
+
+Nâng các bản vá an toàn, so số phiên bản với npm và PyPI ngày 2026-12-10 (chưa đọc changelog của từng gói).
+
+- `scripts/setup.sh`: `gsap` 3.15.0 lên 3.15.1, `@fontsource/be-vietnam-pro` 5.3.0 lên 5.3.1, `ctranslate2` 4.9.0 lên 4.9.2, `sherpa-onnx` 2.0.2 lên 2.0.4, `rapidocr` 3.10.0 lên 3.10.1. Không đổi: `hyperframes`, `onnxruntime` (vẫn 1.29.0, `setup.sh --dich` không kéo nó lên), `opencv`, `av` (19.0.2 làm `faster_whisper.decode_audio` lỗi), các gói còn lại.
+- `references/gsap.md`: kiểm lại trong `dist/gsap.js` 3.15.1: `Math.random()` vẫn nằm ở stagger `from: "random"` (dòng 655) và `gsap.utils.random` (dòng 798); `SplitText.js`, `MotionPathPlugin.js` và các plugin còn lại vẫn có trong gói. `references/moi-truong.md`, `references/che-do-dich.md`, README: sửa số phiên bản.
+- Thử: `setup.sh --dich` đạt; video 2D mẫu khổ dọc 1 cảnh có giọng VieNeu thật (`tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` đạt, `render.sh final` 11 giây, `check_output.py` ĐẠT); chế độ dịch: `chep_loi_goc.py --ban small` (ctranslate2) chép đúng câu tiếng Việt, `chu_tren_hinh.py` (rapidocr) đọc đúng dòng "PORK PANINI 25000" trên khung hình.
+- Giới hạn của lần thử: `chep_loi_firered.py` từ chối tiếng Việt (chỉ zh, en) và môi trường không có giọng đọc tiếng Anh hay tiếng Trung. Để thử `sherpa-onnx` 2.0.4, sửa tạm bản sao `chep-goc.json` thành `en`: mô hình nạp và giải mã chạy xong (52 giây, đầu ra vô nghĩa vì âm thanh là tiếng Việt), chưa kiểm độ chính xác trên tiếng Anh hay tiếng Trung thật. Chưa thử `--lid`, `--ban large-v3`, chế độ video có sẵn, tiếng Trung.
+
 ## [1.62.0] - 2026-12-10
 
 - `scripts/setup.sh`: nâng `three` từ 0.184.0 lên 0.187.0 (bản mới nhất trên npm lúc kiểm, 2026-12-10).
