@@ -6,7 +6,7 @@
 //   w.cho.keys([[0, "nam"]]);
 //   S.run(DUR, (t) => { w.update(t, camera); st.render(); });                          // update: gio, cho, xich, chen, luoi (neu co w.luoiTheo), nhan chu
 //
-// Tuy chon: cotX cotZ (cho cot), xichDai (do dai xich), choX choZ (cho dung ban dau), luoiTheo (t)=>0..1 de luoi cang theo thoi gian,
+// Tuy chon: con ("cho" mac dinh | "meo": meo tu do, khong co xich; w.cho van la con vat do), cotX cotZ (cho cot), xichDai (do dai xich), choX choZ (cho dung ban dau), luoiTheo (t)=>0..1 de luoi cang theo thoi gian,
 // chenLat (giay luc chen nhua bi gat do), da (chen inox co da).
 import * as THREE from "three";
 import * as TM from "./to_manh.js";
@@ -16,11 +16,11 @@ import * as N from "./anh_nang.js";
 import * as L from "./nhan_vang.js";
 
 export function dung(st, o = {}) {
-  const { cotX = 1.2, cotZ = -0.6, xichDai = 2.0, gio = [[0, "13:00"]], choX = 0.4, choZ = 0.1, luoi = 0, chen = "khong", chenLat = null, da = true, luoiTheo = null, dongHo = true } = o;
+  const { cotX = 1.2, cotZ = -0.6, xichDai = 2.0, gio = [[0, "13:00"]], choX = 0.4, choZ = 0.1, luoi = 0, chen = "khong", chenLat = null, da = true, luoiTheo = null, dongHo = true, con = "cho" } = o;
   const scene = st.scene;
   const san = Y.san(scene, { cotX, cotZ });
-  const cho = CV.cho(scene, { x: choX, z: choZ });
-  const xich = CV.xich(scene, { goc: [san.ring.x, san.ring.y, san.ring.z], dai: xichDai });
+  const cho = con === "meo" ? CV.meo(scene, { x: choX, z: choZ }) : CV.cho(scene, { x: choX, z: choZ });
+  const xich = con === "meo" ? null : CV.xich(scene, { goc: [san.ring.x, san.ring.y, san.ring.z], dai: xichDai });
   const lu = Y.luoi(scene, { x: cotX - 0.9, z: cotZ + 0.6, w: 3.4, d: 2.6, cao: 1.8 });
   lu.set(luoi);
   let c1 = null, c2 = null;
@@ -28,7 +28,7 @@ export function dung(st, o = {}) {
   if (chen === "inox" || chen === "ca-hai") c2 = Y.chen(scene, { x: cotX - 1.2, z: cotZ + 1.75, loai: "inox", da });
   const ngay = N.ngay(st, gio, { tam: [0, 0, 0], dongHo });
   function update(t, camera) {
-    ngay.update(t); cho.update(t); xich.update(cho.co());
+    ngay.update(t); cho.update(t); if (xich) xich.update(cho.co());
     if (luoiTheo) lu.set(luoiTheo(t));
     if (c1) c1.update(t);
     if (camera) L.chay(t, camera);
