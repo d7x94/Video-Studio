@@ -22,6 +22,7 @@ python3 SKILL/scripts/dung_tung_canh.py render <PROJECT> [s03 ...]   # không n�
 Sau khi sửa: dựng lại, `tach`, rồi `render` (không cần liệt kê tay cảnh nào đổi). Lệnh `render` chạy lâu thì chạy nền. `tach` làm các việc sau cho mỗi cảnh:
 - Độ dài lấy theo khung: `f0 = round(visual_start*30)`, `f1 = round((visual_start+visual_duration)*30)`, `D = (f1-f0)/30`. Ghi `visual_duration` trong timeline riêng là `D` **làm tròn xuống** 4 chữ số; làm tròn thường có lúc ra thừa 1 khung, video ghép bị lệch dần.
 - `start` của đoạn lời trong timeline riêng là `start - f0/30` (khoảng nghỉ trước cảnh nằm trong cảnh trước).
+- Tạo `<canh>/voiceover.wav`: lời đọc của cảnh, trước đó là `start` giây im lặng (numpy và soundfile, không cần ffmpeg). `inject.py` đọc file này để tính biên độ nhép miệng khi composition có `speech.js` (chibi, line-art, 3D).
 - Chạy `inject.py <canh>/timeline.json <canh>/build/index.html --tung-tu` cho từng cảnh.
 - Render: `FORCE=1 bash SKILL/scripts/render.sh canh/<id>/build final renders/canh/<id>.mp4` (khoảng 20 đến 35 giây cho cảnh 4 đến 9 giây khổ dọc).
 
@@ -37,6 +38,19 @@ python3 SKILL/scripts/check_output.py <PROJECT>/timeline.json <PROJECT>/renders/
 ```
 
 `ghep_tung_canh.py` nối bằng `-c:v copy` nên ghép 2 phút mất vài giây. Nó dừng với `[LOI]` và tên cảnh nếu số khung một cảnh lệch timeline.
+
+## Trộn `chibi` và `ve-net` trong một video
+
+Mỗi cảnh có `build/` riêng nên mỗi cảnh chọn kiểu hình riêng. Dựng hai thư mục gốc rồi chép từng cảnh từ thư mục tương ứng:
+
+```bash
+bash SKILL/scripts/new_project.sh <PROJECT>/base/chibi portrait chibi
+bash SKILL/scripts/new_project.sh <PROJECT>/base/venet portrait venet
+```
+
+Script dựng của dự án chép `base/<kiểu>/build/portrait` vào `canh/<id>/build`, thay các khối `SETUP`, `ANIMATION`, `SCENES` (và `BG` của chibi). Đã chạy video 11 cảnh (4 chibi, 7 ve-net), mỗi cảnh `hyperframes check` 0 lỗi, ghép bằng `ghep_tung_canh.py`, `check_output.py` ĐẠT. Nên để phần dựng JS từng cảnh trong file riêng (`tools/js/<id>.js`) cho dễ sửa từng đoạn.
+
+Bố cục chibi khổ dọc: phụ đề nằm trên thân nhân vật và che mặt nếu để `y` 1850 đến 1950 như gợi ý của `references/nhan-vat-chibi.md`; đã dùng `y` 1650, `scale` 3,1 (Bé An) và 2,95 (Cô Hoa) cho hai nhân vật cách nhau 490 px, mặt nằm trên dải phụ đề.
 
 ## Cảnh ngắn dưới 3,5 giây
 

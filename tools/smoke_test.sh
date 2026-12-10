@@ -884,6 +884,17 @@ for i in s01 s02; do
   sed "s/<!-- SCENES:BEGIN -->/<!-- SCENES:BEGIN -->\n<section id=\"sc-$i\" class=\"clip scene\" data-start=\"0\" data-duration=\"1\"><\/section>/" "$T/portrait.html" > "$DT/canh/$i/build/index.html"
 done
 python3 "$S/dung_tung_canh.py" tach "$DT" >/dev/null
+# voiceover.wav tung canh (inject.py can khi composition co speech.js): loi doc cua canh, truoc do "start" giay im lang
+python3 - "$DT" <<'PY'
+import json, sys
+from pathlib import Path
+import soundfile as sf
+p = Path(sys.argv[1])
+for i in ("s01", "s02"):
+    s = json.loads((p / "canh" / i / "timeline.json").read_text())["scenes"][0]
+    a = sf.info(str(p / s["audio"])); v = sf.info(str(p / "canh" / i / "voiceover.wav"))
+    assert v.samplerate == a.samplerate and abs(v.duration - (a.duration + s["start"])) < 0.002, (i, v.duration, a.duration, s["start"])
+PY
 [ "$(python3 "$S/dung_tung_canh.py" can-render "$DT")" = "s01 s02" ]
 python3 - "$S" "$DT" <<'PY'
 import json, sys

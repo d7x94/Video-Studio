@@ -2,9 +2,9 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
-## [1.68.0] - 2026-12-10
+## [1.69.0] - 2026-12-10
 
-Bổ sung tạo hình nhân vật và đồ dùng theo clip tham khảo của 1.67.0 (xe chở rác, người que viền đen trong thế giới 3D).
+Bổ sung tạo hình nhân vật và đồ dùng theo clip tham khảo của 1.68.0 (xe chở rác, người que viền đen trong thế giới 3D).
 
 - Chibi (`assets/chibi/src/rig.ts`): áo `top: "uniform"` (cổ áo, hai hàng nút vàng, hai túi ngực, thắt lưng khóa vàng), tóc `hair: "curly"` (khối xoăn phồng), `extras: "mustache"` (ria theo `hairColor`), `extras: "browdam"` (mày dày gấp đôi), `extras: "vestlime"` (áo phản quang xanh chanh, cả tay áo). `vest` cũ vẫn màu cam. Build lại `chibi.js`; `lineart.js` không đổi (các nét mới chưa có bản line-art).
 - `assets/chibi/src/dan-phu.ts` (mới): 4 nhân vật phụ ngoài dàn khóa (`tai-xe-moi`, `tai-xe-gia`, `nhan-vien-vang`, `ong-chu-ria`); `C.add("<id>")` tìm dàn phụ trước rồi mới tới dàn khóa. `roster.ts` và `LOOKS` không đổi.
@@ -13,7 +13,7 @@ Bổ sung tạo hình nhân vật và đồ dùng theo clip tham khảo của 1.
 - Chạy thử: video 2 cảnh (xếp 4 nhân vật phụ một hàng, xe nhìn từ đuôi có đủ đạo cụ), `new_project.sh`, `tts.py`, `build_mau.py`, `snap.sh` (xem khung bằng mắt), `kiem_bo_cuc.py` ĐẠT, `hyperframes check` 0 lỗi, `dung_tung_canh.py render` (29 và 39 giây), `ghep_tung_canh.py`, `tieng_dong.py`, `nhac_nen.py --chi-hieu-ung`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, đỉnh thật -1,5 dBTP, 0 đoạn đen). `build_chibi.sh --check` và `build_lineart.sh --check` khớp. Chưa ai nghe lại âm thanh.
 - Chưa làm: đầu hạt đậu thân khối đúng như clip, bản line-art cho các nét mới, tay gắp có khớp khuỷu, rác rơi khi đổ, vẽ tuyến thật trên bảng bản đồ.
 
-## [1.67.0] - 2026-12-10
+## [1.68.0] - 2026-12-10
 
 Phân tích một clip TikTok người dùng gửi qua Google Drive (truyện hư cấu cuộc đua giữa hai đội xe chở rác, 78,7 giây, khổ dọc): người que 2D sống trong thế giới 3D, máy bay gần như liên tục, ít cắt, bộ đếm và số bật lên theo lời, không nhạc nền. Chỉ học cách làm; không lấy nhân vật, tình tiết, câu chữ, tên kênh hay logo.
 
@@ -27,6 +27,16 @@ Phân tích một clip TikTok người dùng gửi qua Google Drive (truyện h�
 - Lỗi gặp khi thử, đã sửa trước khi ghi: ghim nhận thẳng biến nhân vật thì lỗi vì sân khấu chibi chỉ dựng nhân vật ở lần render đầu và dựng lại khi tua lùi (nay nhận hàm); vật vừa dời chỗ bị chiếu theo ma trận cũ (nay cập nhật ma trận trước khi chiếu); máy nhìn từ sau thì người lái bị vẽ đè vách cabin (thêm nhóm `vach`, ghi vào tài liệu). Cảnh mẫu số 3 lần đầu bị `kiem_bo_cuc.py` báo cắt người và số ở mép, đã chỉnh máy.
 - Chạy thử lần 2 bằng video 8 cảnh, 35,8 giây, lời tự viết (người giao bánh thi giao 100 thùng; không dùng truyện của clip): hai chibi trong hai xe cùng lúc (`K.tienCanh` với hai nhóm `truoc`), ba chibi đứng cùng khung với số 1 2 3 bám đầu từng người, nhãn bám thùng, bộ đếm hai đoạn, nhân vật đi bộ dọc vỉa hè và ba người đi xa dần. Mã 8 cảnh sinh từ một script (`tools/gen.py` của dự án) đọc mốc từ trong `moc-tu.json`. `kiem_bo_cuc.py` 8 cảnh ĐẠT (cảnh 8 có 2 cảnh báo), `hyperframes check` 0 lỗi, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, đỉnh thật -1,6 dBTP, 0 đoạn đen, 0 đoạn tĩnh, 20 dòng SRT). Render mỗi cảnh 31 đến 55 giây cho 3,9 đến 4,9 giây video, tổng khoảng 5 phút 26 giây máy cho 35,8 giây video (một lần đo). Lỗi tự gặp: `moc-tu.json` ghi mốc tuyệt đối, cộng thêm `start` của cảnh làm số hiện lệch; `moc_tu.py --tim` chỉ trả lần xuất hiện đầu tiên trong cả bài nên lời lặp ở cảnh sau bị lấy nhầm cảnh trước, script sinh nên đọc `moc-tu.json`. Máy đặt ngang vỉa hè bị nhà và cây che; máy nhìn từ giữa đường bị xe đối thủ che: đặt xe đối thủ xa hơn phía trước người đi bộ. Hạn chế thấy khi xem: ở cảnh 7 lời nói xe đối thủ kẹt cứng nhưng xe đó nằm ngoài khung; chưa ai nghe lại âm thanh.
 - Chưa làm: tay máy gắp và đổ thùng, đường đông xe tự chạy, bãi xe có mái, kiểu nhân vật đầu hạt đậu thân khối; người ghim chưa đi bộ khớp bước. Chưa ai nghe lại âm thanh; chưa thử khổ ngang (kiểu `dio` chỉ có khổ dọc).
+
+## [1.67.0] - 2026-12-10
+
+Rút từ video "Vì sao bầu trời xanh" (60 giây dự kiến, ra 54 giây, khổ dọc, 11 cảnh: 4 `chibi` và 7 `ve-net`, giọng Hải Đăng, dựng từng cảnh). Bản đầu có 7 cảnh `ve-net` chỉ có nét viền và mảng nhạt; người dùng yêu cầu hình có khối và thêm chuyển động; bản làm lại (khối bằng chuyển sắc, hạt ánh sáng chạy, vật nảy, phồng, quay) được người dùng chấm 7/10 cho 7 cảnh đó.
+
+- `dung_tung_canh.py tach`: tự tạo `canh/<id>/voiceover.wav` từ lời đọc của cảnh (numpy và soundfile, không cần ffmpeg). Trước đây cảnh có `speech.js` (chibi, line-art, 3D) thiếu file này thì `inject.py` báo lỗi mở file và script dự án phải tự làm bước này. `tools/smoke_test.sh` kiểm thêm độ dài và tần số mẫu của file.
+- `references/ve-net.md`: mục "Khối bằng chuyển sắc tĩnh và hạt ánh sáng chạy" (hàm `grad`, `orb`, `flow`, các chuyển động đã chạy, hạt chỉ chạy sau khi mũi tên vẽ xong).
+- `references/dung-tung-canh.md`: mục "Trộn `chibi` và `ve-net` trong một video" (hai thư mục gốc, bố cục chibi khổ dọc `y` 1650 để phụ đề không che mặt); cập nhật danh sách việc của `tach`.
+- Đã kiểm: `tools/smoke_test.sh` đạt; `tach` chạy lại trên dự án thật sau khi xóa `voiceover.wav` của một cảnh chibi và một cảnh ve-net (tạo lại đúng độ dài lời cộng `start`, `inject.py` chạy qua); cả video 11 cảnh đã render, ghép, nhạc nền, chuẩn âm, `check_output.py` ĐẠT trên dự án thật bằng bản cài sẵn của skill (phiên bản cũ của `dung_tung_canh.py`, chưa render lại bằng bản sửa).
+- Chưa làm: nghe tiếng bút và giọng bằng tai; khổ ngang; cảnh `ve-net` trên 6 giây có khối; nguyên nhân người dùng chấm 7/10 chưa được hỏi rõ.
 
 ## [1.66.0] - 2026-12-10
 

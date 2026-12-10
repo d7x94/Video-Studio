@@ -136,7 +136,7 @@ Video mẫu kỹ thuật (2026-12-10, môi trường không GPU): 2 cảnh `chib
 
 ## Giới hạn đã biết
 
-- Chibi đã có nét mặt nửa mí đắc ý (`smug`) và buồn (`sad`) từ 1.67.0; chưa có nếp nhăn tuổi già hay hóa già ngay trên hình (biểu cảm có sẵn: `neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`, `smug`, `angry`, `sad`); thêm phải sửa nguồn `assets/chibi/src/` và `lineart/src/cast/tinh-cach.ts` rồi build lại cả hai. Chưa có bong bóng suy nghĩ chứa hình, vệt chuyển động hình cung, bàn tay găng cận cỡ lớn.
+- Chibi đã có nét mặt nửa mí đắc ý (`smug`) và buồn (`sad`) từ 1.68.0; chưa có nếp nhăn tuổi già hay hóa già ngay trên hình (biểu cảm có sẵn: `neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`, `smug`, `angry`, `sad`); thêm phải sửa nguồn `assets/chibi/src/` và `lineart/src/cast/tinh-cach.ts` rồi build lại cả hai. Chưa có bong bóng suy nghĩ chứa hình, vệt chuyển động hình cung, bàn tay găng cận cỡ lớn.
 - Chưa có: kéo lùi máy theo mốc từ (đang dùng `K.cam` đẩy hay lùi đều suốt cảnh), chuyển cảnh sương, pass tông nâu cho `dio`, số đếm bật lên gắn vào vật 3D (nhãn `S.label` đặt theo tọa độ khung, không bám vật khi máy chạy; `nhan_vang.js` của kiểu `to-manh` có bám vật nhưng là nhãn vàng).
 - Chibi của studio là dàn đã khóa (`references/nhan-vat-chibi.md`), mặt có chi tiết hơn chibi của clip; không vẽ lại kiểu mặt của clip.
 - Truyện về trường lớp, trẻ em: giữ nội dung hợp trẻ em, không dựa vào người thật, trường thật có thể nhận ra.

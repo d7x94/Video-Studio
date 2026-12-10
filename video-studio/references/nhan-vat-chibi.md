@@ -193,7 +193,7 @@ C.at(T.s03, () => hung.nghe(2));
 - `tinh-cach.js` do `inject.py` sinh từ thư viện và `PROJECT/tinh-cach/`; ghi `tinhCach` sai mã thì thư viện báo lỗi ngay khi dựng.
 
 
-## Nhân vật phụ ngoài dàn khóa (`dan-phu.ts`, từ 1.68.0)
+## Nhân vật phụ ngoài dàn khóa (`dan-phu.ts`, từ 1.69.0)
 
 Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Video cần nhiều vai cùng một nghề (đội xe, xưởng) dùng thêm 4 nhân vật phụ khai báo trong `assets/chibi/src/dan-phu.ts`; `C.add("<id>", {...})` tìm trong dàn phụ trước, không thấy thì tìm trong dàn khóa. Da lấy màu mặc định của chibi, tóc lấy từ `hairColor`. Chỉ có bản chibi: dùng với line-art sẽ lỗi vì chưa vẽ.
 

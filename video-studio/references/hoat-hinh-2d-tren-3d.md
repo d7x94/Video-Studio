@@ -99,7 +99,7 @@ Giới hạn hiện tại:
 - `pho.js` là khối hộp đơn giản: chưa có bãi xe có mái, tay máy gắp thùng (chỉ có cần xoay `tayMay`), đổ thùng vào xe, đường đông xe tự chạy, biển tên đường.
 - Nhân vật: clip dùng đầu hạt đậu thân khối. Chibi tay chân que đã gần, thêm dàn phụ (tóc xoăn, đồng phục có nút, ria, mày dày, áo phản quang xanh chanh) ở `references/nhan-vat-chibi.md` mục "Nhân vật phụ ngoài dàn khóa"; chưa đổi hình đầu thành hạt đậu.
 
-## Đạo cụ 3D (`pho.js`, từ 1.68.0)
+## Đạo cụ 3D (`pho.js`, từ 1.69.0)
 
 Cảnh mẫu `assets/diorama3d/vi-du/s32-dao-cu.js` (xe nhìn từ đuôi, đã xem khung và render):
 
