@@ -22,7 +22,7 @@ python3 SKILL/scripts/dung_tung_canh.py render <PROJECT> [s03 ...]   # không n�
 Sau khi sửa: dựng lại, `tach`, rồi `render` (không cần liệt kê tay cảnh nào đổi). Lệnh `render` chạy lâu thì chạy nền. `tach` làm các việc sau cho mỗi cảnh:
 - Độ dài lấy theo khung: `f0 = round(visual_start*30)`, `f1 = round((visual_start+visual_duration)*30)`, `D = (f1-f0)/30`. Ghi `visual_duration` trong timeline riêng là `D` **làm tròn xuống** 4 chữ số; làm tròn thường có lúc ra thừa 1 khung, video ghép bị lệch dần.
 - `start` của đoạn lời trong timeline riêng là `start - f0/30` (khoảng nghỉ trước cảnh nằm trong cảnh trước).
-- Tạo `<canh>/voiceover.wav` từ lời đọc của cảnh (ffmpeg `adelay` theo `start` của timeline riêng), vì `inject.py` đọc file này để sinh mốc từ và biên độ nhép miệng.
+- Tạo `<canh>/voiceover.wav`: lời đọc của cảnh, trước đó là `start` giây im lặng (numpy và soundfile, không cần ffmpeg). `inject.py` đọc file này để tính biên độ nhép miệng khi composition có `speech.js` (chibi, line-art, 3D).
 - Chạy `inject.py <canh>/timeline.json <canh>/build/index.html --tung-tu` cho từng cảnh.
 - Render: `FORCE=1 bash SKILL/scripts/render.sh canh/<id>/build final renders/canh/<id>.mp4` (khoảng 20 đến 35 giây cho cảnh 4 đến 9 giây khổ dọc).
 

@@ -173,7 +173,7 @@ S.dong(() => { S.rect(600, 760, 100, 90, { color: "red" }); }, "nay", { cao: 24,
 Bản đầu của 7 cảnh `ve-net` chỉ có nét viền và mảng nhạt, đứng yên sau khi vẽ; người dùng yêu cầu hình có khối và thêm chuyển động. Bản sau dùng các kiểu dưới đây (xem ảnh chụp từng cảnh, `hyperframes check` 0 lỗi, `check_output.py` ĐẠT) và người dùng chấm 7/10; lý do còn thiếu 3 điểm chưa được hỏi.
 
 - **Khối không cần bút vẽ**: vật phụ (mặt trời, hạt phân tử, bụi, mắt, nền khung) tạo bằng `S.nhom` hoặc `S.dong` với `S.hinh` (hình cầu bằng `radialGradient`, nền bằng `linearGradient`, bóng đổ là elip `opacity` 0,15). Chúng hiện ngay từ khung đầu của cảnh và không tốn thời gian vẽ, nên cảnh ngắn vẫn kịp. Vật chính vẫn nên theo mục "Vật chính có khối: viền, tô màu, rồi cử động".
-- **Chuyển sắc**: `id` phải riêng cho từng cảnh (ghép mã cảnh vào `id`, vì mọi cảnh dùng chung một `<defs>` của video ghép).
+- **Chuyển sắc**: ghép mã cảnh vào `id` (biến `U` trong đoạn mã dưới). `id` trong một trang HTML là chung, nên khi nhiều cảnh nằm trong cùng một composition (không dựng từng cảnh), hai cảnh trùng `id` sẽ lấy nhầm chuyển sắc của nhau.
 - **Hạt ánh sáng chạy dọc mũi tên**: bọc mũi tên và hạt trong một `S.dong` dạng hàm `(u, g)`, hạt là nhóm con ẩn (`opacity` 0) cho đến khi hàm chạy, nên hạt chỉ chạy sau khi mũi tên vẽ xong (dùng `S.dong(..., "truot", { lap: true })` riêng cho hạt thì hạt trôi lơ lửng trước khi mũi tên được vẽ).
 
 ```js

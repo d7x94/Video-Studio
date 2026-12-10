@@ -66,6 +66,15 @@ def van_tay_canh(root):
     return h.hexdigest()
 
 
+def ghi_loi_canh(audio, start, out):
+    """voiceover.wav cua mot canh: loi doc cua canh, truoc do la `start` giay im lang."""
+    import numpy as np
+    import soundfile as sf
+    a, sr = sf.read(str(audio), always_2d=False)
+    im = np.zeros((int(round(start * sr)),) + a.shape[1:], dtype=a.dtype)
+    sf.write(str(out), np.concatenate([im, a]), sr)
+
+
 def tach(p, ids, tu_tung_tu=True):
     tl = doc(p / "timeline.json")
     scenes = doc(p / "scenes.json")
@@ -82,10 +91,9 @@ def tach(p, ids, tu_tung_tu=True):
         (root / "timeline.json").write_text(json.dumps(t1, ensure_ascii=False, indent=1), encoding="utf-8")
         (root / "scenes.json").write_text(json.dumps(dict(scenes, scenes=[meta]), ensure_ascii=False, indent=1),
                                           encoding="utf-8")
-        # inject.py doc canh/<id>/voiceover.wav (bao loi + moc tu): tao tu loi doc cua canh, dat dung offset "start" cua timeline rieng
-        ms = int(round(t1["scenes"][0]["start"] * 1000))
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(p / audio), "-af", f"adelay={ms}|{ms}",
-                        "-ac", "1", str(root / "voiceover.wav")], check=True)
+        # Composition co speech.js (chibi, line-art, 3D) can canh/<id>/voiceover.wav de inject.py tinh am luong nhep mieng:
+        # tao tu loi doc cua canh, chen im lang dung bang "start" cua timeline rieng (numpy + soundfile, khong can ffmpeg)
+        ghi_loi_canh(p / audio, t1["scenes"][0]["start"], root / "voiceover.wav")
         cmd = [sys.executable, str(SCRIPTS / "inject.py"), str(root / "timeline.json"), str(index)]
         subprocess.run(cmd + (["--tung-tu"] if tu_tung_tu else []), check=True)
 

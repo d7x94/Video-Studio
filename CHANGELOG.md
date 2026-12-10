@@ -6,10 +6,10 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 Rút từ video "Vì sao bầu trời xanh" (60 giây dự kiến, ra 54 giây, khổ dọc, 11 cảnh: 4 `chibi` và 7 `ve-net`, giọng Hải Đăng, dựng từng cảnh). Bản đầu có 7 cảnh `ve-net` chỉ có nét viền và mảng nhạt; người dùng yêu cầu hình có khối và thêm chuyển động; bản làm lại (khối bằng chuyển sắc, hạt ánh sáng chạy, vật nảy, phồng, quay) được người dùng chấm 7/10 cho 7 cảnh đó.
 
-- `dung_tung_canh.py tach`: tự tạo `canh/<id>/voiceover.wav` từ lời đọc của cảnh. Trước đây thiếu file này thì `inject.py` báo lỗi mở file và script dự án phải tự làm bước này.
+- `dung_tung_canh.py tach`: tự tạo `canh/<id>/voiceover.wav` từ lời đọc của cảnh (numpy và soundfile, không cần ffmpeg). Trước đây cảnh có `speech.js` (chibi, line-art, 3D) thiếu file này thì `inject.py` báo lỗi mở file và script dự án phải tự làm bước này. `tools/smoke_test.sh` kiểm thêm độ dài và tần số mẫu của file.
 - `references/ve-net.md`: mục "Khối bằng chuyển sắc tĩnh và hạt ánh sáng chạy" (hàm `grad`, `orb`, `flow`, các chuyển động đã chạy, hạt chỉ chạy sau khi mũi tên vẽ xong).
 - `references/dung-tung-canh.md`: mục "Trộn `chibi` và `ve-net` trong một video" (hai thư mục gốc, bố cục chibi khổ dọc `y` 1650 để phụ đề không che mặt); cập nhật danh sách việc của `tach`.
-- Đã kiểm: `tach` chạy lại trên dự án thật sau khi xóa `voiceover.wav` của hai cảnh (tạo lại được, `inject.py` chạy qua); cả video 11 cảnh đã render, ghép, nhạc nền, chuẩn âm, `check_output.py` ĐẠT trên dự án thật bằng bản cài sẵn của skill (phiên bản cũ của `dung_tung_canh.py`, chưa render lại bằng bản sửa).
+- Đã kiểm: `tools/smoke_test.sh` đạt; `tach` chạy lại trên dự án thật sau khi xóa `voiceover.wav` của một cảnh chibi và một cảnh ve-net (tạo lại đúng độ dài lời cộng `start`, `inject.py` chạy qua); cả video 11 cảnh đã render, ghép, nhạc nền, chuẩn âm, `check_output.py` ĐẠT trên dự án thật bằng bản cài sẵn của skill (phiên bản cũ của `dung_tung_canh.py`, chưa render lại bằng bản sửa).
 - Chưa làm: nghe tiếng bút và giọng bằng tai; khổ ngang; cảnh `ve-net` trên 6 giây có khối; nguyên nhân người dùng chấm 7/10 chưa được hỏi rõ.
 
 ## [1.66.0] - 2026-12-10
