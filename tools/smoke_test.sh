@@ -930,6 +930,12 @@ pass "cu phap script shell"
 # 7. Thu vien canh 3D diorama: cu phap js va python (khong chay trinh duyet)
 D="$ROOT/video-studio/assets/diorama3d"
 for f in "$D"/*.js "$D"/vi-du/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+# mau to-manh gop mot file .md: tach bang dung lenh trong file roi kiem tung canh
+mkdir -p "$P/tm/canh_src"
+awk -v d="$P/tm" '/^### /{f=d"/"$2; next} /^~~~/{on=!on; next} on{print > f}' "$D/vi-du/to-manh.md"
+python3 -I -c 'import json,sys; s=json.load(open(sys.argv[1])); assert len(s["scenes"]) == 8' "$P/tm/scenes.json"
+[ "$(ls "$P/tm/canh_src"/*.js | wc -l)" -eq 8 ] || { echo "vi-du/to-manh.md: khong tach du 8 canh"; exit 1; }
+for f in "$P/tm/canh_src"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
 python3 -I -m py_compile "$D/build_mau.py" "$D/sheet.py" "$ROOT/tools/tay3d.py"
 bash -n "$D/snap.sh"
 pass "assets/diorama3d (cu phap)"
