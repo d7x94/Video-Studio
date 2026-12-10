@@ -2,6 +2,13 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.62.0] - 2026-12-10
+
+- `scripts/setup.sh`: nâng `three` từ 0.184.0 lên 0.187.0 (bản mới nhất trên npm lúc kiểm, 2026-12-10).
+- Bản 0.187.0 không còn `build/three.module.min.js` và `build/three.core.min.js` (chỉ còn `three.module.js`, `three.core.js`, không rút gọn). `scripts/new_project.sh` (kiểu `3d` và `dio`), `assets/diorama3d/build_mau.py` và hai template `portrait-3d.html`, `landscape-3d.html` đổi sang tên không `.min`. Dự án tạo trước bản này vẫn có file `.min` trong `build/`; dựng lại cảnh `dio` bằng `build_mau.py` mới thì phải chạy lại `new_project.sh` để chép `three.module.js` và `three.core.js`.
+- Thử (không GPU): dự án `dio` 5 cảnh mẫu (`vi-du/s08-3d`, `s06-chibi`, `s22-dien-xuat`, `s30-giang-sinh`, `s20-dien-vien-3d`), chụp khung 1,5 giây với 0.184.0 rồi với 0.187.0: khác biệt chủ yếu ở bóng nước biển (0,004% điểm ảnh lệch hơn 20/255 ở cảnh 1), không thấy lỗi bố cục; cảnh `s20` ra bầu trời trống ở cả hai bản (có từ trước, chưa tìm nguyên nhân). `hyperframes lint` 0 lỗi; `dung_tung_canh.py render` xong 2 cảnh (59 giây cho 2 cảnh). Kiểu `3d`: `new_project.sh . portrait 3d`, `get_characters.py --cast bac-si-nu`, dựng phòng khám, nạp GLTF và đi bộ, `hyperframes snapshot` ra hình đúng.
+- Chưa làm: chưa chạy trọn một video có giọng đọc thật, ghép và `check_output.py`; chưa thử toàn bộ cảnh mẫu `vi-du/` và kiểu `3d` với nhiều nhân vật; chưa nâng các công cụ khác (xem PR).
+
 ## [1.61.0] - 2026-12-10
 
 Người dùng nhờ xem repo `michaelheina/threejs-cinematic-skill-for-agents` có dùng được cho video-studio không. Kết luận: không tích hợp nguyên khối (cảnh quan tả thực, chuỗi hậu kỳ phụ thuộc khung trước và nặng cho GPU giả lập, lệch bản three), chỉ lấy phần chỉnh màu.

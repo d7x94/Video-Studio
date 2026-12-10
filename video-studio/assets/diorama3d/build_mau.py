@@ -24,7 +24,7 @@ HEAD = """<!doctype html>
 <html lang="vi" data-resolution="portrait"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
 <link rel="stylesheet" href="fonts/400.css" /><link rel="stylesheet" href="fonts/600.css" /><link rel="stylesheet" href="fonts/800.css" />
 <script src="gsap.min.js"></script>
-<script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./three.module.js" } }</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#f6ecd8}
