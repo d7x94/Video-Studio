@@ -2,6 +2,11 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.60.1] - 2026-12-10
+
+- `assets/diorama3d/tuyet.js`: trong `fx` của `TU.canh`, `dur` nay cũng là phần trăm của cảnh như `t0`, `t1` (trước đây `dur` bị hiểu là giây, trái với chú thích "mọi thời điểm là phần trăm"); bỏ `dur` thì vẫn dùng mặc định của `hieu_ung.js` tính bằng giây. Mẫu `vi-du/s30-giang-sinh.js` không ghi `dur` nên không đổi. Bỏ biến thừa (`mr`, `h`, tham số `mat` của `dam().update`).
+- Thử: dựng cảnh `TU.canh` (đêm, tượng, vết nứt, thẻ cân HUD và thẻ 3D trên hộp quà, đám đông, ba đạo cụ, `bui` có `dur`) trong Chromium với three và gsap đúng bản ghim ở `setup.sh`, 0 lỗi trang; `smoke_test.sh`, ruff, `package_skill.sh` đạt. Chưa chạy lại trọn video mẫu (chỉ đổi thư viện cảnh, không đổi script hay template).
+
 ## [1.60.0] - 2026-12-09
 
 Người dùng làm video kể chuyện "Thị trấn Tuyết Rơi, quà càng giả càng nặng" (Giáng sinh, quy luật kỳ lạ, TikTok dọc, `dio`, 41 cảnh, 141,5 giây) rồi nhờ rút bài học đưa vào skill. Hai lần sửa theo góp ý: cảnh nền nứt, và bông tuyết vuông thành tròn trên toàn video.
