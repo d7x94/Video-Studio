@@ -2,13 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
-## [1.65.1] - 2026-12-10
+## [1.66.0] - 2026-12-10
 
-Chỉ sửa tài liệu, rút từ một video "quy luật kỳ lạ" khổ dọc 57,9 giây (16 cảnh `chibi`, `ve-net`, `3d`, giọng Hải Đăng) dựng ngoài repo. Không đổi mã, script hay template nên không chạy lại video mẫu.
+Rút từ một video "quy luật kỳ lạ" khổ dọc 58,4 giây (16 cảnh `chibi` và `ve-net`, giọng Hải Đăng) dựng ngoài repo qua 5 bản theo góp ý của người dùng.
 
-- `references/canh-3d-ba-kieu.md`: mục "Bài học từ video Bóng dài" (5 bản theo góp ý của người dùng): không trộn người 3D với chibi; bỏ kiểu 3D có bàn tay và cảnh 3D thuần đạo cụ, thay bằng chibi trên nền 3D; trang phục khóa không hợp vai thì khai báo `Spec` riêng của video (không sửa `roster.ts`); tia nắng nhiều lớp mềm thay hình trụ cộng sáng; `toMau` ở mốc 0 vẫn tốn thời gian bút; xếp nhân vật một hàng không chồng nhau; cách bắt lỗi cảnh trống bằng `pageerror`.
+- `chibi_kit.js`: `K.gdef` (chuyển sắc có `stop-opacity`), `K.tiaSang` (chùm sáng 3 lớp mềm, hạt bụi), `K.choa` (chớp 4 cánh có quầng), `K.vetSang` (vệt sáng elip), `K.denLong` (đèn lồng có quầng). `venet_kit.js`: `gdef`, `rays` (tia mặt trời), `tiaVe` (chùm sáng), `sao4` (chớp 4 cánh). Thay hình trụ cộng sáng và mũi tên cam bị chê thô ở bản đầu; không đổi hàm cũ.
+- `references/canh-3d-ba-kieu.md`: mục "Ánh sáng SVG" (cách gọi) và mục "Bài học từ video Bóng dài" (5 bản theo góp ý): không trộn người 3D với chibi; bỏ kiểu 3D có bàn tay và cảnh 3D thuần đạo cụ, thay bằng chibi trên nền 3D; trang phục khóa không hợp vai thì khai báo `Spec` riêng của video (không sửa `roster.ts`); `toMau` ở mốc 0 vẫn tốn thời gian bút; xếp nhân vật một hàng không chồng nhau; cách bắt lỗi cảnh trống bằng `pageerror`.
 - `references/ve-net.md`: ghi `hand: false` bỏ cả bút. `profiles/ke-chuyen.md`: cách cài ngoại lệ của luật ở nhịp 2 cho cú lật nhịp 6.
-- Chưa làm: tùy chọn `hand: "but"` trong `venet.js`; đưa hàm tia sáng, chớp, đèn lồng vào thư viện; bản cuối chưa xem trọn bằng mắt, chưa ai nghe lại âm thanh.
+- Chạy video mẫu 2 cảnh (`chibi` có đủ 5 hàm ánh sáng, `ve-net` có `rays`, `tiaVe`, `sao4`) bằng chính bản trong repo (không dùng bản cài sẵn): `new_project.sh . portrait dio`, `tts.py`, `build_mau.py`, `hyperframes check` (0 lỗi lint và runtime; mục Contrast còn báo 1 đến 2 chỗ chữ phụ đề dưới 3:1 trên nền sáng, lần chạy trước khi có hàm mới cũng báo chỗ tương tự nên không do thay đổi này, chưa sửa), `snap.sh` (xem khung: chùm sáng, chớp, đèn lồng, tia mặt trời đúng), `dung_tung_canh.py render`, `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --cum-ngan --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,2 LUFS, đỉnh thật -1,3 dBTP, 0 đoạn đen). Không đo lại thời gian render. `setup.sh` không chạy lại (không đổi). Chưa ai nghe lại âm thanh; video "Bóng dài" chưa được xem trọn bằng mắt.
+- Chưa làm: tùy chọn `hand: "but"` trong `venet.js` (chỉ còn cây bút, không bàn tay); cảnh 3D dùng ánh sáng này.
 
 ## [1.65.0] - 2026-12-10
 

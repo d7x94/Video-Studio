@@ -8,8 +8,8 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `tuyet.js`: thư viện cảnh Giáng sinh, tuyết (hạt tuyết tròn, cây thông có đèn, hộp quà, thẻ cân, tượng bông gòn, vết nứt nền tuyết, đám đông, dựng cả cảnh từ một đặc tả theo phần trăm thời lượng cảnh); xem mục "Cảnh Giáng sinh" dưới đây và mẫu `vi-du/s30-giang-sinh.js`.
 - `tay3d.js` + `tay.json`: bàn tay cầm bút 3D (lưới sinh bằng `tools/tay3d.py`, cần `scikit-image`). Nền trong suốt, có bóng đổ lên giấy.
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
-- `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên; `K.stage(setup, {sticker: 9})` bật viền trắng kiểu sticker, mặc định 0; `K.giot(() => nv, {kieu: "nuoc-mat"})` thêm nước mắt hay mồ hôi bám mặt chibi, xem `references/chuyen-lang-nhieu-tap.md`), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
-- `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`.
+- `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên; `K.stage(setup, {sticker: 9})` bật viền trắng kiểu sticker, mặc định 0; `K.giot(() => nv, {kieu: "nuoc-mat"})` thêm nước mắt hay mồ hôi bám mặt chibi, xem `references/chuyen-lang-nhieu-tap.md`; `K.tiaSang`, `K.choa`, `K.vetSang`, `K.denLong`, `K.gdef` vẽ ánh sáng SVG, xem mục "Ánh sáng SVG" dưới đây), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
+- `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`; `gdef`, `rays`, `tiaVe`, `sao4` vẽ tia nắng và chớp sáng (mục "Ánh sáng SVG").
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
 - `to_manh.js`, `con_vat.js`, `san_nha.js`, `anh_nang.js`, `nhan_vang.js`, `canh_cho.js`: kiểu cảnh `to-manh` (3D hoạt hình tô mảng, chó có xương, mặt trời theo giờ, nhãn vàng chỉ vật); xem `references/mot-boi-canh-mot-ngay.md`.
@@ -87,20 +87,50 @@ Lỗi đã gặp, tránh lần sau:
 - **Cảnh vẽ nét (`ve-net`) trong video dio: mốc `at`, `dur` viết bằng giây tuyệt đối** sẽ vượt độ dài cảnh khi cảnh chỉ 2 đến 4 giây. Viết theo hệ số `const d = DUR / <độ dài thiết kế>` rồi nhân `d` vào mọi mốc.
 - **Casting kiểu `dio`.** Nhân vật lấy từ `world.js` (không tải model), nên không thử vai bằng ảnh mà soát trên ảnh chụp khung hình. `casting.json` phải là danh sách trong khóa `vai` (mỗi phần tử có `role`, `character`, `voice`, `scenes`); dạng từ điển theo tên vai làm `vai.py xuat` lỗi. Ngoài ra `vai.py xuat` hiện chỉ hiểu diễn viên 3D của `assets/sim3d/cast.json` (báo "dien_vien_3d `None` khong co ..."), chưa lưu được nhân vật `world.js` vào thư viện hồ sơ vai; video dio vì vậy không có bước lưu vai.
 
+## Ánh sáng SVG: tia nắng, chớp, vệt sáng, đèn lồng, tia mặt trời
+
+Rút từ video "Bóng dài" (bản đầu dùng ống trụ cộng sáng bị chê thô, bản chùm nhiều lớp được chấm tốt hơn). Có sẵn trong `chibi_kit.js` (cảnh `chibi`) và `venet_kit.js` (cảnh `ve-net`), cả hai đã chép vào dự án bởi `new_project.sh`. Dự án tạo trước bản 1.66.0 phải chạy lại `new_project.sh` hoặc chép tay hai file này vào `build/portrait`.
+
+Cảnh `chibi` (`K` là `chibi_kit.js`; layer là `K.under()` sau nhân vật hoặc `K.over()` trước nhân vật; mọi `id` phải duy nhất trong cảnh):
+
+```js
+const un = K.under(), ov = K.over();
+const b1 = K.tiaSang(un, 40, 150, 540, 1000, 110, 220, "tgA");   // x1,y1 -> x2,y2, rộng w1 -> w2; trả {set(k, t)}
+const b2 = K.tiaSang(ov, 540, 1020, 820, 1350, 70, 170, "tgB");  // chùm phản xạ đặt ở lớp over mới thấy rõ (lớp under bị nhân vật che)
+const gla = K.choa(un, 550, 1010, "chA", 55);                    // chớp 4 cánh có quầng; set(k, t)
+const vet = K.vetSang(un, 820, 1352, 230, 44, "vsA");            // vệt sáng elip chuyển sắc tròn dưới đất; set(k)
+const den = K.denLong(un, 150, 540, "dl0");                      // đèn lồng đỏ treo từ (x, y - 300), có quầng; set(f), f quanh 1
+S.run(DUR, (t) => { b1.set(seg(t, 0.4, 1.4), t); b2.set(seg(t, 1.4, 2.4), t); gla.set(seg(t, 1.2, 1.8), t); vet.set(seg(t, 1.4, 2.4)); den.set(0.9 + 0.1 * Math.sin(t * 7)); /* ... */ });
+```
+
+- `tiaSang`: 3 lớp hình thang chồng (độ rộng 1, 0,62, 0,3) cho mép mềm, chuyển sắc theo chiều tia (trong suốt ở nguồn), 14 hạt bụi trôi, nhấp nháy nhẹ. `k` là độ dài đã ra (0 đến 1), `t` là giây trong cảnh.
+- `gdef(layer, id, "linearGradient" | "radialGradient", attrs, [[offset, màu, độ đục], ...])`: chuyển sắc có `stop-opacity` (hàm `K.defs` cũ không có độ trong suốt), dùng để tự vẽ ánh sáng khác.
+- Đã thử trong video "Bóng dài" và một video mẫu 2 cảnh (`chibi` và `ve-net`, `check_output.py` ĐẠT). Ánh sáng là alpha thường trên nền, không dùng `mix-blend-mode` (chưa thử).
+
+Cảnh `ve-net` (`K` là `venet_kit.js`, `S1` là `V.scene(...)`, `g` là nhóm trong `S1.toMau((g) => {...})`):
+
+```js
+S1.san(() => { S1.toMau((g) => { K.rays(S1, g, 170, 170, 70, 12, "ra"); /* rồi vẽ quả cầu mặt trời */ }, { vung: [0, 0, 420, 420], at: 0, dur: 0.02 }); });
+S1.toMau((g) => { K.tiaVe(S1, g, 215, 215, 556, 440, 62, 62, "tva"); K.tiaVe(S1, g, 566, 470, 330, 830, 60, 170, "tvb"); K.sao4(S1, g, 566, 450, 42); }, { vung: [150, 160, 480, 700], at: 0.3, dur: 0.5 });
+```
+
+- `rays(S1, g, cx, cy, r, n, id)`: `n` tam giác thon quanh quả cầu bán kính `r`, vàng đậm ở gốc, trong suốt ở đầu. Muốn xoay thì đặt trong một `S1.dong` riêng với `rotate(...)`; nhưng một `toMau` ở `at: 0` ngoài `S.san` vẫn thành một nét bút (mốc khoảng 0,7 giây trong video "Bóng dài"), nên cảnh ngắn thì đặt trong `S.san` (tĩnh).
+- `tiaVe(S1, g, x1, y1, x2, y2, w1, w2, id)`: chùm 3 lớp, `sao4(S1, g, cx, cy, a)`: chớp 4 cánh có viền mực. Gộp chùm và chớp vào một `toMau` để đỡ tốn nét.
+
 ## Bài học từ video "Bóng dài" (2026-12-10, quy luật kỳ lạ, 16 cảnh, 58,4 giây, khổ dọc)
 
-Dựng trọn quy trình qua 5 bản theo góp ý của người dùng; video được chấm 7/10, riêng tia nắng bản đầu 6/10 và bản làm lại 7/10 (chưa có điểm chung cho bản cuối). Mã sinh cảnh nằm trong thư mục dự án (`tools/chibi.py`, `tools/venet.py`), chưa đưa vào thư viện.
+Dựng trọn quy trình qua 5 bản theo góp ý của người dùng; video được chấm 7/10, riêng tia nắng bản đầu 6/10 và bản làm lại 7/10 (chưa có điểm chung cho bản cuối). Mã sinh cảnh nằm trong thư mục dự án (`tools/chibi.py`, `tools/venet.py`); hàm ánh sáng đã đưa vào thư viện (mục trên).
 
 - **Không trộn người 3D (`D.person`) với chibi trong một video.** Bản đầu có cả hai, người dùng chê "không đồng bộ nên theo dõi không liền mạch". Nhân vật chỉ là chibi trên nền 3D, cả video dùng chung `PH.phim(st, {muc: 0.45})`.
 - **Bỏ kiểu `3d` có bàn tay và cảnh 3D thuần đạo cụ.** Người dùng yêu cầu thử bỏ "vẽ tay", giữ `ve-net` và `chibi`, và nói cảnh 3D vẫn có thể có chibi nếu hợp. Bản có cảnh đạo cụ không người, lộ theo vệt cọ, bị thay bằng chibi đứng trên nền 3D, đạo cụ (ô, gương, tia sáng, bóng, đèn lồng) vẽ bằng SVG ở lớp `K.under()` (sau nhân vật) hoặc `K.over()` (trước nhân vật). Mỗi cảnh `scenes.json` ghi `kieu: "chibi"`.
 - **Trang phục khóa có thể không hợp vai.** Người dùng chê bà thị trưởng mặc áo bà ba (mượn Bà Sáu) và thợ gương đeo khẩu trang (mượn Anh Khoa). `C.add(spec, ...)` của chibi nhận cả một đối tượng `Spec` (không chỉ mã trong dàn), nên video khai báo nhân vật riêng với mã mới (`ba-thi-truong`: `top: "jacket"`, `bottomColor`, kính, cặp; `tho-guong`: `top: "shirt"`, kính, không `mask`) mà không đụng `roster.ts` (dàn khóa). Giá trị hợp lệ lấy từ bảng `SUPPORTED` trong `assets/chibi/src/rig.ts`; mã không có trong `LOOKS` dùng màu da mặc định, tóc lấy từ `hairColor` của Spec. Ghi vào `casting.md` rằng đó là trang phục riêng của video. Muốn dùng lại ở video khác thì bổ sung vào `roster.ts` và bảng `references/nhan-vat-line-art.md` khi người dùng yêu cầu rõ.
-- **Tia nắng làm bằng hình trụ cộng sáng trông thô.** Bản đầu dùng ống trụ `AdditiveBlending` (cảnh 3D) và mũi tên cam (cảnh vẽ nét): bị chê 6/10. Bản đã được chấm 7/10: chùm hình thang thon dần gồm 3 lớp chồng (độ rộng 1, 0,62, 0,3 với độ đậm tăng dần) cho mép mềm, tô chuyển sắc theo chiều tia (trong suốt ở nguồn, đậm ở giữa), thêm vài hạt bụi trôi trong tia, chớp bốn cánh ở mặt gương, vệt sáng elip chuyển sắc tròn dưới đất. Chùm phản xạ đặt ở lớp `K.over()` mới nhìn thấy, vì lớp dưới bị nhân vật che. Cảnh vẽ nét: tia mặt trời là các tam giác thon có chuyển sắc vàng đậm sang trong suốt quanh quả cầu, chùm sáng là cùng kiểu nhiều lớp qua `S.toMau`; chuyển sắc cần `stop-opacity` nên tự tạo `linearGradient` vào `<defs id="kdefs">` (hàm `K.grad` không có tham số độ trong suốt).
+- **Tia nắng làm bằng hình trụ cộng sáng trông thô.** Bản đầu dùng ống trụ `AdditiveBlending` (cảnh 3D) và mũi tên cam (cảnh vẽ nét): bị chê 6/10. Bản đã được chấm 7/10: chùm hình thang thon dần gồm 3 lớp chồng (độ rộng 1, 0,62, 0,3 với độ đậm tăng dần) cho mép mềm, tô chuyển sắc theo chiều tia (trong suốt ở nguồn, đậm ở giữa), thêm vài hạt bụi trôi trong tia, chớp bốn cánh ở mặt gương, vệt sáng elip chuyển sắc tròn dưới đất. Chùm phản xạ đặt ở lớp `K.over()` mới nhìn thấy, vì lớp dưới bị nhân vật che. Cảnh vẽ nét: tia mặt trời là các tam giác thon có chuyển sắc vàng đậm sang trong suốt quanh quả cầu, chùm sáng là cùng kiểu nhiều lớp qua `S.toMau`; chuyển sắc cần `stop-opacity` nên dùng `K.gdef` (hàm `K.grad` không có tham số độ trong suốt).
 - **Cảnh vẽ nét: mỗi `toMau` mở đầu cảnh cũng tốn thời gian bút.** Một `toMau` đặt ở `at: 0` (tia mặt trời xoay) vẫn thành một nét ở mốc 0,7 giây theo `ve_net_kiem_tra.sh --json`, đẩy mọi nét sau lùi. Phần tĩnh đưa vào `S.san`; chỉ giữ `S.dong` cho thứ thật sự cử động. Cảnh 2,70 giây có 6 đến 7 nét vẫn không kịp: dùng `pause_before` của cảnh sau (đã dùng 0,75 thay 0,35 giây) rồi `tts.py scenes.json . --retime`, sau đó chạy `build_mau.py` cho cả dự án và render lại các cảnh có mốc khung đổi.
 - **Xếp nhân vật không chồng nhau.** Bản đầu xếp 4 đến 5 chibi xen hai hàng ở cảnh đông (`s01`, `s13`, `s14`) nên che nhau và che phụ đề; người dùng yêu cầu chỉnh. Cách đã đạt: một hàng chân ở `y` 1330 (trên dải phụ đề), nhân vật chính cỡ 2,1 đến 2,3, người phụ cỡ 1,4 đến 1,7, cách nhau từ 230 điểm ảnh trở lên (Chị Năm có đòn gánh và nón lá rộng hơn), và bỏ nhân vật không cần cho cảnh (Chị Năm khỏi cảnh bóng phủ phố). Nhân vật sát mép trái thì lùi vào, `x` khoảng 200 cho cỡ 2,1.
 - **Nhãn trên hình khổ dọc đặt ở `y` khoảng 1570** (ở `y` 1420 chạm phụ đề); số đo bằng mắt trên video này.
 - **Ngoài ra:** sinh `canh_src/<id>.js` từ script trong `PROJECT/tools/` hợp với video nhiều đợt sửa (mỗi góp ý chỉ sửa một nhóm cảnh); `pole`, `bong2d`, `umbrella2d` và các hàm đạo cụ viết một lần trong chuỗi dùng chung của script rồi dán vào mọi cảnh (thiếu một hàm là cả cảnh trống, `hyperframes snapshot` không báo lỗi; kiểm bằng Playwright mở `canh/<id>/build/index.html` qua `python3 -m http.server` và đọc `pageerror`).
 
-Chưa kiểm: bản cuối chưa được xem trọn bằng mắt (chỉ ảnh chụp và lưới khung), `check_output.py --chuan-am` ĐẠT (-14,2 LUFS, đỉnh thật -1,4 dBTP, 0 đoạn đen, 0 đoạn tĩnh), chưa ai nghe lại âm thanh. Chưa làm: đưa hàm tia sáng, chớp, đèn lồng vào thư viện (`chibi_kit.js`, `venet_kit.js`).
+Chưa kiểm: bản cuối chưa được xem trọn bằng mắt (chỉ ảnh chụp và lưới khung), `check_output.py --chuan-am` ĐẠT (-14,2 LUFS, đỉnh thật -1,4 dBTP, 0 đoạn đen, 0 đoạn tĩnh), chưa ai nghe lại âm thanh.
 
 ## Quy tắc đã rút ra
 
