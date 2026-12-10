@@ -16,9 +16,10 @@ sc = {s["id"]: s for s in json.loads((P / "scenes.json").read_text())["scenes"]}
 tls = {s["id"]: s for s in tl["scenes"]}
 if not (LIB / "world.js").exists():
     sys.exit(f"[LOI] Chua co {LIB}/world.js. Chay truoc: bash $STUDIO_SKILL/scripts/new_project.sh {P} portrait dio")
-BASE = {"3d": LIB, "chibi": LIB, "venet": LIB}
-# truong "kieu" cua tung canh trong scenes.json: 3d (hoac ve-tay, ten cu), chibi, ve-net (hoac venet)
-KIEU = {"3d": "3d", "ve-tay": "3d", "chibi": "chibi", "ve-net": "venet", "venet": "venet"}
+BASE = {"3d": LIB, "chibi": LIB, "venet": LIB, "tomanh": LIB}
+# truong "kieu" cua tung canh trong scenes.json: 3d (hoac ve-tay, ten cu), chibi, ve-net (hoac venet), to-manh (hoac tomanh: 3D hoat hinh
+# to manh, to_manh.js, khong co khung tieu de va khong co ban tay; xem references/mot-boi-canh-mot-ngay.md)
+KIEU = {"3d": "3d", "ve-tay": "3d", "chibi": "chibi", "ve-net": "venet", "venet": "venet", "to-manh": "tomanh", "tomanh": "tomanh"}
 
 HEAD = """<!doctype html>
 <html lang="vi" data-resolution="portrait"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
@@ -70,6 +71,11 @@ def page(kieu, sid, body):
         layers = '<canvas id="c" class="layer" width="1080" height="1920"></canvas>\n<canvas id="veil" class="layer" width="1080" height="1920" style="z-index:5"></canvas>\n<canvas id="hand" class="layer" width="1080" height="1920" style="z-index:6"></canvas>\n'
         pre = ""
         js = JS_HEAD + 'const st=D.stage(document.getElementById("c"));const {scene,camera}=st;\n' + body
+    elif kieu == "tomanh":
+        css = ".scene{display:none}"
+        layers = '<canvas id="c" class="layer" width="1080" height="1920"></canvas>\n'
+        pre = ""
+        js = JS_HEAD + 'import * as TM from "./to_manh.js";\nconst st=TM.stage(document.getElementById("c"));const {scene,camera}=st;\n' + body
     elif kieu == "chibi":
         layers = ('<canvas id="c" class="layer" width="1080" height="1920"></canvas>\n<svg id="under" class="layer"></svg>\n'
                   '<svg id="cb" class="layer" xmlns="http://www.w3.org/2000/svg"></svg>\n<svg id="over" class="layer" style="z-index:7"></svg>\n')

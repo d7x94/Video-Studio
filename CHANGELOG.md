@@ -2,6 +2,24 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.63.1] - 2026-12-10
+
+- `con_vat.js`: thêm `meo` (cùng bộ xương với chó, bảng kích thước `ESP` riêng từng loài, tư thế `TU_THE_MEO` thêm `vuon`, mắt xanh lục chớp cả nhóm, râu, đuôi khoang vằn). `cho` giữ nguyên số đo ban đầu, đã chụp lại thấy không đổi.
+- `canh_cho.js`: tuỳ chọn `con: "meo"` (không xích).
+- Mẫu `vi-du/to-manh/` gộp thành một file `vi-du/to-manh.md` (lệnh tách `awk` ở đầu file) để zip skill còn 198 file, dưới giới hạn 200 của claude.ai (bản 9 file làm CI `check` đỏ với 206 file); `smoke_test.sh` tách bằng đúng lệnh đó rồi kiểm cú pháp 8 cảnh. Thêm cảnh `s08` có mèo (kịch bản 8 cảnh). Chạy lại trọn video mẫu 8 cảnh với chó và mèo.
+- Đã chạy: trọn video mẫu 8 cảnh, 33,0 giây khổ dọc (cả 8 cảnh render lại sau khi sửa `con_vat.js`, 3 phút 42 giây), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen), `hyperframes check` trên `s08` đạt. Chưa ai nghe lại âm thanh. Giới hạn: thân mèo là một ống cứng nên chưa có lưng cong hay tư thế liếm.
+
+## [1.63.0] - 2026-12-10
+
+Kiểu cảnh `to-manh` cho `dio`: 3D hoạt hình tô mảng có con vật bốn chân, mặt trời đổi theo giờ và nhãn vàng chỉ vật, dựng theo bản phân tích một clip TikTok tham khảo người dùng gửi (mẹo chăm chó bị xích ngày nắng, 70,3 giây). Chỉ học cách làm; không dùng con chó, cái sân, câu chữ, tên kênh hay logo của clip.
+
+- `assets/diorama3d/`: thêm `to_manh.js` (stage tô mảng, `MeshToonMaterial`, viền), `con_vat.js` (chó có xương, chân IK, thở hổn hển, đi, xích), `san_nha.js` (sân, cột, cửa, lưới che nắng, chén), `anh_nang.js` (mặt trời theo giờ và đồng hồ), `nhan_vang.js` (nhãn chỉ vật, thước đo, vòng tầm với, dấu X, con dấu SAI, hàng bàn chân, nét gió), `canh_cho.js` (dựng thế giới một lần cho mọi cảnh). Mẫu chạy được (kịch bản 7 cảnh không có số liệu y khoa và `s01.js` đến `s07.js`; từ 1.63.1 gộp vào `vi-du/to-manh.md`).
+- `build_mau.py`: nhận `"kieu": "to-manh"` (hoặc `tomanh`): một renderer, không bàn tay, không khung tiêu đề. Cảnh kiểu cũ (`3d`, `chibi`, `ve-net`) không đổi.
+- `references/mot-boi-canh-mot-ngay.md` (mới): số đo clip tham khảo (16 cảnh, khoảng 4,1 giây mỗi cảnh, khoảng 3,4 tiếng mỗi giây, -17,6 LUFS), tạo hình, lớp chữ, dàn ý theo giây, cách viết lời, bảng thư viện, giới hạn. Số liệu của clip chưa kiểm chứng.
+- `references/canh-3d-ba-kieu.md`, `SKILL.md`: thêm kiểu `to-manh` và trỏ tới tài liệu mới.
+- Chạy trọn video mẫu 7 cảnh, 29,3 giây khổ dọc: `new_project.sh . portrait dio`, `tts.py`, `moc_tu.py`, `build_mau.py`, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Render 7 cảnh: 197 giây ở lần đo thứ hai, 312 giây ở lần đo đầu (xem `references/mot-boi-canh-mot-ngay.md`). Chưa ai nghe lại âm thanh.
+- Chưa làm: con vật khác chó, tư thế trùm khăn hay hất chân, tia nước từ vòi nối với `to_manh.js`, khổ ngang cho `dio`, thử với `hyperframes` khác 0.9.38.
+
 ## [1.62.3] - 2026-12-10
 
 Đợt 2 nâng công cụ: `onnxruntime` 1.29.0 lên 1.32.0 và `opencv-python-headless` 5.0.0.93 lên 5.1.0.95. Không nâng `hyperframes`.
