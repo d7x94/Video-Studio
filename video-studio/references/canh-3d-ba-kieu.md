@@ -13,6 +13,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
 - `motion.js`, `actor3d.js`, `que.js`: chuyển động nhân vật 3D, bóng và anh que dùng chung (mục dưới).
+- `phim.js`: pass chỉnh màu kiểu phim, tùy chọn từng cảnh 3D và chibi trên nền 3D (vùng sáng ấm, vùng tối lạnh, đường cong S, tối góc, hạt phim). Cách dùng ở mục "Chỉnh màu kiểu phim" dưới đây.
 - `mat3d.js` (mặt vẽ biểu cảm), `hieu_ung.js` (bụi, sao va, lấp lánh, đèn báo, mưa, đổi chất liệu, dấu in, dừng thời gian), `may3d.js` (cỡ máy đặt sẵn): cách dùng ở `references/dien-xuat-3d.md`.
 
 ## Cách dùng
@@ -25,6 +26,8 @@ bash SKILL/assets/diorama3d/snap.sh PROJECT s01 "1,2.5"          # chụp khung;
 python3 SKILL/scripts/dung_tung_canh.py render PROJECT          # render cảnh đã đổi (chạy nền)
 ```
 
+Cảnh mẫu `vi-du/s15-venet.js` ghi cứng id `s15` (`V.scene("s15", {start: T.s15, ...})`): đặt vào cảnh khác thì đổi cả hai chỗ, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì mốc thời gian của nét vẽ rỗng.
+
 Kiểu dio hiện chỉ có khổ dọc (`new_project.sh` từ chối `landscape`). Mỗi cảnh phải có trường `kieu` trong `scenes.json`: `3d` (3D có bàn tay; `ve-tay` là tên cũ, vẫn nhận), `chibi`, `ve-net`; thiếu hoặc sai thì `build_mau.py` dừng và báo cảnh nào. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
 
 ## Chuyển động nhân vật dùng chung (`motion.js`, `que.js`, `actor3d.js`)
@@ -36,6 +39,21 @@ Người dùng chê nhân vật 3D cứng, anh que đứng yên, cái bóng kh�
 - `actor3d.js` (cảnh 3D): `A.actor(person, track)` cho nhân vật `D.person` thở, chớp mắt, nói (miệng), đi (xoay 3/4 theo hướng đi), ngồi, nhảy; `person()` nay có chân (hông, gối) và tay (vai, khuỷu). `A.shadowOf(scene, who, {track, op})` tạo cái bóng là bản đen phẳng của chính nhân vật `who`, cùng khung xương nên chân, tay, đầu cử động đúng như người, mắt trắng chớp được; bóng đi, nằm, ôm đồ bằng track riêng. Gọi `actor.update(t)` mỗi khung trong `S.run`.
 - Ví dụ: `vi-du/s20-dien-vien-3d.js`, `vi-du/s21-que.js`; mặt vẽ, hiệu ứng, góc máy: `vi-du/s22-dien-xuat.js`, `s23-phan-dien.js`, `s24-hoa-kim-cuong.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
 - Lưu ý: vị trí ban đầu của nhân vật lấy từ `D.person`; `x` của track là độ lệch so với chỗ đó. Bóng nằm (`lie`) ngã sang phải màn hình; đặt `x` đủ xa mép. Muốn bóng nằm im hay ngủ, dùng một cue `lie` dài (`lie(-1,{dur:100})`), đừng thêm `sleep` chồng lên.
+
+## Chỉnh màu kiểu phim (`phim.js`)
+
+Tùy chọn, bật theo từng cảnh. Một pass toàn màn hình chạy sau khi dựng cảnh, không đọc khung trước nên mỗi khung chỉ phụ thuộc cảnh và `t`, render song song vẫn đúng. Hạt phim đổi theo khung 24 hình mỗi giây.
+
+```js
+import * as PH from "./phim.js";
+PH.phim(st, { muc: 0.6 });            // sau D.stage(...); tùy chọn: muc 0..1 (mặc định 0,6), hat (0,03), goc (0,25)
+S.run(DUR, (t) => { /* ... */ st.render(t); });   // truyền t để hạt phim đổi theo khung; st.render() không đối số thì hạt đứng yên
+```
+
+- Chỉ chỉnh canvas 3D của `stage`. Bàn tay 3D (`#hand`), chibi (SVG) và nhãn nằm ở lớp khác nên không đổi màu; cảnh chibi trên nền 3D chỉ nền được chỉnh.
+- Công thức chỉnh màu lấy ý từ `references/post-chain.md` của michaelheina/threejs-cinematic-skill-for-agents (MIT, commit `036ee2a878f27991a8a3116c3a365f62e2813811`); chỉ lấy phần chỉnh màu, không lấy chuỗi hậu kỳ đầy đủ của họ vì phụ thuộc khung trước và nặng cho GPU giả lập. Cảnh mẫu thử cho thấy hình hơi lạnh và nhạt vùng xa hơn bản gốc: xem mắt trước khi dùng cho cả video, hạ `muc` nếu màu nhân vật đã khóa bị lệch.
+- `new_project.sh` chép `diorama3d/*.js` vào `build/portrait` lúc tạo dự án và `build_mau.py` dựng cảnh từ bản chép đó. Dự án tạo trước khi có `phim.js` phải chép tay `phim.js` vào `build/portrait` hoặc chạy lại `new_project.sh`.
+- Thử (2026-12-10, môi trường không GPU): dự án mẫu 2 cảnh 3D như nhau (`vi-du/s08-3d.js`), một cảnh có `PH.phim(st,{muc:0.6})`; `hyperframes snapshot` ra hình đúng, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` xong cả hai. Một lần đo mỗi cảnh: 34 giây cho 3,8 giây video (không chỉnh màu) và 39 giây cho 4,0 giây video (có chỉnh màu), tức khoảng 9 và 9,8 giây máy cho 1 giây video, chậm hơn khoảng 10%. Chưa lặp lại nhiều lần nên chỉ là ước chừng. Chưa chạy trọn một video có tiếng, ghép và `check_output.py`.
 
 ## Cảnh đêm và tia chớp (`night.js`)
 

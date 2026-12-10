@@ -28,7 +28,7 @@ if [ "$MODE" = 3d ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-3d.html" "$OUT/index.html"
   TH="$STUDIO_TOOLS/node_modules/three"
   [ -d "$TH" ] || { echo "[LOI] Chua cai three. Chay lai setup.sh"; exit 1; }
-  cp "$TH/build/three.module.min.js" "$TH/build/three.core.min.js" "$OUT/"
+  cp "$TH/build/three.module.js" "$TH/build/three.core.js" "$OUT/"
   mkdir -p "$OUT/jsm/loaders" "$OUT/jsm/utils"
   cp "$TH/examples/jsm/loaders/GLTFLoader.js" "$OUT/jsm/loaders/"
   cp "$TH/examples/jsm/utils/BufferGeometryUtils.js" "$TH/examples/jsm/utils/SkeletonUtils.js" "$OUT/jsm/utils/"
@@ -55,7 +55,7 @@ elif [ "$MODE" = dio ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT.html" "$OUT/index.html"   # cho co file; build_mau.py ghi index.html rieng cua tung canh
   TH="$STUDIO_TOOLS/node_modules/three"
   [ -d "$TH" ] || { echo "[LOI] Chua cai three. Chay lai setup.sh"; exit 1; }
-  cp "$TH/build/three.module.min.js" "$TH/build/three.core.min.js" "$OUT/"
+  cp "$TH/build/three.module.js" "$TH/build/three.core.js" "$OUT/"
   cp "$STUDIO_SKILL"/assets/diorama3d/*.js "$STUDIO_SKILL/assets/diorama3d/tay.json" "$OUT/"
   cp "$STUDIO_SKILL/assets/chibi/chibi.js" "$STUDIO_SKILL/assets/venet/venet.js" "$STUDIO_SKILL/assets/venet/venet-chu.js" "$OUT/"
   echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"

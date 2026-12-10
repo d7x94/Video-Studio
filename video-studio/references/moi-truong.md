@@ -49,4 +49,4 @@ Render càng nhiều chuyển động liên tục càng chậm (HyperFrames bỏ
 
 ## Phiên bản đã kiểm chung với nhau
 
-hyperframes 0.9.38, gsap 3.15.0, @fontsource/be-vietnam-pro 5.3.0, three 0.184.0, vieneu 3.8.7, onnxruntime 1.29.0, Node 22, ffmpeg 6.1. Pin trong `setup.sh`. Muốn nâng phiên bản: đổi pin, chạy một video thử 3 cảnh qua đủ các bước, rồi mới dùng thật.
+hyperframes 0.9.38, gsap 3.15.1, @fontsource/be-vietnam-pro 5.3.1, three 0.187.0, vieneu 3.8.7, onnxruntime 1.29.0, Node 22, ffmpeg 6.1. Pin trong `setup.sh`. Muốn nâng phiên bản: đổi pin, chạy một video thử 3 cảnh qua đủ các bước, rồi mới dùng thật.

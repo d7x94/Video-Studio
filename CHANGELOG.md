@@ -2,6 +2,38 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.62.2] - 2026-12-10
+
+- Chạy trọn một video kiểu `dio` khổ dọc trên nền three 0.187.0, gsap 3.15.1, font 5.3.1: 6 cảnh, 22,5 giây, giọng VieNeu thật (`tts.py`), cảnh mẫu 3D có diễn xuất (`vi-du/s08-3d`, `s22-dien-xuat`), Giáng sinh (`s30`), mặt vẽ và đổi chất liệu (`s24`), chibi (`s06-chibi`), vẽ nét (`s15-venet`). Các bước: `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` cả 6 cảnh (158 giây, khoảng 7 giây máy cho 1 giây video, một lần đo), `ghep_tung_canh.py`, `tieng_but.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Xem ảnh khung từng cảnh: bố cục, chữ, phụ đề đúng. Chưa ai nghe lại âm thanh.
+- `references/canh-3d-ba-kieu.md`: ghi chú `vi-du/s15-venet.js` ghi cứng id cảnh `s15` và `T.s15`; đặt vào cảnh khác phải đổi cả hai, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì báo cáo nét vẽ không có mốc thời gian.
+- Chưa làm: chưa thử `phim.js` trong video có giọng; kiểu `3d` (Quaternius) nhiều nhân vật; nghe âm thanh.
+
+## [1.62.1] - 2026-12-10
+
+Nâng các bản vá an toàn, so số phiên bản với npm và PyPI ngày 2026-12-10 (chưa đọc changelog của từng gói).
+
+- `scripts/setup.sh`: `gsap` 3.15.0 lên 3.15.1, `@fontsource/be-vietnam-pro` 5.3.0 lên 5.3.1, `ctranslate2` 4.9.0 lên 4.9.2, `sherpa-onnx` 2.0.2 lên 2.0.4, `rapidocr` 3.10.0 lên 3.10.1. Không đổi: `hyperframes`, `onnxruntime` (vẫn 1.29.0, `setup.sh --dich` không kéo nó lên), `opencv`, `av` (19.0.2 làm `faster_whisper.decode_audio` lỗi), các gói còn lại.
+- `references/gsap.md`: kiểm lại trong `dist/gsap.js` 3.15.1: `Math.random()` vẫn nằm ở stagger `from: "random"` (dòng 655) và `gsap.utils.random` (dòng 798); `SplitText.js`, `MotionPathPlugin.js` và các plugin còn lại vẫn có trong gói. `references/moi-truong.md`, `references/che-do-dich.md`, README: sửa số phiên bản.
+- Thử: `setup.sh --dich` đạt; video 2D mẫu khổ dọc 1 cảnh có giọng VieNeu thật (`tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` đạt, `render.sh final` 11 giây, `check_output.py` ĐẠT); chế độ dịch: `chep_loi_goc.py --ban small` (ctranslate2) chép đúng câu tiếng Việt, `chu_tren_hinh.py` (rapidocr) đọc đúng dòng "PORK PANINI 25000" trên khung hình.
+- Giới hạn của lần thử: `chep_loi_firered.py` từ chối tiếng Việt (chỉ zh, en) và môi trường không có giọng đọc tiếng Anh hay tiếng Trung. Để thử `sherpa-onnx` 2.0.4, sửa tạm bản sao `chep-goc.json` thành `en`: mô hình nạp và giải mã chạy xong (52 giây, đầu ra vô nghĩa vì âm thanh là tiếng Việt), chưa kiểm độ chính xác trên tiếng Anh hay tiếng Trung thật. Chưa thử `--lid`, `--ban large-v3`, chế độ video có sẵn, tiếng Trung.
+
+## [1.62.0] - 2026-12-10
+
+- `scripts/setup.sh`: nâng `three` từ 0.184.0 lên 0.187.0 (bản mới nhất trên npm lúc kiểm, 2026-12-10).
+- Bản 0.187.0 không còn `build/three.module.min.js` và `build/three.core.min.js` (chỉ còn `three.module.js`, `three.core.js`, không rút gọn). `scripts/new_project.sh` (kiểu `3d` và `dio`), `assets/diorama3d/build_mau.py` và hai template `portrait-3d.html`, `landscape-3d.html` đổi sang tên không `.min`. Dự án tạo trước bản này vẫn có file `.min` trong `build/`; dựng lại cảnh `dio` bằng `build_mau.py` mới thì phải chạy lại `new_project.sh` để chép `three.module.js` và `three.core.js`.
+- Thử (không GPU): dự án `dio` 5 cảnh mẫu (`vi-du/s08-3d`, `s06-chibi`, `s22-dien-xuat`, `s30-giang-sinh`, `s20-dien-vien-3d`), chụp khung 1,5 giây với 0.184.0 rồi với 0.187.0: khác biệt chủ yếu ở bóng nước biển (0,004% điểm ảnh lệch hơn 20/255 ở cảnh 1), không thấy lỗi bố cục; cảnh `s20` ra bầu trời trống ở cả hai bản (có từ trước, chưa tìm nguyên nhân). `hyperframes lint` 0 lỗi; `dung_tung_canh.py render` xong 2 cảnh (59 giây cho 2 cảnh). Kiểu `3d`: `new_project.sh . portrait 3d`, `get_characters.py --cast bac-si-nu`, dựng phòng khám, nạp GLTF và đi bộ, `hyperframes snapshot` ra hình đúng.
+- Chưa làm: chưa chạy trọn một video có giọng đọc thật, ghép và `check_output.py`; chưa thử toàn bộ cảnh mẫu `vi-du/` và kiểu `3d` với nhiều nhân vật; chưa nâng các công cụ khác (xem PR).
+
+## [1.61.0] - 2026-12-10
+
+Người dùng nhờ xem repo `michaelheina/threejs-cinematic-skill-for-agents` có dùng được cho video-studio không. Kết luận: không tích hợp nguyên khối (cảnh quan tả thực, chuỗi hậu kỳ phụ thuộc khung trước và nặng cho GPU giả lập, lệch bản three), chỉ lấy phần chỉnh màu.
+
+- `assets/diorama3d/phim.js` (mới): pass chỉnh màu kiểu phim tùy chọn cho cảnh 3D, bật bằng `PH.phim(st, {muc, hat, goc})`; cảnh không gọi thì render như cũ. Nguồn ý tưởng và giấy phép MIT ghi ở đầu file và README mục Ghi công.
+- `references/canh-3d-ba-kieu.md`: mục "Chỉnh màu kiểu phim", gồm cách dùng, giới hạn (chỉ canvas 3D), lưu ý dự án cũ phải chép `phim.js`.
+- Thử: dự án mẫu 2 cảnh 3D (có và không chỉnh màu): `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes snapshot`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` xong. Render chậm hơn khoảng 10% (một lần đo, 39 giây so với 34 giây). Lỗi gặp khi viết: `ShaderMaterial` của three 0.184.0 đã tự chèn đoạn khai báo tone mapping và màu, chèn thêm bị lỗi biên dịch shader và hình ra đen.
+- Chưa làm: chưa chạy trọn một video có giọng đọc thật, ghép và `check_output.py`; chưa có ai xem hình để chốt `muc` mặc định 0,6; hạt phim chưa kiểm tra trên video chuyển động.
+- Không đổi: dàn nhân vật đã khóa, quy tắc kiểm chứng, bản quyền, phiên bản công cụ ghim.
+
 ## [1.60.2] - 2026-12-10
 
 - `assets/diorama3d/tuyet.js`: `TU.canh` báo lỗi khi tên hiệu ứng trong `fx` không thuộc `bui`, `sao`, `lap`, `den`, `mua` (trước đây bỏ qua âm thầm nên cảnh thiếu hiệu ứng mà không ai biết).
