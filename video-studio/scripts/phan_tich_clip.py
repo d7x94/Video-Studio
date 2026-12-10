@@ -13,6 +13,13 @@ Clip co vien den (hinh ngang dat giua khung doc, hay gap khi dang lai video YouT
 nhu khong bao gio vuot: clip ke chuyen 200 giay, hinh 574x324 trong khung 576x1026, chi bat 2 canh khi chua cat,
 60 canh sau khi cat (2026-12-10). Chi cat khi phan bo di tu 10 phan tram dien tich;
 --khong-cat-vien de tat. Am luong: them muc tich hop (LUFS) va dinh that (dBTP) do bang ebur128.
+--may: phan loai chuyen dong may tung canh bang OpenCV (diem goc + Lucas-Kanade, uoc luong affine giu ti le giua cac
+khung cach nhau khoang 0,25 giay, thu nho rong 180 diem anh): day-vao, keo-lui, lia-ngang, lia-doc, dung; them cot May
+vao bang canh va dong tong ket (so canh moi loai, toc do trung vi). Toc do: zoom tinh bang phan tram co hinh moi giay,
+lia tinh bang phan tram be rong khung moi giay; duoi 2 phan tram (zoom) va 3 phan tram (lia) coi la dung. Canh duoi
+0,35 giay ghi "?". Do 2026-12-10 tren hai clip ke chuyen chibi dan nen 3D (144 va 118 canh): khoang 60 phan tram canh day
+vao cham (trung vi khoang 10 phan tram moi giay), da xem tan mat 6 canh mau, deu dung loai. May bay theo phoi canh (lao
+toi doc con duong) bi xep lia-doc vi mo hinh affine khong ta duoc phoi canh: xem lai bang mat khi canh dai.
 Sau do dieu phoi vien xem contact_sheet.png va viet nhan xet ve cach lam (xem SKILL buoc 0).
 
 --trung N: bo khung neu o sai khac nhieu nhat (anh xam 64x64 chia luoi 8x8, thang 0 den 255) so voi khung giu lai
@@ -80,6 +87,62 @@ def vien_den(path, w, h, dur, so_khung=60):
     if cw < 64 or ch < 64 or cw * ch > 0.9 * w * h:
         return None
     return cw, ch, x, y
+
+
+def chuyen_dong_may(path, shots, crop=None):
+    """Phan loai chuyen dong may tung canh. Tra danh sach (loai, toc_do) cung thu tu voi shots."""
+    import cv2
+    import numpy as np
+    cap = cv2.VideoCapture(str(path))
+    W = 180
+
+    def khung(t):
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, f = cap.read()
+        if not ok:
+            return None
+        if crop:
+            f = f[crop[3]:crop[3] + crop[1], crop[2]:crop[2] + crop[0]]
+        return cv2.cvtColor(cv2.resize(f, (W, max(8, int(f.shape[0] * W / f.shape[1])))), cv2.COLOR_BGR2GRAY)
+
+    out = []
+    for s, e in shots:
+        if e - s < 0.35:
+            out.append(("?", 0.0))
+            continue
+        ts = np.linspace(s + 0.1, e - 0.1, max(2, min(6, int((e - s) / 0.25) + 1)))
+        zs, txs, tys = [], [], []
+        prev = khung(ts[0])
+        for t in ts[1:]:
+            cur = khung(t)
+            if prev is None or cur is None:
+                break
+            p0 = cv2.goodFeaturesToTrack(prev, 200, 0.01, 5)
+            if p0 is not None and len(p0) >= 8:
+                p1, st, _ = cv2.calcOpticalFlowPyrLK(prev, cur, p0, None)
+                g = st.ravel() == 1
+                if g.sum() >= 8:
+                    A, _ = cv2.estimateAffinePartial2D(p0[g], p1[g], ransacReprojThreshold=1.5)
+                    if A is not None:
+                        zs.append(float(np.log(np.hypot(A[0, 0], A[1, 0]))))
+                        txs.append(float(A[0, 2]))
+                        tys.append(float(A[1, 2]))
+            prev = cur
+        span = ts[-1] - ts[0]
+        if not zs:
+            out.append(("?", 0.0))
+            continue
+        z, px, py = sum(zs) / span * 100, sum(txs) / span / W * 100, sum(tys) / span / W * 100
+        if abs(z) < 2 and abs(px) < 3 and abs(py) < 3:
+            out.append(("dung", 0.0))
+        elif abs(z) >= max(abs(px), abs(py)) * 0.8:
+            out.append(("day-vao" if z > 0 else "keo-lui", abs(z)))
+        elif abs(px) >= abs(py):
+            out.append(("lia-ngang", abs(px)))
+        else:
+            out.append(("lia-doc", abs(py)))
+    cap.release()
+    return out
 
 
 def loc_cat(crop):
@@ -193,6 +256,7 @@ def main():
     ap.add_argument("--trung", type=float, default=2.0, help="nguong bo khung giong nhau (0 = giu het)")
     ap.add_argument("--loi", help="chep-goc.json cua chep_loi_goc.py de ghi loi noi tung canh")
     ap.add_argument("--khong-cat-vien", action="store_true", help="khong tu cat vien den truoc khi tim canh")
+    ap.add_argument("--may", action="store_true", help="phan loai chuyen dong may tung canh (day vao, keo lui, lia, dung)")
     a = ap.parse_args()
 
     clip, out = Path(a.clip), Path(a.out)
@@ -277,13 +341,22 @@ def main():
                             if au["peak"] is not None and au["peak"] > 0 else ""))
     else:
         lines.append("- Tieng: khong co luong tieng")
-    if a.loi:
-        loi = loi_theo_canh(a.loi, shots)
-        lines += ["", "## Cac canh", "", "| Canh | Bat dau | Dai (giay) | Loi noi (ban chep may, chua duyet) |", "|---|---|---|---|"]
-        lines += [f"| {i} | {s:.1f} | {e - s:.1f} | {loi[i - 1]} |" for i, (s, e) in enumerate(shots, 1)]
-    else:
-        lines += ["", "## Cac canh", "", "| Canh | Bat dau | Dai (giay) |", "|---|---|---|"]
-        lines += [f"| {i} | {s:.1f} | {e - s:.1f} |" for i, (s, e) in enumerate(shots, 1)]
+    may = chuyen_dong_may(clip, shots, crop) if a.may else None
+    if may:
+        from collections import Counter
+        dem = Counter(m for m, _ in may)
+        tom = []
+        for k in ("day-vao", "keo-lui", "lia-ngang", "lia-doc", "dung", "?"):
+            if dem[k]:
+                v = sorted(x for m, x in may if m == k)
+                tom.append(f"{k} {dem[k]}" + (f" (trung vi {v[len(v) // 2]:.0f} phan tram/giay)" if k not in ("dung", "?") else ""))
+        lines.append("- May (--may, uoc luong, xem lai bang mat): " + ", ".join(tom))
+    loi = loi_theo_canh(a.loi, shots) if a.loi else None
+    cot = ["Canh", "Bat dau", "Dai (giay)"] + (["May"] if may else []) + (["Loi noi (ban chep may, chua duyet)"] if loi else [])
+    lines += ["", "## Cac canh", "", "| " + " | ".join(cot) + " |", "|" + "---|" * len(cot)]
+    for i, (s, e) in enumerate(shots, 1):
+        o = [str(i), f"{s:.1f}", f"{e - s:.1f}"] + ([may[i - 1][0]] if may else []) + ([loi[i - 1]] if loi else [])
+        lines.append("| " + " | ".join(o) + " |")
     note = f" ({len(bo)} khung giong khung truoc da bo, nguong {a.trung})" if bo else ""
     lines += ["", f"Khung hinh: {len(frames)}/{tong} anh trong khung-hinh/{note}, luoi o contact_sheet.png (moi o ghi moc giay)."]
     (out / "phan-tich.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

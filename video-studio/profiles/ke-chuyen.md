@@ -82,6 +82,15 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Soát luật ở bước kịch bản, trước khi lồng tiếng: đọc từng cảnh và đối chiếu mọi câu nói, hành động với chính quy luật đã đặt (ai còn được làm, ai đã hết, ai chưa thể biết hay chưa thức). Sửa trên giấy rẻ hơn nhiều so với sửa sau khi đã lồng tiếng và dựng hình.
 - Phụ đề cụm ngắn là mặc định (khổ dọc): chạy `inject.py timeline.json build/portrait/index.html --cum-ngan` thay cho `--tung-tu` (hai kiểu không dùng chung; chi tiết ở `SKILL.md` mục phụ đề cụm ngắn). Mỗi cụm 1 đến 3 từ, một dòng, cắt cứng theo tiếng đọc. Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện đỏ cả cụm; mỗi cảnh tối đa một hai cụm, tô đỏ nhiều thì mất tác dụng. `tu_khoa` phải khớp đúng chữ trong phụ đề (cảnh có `subtitle` thì theo `subtitle`). Chạy lại `kiem_bo_cuc.py` vì chữ nằm ở 74% chiều cao: đồ vật rơi hay trượt xuống đáy cảnh (tờ giấy nhét qua khe cửa) dễ đè phụ đề, nên dừng cao hơn. Brief ghi "phụ đề từng từ" thì dùng `--tung-tu` như trước (từ đang đọc giữ màu nhấn vàng).
 
+### Đặt ở làng, người kể là đứa trẻ (rút từ 2 clip ngày 2026-12-10)
+
+Một kiểu bối cảnh của biến thể này, không phải khung mới; khung 8 nhịp và bảng kiểm giữ nguyên. Số đo và cách dựng ở `references/chuyen-lang-nhieu-tap.md` mục "Hai clip dọc cùng kênh".
+- Luật là một lệ làng hay một vật đời thường mang nghĩa khác (đồng xu là tuổi, gạch tự đóng là lời hứa); câu đầu "Ở cái làng này, ..." đọc xong trong khoảng 3 giây.
+- Người kể là đứa trẻ trong nhà, luật đụng tới người thân (mẹ, bố, bà); người kể hỏi người lớn để nghe chuyện cũ (hồi tưởng tông nâu).
+- Luật hiện thành dấu trên người hay vật: tóc bạc từng sợi, nếp nhăn, viên gạch hằn ngón tay, bảng đen có phép tính.
+- Cú lật bằng lòng tốt và mẹo lấy chính câu chữ của luật (ai đóng gạch, ai tự tay nhặt), không thắng bằng lừa.
+- Kết bằng cảnh lặp lại hành động then chốt ở thế hệ sau, rồi một câu ngắn lật nghĩa.
+
 ### Cài manh mối (rút từ 3 video mẫu ngày 2026-12-09)
 
 Ba cách cài cho cú lật bất ngờ mà công bằng, dùng một hai cách mỗi video, không chép tình tiết của clip:
