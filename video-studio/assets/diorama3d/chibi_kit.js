@@ -5,7 +5,9 @@ const NS="http://www.w3.org/2000/svg";
 export const svgEl=(tag,a={},p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
 export const under=()=>document.getElementById("under");
 export const over=()=>document.getElementById("over");
-export function stage(setup){const C=CB.createChibiStage(document.getElementById("cb"),{width:1080,height:1920,sticker:0});C.setup(setup);return C;}
+// sticker: do day vien trang quanh nhan vat (0 = khong vien, nhu cac canh cu; 7 la mac dinh cua chibi.js).
+// Kieu chibi dan len nen 3D (references/chuyen-lang-nhieu-tap.md) dung vien day, vd K.stage(setup, {sticker: 9}).
+export function stage(setup,{sticker=0}={}){const C=CB.createChibiStage(document.getElementById("cb"),{width:1080,height:1920,sticker});C.setup(setup);return C;}
 // goi nhan vat vao nhom rieng de ep, thu nho, cho bay
 export function wrap(ch){const g=document.createElementNS(NS,"g");ch.root.parentNode.insertBefore(g,ch.root);g.appendChild(ch.root);return g;}
 const SH=new Map();
@@ -49,3 +51,28 @@ export function balcony(scene,{drained=false}={}){
   D.land(scene,0,1.4,5.6,3.8,0.27,0xd9d2c4);D.railing(scene,0.62,-1.9,10);
   const amb=D.ambient(scene);return(t)=>{sea.update(t);amb(t);};
 }
+// Nuoc mat, mo hoi cho chibi tren nen 3D (rut tu clip tham khao 2026-12-10: references/chuyen-lang-nhieu-tap.md).
+// Ve tren lop over(), bam theo toa do mat cua nhan vat: lay ma tran cua ma hong (ellipse cy=-36 rx=13 trong chibi.js,
+// mat o cx +-28, cy -54 cung he toa do) nen dung khi nhan vat di, cui dau, doi co, toc dai hay buoc bim.
+// Tham so dau la ham tra ve nhan vat: K.stage chi chay ham setup o lan render dau, nen luc tao hieu ung bien nhan vat chua co.
+// Goi update(t) moi khung SAU C.render(t).
+//   const nm = K.giot(() => nam, { kieu: "nuoc-mat", t0: 2.1, t1: 4.5 });   // hai vet nuoc mat chay dai dan, giot roi theo nhip
+//   const mh = K.giot(() => nam, { kieu: "mo-hoi", t0: 0.5, t1: 2, ben: 1 }); // giot mo hoi o thai duong ben phai (ben -1: trai)
+//   S.run(DUR, (t) => { ...; C.render(t); nm(t); mh(t); st.render(); });
+// Mot nhan vat moi luc mot kieu giot; dat t0 dung moc tu cua loi doc (moc_tu.py). Nhan vat quay lung (look(-1)) thi dung goi.
+export function giot(lay,{kieu="nuoc-mat",t0=0,t1=99,ben=1}={}){const o=over();const g=svgEl("g",{opacity:0},o);
+  const ve=[];if(kieu==="nuoc-mat"){for(const sd of[-1,1]){const v=svgEl("path",{fill:"#8fd3ff",stroke:"#3a8fd0","stroke-width":2.5,opacity:0.92},g);const d=svgEl("ellipse",{fill:"#8fd3ff",stroke:"#3a8fd0","stroke-width":2},g);ve.push([sd,v,d]);}}
+  else{const v=svgEl("path",{fill:"#bfe8ff",stroke:"#3a8fd0","stroke-width":3},g);const h=svgEl("ellipse",{fill:"#fff",opacity:0.9},g);ve.push([ben,v,h]);}
+  return (t)=>{if(t<t0||t>t1){g.setAttribute("opacity",0);return;}
+    const ch=typeof lay==="function"?lay():lay;if(!ch||!ch.root)return;
+    const ma=ch.root.querySelector('ellipse[cy="-36"][rx="13"]');if(!ma)return;
+    const m=ma.getScreenCTM(),mo=o.getScreenCTM();if(!m||!mo)return;const inv=mo.inverse();
+    const P=(x,y)=>new DOMPoint(x,y).matrixTransform(m).matrixTransform(inv);
+    const huong=Math.sign(m.a)||1,u=Math.min(1,(t-t0)/0.35);
+    g.setAttribute("opacity",Math.min(1,(t-t0)/0.15,(t1-t)/0.2));
+    if(kieu==="nuoc-mat"){
+      for(const[sd,v,d]of ve){const a=P(sd*28,-44),b=P(sd*28,-44+34*u),l=P(sd*28-5,-44),r=P(sd*28+5,-44),bw=Math.hypot(r.x-l.x,r.y-l.y)/2;
+        v.setAttribute("d",`M${l.x} ${l.y} Q${l.x-bw*0.4} ${(a.y+b.y)/2} ${b.x} ${b.y} Q${r.x+bw*0.4} ${(a.y+b.y)/2} ${r.x} ${r.y} Z`);
+        const p=((t-t0)*1.6+(sd>0?0.5:0))%1,q=P(sd*28,-44+34*u+p*40);d.setAttribute("cx",q.x);d.setAttribute("cy",q.y);d.setAttribute("rx",bw*1.1);d.setAttribute("ry",bw*1.5);d.setAttribute("opacity",1-p);}}
+    else{const[sd,v,h]=ve[0];const c=P(sd*huong*76,-104+16*Math.min(1,(t-t0)/1.2)),e=P(sd*huong*76+9,-104),s=Math.hypot(e.x-c.x,e.y-c.y)/2+4;
+      v.setAttribute("d",`M${c.x} ${c.y-s*1.6} Q${c.x+s} ${c.y} ${c.x} ${c.y+s} Q${c.x-s} ${c.y} ${c.x} ${c.y-s*1.6} Z`);h.setAttribute("cx",c.x-s*0.3);h.setAttribute("cy",c.y+s*0.1);h.setAttribute("rx",s*0.18);h.setAttribute("ry",s*0.3);}};}

@@ -2,6 +2,28 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.65.0] - 2026-12-10
+
+Phân tích thêm ba clip TikTok người dùng gửi qua Google Drive: hai tập "quy luật kỳ lạ" đặt ở làng (182,7 giây mỗi tập, cùng kênh với clip của 1.64.0, lần này khổ dọc gốc) và một truyện ngụ ngôn 59 giây khác kênh. Chỉ học cách làm; không lấy luật, nhân vật, câu chữ, tên kênh hay logo.
+
+- `phan_tich_clip.py --may`: phân loại chuyển động máy từng cảnh bằng OpenCV (điểm góc, Lucas-Kanade, affine giữ tỉ lệ trên khung thu nhỏ 180 điểm ảnh): đẩy vào, kéo lùi, lia ngang, lia dọc, đứng; thêm cột "May" vào bảng cảnh và dòng tổng kết có tốc độ trung vị. Đã xem tận mắt 6 cảnh mẫu, đều đúng loại. Giới hạn: máy bay theo phối cảnh bị xếp thành lia dọc. Bảng cảnh dựng lại một chỗ, cột lời nói giữ nguyên.
+- `chibi_kit.js`: `K.giot(() => nv, {kieu: "nuoc-mat" | "mo-hoi", t0, t1, ben})` vẽ nước mắt hay mồ hôi bám vào mặt chibi trên nền 3D (lấy ma trận của má hồng trong `chibi.js`, nên đúng khi cúi, đi, tóc bím). Tham số đầu là hàm vì `K.stage` chỉ chạy setup ở lần render đầu; bản thử đầu truyền thẳng nhân vật nên hiệu ứng không hiện, bản dựa theo khung bao bị lệch khi tóc bím: cả hai đã sửa.
+- `references/chuyen-lang-nhieu-tap.md`: mục mới "Hai clip dọc cùng kênh" gồm số cảnh, máy (khoảng 60 đến 70% cảnh đẩy vào chậm, trung vị khoảng 10% cỡ hình mỗi giây), lời, âm lượng, tạo hình, biểu cảm, chuyển động, hiệu ứng, chữ trong bối cảnh, phụ đề (chân chữ khoảng 65% khung, 2 đến 4 tiếng mỗi cụm), âm thanh (nền liên tục, tiếng động ngắn; chưa ai nghe); lưu ý Whisper bỏ sót 11,6 giây lời ở một tập; clip ngụ ngôn máy bay liền 54,9 giây. Thêm cách dùng `K.giot`, máy đẩy vào, `--cum-y 0.65`; thêm giới hạn biểu cảm chibi còn thiếu.
+- `profiles/ke-chuyen.md`: mục "Đặt ở làng, người kể là đứa trẻ" trong biến thể "quy luật kỳ lạ". `SKILL.md`: ghi `--may`, cập nhật danh mục tài liệu.
+- Chạy lại trọn video mẫu 2 cảnh `chibi` trên nền 3D (cảnh 2 có nước mắt và mồ hôi, đầu nhân vật dời xuống dưới dải phụ đề): `build_mau.py`, `hyperframes check` đạt, render cảnh 2 (29 giây cho 3,2 giây video), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --cum-ngan --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen); xem khung của bản cuối có nước mắt dưới mắt và mồ hôi ở thái dương. `phan_tich_clip.py --may` chạy trên 3 clip mới và clip có viền của 1.64.0. Chưa ai nghe lại âm thanh.
+- Chưa làm: biểu cảm chibi nửa mí, mắt cong buồn, hóa già ngay trên hình; bong bóng suy nghĩ chứa hình; vệt chuyển động hình cung; bàn tay găng cận cỡ lớn; máy bay liền dọc đường.
+
+## [1.64.0] - 2026-12-10
+
+Biến thể "chuyện làng nhiều tập" cho hồ sơ `ke-chuyen`, dựng theo bản phân tích một clip TikTok người dùng gửi (truyện hư cấu nhiều tập, 200,5 giây). Chỉ học cách làm; không dùng nhân vật, tình tiết, câu chữ, tên kênh hay logo của clip.
+
+- `phan_tich_clip.py`: tự phát hiện viền đen (hình ngang đặt giữa khung dọc) bằng tỉ lệ điểm sáng từng hàng, từng cột trên 60 khung xám, rồi cắt viền trước khi tìm cảnh và chụp khung; `--khong-cat-vien` để tắt. Không dùng `cropdetect` vì logo nền tảng chèn trong viền làm nó tính cả viền (574x510 thay vì 574x322). Trên clip trên: trước khi sửa chỉ bắt 2 cảnh, sau khi sửa 93 cảnh (trung vị 1,9 giây). Bỏ cú cắt trùng cách nhau dưới 0,2 giây. Thêm dòng âm lượng: LUFS tích hợp và đỉnh thật (`ebur128`), cảnh báo khi đỉnh vượt 0. Đã thử: clip có viền (bắt đúng 574x322 tại y=351), clip tổng hợp 1080x1920 không viền (không cắt), clip 4:3 có viền hai bên trong khung 1280x720 (bắt đúng 960x720 tại x=160).
+- `chibi_kit.js`: `K.stage(setup, {sticker})` bật viền trắng kiểu sticker cho chibi trên nền 3D; mặc định 0 nên cảnh cũ không đổi.
+- `references/chuyen-lang-nhieu-tap.md` (mới): số đo clip (-4,4 LUFS, đỉnh +2,6 dBTP, hình thật chỉ 31% khung, khoảng 3,7 tiếng mỗi giây), tạo hình (chibi dán trên nền 3D, đám đông, chữ môtip, số đếm, hồi tưởng tông nâu), cách viết lời (ba môtip lặp lại đổi nghĩa, câu chê lật nghĩa, bí mật hai người, cử chỉ thay lời), dàn ý theo phần trăm, cách làm với thư viện studio, giới hạn.
+- `profiles/ke-chuyen.md`: biến thể "chuyện làng nhiều tập" (mặc định riêng, khung kể, bảng kiểm 7 điểm). `SKILL.md`: thêm vào bảng hồ sơ, danh mục tài liệu, ghi chú cắt viền ở bước học clip tham khảo. `references/canh-3d-ba-kieu.md`: tham số `sticker`.
+- Chạy trọn video mẫu 2 cảnh `chibi` trên nền `harbor` với `sticker: 9`, 7,0 giây khổ dọc: `new_project.sh . portrait dio`, `tts.py`, `moc_tu.py`, `build_mau.py`, `hyperframes check` hai cảnh đạt, `dung_tung_canh.py render` (55 giây, khoảng 7,9 giây máy cho 1 giây video, một lần đo), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --cum-ngan --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Zip skill 199 file. Chưa ai nghe lại âm thanh.
+- Chưa làm: máy kéo lùi theo mốc từ, chuyển cảnh sương, pass tông nâu hồi tưởng cho `dio`, số đếm bám vật 3D, đo cảnh đám đông khoảng 30 chibi.
+
 ## [1.63.1] - 2026-12-10
 
 - `con_vat.js`: thêm `meo` (cùng bộ xương với chó, bảng kích thước `ESP` riêng từng loài, tư thế `TU_THE_MEO` thêm `vuon`, mắt xanh lục chớp cả nhóm, râu, đuôi khoang vằn). `cho` giữ nguyên số đo ban đầu, đã chụp lại thấy không đổi.

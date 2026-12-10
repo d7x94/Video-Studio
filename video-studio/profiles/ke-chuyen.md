@@ -82,6 +82,15 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Soát luật ở bước kịch bản, trước khi lồng tiếng: đọc từng cảnh và đối chiếu mọi câu nói, hành động với chính quy luật đã đặt (ai còn được làm, ai đã hết, ai chưa thể biết hay chưa thức). Sửa trên giấy rẻ hơn nhiều so với sửa sau khi đã lồng tiếng và dựng hình.
 - Phụ đề cụm ngắn là mặc định (khổ dọc): chạy `inject.py timeline.json build/portrait/index.html --cum-ngan` thay cho `--tung-tu` (hai kiểu không dùng chung; chi tiết ở `SKILL.md` mục phụ đề cụm ngắn). Mỗi cụm 1 đến 3 từ, một dòng, cắt cứng theo tiếng đọc. Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện đỏ cả cụm; mỗi cảnh tối đa một hai cụm, tô đỏ nhiều thì mất tác dụng. `tu_khoa` phải khớp đúng chữ trong phụ đề (cảnh có `subtitle` thì theo `subtitle`). Chạy lại `kiem_bo_cuc.py` vì chữ nằm ở 74% chiều cao: đồ vật rơi hay trượt xuống đáy cảnh (tờ giấy nhét qua khe cửa) dễ đè phụ đề, nên dừng cao hơn. Brief ghi "phụ đề từng từ" thì dùng `--tung-tu` như trước (từ đang đọc giữ màu nhấn vàng).
 
+### Đặt ở làng, người kể là đứa trẻ (rút từ 2 clip ngày 2026-12-10)
+
+Một kiểu bối cảnh của biến thể này, không phải khung mới; khung 8 nhịp và bảng kiểm giữ nguyên. Số đo và cách dựng ở `references/chuyen-lang-nhieu-tap.md` mục "Hai clip dọc cùng kênh".
+- Luật là một lệ làng hay một vật đời thường mang nghĩa khác (đồng xu là tuổi, gạch tự đóng là lời hứa); câu đầu "Ở cái làng này, ..." đọc xong trong khoảng 3 giây.
+- Người kể là đứa trẻ trong nhà, luật đụng tới người thân (mẹ, bố, bà); người kể hỏi người lớn để nghe chuyện cũ (hồi tưởng tông nâu).
+- Luật hiện thành dấu trên người hay vật: tóc bạc từng sợi, nếp nhăn, viên gạch hằn ngón tay, bảng đen có phép tính.
+- Cú lật bằng lòng tốt và mẹo lấy chính câu chữ của luật (ai đóng gạch, ai tự tay nhặt), không thắng bằng lừa.
+- Kết bằng cảnh lặp lại hành động then chốt ở thế hệ sau, rồi một câu ngắn lật nghĩa.
+
 ### Cài manh mối (rút từ 3 video mẫu ngày 2026-12-09)
 
 Ba cách cài cho cú lật bất ngờ mà công bằng, dùng một hai cách mỗi video, không chép tình tiết của clip:
@@ -234,6 +243,33 @@ Ghi vào `kich-ban.md`, dưới mục "Phương án cấu trúc", mỗi dòng gh
 - Nhân vật chính không giải thích mình; người xem tự kết luận từ vật chứng. Người kể chỉ tả điều nhìn thấy.
 - Câu ngắn 3 đến 8 tiếng, mỗi câu một ý, ngắt đúng chỗ hình đổi; lời nhân vật tách thành câu riêng trong lời dẫn.
 - Hình dựng theo `references/ngon-ngu-hinh-canh-doi-thuong.md`.
+
+## Biến thể tùy chọn: chuyện làng nhiều tập
+
+Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("chuyện làng", "truyện nhiều tập", "phần tiếp", "tập 2", "kể chuyện tuổi thơ cảm động", "chibi trên nền 3D"); không phải mặc định. Truyện hư cấu, một người kể ngôi thứ nhất là người trong cuộc (thường là một đứa trẻ), cảm động có hài nhẹ, một nơi chốn chung cho cả loạt.
+
+Rút từ một clip TikTok người dùng gửi (2026-12-10, 200,5 giây, khoảng 93 cảnh, khoảng 3,7 tiếng mỗi giây tính cả nghỉ; đo bằng `phan_tich_clip.py` và faster-whisper medium, là ước lượng). Số đo, tạo hình, dàn ý và cách dựng bằng thư viện studio ở `references/chuyen-lang-nhieu-tap.md`; **đọc trước khi viết kịch bản**. Chỉ học cách làm; không dùng nhân vật, tiền đề, câu chữ của clip.
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 150 giây một tập (dao động 120 đến 190) |
+| Hình | `dio` khổ dọc, cảnh `chibi` dán trên nền 3D, viền sticker (`K.stage(setup, {sticker: 9})`); hình đổi khoảng 2 giây một lần |
+| Phụ đề | cụm ngắn một dòng (`inject.py --cum-ngan`), lời nhân vật để trong ngoặc kép |
+| Giọng | một người kể theo bảng Mặc định ở trên; lời nhân vật kể lại trong lời dẫn |
+
+Khung kể (phần trăm lời đọc): nối tập trước bằng một hành động (câu đầu) → đến nơi xảy ra chuyện, lộ vật lạ có con số (đến khoảng 17%) → thang leo 3 nấc có hài nhẹ (đến khoảng 40%) → cài câu chê của người ngoài (khoảng 45%) → bí mật hai người, cao trào cảm xúc 1 (khoảng 50%) → người lớn quyền lực, cử chỉ thay lời, cao trào 2 (đến khoảng 77%) → hậu truyện ngày thường, môtip quay lại (đến khoảng 95%) → câu chê lật nghĩa, rồi một câu gợi tập sau.
+
+Bảng kiểm trước khi trình duyệt kịch bản (ghi vào `kich-ban.md` dưới "Phương án cấu trúc", mỗi dòng đạt hay chưa và số cảnh):
+
+1. Câu đầu là hành động nối tập trước, không tóm tắt, không chào; tập đầu loạt thì mở bằng hành động giữa chuyện.
+2. Có ba môtip (một chữ viết trên vật, một nghi thức có tiếng, một con số), mỗi môtip xuất hiện ít nhất hai lần và lần cuối đổi nghĩa; `visual` ghi rõ chữ, số đó ở cảnh nào.
+3. Một câu chê của người ngoài nói ở giữa truyện và được câu chốt nhắc lại với nghĩa ngược.
+4. Người kể biết chuyện riêng của người khác thì lời kể nói rõ vì sao biết ("chỉ tôi nghe thấy").
+5. Cao trào giải quyết bằng lòng tốt và cử chỉ, không bằng lừa dối hay làm nhục ai.
+6. Câu cuối gợi tập sau bằng nơi chốn chung của loạt, không kêu gọi theo dõi.
+7. Nội dung hợp trẻ em; không dựa vào người thật, trường thật có thể nhận ra.
+
+Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào `kich-ban.md` của từng tập và nhắc người dùng giữ lại (workspace không giữ sang chat khác), để tập sau giữ đúng vai và không lặp tình tiết.
 
 ## Giọng văn
 
