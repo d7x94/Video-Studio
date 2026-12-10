@@ -433,6 +433,24 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
       el('circle', { cx: x, cy: -51, r: 4.5, fill: OUT }, gg);
     }
   });
+  // dac y: mi tren sup nua mat, con nguoi liec sang mot ben (kieu 'tinh ke')
+  mk('smug', (gg) => {
+    for (const sd of [-1, 1]) {
+      const x = sd * 28;
+      el('path', { d: `M${x - 12} -56 Q${x} -59 ${x + 12} -56 Q${x + 11} -45 ${x} -44 Q${x - 11} -45 ${x - 12} -56 Z`, fill: '#fff', stroke: OUT, 'stroke-width': W * 0.7, 'stroke-linejoin': 'round' }, gg);
+      el('circle', { cx: x + 4, cy: -50, r: 4.5, fill: OUT }, gg);
+      line(gg, `M${x - 14} -57 Q${x} -61 ${x + 14} -57`, W * 1.1);
+    }
+  });
+  // buon: mat mo, con nguoi thap, mi tren xe xuong phia ngoai
+  mk('sad', (gg) => {
+    for (const sd of [-1, 1]) {
+      const x = sd * 28;
+      el('ellipse', { cx: x, cy: -51, rx: 8, ry: 9, fill: OUT }, gg);
+      el('circle', { cx: x + 2.5, cy: -54, r: 2.8, fill: '#fff' }, gg);
+      line(gg, `M${x - sd * 11} -64 Q${x} -63 ${x + sd * 12} -58`, W * 0.7);
+    }
+  });
   mk('surprised', (gg) => {
     for (const sd of [-1, 1]) {
       el('circle', { cx: sd * 28, cy: -54, r: 12, fill: '#fff', stroke: OUT, 'stroke-width': W * 0.7 }, gg);
@@ -449,6 +467,8 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
   mb('up', 'M-40 -82 Q-29 -90 -18 -84', 'M18 -84 Q29 -90 40 -82');
   mb('worried', 'M-40 -76 Q-30 -78 -18 -84', 'M18 -84 Q30 -78 40 -76');
   mb('flat', 'M-40 -74 L-18 -74', 'M18 -74 L40 -74');
+  mb('angry', 'M-42 -84 Q-30 -81 -16 -72', 'M16 -72 Q30 -81 42 -84');
+  mb('smug', 'M-40 -73 L-18 -75', 'M18 -82 Q29 -89 40 -84');
   if (ex.includes('glasses')) {
     const gl = g(face);
     for (const sd of [-1, 1]) el('rect', { x: sd * 28 - 16, y: -68, width: 32, height: 27, rx: 9, fill: '#ffffff', 'fill-opacity': 0.18, stroke: OUT, 'stroke-width': W * 0.65 }, gl);
@@ -467,6 +487,9 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
     fill(gg, 'M-14 -28 Q0 -31 14 -28 Q13 -8 0 -8 Q-13 -8 -14 -28 Z', '#7a2e2a', W * 0.6);
     flat(gg, 'M-9 -12 Q0 -19 9 -12 Q0 -8.5 -9 -12 Z', '#e07a74');
   });
+  // 4: nhech mep (dac y), 5: meu mieng (buon, tuc)
+  mm((gg) => line(gg, 'M-10 -23 Q2 -20 12 -28', W * 0.75));
+  mm((gg) => line(gg, 'M-10 -19 Q0 -27 10 -19', W * 0.75));
   let mask: SVGGElement | undefined;
   if (ex.includes('mask')) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, '#b8c4cc');
@@ -699,9 +722,10 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       const ex = exprState.name;
       const period = 3.1 + blinkSeed * 1.6;
       const ph = (t + blinkSeed * period) % period;
-      const blink = ph < 0.13 && (ex === 'neutral' || ex === 'surprised' || ex === 'worried');
-      show(face.eyes, blink ? 'closed' : ex === 'neutral' || ex === 'worried' ? 'open' : ex);
-      show(face.brows, ex === 'surprised' || ex === 'happy' ? 'up' : ex === 'worried' ? 'worried' : ex === 'deadpan' ? 'flat' : 'normal');
+      const blink = ph < 0.13 && (ex === 'neutral' || ex === 'surprised' || ex === 'worried' || ex === 'angry' || ex === 'sad');
+      show(face.eyes, blink ? 'closed' : ex === 'neutral' || ex === 'worried' || ex === 'angry' ? 'open' : ex);
+      show(face.brows, ex === 'surprised' || ex === 'happy' ? 'up' : ex === 'worried' || ex === 'sad' ? 'worried' : ex === 'deadpan' ? 'flat'
+        : ex === 'angry' ? 'angry' : ex === 'smug' ? 'smug' : 'normal');
       // mieng theo loi doc (speech.js); khong co thi mo phong nhip noi
       let m = 0;
       if (talking) {
@@ -710,6 +734,8 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
         m = lvl < 0.12 ? 0 : lvl < 0.4 ? 1 : lvl < 0.72 ? 2 : 3;
       } else if (ex === 'surprised') m = 1;
       else if (ex === 'happy') m = 2;
+      else if (ex === 'smug') m = 4;
+      else if (ex === 'angry' || ex === 'sad') m = 5;
       show(face.mouths as unknown as Record<string, SVGGElement>, m);
       if (face.mask) face.mask.setAttribute('transform', `translate(0 -26) scale(1 ${f(1 + m * 0.05)}) translate(0 26)`);
     },

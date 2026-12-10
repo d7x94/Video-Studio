@@ -13,7 +13,7 @@ Mỗi tính cách một file `<ma>.json`. Tính cách mới của một video đ
 | `loi_thoai` | | Cho biên kịch: `xung_ho`, `cau` (câu dài hay ngắn, kiểu câu), `giong_dieu`, `cau_cua_mieng` (danh sách) |
 | `giong` | | Nhịp đọc: `speed` (0,85 đến 1,15), `pause_before` (0 đến 1,5). `vai.py ap-giong` đặt vào các cảnh của vai chưa có giá trị riêng. Giọng (người đọc) thuộc về nhân vật, không thuộc tính cách |
 | `cu_chi` | có | Tên tình huống -> cử chỉ có sẵn (`wave`, `point`, `present`, `talk`, `bow`, `nod`). Khóa đặc biệt: `khi-noi`, `khi-nghe` |
-| `bieu_cam` | | Tên tình huống -> nét mặt có sẵn (`neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`). Chỉ chibi. Khóa đặc biệt: `binh-thuong` (nét mặt mặc định), `nghe` |
+| `bieu_cam` | | Tên tình huống -> nét mặt có sẵn (`neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`, `smug`, `angry`, `sad`). Chỉ chibi. Khóa đặc biệt: `binh-thuong` (nét mặt mặc định), `nghe` |
 | `dong_tac` | | Động tác sinh hoạt hay làm (clip chibi tay chân que: `danh-rang`, `nghe-dien-thoai`...); gợi ý cho biên kịch và dựng cảnh |
 
 Tính cách chỉ chọn trong cử chỉ và nét mặt rig đã có. Muốn động tác hay nét mặt mới thì làm vào rig trước (cả line-art và chibi nếu cần), rồi mới ghi vào tính cách.

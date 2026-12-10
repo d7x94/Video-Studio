@@ -273,6 +273,30 @@ Bảng kiểm trước khi trình duyệt kịch bản (ghi vào `kich-ban.md` d
 
 Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào `kich-ban.md` của từng tập và nhắc người dùng giữ lại (workspace không giữ sang chat khác), để tập sau giữ đúng vai và không lặp tình tiết.
 
+## Biến thể tùy chọn: cuộc đua có số đếm
+
+Dùng khi người dùng hoặc brief mô tả kiểu này ("cuộc thi giữa hai đội", "đua về đích", "ai xong trước", "cược thua thì..."), hoặc gửi clip kiểu đó nhờ làm tương tự; không phải mặc định. Truyện hư cấu: kiểm chứng mức nhẹ, nhưng nghề, quy trình, luật giao thông nhắc trong truyện vẫn không được sai. Hình theo `references/hoat-hinh-2d-tren-3d.md` (chibi tay chân que sống trong thế giới 3D, máy bay liên tục).
+
+Rút từ một clip TikTok người dùng gửi (2026-12-10, 78,7 giây, một giọng kể ngôi thứ ba, không nhạc nền). Chỉ học cách dựng truyện.
+
+### Khung 6 nhịp
+
+| Nhịp | Mốc | Nội dung |
+|---|---|---|
+| 1. Nhân vật và nét tính cách | đến khoảng 10% | Người chính (thường là người mới, bị coi thường) và một nét dễ nhớ (tự tin, có mẹo riêng) thể hiện bằng nét mặt |
+| 2. Luật và cái giá | khoảng 10% đến 25% | Luật thi có **con số** (bao nhiêu việc, hạn mấy giờ) và cái giá khi thua; dựng thành đạo cụ trên hình (bảng, đồng hồ, bộ đếm) |
+| 3. Hai bên tăng tốc | khoảng 25% đến 60% | Mỗi bên một cách làm; tiến độ chạy số trên hình (`L.boDem`), đối thủ dẫn trước |
+| 4. Trở ngại sát đích | khoảng 60% đến 80% | Còn thiếu rất ít (một, ba việc) thì gặp trở ngại đời thường (xe đỗ chắn, giờ tan tầm); dấu "!" và nét mặt cáu |
+| 5. Lật | khoảng 80% đến 95% | Mẹo hay nét tính cách cài ở nhịp 1 gỡ được trở ngại, hoặc đối thủ tự vấp vì chính sự ỷ thế của mình |
+| 6. Khung kết | phần còn lại | Một hình yên: các nhân vật đi về, số cuối cùng trên hình |
+
+### Quy tắc riêng
+
+- Mỗi câu lời có một hành động hay một con số đi kèm trên hình; đếm trong lời ("một, hai, ba") thì số bật lên đúng từng tiếng (`L.soNhay` với mốc từ `moc_tu.py --tim`). Bảng số theo cảnh lập trước khi viết mã, như bảng "trạng thái vật mang luật".
+- Lời kể dày, gần như không nghỉ (clip mẫu có tiếng 95% thời lượng): giữ `pause_before` ngắn, chỉ một lần đứng hình trước cú lật. Không nhạc nền (`nhac_nen.py --chi-hieu-ung`), tiếng động theo hành động.
+- Không có khung tiêu đề cảnh (`on_screen.title` rỗng); phụ đề `--cum-ngan`.
+- Không bêu xấu một nghề, một nhóm người; người thua không bị hạ nhục, cái giá chỉ là trong truyện.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.

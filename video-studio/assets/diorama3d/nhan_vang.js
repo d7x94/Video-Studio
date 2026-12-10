@@ -1,5 +1,6 @@
 // nhan_vang.js: lop chu va ky hieu tren hinh cho canh 3D to manh: nhan vang chi vao vat (co duong dan + cham tron bam theo vat 3D),
-// thanh do, vong tam voi net dut ve dan tren nen, dau X do, con dau SAI, hang bieu tuong ban chan to dan, the so lieu, net gio.
+// thanh do, vong tam voi net dut ve dan tren nen, dau X do, con dau SAI, hang bieu tuong ban chan to dan, the so lieu, net gio,
+// so nhay (dem 1 2 3), bo dem tien do (097 -> 100), dau ? va ! bat len tren dau nhan vat.
 // Moi lop la HTML/SVG dat trong #fx (canh dung cua build_mau.py co san), chi la ham cua t nen tua lui, render song song deu dung.
 //
 //   import * as L from "./nhan_vang.js";
@@ -35,7 +36,7 @@ function goc() {
 }
 const _p = new THREE.Vector3();
 function pos(g, t) {
-  if (g.isObject3D) return g.getWorldPosition(_p).clone();
+  if (g.isObject3D) { g.updateWorldMatrix(true, false); return g.getWorldPosition(_p).clone(); }
   if (Array.isArray(g)) return new THREE.Vector3(...g);
   if (typeof g === "function") { const r = g(t); return r.isVector3 ? r.clone() : new THREE.Vector3(...r); }
   return g.clone();
@@ -157,6 +158,39 @@ export function gioThoi({ x = 300, y = 900, at = 0, end = null, so = 3, dai = 23
     ps.push(svgEl("path", { d: `M${ox} ${oy} q ${dai / 8} -26 ${dai / 4} 0 t ${dai / 4} 0 t ${dai / 4} 0 t ${dai / 4} 0`, fill: "none", stroke: mau, "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": `${dai * 0.5} ${dai * 0.9}` }));
   }
   reg.push({ update(t) { const a = t < at ? 0 : end != null && t > end ? Math.max(0, 1 - (t - end) / 0.25) : cl((t - at) / 0.25); ps.forEach((p, i) => { p.style.opacity = a; p.setAttribute("stroke-dashoffset", String(-((t * 520 + i * 90) % (dai * 1.4)))); }); } });
+}
+
+// ---- so nhay, bo dem, dau ? ! (rut tu video tham khao "xe rac", 2026-12-10) ----
+// Chu so vang vien toi, nay vao bang duong cong back roi dung yen; dung de dem "1, 2, 3" theo loi doc, hien chi so tien do.
+//   L.soNhay("1", { x: 200, y: 300, at: 4.6 }); L.soNhay("2", { x: 360, y: 300, at: 5.0, size: 190 });
+//   L.boDem(97, 100, { gan: xe.noc, moc: [2.0, 5.1, 7.4], at: 1.5, end: 9 });     // 097 -> 098 -> 099 -> 100, moi moc nhay mot nac
+//   L.dauHieu("?", { gan: () => [nv.x, nv.y - 330 * nv.scale], at: 3, end: 4.2 }); // gan la toa do man hinh: dung ham tra [x, y]
+// gan: nhu nhan() (Object3D | [x,y,z] | ham tra Vector3) thi bam theo vat 3D; ham tra mang 2 so thi la diem man hinh (bam chibi).
+const SO_CSS = (size, mau) => `font-size:${size}px;font-weight:800;line-height:1;color:${mau};-webkit-text-stroke:${Math.round(size * 0.075)}px ${MAU.toi};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 rgba(0,0,0,.35)`;
+function viTri(gan, t, cam, x, y) {
+  if (!gan) return [x, y];
+  if (typeof gan === "function") { const r = gan(t); if (Array.isArray(r) && r.length === 2) return r; }
+  const [sx, sy] = toScreen(pos(gan, t), cam); return [sx, sy];
+}
+export function soNhay(text, { gan = null, x = W / 2, y = 420, dx = 0, dy = 0, at = 0, end = null, size = 170, mau = MAU.vang, rot = 0 } = {}) {
+  goc(); const el = div("", String(text), SO_CSS(size, mau));
+  reg.push({ update(t, cam) { const [cx, cy] = viTri(gan, t, cam, x, y); dat(el, cx + dx, cy + dy, anim(t, at, end), rot); } });
+}
+export function boDem(tu, den, { gan = null, x = W / 2, y = 300, dx = 0, dy = -120, at = 0, end = null, moc = [], chu = 3, size = 120, mau = MAU.vang } = {}) {
+  goc(); const el = div("", "", SO_CSS(size, mau));
+  const buoc = den >= tu ? 1 : -1, n = Math.abs(den - tu);
+  reg.push({
+    update(t, cam) {
+      let k = 0; while (k < Math.min(n, moc.length) && t >= moc[k]) k++;
+      el.textContent = String(tu + buoc * k).padStart(chu, "0");
+      const last = k > 0 ? moc[k - 1] : -9, bump = 1 + 0.28 * Math.max(0, Math.sin(cl((t - last) / 0.3) * Math.PI));
+      const [cx, cy] = viTri(gan, t, cam, x, y); dat(el, cx + dx, cy + dy, anim(t, at, end) * bump);
+    },
+  });
+}
+export function dauHieu(kieu = "!", { gan = null, x = W / 2, y = 500, dx = 0, dy = -40, at = 0, end = null, size = 150 } = {}) {
+  goc(); const el = div("", kieu, SO_CSS(size, kieu === "!" ? MAU.do : MAU.vang));
+  reg.push({ update(t, cam) { const [cx, cy] = viTri(gan, t, cam, x, y); const lac = t >= at ? Math.sin((t - at) * 9) * 8 * Math.max(0, 1 - (t - at) / 0.8) : 0; dat(el, cx + dx, cy + dy, anim(t, at, end), lac); } });
 }
 
 // Goi mot lan moi khung (sau khi dat may): cap nhat moi lop.

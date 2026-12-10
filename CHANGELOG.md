@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.67.0] - 2026-12-10
+
+Phân tích một clip TikTok người dùng gửi qua Google Drive (truyện hư cấu cuộc đua giữa hai đội xe chở rác, 78,7 giây, khổ dọc): người que 2D sống trong thế giới 3D, máy bay gần như liên tục, ít cắt, bộ đếm và số bật lên theo lời, không nhạc nền. Chỉ học cách làm; không lấy nhân vật, tình tiết, câu chữ, tên kênh hay logo.
+
+- `chibi_kit.js`: `K.ghim(() => nv, diem, {cao, huong})` và `K.ghimChay(t, camera)` ghim chân chibi vào điểm 3D (Object3D, mảng, hàm của `t`), đặt vị trí và cỡ theo phép chiếu của máy mỗi khung, ẩn khi điểm ra sau máy; `K.tienCanh(st, [nhóm])` vẽ lại các vật 3D đã chọn lên một canvas trong suốt nằm trên lớp chibi để vật che nhân vật (taplô, vô lăng, vách cabin).
+- `pho.js` (mới): khu phố ngoại ô (đường hai làn vạch vàng đôi, vỉa hè, nhà, cây), xe tải có cabin để trống kính và ghế lái (`cho`, `truoc`, `vach`, `chay`, `tayMay`), thùng rác có bánh, ô tô, cây tán tròn.
+- `nhan_vang.js`: `L.soNhay` (số vàng viền tối bật lên), `L.boDem` (bộ đếm 3 chữ số nhảy từng nấc theo mốc), `L.dauHieu` (dấu "?" vàng, "!" đỏ lắc nhẹ); bám vật 3D hoặc điểm màn hình (hàm trả `[x, y]`, dùng để bám chibi). Vật 3D truyền vào `gan` nay được cập nhật ma trận trước khi chiếu (trước đây vật vừa dời chỗ trong khung bị chiếu theo vị trí khung trước).
+- Chibi: thêm nét mặt `smug` (nửa mí, liếc, nhếch mép), `angry` (mày chau, mếu), `sad` (mắt sụp, mày lo, mếu); `EXPRS` của `tinh-cach.ts` thêm ba tên. Build lại `chibi.js` và `lineart.js`.
+- `build_mau.py`: `on_screen.title` rỗng thì ẩn khung tiêu đề cảnh.
+- Tài liệu: `references/hoat-hinh-2d-tren-3d.md` (bản phân tích clip và cách dựng), biến thể "cuộc đua có số đếm" trong `profiles/ke-chuyen.md`, cập nhật danh sách nét mặt (`nhan-vat-chibi.md`, `tinh-cach/README.md`, `chuyen-lang-nhieu-tap.md`), danh mục thư viện trong `canh-3d-ba-kieu.md`, `SKILL.md`.
+- Chạy thử đầu cuối bằng chính bản trong repo: `setup.sh`, video mẫu 3 cảnh `chibi` trên nền 3D, 13,5 giây, khổ dọc, giọng Thanh Bình 1.08, lời tự viết: `new_project.sh . portrait dio`, `tts.py`, `moc_tu.py --tim`, `build_mau.py`, `snap.sh` (xem khung: người lái ngồi sau taplô và vô lăng, bộ đếm 097 lên 099 bám nóc xe, dấu "?" và "!", số 1 2 3, nét mặt `smug`, `angry`, `sad` đúng), `kiem_bo_cuc.py` 3 cảnh ĐẠT, `hyperframes check` 0 lỗi mỗi cảnh (cảnh báo hiệu năng WebGL và canvas chạm mép như cảnh 3D cũ), `dung_tung_canh.py render`, `ghep_tung_canh.py`, `tieng_dong.py`, `nhac_nen.py --chi-hieu-ung`, `chuan_am.sh`, `inject.py --tung-tu --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, đỉnh thật -1,6 dBTP, 0 đoạn đen, 0 đoạn tĩnh). Render một lần đo, 4 nhân: cảnh có `K.tienCanh` 59 giây cho 4,4 giây video và 67 giây cho 5,3 giây; cảnh không có 37 giây cho 3,8 giây (khoảng 13 so với 10 giây máy cho 1 giây video; chưa lặp lại).
+- Lỗi gặp khi thử, đã sửa trước khi ghi: ghim nhận thẳng biến nhân vật thì lỗi vì sân khấu chibi chỉ dựng nhân vật ở lần render đầu và dựng lại khi tua lùi (nay nhận hàm); vật vừa dời chỗ bị chiếu theo ma trận cũ (nay cập nhật ma trận trước khi chiếu); máy nhìn từ sau thì người lái bị vẽ đè vách cabin (thêm nhóm `vach`, ghi vào tài liệu). Cảnh mẫu số 3 lần đầu bị `kiem_bo_cuc.py` báo cắt người và số ở mép, đã chỉnh máy.
+- Chưa làm: tay máy gắp và đổ thùng, đường đông xe tự chạy, bãi xe có mái, kiểu nhân vật đầu hạt đậu thân khối; người ghim chưa đi bộ khớp bước. Chưa ai nghe lại âm thanh; chưa thử khổ ngang (kiểu `dio` chỉ có khổ dọc).
+
 ## [1.66.0] - 2026-12-10
 
 Rút từ một video "quy luật kỳ lạ" khổ dọc 58,4 giây (16 cảnh `chibi` và `ve-net`, giọng Hải Đăng) dựng ngoài repo qua 5 bản theo góp ý của người dùng.

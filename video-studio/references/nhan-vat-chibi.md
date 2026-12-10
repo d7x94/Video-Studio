@@ -65,7 +65,7 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 
 - `C.add(mã, { x, y, scale, dir, limbs })`: `y` là mặt đất dưới chân; `scale` 1 tương ứng người lớn cao khoảng 300 px (đầu khoảng 160 px), trẻ em khoảng 230 px; kiểu `que` cao hơn khoảng 46 px. Kiểu `que` toàn thân trong khổ ngang: `scale` 2,4 đến 2,8, `y` 980 đến 1030. Gợi ý bố cục kiểu clip hội thoại: khổ dọc `scale` 3 đến 3,4, `y` 1850 đến 1950 (đầu ở giữa khung, phụ đề đè lên thân), hai người cách nhau khoảng 490 px; khổ ngang `scale` 3,2 đến 3,6, `y` 1300 đến 1400 (cắt ngang hông), hai người cách nhau khoảng 680 px. Nửa trên khổ dọc để trống cho lớp chữ.
 - `c.say(giây)`: nhép miệng trong khoảng này theo âm lượng lời đọc (`speech.js` do `inject.py` sinh từ `voiceover.wav`). Gọi ở `T.<id>` với giây bằng `visual_duration` của cảnh trong `timeline.json`; lúc im lặng miệng tự khép. Chỉ người đang nói trong cảnh được gọi `say`. Nhân vật đeo khẩu trang thì khẩu trang co giãn theo lời.
-- `c.expr(tên, giây?)`: `neutral`, `happy` (mắt cười, miệng mở), `wink` (nháy mắt), `deadpan` (mắt dẹt, chán), `surprised` (mắt tròn), `worried` (lo). Không ghi giây thì giữ đến khi đổi. Mắt tự chớp khi `neutral`, `surprised`, `worried`.
+- `c.expr(tên, giây?)`: `neutral`, `happy` (mắt cười, miệng mở), `wink` (nháy mắt), `deadpan` (mắt dẹt, chán), `surprised` (mắt tròn), `worried` (lo), `smug` (đắc ý: nửa mí, liếc, nhếch mép), `angry` (cáu: mày chau xuống giữa, mếu), `sad` (buồn: mắt sụp, mày lo, mếu); ba nét sau thêm ở 1.67.0. Không ghi giây thì giữ đến khi đổi. Mắt tự chớp khi `neutral`, `surprised`, `worried`.
 - `c.act(tên, giây)`: `wave` vẫy tay, `point` chỉ về hướng đang nhìn, `present` mời hoặc giới thiệu, `talk` tay đưa trước ngực theo nhịp nói, `bow` cúi chào, `nod` gật đầu. Cử chỉ chỉ chạy khi đứng yên.
 - `c.walkTo(x)`: đi tới hoành độ `x` rồi dừng, tự quay theo hướng đi. Tốc độ: người lớn khoảng 120 × scale px/giây, trẻ em khoảng 105 × scale, người già khoảng 70 × scale. Muốn đến đúng lúc thì tính giờ xuất phát.
 - `c.runTo(x)`: chạy tới `x` (nhanh khoảng 2,3 lần đi bộ, nhún và vung tay mạnh hơn).
@@ -186,7 +186,7 @@ C.at(T.s03, () => hung.nghe(2));
 ```
 
 - `cu_chi`: tên tình huống -> cử chỉ có sẵn (`wave`, `point`, `present`, `talk`, `bow`, `nod`). Gọi `nv.act("ra-lenh", 2)` thì ra cử chỉ mà tính cách gán cho "ra-lenh"; tên không có trong tính cách thì chuyển thẳng cho thư viện. `khi-noi`, `khi-nghe` dùng cho `noi()`, `nghe()`.
-- `bieu_cam`: tên tình huống -> nét mặt có sẵn (`neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`). `binh-thuong` là nét mặt mặc định (sau mỗi biểu cảm có giờ hết thì trở về nét này), `nghe` dùng cho `nghe()`. Gọi `nv.expr("vui", 2)` thì ra nét mặt mà tính cách gán cho "vui".
+- `bieu_cam`: tên tình huống -> nét mặt có sẵn (`neutral`, `happy`, `wink`, `deadpan`, `surprised`, `worried`, `smug`, `angry`, `sad`). `binh-thuong` là nét mặt mặc định (sau mỗi biểu cảm có giờ hết thì trở về nét này), `nghe` dùng cho `nghe()`. Gọi `nv.expr("vui", 2)` thì ra nét mặt mà tính cách gán cho "vui".
 - `nv.noi(giây)`: nhép miệng theo lời đọc, kèm cử chỉ `khi-noi` nếu tính cách có. Dùng thay `say()` cho vai có tính cách.
 - `nv.nghe(giây)`: nét mặt `nghe` và cử chỉ `khi-nghe` (thường là gật đầu) nếu tính cách có.
 - Lời thoại và nhịp đọc (`loi_thoai`, `giong`) dành cho biên kịch và `vai.py ap-giong`, không ảnh hưởng hình.
