@@ -168,6 +168,26 @@ S.dong(() => { S.rect(600, 760, 100, 90, { color: "red" }); }, "nay", { cao: 24,
 - Cần chừa thời gian xem: nên còn ít nhất khoảng 2 giây sau khi cử động bắt đầu. `ve_net_kiem_tra.sh` chỉ cảnh báo khi còn dưới 0,3 giây.
 - Cảnh ngắn: vẽ nền bằng `S.san`, giảm `dur` của nét để kịp cử động.
 
+## Khối bằng chuyển sắc tĩnh và hạt ánh sáng chạy (video "Vì sao bầu trời xanh", 10/12/2026)
+
+Bản đầu của 7 cảnh `ve-net` chỉ có nét viền và mảng nhạt, đứng yên sau khi vẽ; người dùng yêu cầu hình có khối và thêm chuyển động. Bản sau dùng các kiểu dưới đây (xem ảnh chụp từng cảnh, `hyperframes check` 0 lỗi, `check_output.py` ĐẠT) và người dùng chấm 7/10; lý do còn thiếu 3 điểm chưa được hỏi.
+
+- **Khối không cần bút vẽ**: vật phụ (mặt trời, hạt phân tử, bụi, mắt, nền khung) tạo bằng `S.nhom` hoặc `S.dong` với `S.hinh` (hình cầu bằng `radialGradient`, nền bằng `linearGradient`, bóng đổ là elip `opacity` 0,15). Chúng hiện ngay từ khung đầu của cảnh và không tốn thời gian vẽ, nên cảnh ngắn vẫn kịp. Vật chính vẫn nên theo mục "Vật chính có khối: viền, tô màu, rồi cử động".
+- **Chuyển sắc**: `id` phải riêng cho từng cảnh (ghép mã cảnh vào `id`, vì mọi cảnh dùng chung một `<defs>` của video ghép).
+- **Hạt ánh sáng chạy dọc mũi tên**: bọc mũi tên và hạt trong một `S.dong` dạng hàm `(u, g)`, hạt là nhóm con ẩn (`opacity` 0) cho đến khi hàm chạy, nên hạt chỉ chạy sau khi mũi tên vẽ xong (dùng `S.dong(..., "truot", { lap: true })` riêng cho hạt thì hạt trôi lơ lửng trước khi mũi tên được vẽ).
+
+```js
+const grad = (g, id, kind, attrs, stops) => { const d = S.hinh(g, "defs", {}); const gr = S.hinh(d, kind, Object.assign({ id: U + id }, attrs)); stops.forEach(([o, c, a]) => S.hinh(gr, "stop", { offset: o, "stop-color": c, "stop-opacity": a == null ? 1 : a })); return `url(#${U + id})`; };   // U = mã cảnh
+const orb = (g, id, cx, cy, r, c1, c2, c3, lw) => { const f = grad(g, id, "radialGradient", { cx: "35%", cy: "30%", r: "75%" }, [[0, c1], [0.55, c2], [1, c3]]); S.hinh(g, "circle", { cx, cy, r, fill: f, stroke: "#2a2320", "stroke-width": lw || 6 }); S.hinh(g, "ellipse", { cx: cx - r * 0.34, cy: cy - r * 0.4, rx: r * 0.3, ry: r * 0.17, fill: "#fff", opacity: 0.55, transform: `rotate(-30 ${cx - r * 0.34} ${cy - r * 0.4})` }); };
+const flow = (draw, id, cx, cy, dx, dy, T, r) => { let pg; S.dong((g) => { draw(); pg = S.hinh(g, "g", { opacity: 0 }); orb(pg, id, cx, cy, r || 14, "#fff", "#ffd36b", "#ff9a1f", 3); }, (u) => { const v = (u % T) / T; pg.setAttribute("opacity", 1); pg.setAttribute("transform", `translate(${(dx * v).toFixed(1)} ${(dy * v).toFixed(1)})`); }); };
+flow(() => S.arrow(300, 470, 440, 470, { color: "orange", w: 9, dur: 0.3 }), "ph", 300, 470, 130, 0, 0.9);
+S.dong((g) => orb(g, "sun", 190, 470, 80, "#fff3b0", "#ffb53a", "#e8731c", 7), "phong", { tam: [190, 470], he: 0.07, toc: 1.6 });
+```
+
+- Chuyển động đã chạy: `phong` (mặt trời, quầng), `quay` rất chậm (tia), `nay` (phân tử, bụi, hạt), `nhay` (tia đỏ vàng, quầng), `lac` (chùm cầu vồng), hàm riêng `translate` theo `Math.sin(u * k)` (sóng ánh sáng). Mọi chuyển động chỉ tính từ `u`.
+- `S.box` cho khối xiên, `S.figure` cho người có khối thay người que; cả hai đã chạy trong video này.
+- Chưa kiểm: các cảnh dài trên 6 giây, khổ ngang.
+
 ## Biến ý trừu tượng thành hình
 
 Cảnh giải thích dễ thành "chữ và biểu tượng xếp cạnh nhau". Muốn người xem hiểu bằng mắt, biên kịch dựng `visual` theo ba bước:

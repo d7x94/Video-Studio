@@ -82,6 +82,10 @@ def tach(p, ids, tu_tung_tu=True):
         (root / "timeline.json").write_text(json.dumps(t1, ensure_ascii=False, indent=1), encoding="utf-8")
         (root / "scenes.json").write_text(json.dumps(dict(scenes, scenes=[meta]), ensure_ascii=False, indent=1),
                                           encoding="utf-8")
+        # inject.py doc canh/<id>/voiceover.wav (bao loi + moc tu): tao tu loi doc cua canh, dat dung offset "start" cua timeline rieng
+        ms = int(round(t1["scenes"][0]["start"] * 1000))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(p / audio), "-af", f"adelay={ms}|{ms}",
+                        "-ac", "1", str(root / "voiceover.wav")], check=True)
         cmd = [sys.executable, str(SCRIPTS / "inject.py"), str(root / "timeline.json"), str(index)]
         subprocess.run(cmd + (["--tung-tu"] if tu_tung_tu else []), check=True)
 
