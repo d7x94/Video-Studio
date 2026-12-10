@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.60.2] - 2026-12-10
+
+- `assets/diorama3d/tuyet.js`: `TU.canh` báo lỗi khi tên hiệu ứng trong `fx` không thuộc `bui`, `sao`, `lap`, `den`, `mua` (trước đây bỏ qua âm thầm nên cảnh thiếu hiệu ứng mà không ai biết).
+- `.github/workflows/package.yml`: bước kiểm cú pháp quét thêm `assets/diorama3d/*.py`; bước thử nhanh cài `opencc==1.4.2` (bản ghim trong `setup.sh`) để chạy cả phần thử `chep_loi_firered.py` và `chu_tren_hinh.py` trên CI.
+- Thử: `node --check`, `smoke_test.sh` (đủ opencc, opencv), `package_skill.sh` đạt. Chưa chạy trọn video mẫu (không đổi script hay template).
+
 ## [1.60.1] - 2026-12-10
 
 - `assets/diorama3d/tuyet.js`: trong `fx` của `TU.canh`, `dur` nay cũng là phần trăm của cảnh như `t0`, `t1` (trước đây `dur` bị hiểu là giây, trái với chú thích "mọi thời điểm là phần trăm"); bỏ `dur` thì vẫn dùng mặc định của `hieu_ung.js` tính bằng giây. Mẫu `vi-du/s30-giang-sinh.js` không ghi `dur` nên không đổi. Bỏ biến thừa (`mr`, `h`, tham số `mat` của `dam().update`).
