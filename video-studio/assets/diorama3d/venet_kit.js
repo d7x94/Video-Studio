@@ -6,7 +6,10 @@ export function grad(id,stops,dir=[0,0,0,1]){const svg=document.getElementById("
   stops.forEach(([o,c])=>{const s=document.createElementNS(NS,"stop");s.setAttribute("offset",o);s.setAttribute("stop-color",c);g.appendChild(s);});d.appendChild(g);return`url(#${id})`;}
 export const sm=(p)=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};
 export const back=(p)=>{p=Math.max(0,Math.min(1,p));const c=1.9;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
-export async function run(V,DUR){
+// run(V,DUR,{but:true}): canh dung V.scene(id,{hand:"but"}) chi con cay but SVG cua venet.js; khong dung ban tay 3D.
+export async function run(V,DUR,{but=false}={}){
+  if(but){const tl=gsap.timeline({paused:true}),state={t:0};tl.to(state,{t:DUR,duration:DUR,ease:"none",onUpdate:()=>V.render(state.t)},0);V.render(0);
+    window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;return;}
   let hand={draw(){}};try{hand=await hand3d(document.getElementById("hand"));}catch(e){console.warn("khong co WebGL, bo ban tay",e);}
   const img=document.querySelector('#v image[href="assets/hand.png"]');
   if(!img)throw new Error("venet_kit.run: khong thay anh ban tay cua venet.js (assets/hand.png); goi sau khi da tao canh V.scene");

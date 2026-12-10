@@ -40,7 +40,8 @@ Bàn tay cầm bút là ảnh PNG nền trong (`assets/venet/hand.png`, bóng `h
 - Ảnh gốc bị cắt ở mép dưới, nên `venet.js` vẽ thêm một dải tay áo (polygon cùng màu, hai cạnh theo hướng cánh tay) kéo xuống đáy khung. Đã soát bằng ảnh chụp ở nhiều vị trí; đáy và mép phải tay áo trong ảnh đã pha dần về đúng màu dải kéo dài nên không còn vệt nối.
 - Chỉ một tư thế cầm bút, ngón tay không cử động; chưa thử khổ ngang (dùng cùng ảnh, tỉ lệ theo `handScale`).
 - Đổi bàn tay khác: tạo ảnh cùng bố cục, chạy `python3 tools/tach_ban_tay.py anh.jpg thu-muc-ra`, chép `hand.png`, `hand-shadow.png` vào `assets/venet/`, rồi đo lại đầu bút, màu tay áo và hai cạnh tay áo, sửa các số có chú thích trong `venet.js` (hàm `createStage`, đoạn `HK`) và trong `vetay.js` (hàm `drawHand`). Chạy thử trọn một video trước khi commit. Script ra ảnh gần giống bản đã commit nhưng không trùng từng điểm ảnh, và không làm bước pha đáy, mép phải tay áo về màu dải kéo dài (làm tay nếu thấy vệt nối).
-- Muốn bỏ bàn tay: `hand: false` ở `V.scene`. Bút nằm trong ảnh `hand.png` nên tắt tay là mất cả bút; muốn chỉ còn cây bút xem mục "Bài học từ video Bóng dài" ở `canh-3d-ba-kieu.md`.
+- Muốn bỏ bàn tay: `hand: false` ở `V.scene` bỏ cả bàn tay lẫn cây bút (bút nằm trong ảnh `hand.png`).
+- Muốn chỉ còn cây bút, không bàn tay: `V.scene(id, { hand: "but" })`. Bút vẽ bằng SVG trong `venet.js` (thân chuyển sắc hình trụ có vệt sáng dọc, đoạn cầm có hằng ren, khuyên kim loại, nắp đuôi có kẹp, ngòi mực `#2a2320`, bóng đổ dọc thân đậm dần về đầu bút), đầu bút trùng đầu nét. Bút nghiêng thêm về bên phải theo vị trí ngang trên giấy, dựng hơn và bóng xa hơn lúc nhấc lên giữa hai nét, rung rất nhẹ, rời khung khi hết nét; mọi thứ là hàm của `t` nên render song song vẫn đúng. Mới thử qua cảnh `dio`; kiểu hình `ve-net` thuần (`new_project.sh ... venet`) dùng cùng `venet.js` nhưng chưa thử. Cảnh `dio` (`venet_kit.js`) gọi `await K.run(V, DUR, { but: true })` để không dựng bàn tay 3D. Chỉ áp dụng cho từng cảnh nên một video có thể trộn cảnh có tay và cảnh chỉ có bút. Chưa thử khổ ngang và chưa có số đo thời gian render riêng cho kiểu này.
 
 ## Thư viện `venet.js`
 
@@ -62,7 +63,7 @@ S.text("ngày", 250, 640, { size: 72, anchor: "middle", mark: true });  // chữ
 - `start` (bắt buộc): `T.<id>`. Cảnh kéo dài đến khi cảnh sau bắt đầu; ở khoảng `fadeOut` giây cuối (0,35) cảnh mờ đi để cảnh sau vẽ trên giấy sạch. Cảnh cuối giữ đến hết video.
 - `space`: `[rộng, cao]` không gian thiết kế (mặc định `[1000, 1000]`).
 - `draw`: tổng số giây dành cho vẽ (mặc định: độ dài cảnh trừ lề thở và thời gian bàn tay rời khung). Thư viện tự co giãn tốc độ bút cho vừa `draw` (chậm tối đa 2 lần, nhanh tối đa khoảng 3 lần so với tốc độ tự nhiên).
-- `delay`: giây chờ trước nét đầu (0,2); `fadeOut`; `seed`: đổi độ lệch tay vẽ; `hand: false`: không có bàn tay.
+- `delay`: giây chờ trước nét đầu (0,2); `fadeOut`; `seed`: đổi độ lệch tay vẽ; `hand: false`: không có bàn tay và bút; `hand: "but"`: chỉ có cây bút.
 
 **Nhịp bút.** Mặc định bút chạy đều từ đầu đến cuối nét (`deu`). Muốn giống tay người hơn (chậm ở đầu nét, nhanh ở giữa, chậm lại ở cuối nét) thì khai `nhip: "nhe"` hoặc `"manh"` khi tạo khung (`V = createStage(svg, { ..., nhip: "nhe" })`, áp cho mọi nét), hoặc riêng từng nét bằng tùy chọn `nhip` cạnh `color`, `w`. `nhe` đỉnh tốc độ khoảng 1,25 lần tốc độ trung bình, `manh` khoảng 1,43 lần. Bút không bao giờ đứng hẳn, tổng thời gian mỗi nét giữ nguyên nên lịch vẽ và kiểm tra thời gian không đổi; bàn tay luôn bám đầu bút. Hộp quét (vệt tô) giữ đều. Tên nhịp lạ thì dùng `deu` và báo ở `warnings`. Nét ngắn dưới nửa giây ít thấy khác biệt. Chưa có phép đo thị giác của người xem; nên so thử `deu` và `nhe` trên bản xem trước trước khi dùng cho cả video.
 

@@ -9,7 +9,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `tay3d.js` + `tay.json`: bàn tay cầm bút 3D (lưới sinh bằng `tools/tay3d.py`, cần `scikit-image`). Nền trong suốt, có bóng đổ lên giấy.
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
 - `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên; `K.stage(setup, {sticker: 9})` bật viền trắng kiểu sticker, mặc định 0; `K.giot(() => nv, {kieu: "nuoc-mat"})` thêm nước mắt hay mồ hôi bám mặt chibi, xem `references/chuyen-lang-nhieu-tap.md`; `K.tiaSang`, `K.choa`, `K.vetSang`, `K.denLong`, `K.gdef` vẽ ánh sáng SVG, xem mục "Ánh sáng SVG" dưới đây), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
-- `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`; `gdef`, `rays`, `tiaVe`, `sao4` vẽ tia nắng và chớp sáng (mục "Ánh sáng SVG").
+- `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ (`K.run(V, DUR, {but: true})` cho cảnh dùng `hand: "but"`, chỉ còn cây bút, xem `references/ve-net.md`); `grad` tạo chuyển sắc cho `S.toMau`; `gdef`, `rays`, `tiaVe`, `sao4` vẽ tia nắng và chớp sáng (mục "Ánh sáng SVG").
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
 - `to_manh.js`, `con_vat.js`, `san_nha.js`, `anh_nang.js`, `nhan_vang.js`, `canh_cho.js`: kiểu cảnh `to-manh` (3D hoạt hình tô mảng, chó có xương, mặt trời theo giờ, nhãn vàng chỉ vật); xem `references/mot-boi-canh-mot-ngay.md`.
