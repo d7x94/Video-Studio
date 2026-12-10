@@ -2,6 +2,11 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.62.4] - 2026-12-10
+
+- `references/mot-boi-canh-mot-ngay.md` (mới): phân tích một clip TikTok tham khảo người dùng gửi (mẹo chăm chó bị xích ngày nắng, 3D tô mảng, 70,3 giây): số đo (16 cảnh, khoảng 4,1 giây mỗi cảnh, khoảng 3,4 tiếng mỗi giây, -17,6 LUFS), tạo hình, lớp chữ trên hình, dàn ý theo giây, cách viết lời, cách áp vào hồ sơ `suc-khoe` và kiểu `dio`, danh sách thư viện còn thiếu (con vật bốn chân, chất liệu tô mảng có viền, mặt trời theo giờ, bộ nhãn chỉ vật). Chỉ thêm tài liệu, không đổi script hay template; số liệu của clip chưa kiểm chứng.
+- `SKILL.md`: thêm dòng trỏ tới tài liệu trên.
+
 ## [1.62.3] - 2026-12-10
 
 Đợt 2 nâng công cụ: `onnxruntime` 1.29.0 lên 1.32.0 và `opencv-python-headless` 5.0.0.93 lên 5.1.0.95. Không nâng `hyperframes`.

@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.62.3 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.62.4 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -328,4 +328,5 @@ Nếu người dùng nói "chạy thẳng", hoặc phiên được khởi độn
 - `references/dung-tung-canh.md`: dựng và render từng cảnh riêng (`scripts/dung_tung_canh.py`), ghép bằng `scripts/ghep_tung_canh.py`, để sửa đoạn nào chỉ làm lại đoạn đó; dùng khi người dùng muốn sửa từng đoạn về sau hoặc video dài nhiều cảnh nặng
 - `references/canh-3d-ba-kieu.md`: cảnh 3D diorama (Three.js, bàn tay 3D) trộn với chibi và vẽ nét, dựng từng cảnh; dùng khi người dùng chê hình phẳng, muốn có khối và bàn tay 3D
 - `references/dien-xuat-3d.md`: truyện kể bằng cảnh 3D: tạo hình nhân vật theo vai, một hành động ba cảnh, mặt vẽ biểu cảm (`mat3d.js`), hiệu ứng (`hieu_ung.js`), góc máy (`may3d.js`), ánh sáng theo nhịp; đọc khi dựng cảnh 3D có nhân vật cho truyện, nhất là biến thể "quy luật kỳ lạ"
+- `references/mot-boi-canh-mot-ngay.md`: mẹo chăm sóc (vật nuôi, nhà cửa) kể trong một bối cảnh 3D duy nhất, tua nhanh giờ trong ngày, nhãn vàng chỉ vật, đúng sai, cảnh kết lặp khung mở đầu; rút từ clip tham khảo, ghi rõ phần thư viện chưa có
 - `references/nhan-vat-3d.md`: cảnh có nhân vật 3D: dàn 12 diễn viên người lớn đã khóa theo nghề, nguồn tải (GitHub Release, Google Drive dự phòng), danh mục nhân vật gốc, thư viện `sim3d.js`, thời gian render, quy tắc dựng
