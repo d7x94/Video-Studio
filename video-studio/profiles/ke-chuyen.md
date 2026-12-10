@@ -235,6 +235,33 @@ Ghi vào `kich-ban.md`, dưới mục "Phương án cấu trúc", mỗi dòng gh
 - Câu ngắn 3 đến 8 tiếng, mỗi câu một ý, ngắt đúng chỗ hình đổi; lời nhân vật tách thành câu riêng trong lời dẫn.
 - Hình dựng theo `references/ngon-ngu-hinh-canh-doi-thuong.md`.
 
+## Biến thể tùy chọn: chuyện làng nhiều tập
+
+Dùng khi người dùng hoặc brief gọi tên hoặc mô tả kiểu này ("chuyện làng", "truyện nhiều tập", "phần tiếp", "tập 2", "kể chuyện tuổi thơ cảm động", "chibi trên nền 3D"); không phải mặc định. Truyện hư cấu, một người kể ngôi thứ nhất là người trong cuộc (thường là một đứa trẻ), cảm động có hài nhẹ, một nơi chốn chung cho cả loạt.
+
+Rút từ một clip TikTok người dùng gửi (2026-12-10, 200,5 giây, khoảng 93 cảnh, khoảng 3,7 tiếng mỗi giây tính cả nghỉ; đo bằng `phan_tich_clip.py` và faster-whisper medium, là ước lượng). Số đo, tạo hình, dàn ý và cách dựng bằng thư viện studio ở `references/chuyen-lang-nhieu-tap.md`; **đọc trước khi viết kịch bản**. Chỉ học cách làm; không dùng nhân vật, tiền đề, câu chữ của clip.
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 150 giây một tập (dao động 120 đến 190) |
+| Hình | `dio` khổ dọc, cảnh `chibi` dán trên nền 3D, viền sticker (`K.stage(setup, {sticker: 9})`); hình đổi khoảng 2 giây một lần |
+| Phụ đề | cụm ngắn một dòng (`inject.py --cum-ngan`), lời nhân vật để trong ngoặc kép |
+| Giọng | một người kể theo bảng Mặc định ở trên; lời nhân vật kể lại trong lời dẫn |
+
+Khung kể (phần trăm lời đọc): nối tập trước bằng một hành động (câu đầu) → đến nơi xảy ra chuyện, lộ vật lạ có con số (đến khoảng 17%) → thang leo 3 nấc có hài nhẹ (đến khoảng 40%) → cài câu chê của người ngoài (khoảng 45%) → bí mật hai người, cao trào cảm xúc 1 (khoảng 50%) → người lớn quyền lực, cử chỉ thay lời, cao trào 2 (đến khoảng 77%) → hậu truyện ngày thường, môtip quay lại (đến khoảng 95%) → câu chê lật nghĩa, rồi một câu gợi tập sau.
+
+Bảng kiểm trước khi trình duyệt kịch bản (ghi vào `kich-ban.md` dưới "Phương án cấu trúc", mỗi dòng đạt hay chưa và số cảnh):
+
+1. Câu đầu là hành động nối tập trước, không tóm tắt, không chào; tập đầu loạt thì mở bằng hành động giữa chuyện.
+2. Có ba môtip (một chữ viết trên vật, một nghi thức có tiếng, một con số), mỗi môtip xuất hiện ít nhất hai lần và lần cuối đổi nghĩa; `visual` ghi rõ chữ, số đó ở cảnh nào.
+3. Một câu chê của người ngoài nói ở giữa truyện và được câu chốt nhắc lại với nghĩa ngược.
+4. Người kể biết chuyện riêng của người khác thì lời kể nói rõ vì sao biết ("chỉ tôi nghe thấy").
+5. Cao trào giải quyết bằng lòng tốt và cử chỉ, không bằng lừa dối hay làm nhục ai.
+6. Câu cuối gợi tập sau bằng nơi chốn chung của loạt, không kêu gọi theo dõi.
+7. Nội dung hợp trẻ em; không dựa vào người thật, trường thật có thể nhận ra.
+
+Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào `kich-ban.md` của từng tập và nhắc người dùng giữ lại (workspace không giữ sang chat khác), để tập sau giữ đúng vai và không lặp tình tiết.
+
 ## Giọng văn
 
 Văn kể, có nhịp, hình ảnh cụ thể. Lời thoại nhân vật được. Mỗi cảnh chỉ một giọng, nên khi nhân vật nói thì tách lời của nhân vật đó thành cảnh riêng và ghi `"voice": "<tên giọng>"` trong cảnh đó của `scenes.json`; `tts.py` tự dùng giọng riêng của cảnh. Giữ một nhân vật một giọng suốt video.

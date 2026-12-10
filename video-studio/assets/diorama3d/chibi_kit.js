@@ -5,7 +5,9 @@ const NS="http://www.w3.org/2000/svg";
 export const svgEl=(tag,a={},p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
 export const under=()=>document.getElementById("under");
 export const over=()=>document.getElementById("over");
-export function stage(setup){const C=CB.createChibiStage(document.getElementById("cb"),{width:1080,height:1920,sticker:0});C.setup(setup);return C;}
+// sticker: do day vien trang quanh nhan vat (0 = khong vien, nhu cac canh cu; 7 la mac dinh cua chibi.js).
+// Kieu chibi dan len nen 3D (references/chuyen-lang-nhieu-tap.md) dung vien day, vd K.stage(setup, {sticker: 9}).
+export function stage(setup,{sticker=0}={}){const C=CB.createChibiStage(document.getElementById("cb"),{width:1080,height:1920,sticker});C.setup(setup);return C;}
 // goi nhan vat vao nhom rieng de ep, thu nho, cho bay
 export function wrap(ch){const g=document.createElementNS(NS,"g");ch.root.parentNode.insertBefore(g,ch.root);g.appendChild(ch.root);return g;}
 const SH=new Map();

@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.64.0] - 2026-12-10
+
+Biến thể "chuyện làng nhiều tập" cho hồ sơ `ke-chuyen`, dựng theo bản phân tích một clip TikTok người dùng gửi (truyện hư cấu nhiều tập, 200,5 giây). Chỉ học cách làm; không dùng nhân vật, tình tiết, câu chữ, tên kênh hay logo của clip.
+
+- `phan_tich_clip.py`: tự phát hiện viền đen (hình ngang đặt giữa khung dọc) bằng tỉ lệ điểm sáng từng hàng, từng cột trên 60 khung xám, rồi cắt viền trước khi tìm cảnh và chụp khung; `--khong-cat-vien` để tắt. Không dùng `cropdetect` vì logo nền tảng chèn trong viền làm nó tính cả viền (574x510 thay vì 574x322). Trên clip trên: trước khi sửa chỉ bắt 2 cảnh, sau khi sửa 93 cảnh (trung vị 1,9 giây). Bỏ cú cắt trùng cách nhau dưới 0,2 giây. Thêm dòng âm lượng: LUFS tích hợp và đỉnh thật (`ebur128`), cảnh báo khi đỉnh vượt 0. Đã thử: clip có viền (bắt đúng 574x322 tại y=351), clip tổng hợp 1080x1920 không viền (không cắt), clip 4:3 có viền hai bên trong khung 1280x720 (bắt đúng 960x720 tại x=160).
+- `chibi_kit.js`: `K.stage(setup, {sticker})` bật viền trắng kiểu sticker cho chibi trên nền 3D; mặc định 0 nên cảnh cũ không đổi.
+- `references/chuyen-lang-nhieu-tap.md` (mới): số đo clip (-4,4 LUFS, đỉnh +2,6 dBTP, hình thật chỉ 31% khung, khoảng 3,7 tiếng mỗi giây), tạo hình (chibi dán trên nền 3D, đám đông, chữ môtip, số đếm, hồi tưởng tông nâu), cách viết lời (ba môtip lặp lại đổi nghĩa, câu chê lật nghĩa, bí mật hai người, cử chỉ thay lời), dàn ý theo phần trăm, cách làm với thư viện studio, giới hạn.
+- `profiles/ke-chuyen.md`: biến thể "chuyện làng nhiều tập" (mặc định riêng, khung kể, bảng kiểm 7 điểm). `SKILL.md`: thêm vào bảng hồ sơ, danh mục tài liệu, ghi chú cắt viền ở bước học clip tham khảo. `references/canh-3d-ba-kieu.md`: tham số `sticker`.
+- Chạy trọn video mẫu 2 cảnh `chibi` trên nền `harbor` với `sticker: 9`, 7,0 giây khổ dọc: `new_project.sh . portrait dio`, `tts.py`, `moc_tu.py`, `build_mau.py`, `hyperframes check` hai cảnh đạt, `dung_tung_canh.py render` (55 giây, khoảng 7,9 giây máy cho 1 giây video, một lần đo), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `inject.py --cum-ngan --srt-only`, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS, 0 đoạn hình đen). Zip skill 199 file. Chưa ai nghe lại âm thanh.
+- Chưa làm: máy kéo lùi theo mốc từ, chuyển cảnh sương, pass tông nâu hồi tưởng cho `dio`, số đếm bám vật 3D, đo cảnh đám đông khoảng 30 chibi.
+
 ## [1.63.1] - 2026-12-10
 
 - `con_vat.js`: thêm `meo` (cùng bộ xương với chó, bảng kích thước `ESP` riêng từng loài, tư thế `TU_THE_MEO` thêm `vuon`, mắt xanh lục chớp cả nhóm, râu, đuôi khoang vằn). `cho` giữ nguyên số đo ban đầu, đã chụp lại thấy không đổi.

@@ -8,7 +8,7 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 - `tuyet.js`: thư viện cảnh Giáng sinh, tuyết (hạt tuyết tròn, cây thông có đèn, hộp quà, thẻ cân, tượng bông gòn, vết nứt nền tuyết, đám đông, dựng cả cảnh từ một đặc tả theo phần trăm thời lượng cảnh); xem mục "Cảnh Giáng sinh" dưới đây và mẫu `vi-du/s30-giang-sinh.js`.
 - `tay3d.js` + `tay.json`: bàn tay cầm bút 3D (lưới sinh bằng `tools/tay3d.py`, cần `scikit-image`). Nền trong suốt, có bóng đổ lên giấy.
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
-- `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
+- `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên; `K.stage(setup, {sticker: 9})` bật viền trắng kiểu sticker, mặc định 0, xem `references/chuyen-lang-nhieu-tap.md`), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
 - `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ; `grad` tạo chuyển sắc cho `S.toMau`.
 - `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
