@@ -24,7 +24,7 @@ HyperFrames cố tải chrome-headless-shell riêng và thất bại vì mạng.
 
 ## Lỗi đã biết
 
-**onnxruntime 1.29 từ chối nạp VieNeu từ bộ nhớ đệm HuggingFace.** Lỗi "External data path escapes model directory": file `.onnx` và `.data` nằm ở hai thư mục blobs khác nhau qua symlink. `tts.py` đã vá bằng cách đặt mô hình vào thư mục thường `~/studio/.tools/models/` (tự tải theo `assets/voice-models.json`, kiểm sha256, rồi chạy offline với `HF_HUB_OFFLINE=1`). Nếu vieneu đổi danh sách file cần nạp, `tts.py` báo lỗi "vieneu doi hoi file chua co trong assets/voice-models.json": cập nhật danh mục và Release. Nếu bản vieneu mới đổi cấu trúc nội bộ (`_v3_turbo_engine.onnx_runtime_lite.OnnxV3LiteEngine._fetch`) thì vá này cần cập nhật.
+**onnxruntime (1.29.0 và 1.32.0, đã thử cả hai) từ chối nạp VieNeu từ bộ nhớ đệm HuggingFace.** Lỗi "External data path escapes model directory": file `.onnx` và `.data` nằm ở hai thư mục blobs khác nhau qua symlink. `tts.py` đã vá bằng cách đặt mô hình vào thư mục thường `~/studio/.tools/models/` (tự tải theo `assets/voice-models.json`, kiểm sha256, rồi chạy offline với `HF_HUB_OFFLINE=1`). Nếu vieneu đổi danh sách file cần nạp, `tts.py` báo lỗi "vieneu doi hoi file chua co trong assets/voice-models.json": cập nhật danh mục và Release. Nếu bản vieneu mới đổi cấu trúc nội bộ (`_v3_turbo_engine.onnx_runtime_lite.OnnxV3LiteEngine._fetch`) thì vá này cần cập nhật.
 
 **Render báo `[non-blocking] Failed to load resource: 404`.** Trình duyệt hỏi favicon. `hyperframes check` không báo lỗi console nào; bỏ qua.
 
