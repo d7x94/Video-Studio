@@ -11,7 +11,7 @@
 //   hung.nghe(2)             // chibi: bieu cam 'nghe'; ca hai: cu chi 'khi-nghe' neu co
 export const GESTURES = ['wave', 'point', 'present', 'talk', 'bow', 'nod'] as const;
 export type Gesture = typeof GESTURES[number];
-export const EXPRS = ['neutral', 'happy', 'wink', 'deadpan', 'surprised', 'worried'] as const;
+export const EXPRS = ['neutral', 'happy', 'wink', 'deadpan', 'surprised', 'worried', 'smug', 'angry', 'sad'] as const;
 export type Expr = typeof EXPRS[number];
 
 export interface TinhCach {

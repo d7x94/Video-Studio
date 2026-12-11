@@ -108,3 +108,67 @@ export function denLong(layer,x,y,id){const g=svgEl("g",{},layer),gl=gdef(layer,
   svgEl("ellipse",{cx:x,cy:y,rx:30,ry:38,fill:"#e8452c",stroke:"#2a1a14","stroke-width":5},g);svgEl("ellipse",{cx:x,cy:y,rx:14,ry:30,fill:"#ffd75a",opacity:0.85},g);
   svgEl("rect",{x:x-12,y:y+34,width:24,height:8,rx:3,fill:"#6b3a1c"},g);
   return{set(f){halo.setAttribute("r",120*f);halo.setAttribute("opacity",0.8+0.2*f);}};}
+
+// ---- Chibi 2D song trong the gioi 3D (rut tu video tham khao "xe rac", 2026-12-10) ----
+// ghim: dat chan chibi vao mot diem 3D va giu dung theo may quay moi khung (vi tri man hinh + co theo khoang cach).
+//   let khoa; const C = K.stage((C) => { khoa = C.add("anh-khoa", { x: 540, y: 1500, limbs: "que" }); ... });
+//   K.ghim(() => khoa, xe.cho, { cao: 1.25 });   // cho: Object3D | [x,y,z] | (t)=>Vector3|[x,y,z]; cao: chieu cao nguoi (don vi 3D)
+//   S.run(DUR, (t) => { /* dat may */ C.render(t); K.ghimChay(t, camera); st.render(); });
+// Truyen HAM tra nhan vat (khong truyen thang bien): san khau chibi dung lai nhan vat moi khi tua lui, bien doi sang doi tuong moi.
+// Goi ghimChay SAU C.render(t) (ham ghi de vi tri, co va transform cua nhan vat vua cap nhat).
+// Dung ghim thi dung walkTo/runTo cho nhan vat do: muon di thi cho `cho` la ham cua t. huong: true thi tu quay mat theo chieu di
+// tren man hinh. Diem ra sau may thi an nhan vat.
+const GH = [];
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _up = new THREE.Vector3();
+function diem3(g, t) {
+  if (g.isObject3D) { g.updateWorldMatrix(true, false); return g.getWorldPosition(_v.set(0, 0, 0)).clone(); }
+  if (Array.isArray(g)) return new THREE.Vector3(...g);
+  if (typeof g === "function") { const r = g(t); return r.isVector3 ? r.clone() : new THREE.Vector3(...r); }
+  return g.clone();
+}
+export function ghim(nv, cho, { cao = 1.6, huong = false } = {}) {
+  const o = { lay: typeof nv === "function" ? nv : () => nv, cho, cao, huong, h1: 0, root: null, px: null };
+  GH.push(o); return o;
+}
+export function ghimChay(t, camera) {
+  camera.updateMatrixWorld();
+  for (const o of GH) {
+    const nv = o.lay(); if (!nv) continue;
+    if (nv.root !== o.root) { o.root = nv.root; o.h1 = 0; o.px = null; }
+    if (!o.h1) { const b = nv.root.getBBox(); o.h1 = b.height > 20 ? b.height : 300; }
+    const p = diem3(o.cho, t), q = p.clone().project(camera), q2 = _w.copy(p).add(_up.set(0, o.cao, 0)).project(camera);
+    const sx = (q.x * 0.5 + 0.5) * 1080, sy = (-q.y * 0.5 + 0.5) * 1920, hy = (-q2.y * 0.5 + 0.5) * 1920;
+    const sau = q.z > 1 || q.z < -1;
+    nv.root.style.opacity = sau ? 0 : 1;
+    if (sau) continue;
+    if (o.huong && o.px !== null && Math.abs(sx - o.px) > 0.6) nv.face(sx > o.px ? 1 : -1);
+    o.px = sx; nv.x = sx; nv.y = sy; nv.scale = Math.max(0.05, Math.abs(sy - hy) / o.h1);
+    nv.root.setAttribute("transform", `translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${nv.scale.toFixed(4)})`);
+  }
+}
+
+// tienCanh: ve lai mot so vat 3D len tren lop chibi de vat do che nhan vat (vo lang, tap-lo, khung cua xe truoc nguoi lai).
+//   const tc = K.tienCanh(st, [xe.truoc]);  ...  S.run(DUR, (t) => { ...; C.render(t); K.ghimChay(t, camera); st.render(); tc.render(); });
+// Canvas thu hai (nen trong suot) nam giua lop chibi (#cb) va lop #over. Chi dua vao day vat that su o giua may va nhan vat.
+// Bong do cua vat khac len vat tien canh khong co o lop nay; phim.js khong chinh mau lop nay.
+export function tienCanh(st, objs = []) {
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920; cv.className = "layer"; cv.id = "tc";
+  const cb = document.getElementById("cb"); cb.parentNode.insertBefore(cv, cb.nextSibling);
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(1080, 1920, false); r.setClearColor(0x000000, 0);
+  r.shadowMap.enabled = st.r.shadowMap.enabled; r.shadowMap.type = st.r.shadowMap.type;
+  r.toneMapping = st.r.toneMapping; r.toneMappingExposure = st.r.toneMappingExposure; r.outputColorSpace = st.r.outputColorSpace;
+  const L = 5, add = (o) => o.traverse((c) => c.layers.enable(L));
+  objs.forEach(add);
+  st.camera.layers.enable(L);
+  return {
+    add,
+    render() {
+      const { scene, camera } = st;
+      scene.traverse((o) => { if (o.isLight) o.layers.enable(L); });
+      const bg = scene.background, m = camera.layers.mask;
+      scene.background = null; camera.layers.set(L); r.render(scene, camera);
+      camera.layers.mask = m; scene.background = bg;
+    },
+  };
+}

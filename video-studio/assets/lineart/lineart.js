@@ -186,7 +186,7 @@ function pendulum(stiffness = 10, damping = 1.1, a = 0) {
 
 // cast/tinh-cach.ts
 var GESTURES = ["wave", "point", "present", "talk", "bow", "nod"];
-var EXPRS = ["neutral", "happy", "wink", "deadpan", "surprised", "worried"];
+var EXPRS = ["neutral", "happy", "wink", "deadpan", "surprised", "worried", "smug", "angry", "sad"];
 function tinhCachById(id) {
   const all = globalThis.TINH_CACH ?? {};
   const tc = all[id];

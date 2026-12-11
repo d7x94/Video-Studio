@@ -6,3 +6,4 @@ export { SKINS, skinById, withSkin, type Skin } from '../../lineart/src/cast/ski
 export { GESTURES, EXPRS, applyTinhCach, tinhCachById, type TinhCach, type Dien } from '../../lineart/src/cast/tinh-cach.ts';
 export { el, g, fill, line, flat, shade, OUT, W } from './svg.ts';
 export { MOCAP } from './mocap-clips.ts';
+export { DAN_PHU, danPhuById } from './dan-phu.ts';

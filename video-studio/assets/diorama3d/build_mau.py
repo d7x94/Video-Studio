@@ -87,7 +87,10 @@ def page(kieu, sid, body):
                   '<canvas id="hand" class="layer" width="1080" height="1920" style="z-index:6"></canvas>\n')
         pre = ""
         js = JS_HEAD + 'import * as VN from "./venet.js";\nimport * as K from "./venet_kit.js";\nconst V=VN.createStage(document.getElementById("v"),{width:1080,height:1920,duration:DUR});\n' + body
-    h = HEAD.replace("__CSS__", css) + layers + TAIL_HTML.replace("__ID__", sid).replace("__TITLE__", sc[sid]["on_screen"]["title"])
+    title = (sc[sid].get("on_screen") or {}).get("title", "")
+    if not title.strip():   # khong co tieu de (kieu hoat hinh ke chuyen lien mach): an khung tieu de
+        css += "\n.scene .title{display:none}"
+    h = HEAD.replace("__CSS__", css) + layers + TAIL_HTML.replace("__ID__", sid).replace("__TITLE__", title)
     return h + pre + '<script type="module">\n' + js + '\nwindow.__timelines=window.__timelines||{};\nwindow.__timelines["main"]=window.__timelines["main"];\n</script>\n</body></html>\n'
 
 def voice(sid):
