@@ -55,6 +55,7 @@ Dùng có chủ ý, mỗi chỗ một lý do:
 ## Tốc độ đọc và tên riêng
 
 - Hải Đăng, tốc độ 1.0: khoảng 4,2 tiếng mỗi giây, đo trên một job khui hàng (14 đoạn, 243 tiếng trong 57,5 giây lời đọc, chưa tính khoảng nghỉ giữa cảnh). Nhanh hơn ước tính của Mai Anh trong `agents/bien-kich.md`; chia ngân sách lời theo giọng thực tế, chưa đo các giọng khác.
+- Hải Đăng, tốc độ 1.05, có `rut_lang` 0,3 (`references/chi-tiet-buoc.md` mục Bước 4): khoảng 4,7 tiếng mỗi giây trên video mẫu 3 cảnh câu ngắn (một lần đo). Quy trình Claude Duet người dùng gửi ghi 4,42 từ mỗi giây trên 6 video 60 giây cùng cấu hình (họ đo, studio chưa đo lại), tức khoảng 258 đến 268 tiếng cho 60 giây. Chia ngân sách lời theo số này rồi so với `timeline.json` sau lần lồng tiếng đầu.
 - Tên thương hiệu lẫn chữ hoa thường hay chỉ số (OBgE, SPF50+): trong `narration` đánh vần từng chữ cái hoặc viết theo cách đọc ("ô bê giê e", "ét pê ép năm mươi cộng"), chữ chuẩn để ở `subtitle`. Chưa kiểm được bằng tai trong phiên, nên nhờ người dùng nghe lại.
 - Chữ viết tắt (đo trên Hải Đăng, tốc độ 1.0): viết có gạch nối kiểu "H-D-M-I", "H-D-R" bị đọc rời từng chữ, chậm và nghe ngắt quãng; người dùng đã báo cả hai. Bảng cách viết liền đã dùng sau khi sửa (người dùng chưa xác nhận lại bằng tai):
 

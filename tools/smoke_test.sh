@@ -50,6 +50,45 @@ for i, s in enumerate(out):
 PY
 cp "$P/audio/s01.wav" "$P/voiceover.wav"
 
+# 1b. moc_tu.py --tim: khop dung dau truoc, lan thu n, chi trong mot canh, giay ket thuc; tts.rut_lang; package.py nguon
+[ "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn#2" 2>/dev/null)" = "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn" --canh s02 2>/dev/null)" ] \
+  || loi "moc_tu --tim lan thu 2 phai la lan dau trong s02"
+python3 "$S/moc_tu.py" "$P" --tim "muoi van" 2>&1 >/dev/null | grep -q "chi khop khi bo dau" || loi "moc_tu go thieu dau phai canh bao"
+python3 -I - "$S" "$P" <<'PY' || loi "moc_tu cu phap \$ va +giay"
+import subprocess, sys
+S, P = sys.argv[1], sys.argv[2]
+g = lambda q: float(subprocess.run([sys.executable, f"{S}/moc_tu.py", P, "--tim", q, "--canh", "s01"], capture_output=True, text=True).stdout)
+assert g("vằn$") > g("vằn") and abs(g("vằn +0.5") - g("vằn") - 0.5) < 1e-6
+PY
+expect_fail python3 "$S/moc_tu.py" "$P" --tim "muỗi" --canh s09
+pass "moc_tu.py --tim (dung dau, #n, \$, +giay, --canh)"
+python3 -I - "$S" "$P" <<'PY' || loi "tts.rut_lang hoac package.py nguon"
+import json, sys, zipfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); P = Path(sys.argv[2])
+import numpy as np, soundfile as sf
+import tts, package
+sr = 24000; tone = lambda d: 0.3 * np.sin(2 * np.pi * 220 * np.arange(int(d * sr)) / sr); z = lambda d: np.zeros(int(d * sr))
+f = P / "rut.wav"
+sf.write(f, np.concatenate([z(0.5), tone(1), z(0.8), tone(0.5), z(0.2), tone(0.7), z(0.6)]).astype(np.float32), sr, subtype="PCM_16")
+bot = tts.rut_lang(f, 0.3); d = sf.info(str(f)).duration
+assert abs(d - 2.8) < 0.05 and abs(bot - 1.5) < 0.05, (d, bot)          # 0,02 + 1 + 0,3 + 0,5 + 0,2 + 0,7 + 0,08
+assert tts.van_tay("a", "b", 1.0) == tts.van_tay("a", "b", 1.0, 0) != tts.van_tay("a", "b", 1.0, 0.3)
+f.unlink()
+(P / "renders").mkdir(exist_ok=True); (P / "renders/x.mp4").write_bytes(b"0")
+(P / "qa").mkdir(exist_ok=True)
+(P / "qa/bo-cuc-portrait.json").write_text(json.dumps({"items": [{"level": "LOI", "t": 1.0, "code": "CHU-RA-NGOAI"}]}))
+assert package.loi_bo_cuc(P) == ["bo-cuc-portrait.json: 1.00s CHU-RA-NGOAI"]
+(P / "qa/bo-cuc-portrait.json").unlink()
+out = P.parent / "nguon-thu.zip"
+n, _ = package.dong_goi_nguon(P, out)
+names = zipfile.ZipFile(out).namelist(); out.unlink()
+assert any(x.endswith("/scenes.json") for x in names) and any("/audio/s01.wav" in x for x in names)
+assert not any("/renders/" in x or "/qa/" in x for x in names), names
+(P / "renders/x.mp4").unlink()
+PY
+pass "tts.rut_lang, package.py (nguon du an, chan giao khi kiem_bo_cuc con LOI)"
+
 # 2. inject.py tren template doc va ngang (them hai section canh, chu go dang NFD)
 for f in portrait landscape; do
   mkdir -p "$P/build/$f"

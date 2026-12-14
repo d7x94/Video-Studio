@@ -3,7 +3,15 @@
 
 Dung:
   python3 moc_tu.py PROJECT                 # ghi PROJECT/moc-tu.json, in tom tat tung canh
-  python3 moc_tu.py PROJECT --tim "rua tay" # in giay bat dau cua cum tu trong loi doc (lan dau xuat hien)
+  python3 moc_tu.py PROJECT --tim "rửa tay" # in giay bat dau cua cum tu trong loi doc (lan dau xuat hien)
+  python3 moc_tu.py PROJECT --tim "rửa tay#2$ +0.3" --canh s03   # lan thu 2 trong canh s03, giay ket thuc cum, cong 0,3
+  python3 moc_tu.py PROJECT --bang s03      # bang moc tung tieng cua canh s03 (de lay nhieu moc mot lan)
+
+Cu phap --tim: "cum" giay bat dau; "cum$" giay ket thuc tieng cuoi cua cum; "cum#2" lan xuat hien thu 2
+(dem trong --canh neu co, khong thi trong ca bai); " +0.3" hoac " -0.2" o cuoi cong tru giay. Khop dung dau
+truoc (mui khac mui, mat khac mat), khong thay moi khop bo dau va in [CANH BAO] ra stderr de nguoi viet kiem lai.
+Che do thuong in them [CANH BAO] khi trong mot canh co hai tieng chi khac dau (vd "mát" va "mất"): mot moc
+go thieu dau se roi nham tieng.
 
 Can PROJECT/timeline.json va audio/<id>.wav (do tts.py tao). Doc them PROJECT/scenes.json de lay truong
 "subtitle" (phu de viet dang chuan) neu co.
@@ -248,17 +256,51 @@ def build(project: Path):
     return {"version": 1, "scenes": out}
 
 
-def find(data, phrase):
-    """Giay bat dau cua cum tu (khong phan biet dau, hoa thuong) trong loi doc; None neu khong thay."""
-    q = norm(phrase).split()
-    if not q:
-        return None
-    for sc in data["scenes"]:
-        ws = [norm(w["w"]) for w in sc["words"]]
-        for i in range(len(ws) - len(q) + 1):
-            if ws[i:i + len(q)] == q:
-                return sc["words"][i]["s"]
+def norm_dau(s):
+    """Giu dau tieng Viet, bo hoa thuong va dau cau (de khop dung dau)."""
+    return re.sub(r"[^\w ]", "", unicodedata.normalize("NFC", s.lower())).replace("_", "")
+
+
+CU_PHAP = re.compile(r"^(?P<cum>.*?)(?:#(?P<lan>\d+))?(?P<cuoi>\$)?(?:\s+(?P<lech>[+-]\d+(?:\.\d+)?))?$")
+
+
+def tach_cu_phap(phrase):
+    m = CU_PHAP.match(phrase.strip())
+    return (m.group("cum").strip(), int(m.group("lan") or 1), bool(m.group("cuoi")), float(m.group("lech") or 0))
+
+
+def tim_chi_tiet(data, phrase, canh=None):
+    """(giay, ma canh, khop) cua cum tu theo cu phap --tim; khop la "dung-dau" hoac "bo-dau"; None neu khong thay."""
+    cum, lan, cuoi, lech = tach_cu_phap(phrase)
+    scenes = [sc for sc in data["scenes"] if canh is None or sc["id"] == canh]
+    for khop, f in (("dung-dau", norm_dau), ("bo-dau", norm)):
+        q = f(cum).split()
+        if not q:
+            return None
+        con = lan
+        for sc in scenes:
+            ws = [f(w["w"]) for w in sc["words"]]
+            for i in range(len(ws) - len(q) + 1):
+                if ws[i:i + len(q)] == q:
+                    con -= 1
+                    if con == 0:
+                        t = sc["words"][i + len(q) - 1]["e"] if cuoi else sc["words"][i]["s"]
+                        return round(t + lech, 3), sc["id"], khop
     return None
+
+
+def find(data, phrase):
+    """Giay bat dau cua cum tu trong loi doc (khop dung dau truoc, roi bo dau); None neu khong thay."""
+    r = tim_chi_tiet(data, phrase)
+    return None if r is None else r[0]
+
+
+def chi_khac_dau(sc):
+    """Cac cap tieng trong canh giong nhau khi bo dau nhung khac dau (vd mát / mất)."""
+    nhom = {}
+    for w in sc["words"]:
+        nhom.setdefault(norm(w["w"]), set()).add(norm_dau(w["w"]))
+    return sorted(" / ".join(sorted(v)) for k, v in nhom.items() if k and len(v) > 1)
 
 
 def load_or_build(project: Path):
@@ -275,24 +317,43 @@ def load_or_build(project: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
-    ap.add_argument("--tim", help="in giay bat dau cua cum tu nay trong loi doc")
+    ap.add_argument("--tim", help="in giay cua cum tu nay trong loi doc (cu phap: cum[#lan][$][ +giay])")
+    ap.add_argument("--canh", help="chi tim trong canh nay (vd s03)")
+    ap.add_argument("--bang", metavar="CANH", help="in bang moc tung tieng cua mot canh")
     a = ap.parse_args()
     p = Path(a.project)
     if not (p / "timeline.json").exists():
         sys.exit("[LOI] Chua co timeline.json: chay tts.py truoc")
     data = build(p)
     (p / "moc-tu.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    if a.canh and not any(sc["id"] == a.canh for sc in data["scenes"]):
+        sys.exit(f"[LOI] Khong co canh {a.canh}")
     if a.tim:
-        t = find(data, a.tim)
-        if t is None:
-            sys.exit(f"[LOI] Khong thay \"{a.tim}\" trong loi doc")
+        r = tim_chi_tiet(data, a.tim, a.canh)
+        if r is None:
+            sys.exit(f"[LOI] Khong thay \"{a.tim}\" trong loi doc" + (f" cua {a.canh}" if a.canh else ""))
+        t, sid, khop = r
+        if khop == "bo-dau":
+            print(f"[CANH BAO] \"{a.tim}\" chi khop khi bo dau (o {sid}): go dung dau nhu trong loi doc", file=sys.stderr)
+        if not a.canh:
+            print(f"(o {sid})", file=sys.stderr)
         print(f"{t:.2f}")
+        return
+    if a.bang:
+        sc = next((x for x in data["scenes"] if x["id"] == a.bang), None)
+        if sc is None:
+            sys.exit(f"[LOI] Khong co canh {a.bang}")
+        for i, w in enumerate(sc["words"]):
+            print(f"{i:3d} {w['s']:7.2f} {w['e']:7.2f}  {w['w']}")
         return
     for sc in data["scenes"]:
         w = sc["words"]
         if w:
             print(f"{sc['id']}: {len(w)} tieng, {w[0]['s']:.2f}s -> {w[-1]['e']:.2f}s"
                   + (f", phu de {len(sc['sub'])} tu" if sc["sub"] is not w else ""))
+        cap = chi_khac_dau(sc)
+        if cap:
+            print(f"  [CANH BAO] {sc['id']}: tieng chi khac dau: {'; '.join(cap)} (moc phai go dung dau)")
     print(f"Da ghi {p / 'moc-tu.json'}")
 
 

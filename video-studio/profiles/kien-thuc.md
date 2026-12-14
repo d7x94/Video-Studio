@@ -88,6 +88,20 @@ Biên kịch ghi bảng này vào `kich-ban.md` dưới mục "Phương án cấ
 
 Người dùng muốn làm nhiều tập: cảnh cuối có thể thêm thẻ "Tập sau: <tên>" chỉ khi người dùng đã chọn chủ đề tập sau; studio không hứa nội dung chưa có. Giữ cùng nhân vật dẫn đường, câu mở, câu "Chúc mừng, bạn vừa làm ra..." và bảng màu giữa các tập. Agent ý tưởng (bước 0a) có thể đề xuất danh sách tập theo kiểu này.
 
+## Biến thể tùy chọn: "Phá lầm tưởng" (khung 5 nhịp, 60 đến 70 giây)
+
+Dùng khi người dùng gọi "phá lầm tưởng", "hiểu sai", "tưởng vậy mà không phải", hoặc chủ đề là một thói quen, một câu nói ai cũng nghe mà sai một phần; không phải mặc định. Rút từ quy trình Video TikTok Chibi v2.8 (Grok Bot) người dùng gửi ngày 2026-12-14: chỉ lấy khung dẫn dắt, không lấy câu chữ hay hình.
+
+Khung (mốc theo video 60 giây):
+
+1. **0 đến 3 giây, móc phản trực giác**: nói thẳng thói quen hoặc câu quen tai rồi lật nó trong một câu; lời vào từ giây 0 (`"pause_before": 0` ở cảnh đầu), tiêu đề lớn ở trên.
+2. **Khoảng giây 5 đến 8, cầu nối 2 đến 3 chữ** ("Xem nè.", "Nhìn kỹ nè.") để vào phần giải thích.
+3. **Khoảng giây 12 đến 28, "Nhưng thực tế..."**: cơ chế, thí nghiệm hoặc con số đã kiểm chứng; mỗi cảnh một ý, hình là ẩn dụ nhân hóa (vật vô tri có mặt, cái cân bập bênh, đồng hồ cát, máy đếm nhảy số).
+4. **Khoảng giây 29 đến 35, cú nhấn giữa video**: một chỗ nghịch lý ("Và đây mới là chỗ trớ trêu:") kèm đúng một chữ to bật giữa màn hình, để giữ người xem ở đoạn dễ lướt qua.
+5. **Khoảng giây 40 đến 60, đón phản biện rồi chốt**: trả lời một thắc mắc người xem hay hỏi ("Nhưng nếu..."), rồi chốt bằng khung chia đôi Sai (đỏ, dấu ✕) và Đúng (xanh lá, dấu ✓), hoặc 3 mẹo ngắn. Không kêu gọi theo dõi, không giảng đạo.
+
+Mặc định riêng: khổ dọc, Hải Đăng tốc độ 1.05, `"rut_lang": 0.3`, 7 đến 9 cảnh, ngân sách lời theo `references/giong-doc.md` (mục Tốc độ đọc), đổi hình 1,5 đến 2 giây một lần. Mọi câu "Thực tế..." và chữ trong khung Đúng / Sai là claim, ghi vào `claims` và `on_screen` để kiểm chứng như mục Kiểm chứng dưới; lầm tưởng về sức khỏe thì dùng hồ sơ `suc-khoe` (kiểm chứng mức cao) với khung này. Ưu tiên nói thói quen và nguyên tắc an toàn, không nêu mức phạt tiền (dễ lỗi thời), trừ khi người dùng yêu cầu và đã đối chiếu văn bản còn hiệu lực. Khung Đúng / Sai dựng bằng hai khối HTML trong cảnh, hiện đủ từ khung đầu của cảnh để ảnh chụp QA thấy cả hai bên.
+
 ## Giọng văn
 
 Thân thiện, tò mò, như người bạn giỏi đang giải thích. Không giả định người xem biết thuật ngữ; giải thích thuật ngữ ngay lần đầu dùng.

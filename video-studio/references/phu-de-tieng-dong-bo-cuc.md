@@ -47,7 +47,7 @@ Biên kịch hoặc điều phối ghi vào trường `sfx` của cảnh trong `
 ]
 ```
 
-- `luc`: giây tính từ đầu hình cảnh (cùng mốc `T.<id>` của tween). `tu`: tiếng vang đúng lúc cụm từ đó được đọc trong cảnh (không phân biệt dấu, hoa thường). Có cả hai thì lấy mốc của từ rồi cộng `luc`.
+- `luc`: giây tính từ đầu hình cảnh (cùng mốc `T.<id>` của tween). `tu`: tiếng vang đúng lúc cụm từ đó được đọc trong cảnh (khớp đúng dấu trước, không thấy mới bỏ dấu; không phân biệt hoa thường; `"cụm#2"` lần thứ hai trong cảnh, `"cụm$"` lúc đọc xong cụm, như `moc_tu.py --tim`). Có cả hai thì lấy mốc của từ rồi cộng `luc`.
 - `muc` (dB cộng thêm), `pan` (-1 trái, 1 phải) tùy chọn.
 - Chạy sau `tts.py` và trước `nhac_nen.py`: `python3 SKILL/scripts/tieng_dong.py .` ghi `audio/tieng-dong.wav`; `nhac_nen.py` tự trộn file này (không giảm theo lời đọc, như tiếng bút). Brief không nhạc: `nhac_nen.py . --chi-hieu-ung`.
 - Mặc định đỉnh -16 dBFS (`--muc`). Ít thôi: 1 đến 2 tiếng mỗi cảnh, đặt vào hành động chính, không rải mọi chuyển động. Video sức khỏe, thủ tục giữ tiếng nhẹ (`bop`, `cham`, `ding`, `dung`); `sai` chỉ cho việc cần tránh.
@@ -90,7 +90,7 @@ Mặc định `--cum-y 0.74` đặt chân cụm ở khoảng y 1420 trên khung 
 
 Áp cho biên kịch khi viết `visual` và cho dựng cảnh khi viết tween:
 
-- **Một hành động, một từ**: mỗi cảnh có một hành động chính, rơi đúng vào một từ được đọc. Ghi từ đó trong `visual` (ví dụ: "khi đọc *xà phòng*: bọt nở ra"). Dựng cảnh lấy mốc bằng `python3 SKILL/scripts/moc_tu.py <PROJECT> --tim "xà phòng"` rồi viết `T.s02 + (mốc - visual_start)`; tiếng động cùng hành động thì ghi `"tu": "xà phòng"` trong `sfx`.
+- **Một hành động, một từ**: mỗi cảnh có một hành động chính, rơi đúng vào một từ được đọc. Ghi từ đó trong `visual` (ví dụ: "khi đọc *xà phòng*: bọt nở ra"). Dựng cảnh lấy mốc bằng `python3 SKILL/scripts/moc_tu.py <PROJECT> --tim "xà phòng" --canh s02` rồi viết `T.s02 + (mốc - visual_start)` (gõ đúng dấu: "mát" khác "mất", gõ thiếu dấu thì script vẫn tìm nhưng in `[CANH BAO]`; `"xà phòng#2"` lần thứ hai, `"xà phòng$"` giây kết thúc cụm, `"xà phòng +0.3"` cộng giây; `--bang s02` in mốc từng tiếng của cả cảnh; chạy không `--tim` thì in cảnh báo những tiếng chỉ khác dấu trong cùng cảnh); tiếng động cùng hành động thì ghi `"tu": "xà phòng"` trong `sfx`.
 - **Ít cảnh cắt**: khoảng 3 đến 4 lần đổi khung hình lớn mỗi 30 giây; trong một cảnh cho vật chuyển động, đừng cắt liên tục. Cắt quá dày nhìn giật. Ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen` đổi hình khoảng 1,6 đến 2 giây một lần.
 - **Một lần đứng hình có chủ ý**: video 30 đến 60 giây nên có một khoảnh khắc dừng (0,6 đến 1 giây) trước ý chính hoặc câu kết, khớp với `pause_before` dài của cảnh đó. Ghi `data-hold` cho phần tử đứng yên để `hyperframes check` không báo `dead_stretch`.
 - **Khổ dọc hẹp**: khổ 9:16 chỉ rộng khoảng một nửa khổ ngang, nên xếp nhân vật và vật theo chiều sâu hoặc chiều dọc, đừng dàn hàng ngang như khổ 16:9.

@@ -8,6 +8,12 @@ Dung:
   python3 tts.py PROJECT/scenes.json PROJECT --lam-lai  # doc lai tat ca
   python3 tts.py PROJECT/scenes.json PROJECT --kiem     # chi kiem tieng co lech loi khong (thoat 1 neu lech)
   python3 tts.py PROJECT/scenes.json PROJECT --retime   # chi tinh lai moc (doi pause_before)
+  python3 tts.py PROJECT/scenes.json PROJECT --rut-lang 0.3   # rut khoang lang trong cau ve toi da 0,3 giay
+
+Loi doc sat (tuy chon, mac dinh tat): "rut_lang": 0.3 o dau scenes.json (hoac rieng tung canh, hoac --rut-lang)
+cat moi khoang lang giua hai cum dai hon nguong ve dung nguong (cat giua khoang lang, noi cheo 10 ms) va gon
+lang dau file con 0,02 giay, cuoi file con 0,08 giay. Khong doi toc do, khong doi giong. Ket hop "pause_before": 0
+o canh dau thi giong vao ngay giay 0. Nguong nam trong van tay nen doi nguong thi canh do duoc doc lai.
 
 Dau ra trong PROJECT:
   audio/<scene_id>.wav   tieng doc tung canh (48 kHz)
@@ -53,9 +59,11 @@ SPEED_MIN, SPEED_MAX = 0.85, 1.15   # ngoai khoang nay giong bi meo
 VAN_TAY_VER = 1    # tang khi cach doc doi (vd doi cach chuan hoa loi) de buoc doc lai moi file
 
 
-def van_tay(text: str, voice: str, speed: float) -> str:
-    raw = json.dumps({"v": VAN_TAY_VER, "text": text, "voice": voice, "speed": round(speed, 4),
-                      "model": MANIFEST["release_tag"]}, ensure_ascii=False, sort_keys=True)
+def van_tay(text: str, voice: str, speed: float, rut: float = 0.0) -> str:
+    d = {"v": VAN_TAY_VER, "text": text, "voice": voice, "speed": round(speed, 4), "model": MANIFEST["release_tag"]}
+    if rut > 0:     # chi them khi bat, de van tay cu (khong rut) giu nguyen
+        d["rut_lang"] = round(rut, 3)
+    raw = json.dumps(d, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -157,6 +165,49 @@ def synth(tts, text, voice, out_path: Path, speed: float):
     tmp.unlink()
 
 
+def rut_lang(path: Path, tran: float, dau: float = 0.02, cuoi: float = 0.08) -> float:
+    """Rut khoang lang giua cac cum ve toi da `tran` giay, gon lang dau/cuoi. Tra so giay da rut."""
+    import numpy as np
+    import soundfile as sf
+    x, sr = sf.read(str(path), dtype="float32", always_2d=True)
+    w = max(1, sr // 100)                       # o 10 ms
+    n = len(x) // w
+    if n < 5:
+        return 0.0
+    mono = x[:n * w].mean(1)
+    rms = np.sqrt((mono.reshape(n, w) ** 2).mean(1))
+    lang = rms < max(0.02 * np.percentile(rms, 95), 1e-5)   # duoi khoang -34 dB so voi phan to
+    co = np.flatnonzero(~lang)
+    if not len(co):
+        return 0.0
+    a0, a1 = max(0, co[0] * w - int(dau * sr)), min(len(x), (co[-1] + 1) * w + int(cuoi * sr))
+    keep, i, cur = [], co[0], a0
+    while i <= co[-1]:
+        if lang[i]:
+            j = i
+            while lang[j]:
+                j += 1
+            if (j - i) * w / sr > tran:         # khoang lang qua dai: bo phan giua, giu tran/2 moi ben
+                keep.append((cur, i * w + int(tran / 2 * sr)))
+                cur = j * w - int(tran / 2 * sr)
+            i = j
+        else:
+            i += 1
+    keep.append((cur, a1))
+    xf = max(1, sr // 100)
+    out = x[keep[0][0]:keep[0][1]].copy()
+    for s0, s1 in keep[1:]:
+        b = x[s0:s1]
+        k = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
+        if len(out) >= xf and len(b) >= xf:
+            out[-xf:] = out[-xf:] * (1 - k) + b[:xf] * k
+            b = b[xf:]
+        out = np.concatenate([out, b])
+    info = sf.info(str(path))
+    sf.write(str(path), out, sr, subtype=info.subtype)
+    return (len(x) - len(out)) / sr
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes", nargs="?")
@@ -170,6 +221,8 @@ def main():
                     help="Doc lai tat ca canh, bo qua van tay")
     ap.add_argument("--kiem", action="store_true",
                     help="Khong doc, khong ghi gi: chi bao canh nao thieu file hoac lech van tay (thoat 1 neu co)")
+    ap.add_argument("--rut-lang", type=float, metavar="GIAY",
+                    help="Rut khoang lang trong cau ve toi da GIAY (0,25 den 0,6; 0 la tat); ghi de scenes.json")
     ap.add_argument("--warmup", action="store_true")
     ap.add_argument("--list-voices", action="store_true")
     a = ap.parse_args()
@@ -202,6 +255,7 @@ def main():
     if not SPEED_MIN <= speed <= SPEED_MAX:
         sys.exit("speed phai trong khoang 0.85 den 1.15 de giong khong bi meo")
     only = set(a.only.split(",")) if a.only else (set() if a.retime else None)
+    rut = a.rut_lang if a.rut_lang is not None else float(data.get("rut_lang", 0) or 0)
 
     audio_dir = project / "audio"
     if not a.kiem:
@@ -230,7 +284,10 @@ def main():
         t += gap
         wav = audio_dir / f"{sid}.wav"
         sc_voice = a.voice or sc.get("voice") or voice   # canh co the co giong rieng (ke chuyen)
-        fp = van_tay(text, sc_voice, sc_speed)
+        sc_rut = a.rut_lang if a.rut_lang is not None else float(sc.get("rut_lang", rut) or 0)
+        if sc_rut and not 0.25 <= sc_rut <= 0.6:
+            sys.exit(f"{sid}: rut_lang phai trong khoang 0.25 den 0.6 giay (0 la tat)")
+        fp = van_tay(text, sc_voice, sc_speed, sc_rut)
         co_wav = wav.exists()
         if only is None:        # khong --only, khong --retime: doc canh moi hoac da doi
             can = a.lam_lai or not co_wav or vt.get(sid) != fp
@@ -240,13 +297,14 @@ def main():
             if not co_wav:
                 lech.append(f"{sid}: chua co audio/{sid}.wav")
             elif vt.get(sid) != fp:
-                lech.append(f"{sid}: " + ("chua co van tay" if sid not in vt else "loi, giong hoac toc do da doi"))
+                lech.append(f"{sid}: " + ("chua co van tay" if sid not in vt else "loi, giong, toc do hoac rut_lang da doi"))
             continue
         if can:
             synth(get_tts(), text, sc_voice, wav, sc_speed)
+            bot = rut_lang(wav, sc_rut) if sc_rut else 0.0
             vt_moi[sid] = fp
             doc_lai.append(sid)
-            print(f"{sid}: {wav_duration(wav):.2f}s", flush=True)
+            print(f"{sid}: {wav_duration(wav):.2f}s" + (f" (rut lang {bot:.2f}s)" if sc_rut else ""), flush=True)
         else:
             giu.append(sid)
             if sid in vt:
@@ -256,7 +314,7 @@ def main():
         dur = wav_duration(wav)
         scenes_out.append({"id": sid, "start": round(t, 3), "duration": round(dur, 3),
                            "audio": f"audio/{sid}.wav", "narration": text, "voice": sc_voice,
-                           "speed": sc_speed, "pause_before": gap})
+                           "speed": sc_speed, "pause_before": gap, **({"rut_lang": sc_rut} if sc_rut else {})})
         t += dur
     if a.kiem:
         if lech:

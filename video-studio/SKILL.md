@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.69.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.70.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -41,7 +41,7 @@ Brief: <PROJECT>/brief.md
 Trả về: tóm tắt ngắn những gì đã làm và vấn đề còn mở.
 ```
 
-Nếu phiên này không có công cụ tạo subagent, tự làm vai đó theo đúng thẻ nhiệm vụ. Model điều phối là model người dùng chọn cho cuộc chat; skill không đổi được, chỉ các vai con mới được gán model.
+Nếu phiên này không có công cụ tạo subagent, tự làm vai đó theo đúng thẻ nhiệm vụ. Ở **chế độ nhanh** (mục cùng tên) điều phối viên tự làm mọi vai trừ kiểm chứng mức cao. Model điều phối là model người dùng chọn cho cuộc chat; skill không đổi được, chỉ các vai con mới được gán model.
 
 ## Thể loại
 
@@ -51,7 +51,7 @@ Chủ đề video thì vô hạn, nhưng **thể loại** quyết định cách 
 |---|---|
 | `suc-khoe.md` | Truyền thông giáo dục sức khỏe, khuyến cáo phòng bệnh |
 | `thu-tuc.md` | Hướng dẫn thủ tục hành chính, quy trình (kiểm dịch y tế...) |
-| `kien-thuc.md` | Giải thích kiến thức, mẹo công nghệ; có biến thể tùy chọn "Bạn làm ra" (gọi bằng "bạn làm ra", "nếu bạn phải xây...", "làm sao người ta làm ra X": người xem tự giải chuỗi vấn đề, tên công trình lộ ở cuối, khung 7 nhịp, khoảng 100 giây) |
+| `kien-thuc.md` | Giải thích kiến thức, mẹo công nghệ; có biến thể tùy chọn "Bạn làm ra" (gọi bằng "bạn làm ra", "nếu bạn phải xây...", "làm sao người ta làm ra X": người xem tự giải chuỗi vấn đề, tên công trình lộ ở cuối, khung 7 nhịp, khoảng 100 giây) và "Phá lầm tưởng" (gọi bằng "phá lầm tưởng", "hiểu sai": khung 5 nhịp 60 đến 70 giây, chữ to giữa video, chốt bằng khung Đúng / Sai) |
 | `review.md` | Review, giới thiệu sản phẩm |
 | `unbox.md` | Mở hộp sản phẩm từ góc nhìn người tiêu dùng, trên cảnh quay thật của người dùng |
 | `ke-chuyen.md` | Kể chuyện, hoạt hình đồ họa; có biến thể tùy chọn "quy luật kỳ lạ" (gọi bằng "thị trấn luật lạ", "Ở thị trấn này...": khung 8 nhịp, khoảng 150 giây, Hải Đăng tốc độ 1.05), "quy tắc quỷ dị" (gọi bằng "quy tắc quỷ dị", "nội quy", "đừng thưa": cùng khung 8 nhịp nhưng tông kinh dị, khoảng 120 giây, Mai Anh tốc độ 0,92, chuỗi âm thanh kinh dị, phụ đề cụm ngắn), "chuyện phát minh bị chê" (chuyện có thật, khung 6 nhịp) và "hiểu lầm rồi lật" (truyện đời thường, người kể ngôi thứ ba, vật chứng làm cú lật, khung 7 nhịp) và "chuyện làng nhiều tập" (gọi bằng "chuyện làng", "truyện nhiều tập", "phần tiếp": người kể ngôi thứ nhất trong cuộc, chibi viền sticker trên nền 3D, ba môtip lặp lại đổi nghĩa, gợi tập sau) và "cuộc đua có số đếm" (gọi bằng "đua giữa hai đội", "ai xong trước", "thua thì...": khung 6 nhịp, chibi que sống trong thế giới 3D, máy bay liên tục, bộ đếm trên hình, không nhạc nền; `references/canh-3d-ba-kieu.md` (mục "Hoạt hình người que 2D sống trong thế giới 3D")) |
@@ -81,10 +81,10 @@ renders/          preview_*.mp4, final_*.mp4 (có nhạc nền thì thêm *.khon
 tham-khao/        phân tích clip tham khảo (nếu người dùng gửi clip)
 qa/               ảnh khung hình, qa.md
 phu-de.srt metadata.md credits.md
-output/           gói giao người dùng
+output/           gói giao người dùng (có du-an-nguon.zip để sửa tiếp ở cuộc chat khác)
 ```
 
-Workspace không giữ lại khi sang cuộc chat khác, nên mỗi video nên làm trọn trong một cuộc chat.
+Workspace không giữ lại khi sang cuộc chat khác, nên mỗi video nên làm trọn trong một cuộc chat. Gói giao có `du-an-nguon.zip`; sửa video đã giao ở cuộc chat mới thì theo mục "Sửa video đã giao ở cuộc chat mới".
 
 ## Quy trình
 
@@ -183,7 +183,7 @@ python3 SKILL/scripts/khoa_kich_ban.py kiem .    # chặn nếu kịch bản đ�
 python3 SKILL/scripts/tts.py scenes.json .
 ```
 
-Ra `audio/<id>.wav`, `voiceover.wav`, `timeline.json`. Có trường `sfx` trong `scenes.json` thì chạy thêm `python3 SKILL/scripts/tieng_dong.py .` (xem `references/phu-de-tieng-dong-bo-cuc.md`). So tổng thời lượng với mục tiêu; lệch quá 20% thì báo người dùng ở cổng 2 kèm đề xuất (cắt bớt lời hay chỉnh `speed` 0.9 đến 1.1). Chạy lại `tts.py` chỉ đọc lại cảnh mới hoặc đã đổi lời, giọng, tốc độ (vân tay `audio/van-tay.json`); `--lam-lai`, `--kiem`, `--retime`, `--only s03` có công dụng riêng. Sau khi đọc lại, chạy lại `inject.py` cho từng khổ. **Đọc `references/chi-tiet-buoc.md` mục Bước 4** trước khi đọc lại hay chỉnh nhịp.
+Ra `audio/<id>.wav`, `voiceover.wav`, `timeline.json`. Có trường `sfx` trong `scenes.json` thì chạy thêm `python3 SKILL/scripts/tieng_dong.py .` (xem `references/phu-de-tieng-dong-bo-cuc.md`). So tổng thời lượng với mục tiêu; lệch quá 20% thì báo người dùng ở cổng 2 kèm đề xuất (cắt bớt lời hay chỉnh `speed` 0.9 đến 1.1). Clip ngắn nhịp nhanh muốn lời sát, giọng vào từ giây 0: thêm `"rut_lang": 0.3` ở đầu `scenes.json` và `"pause_before": 0` ở cảnh đầu (rút khoảng lặng trong câu về 0,3 giây; mặc định tắt). Chạy lại `tts.py` chỉ đọc lại cảnh mới hoặc đã đổi lời, giọng, tốc độ, `rut_lang` (vân tay `audio/van-tay.json`); `--lam-lai`, `--kiem`, `--retime`, `--only s03` có công dụng riêng. Sau khi đọc lại, chạy lại `inject.py` cho từng khổ. **Đọc `references/chi-tiet-buoc.md` mục Bước 4** trước khi đọc lại hay chỉnh nhịp.
 
 ### Bước 5. Dựng hình
 
@@ -266,6 +266,8 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
 python3 SKILL/scripts/package.py ~/studio/<slug> --thumb-at <giây của khung hình đẹp nhất>
 ```
 
+`package.py` từ chối giao (`[LOI] CHAN-GIAO`) khi `qa/bo-cuc-*.json` còn mục LỖI: sửa, chạy lại `kiem_bo_cuc.py --json`, rồi đóng gói; cố ý giữ thì thêm `--bo-qua-kiem` và nói với người dùng. Gói có thêm `du-an-nguon.zip` (kịch bản, khóa, casting, timeline, giọng đọc từng cảnh, `tools/`, composition từng khổ và từng cảnh; không có video): gửi kèm và nói người dùng giữ file này nếu muốn sửa video ở cuộc chat sau. Không muốn kèm: `--khong-nguon`.
+
 Ảnh bìa TikTok khổ dọc tự làm (có hình, tóm tắt nội dung) phải nằm trong vùng an toàn và chép đè lên `thumbnail_9x16.png` sau `package.py`: xem `references/anh-bia-tiktok.md`.
 
 Gửi từng file trong `output/` bằng công cụ gửi file (không gửi thư mục). Video có nhân vật: lưu vai vào thư viện hồ sơ vai bằng `python3 SKILL/scripts/vai.py xuat ~/studio/<slug>/casting.json ~/studio/<slug>/output/vai --video <slug> --kieu <kiểu hình>` (vai mới thành hồ sơ mới, vai dùng lại được thêm video vào `da_dong`; tính cách mới của video được chép vào `output/vai/tinh-cach/`), gửi các file đó, và nói ngắn với người dùng: muốn video sau dùng lại các vai và tính cách này thì thêm các file vào `video-studio/vai/` và `video-studio/tinh-cach/` của repo rồi cài lại skill (workspace không giữ sang chat khác). Video có nhân vật (line-art, chibi hoặc 3D): nếu casting có vai không có trong dàn và phải dùng người gần nhất, hoặc tạo nhân vật mới chưa có trong dàn diễn viên, hỏi người dùng có muốn thêm vào dàn diễn viên của skill để tập sau dùng lại không (thêm bằng cách cập nhật skill, vì workspace không giữ lại sang cuộc chat khác). Tin nhắn cuối ngắn: gói gồm gì, thời lượng, điểm cần người dùng tự làm khi đăng (chọn nhãn nội dung AI nếu nền tảng yêu cầu, tải phụ đề .srt lên YouTube, ghim bình luận nguồn nếu hồ sơ yêu cầu).
@@ -300,6 +302,22 @@ Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, 
 ## Chế độ "bi nhạc"
 
 Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble music") hoặc gửi clip kiểu đó nhờ làm tương tự. Hồ sơ `profiles/bi-nhac.md`. Không lời đọc, không HyperFrames; `scripts/bi_nhac.py` (`kiem`, `khung`, `dung`) đọc `bi-nhac.json`, dựng đường bi theo mốc nốt, tự tổng hợp tiếng gõ và vẽ hình. Giai điệu mặc định do studio soạn; không chép giai điệu của clip tham khảo hay bài còn bản quyền. Giữ cổng duyệt bản xem trước. **Đọc `references/che-do-bi-nhac.md` trước khi làm.**
+
+## Chế độ nhanh (clip ngắn, ít lượt)
+
+Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "chạy gọn", hoặc đặt nhiều clip TikTok ngắn (khoảng 90 giây trở xuống) một lượt. Rút từ quy trình Claude Duet và Grok Bot người dùng gửi (2026-12-14): nhật ký chi phí của Claude Duet ghi đợt giao việc cho subagent tốn hơn đợt tự làm trong phiên chính, vì mỗi subagent khởi động phải đọc lại tài liệu và bộ nhớ đệm của nó hết hạn khi chờ lệnh dài (họ đo, studio chưa đo lại). Khác quy trình 8 bước ở các điểm sau; mọi quy tắc ở mục "Quy tắc chung" vẫn giữ nguyên.
+
+1. **Một cổng duyệt**: gửi 3 phương án trong một tin, mỗi phương án có câu móc, dàn ý mỗi cảnh một dòng lời ngắn, kiểu hình và dàn nhân vật đề xuất (từ dàn đã khóa, theo quy tắc casting). Người dùng chọn phương án nào là duyệt kịch bản và casting của phương án đó: viết `scenes.json`, `casting.json`, chạy `khoa_kich_ban.py khoa`, rồi làm thẳng tới lúc giao; chỉ dừng lại khi người dùng sửa. Người dùng nói "chạy thẳng" thì bỏ cả cổng này (như mục "Khi người dùng không có mặt").
+2. **Tự làm trong phiên chính**: biên kịch, dựng cảnh, QA, metadata do điều phối viên làm theo đúng thẻ nhiệm vụ trong `agents/`, không tạo subagent. Ngoại lệ không bỏ: hồ sơ kiểm chứng mức cao (`suc-khoe`, `thu-tuc`, chuyện mang khuyến cáo sức khỏe) và nội dung có khuyến cáo an toàn vẫn giao agent kiểm chứng như bước 2, và `ma_khang_dinh.py kiem` phải thoát 0 trước khi lồng tiếng.
+3. **Lời sát**: `"rut_lang": 0.3`, `"pause_before": 0` ở cảnh đầu; chia ngân sách lời theo `references/giong-doc.md` mục Tốc độ đọc, lồng tiếng xong so tổng với mục tiêu rồi mới viết cảnh (mốc từ lấy bằng `moc_tu.py --tim ... --canh <id>`).
+4. **Không render bản xem trước**: kiểm trước render bằng `hyperframes check` (0 lỗi; đã thử: bắt được `Math.random()`, lỗi cú pháp và gọi hàm không có), `kiem_bo_cuc.py --json` (0 LỖI), và ảnh chụp giữa mỗi cảnh (bước 7 mục 0a) đọc hết trong một lượt; sửa cảnh nào làm lại cảnh đó (dựng từng cảnh thì `dung_tung_canh.py`, xem `references/dung-tung-canh.md`). Render bản cuối một lần.
+5. **Gom lượt**: các lệnh, đọc file, ghi trạng thái không phụ thuộc nhau thì gọi cùng một lượt; lệnh dài (render, lồng tiếng cả bài) chạy nền rồi chờ theo vòng như bước 6, không `sleep` mù rồi đọc log; in ngắn (`| tail`), không in lại tài liệu đã đọc.
+6. **Nhiều clip một lượt**: chạy `setup.sh` và đọc tài liệu một lần; gửi phương án của mọi clip trong cùng một tin; mỗi clip một thư mục dự án; render clip trước ở nền trong lúc viết cảnh clip sau (render vẫn tuần tự, không hai render cùng lúc).
+7. **Giao**: như bước 8 (có `du-an-nguon.zip`), tin nhắn cuối ghi những gì đã tự quyết thay cổng duyệt bị gộp.
+
+## Sửa video đã giao ở cuộc chat mới
+
+Người dùng gửi lại `du-an-nguon.zip` (và nói cần sửa gì): giải nén vào `~/studio/` (thư mục gốc trong zip là slug), chạy `setup.sh`, rồi trong thư mục dự án chạy `python3 SKILL/scripts/tts.py scenes.json . --kiem` và `khoa_kich_ban.py kiem .` (khớp thì không phải lồng tiếng lại). Sửa đúng phần được yêu cầu theo các quy tắc như lúc làm (đổi lời thì `khoa_kich_ban.py cap-nhat` và kiểm chứng lại câu có số hoặc claim), `inject.py`, `hyperframes check`, render khổ bị đổi, nhạc nền, chuẩn âm, `check_output.py`, `package.py`. Zip không có video và bản render: phải render lại khổ cần giao. Đã thử: giải nén gói của video mẫu sang thư mục khác, `tts.py --kiem` khớp cả 3 cảnh và `hyperframes check` 0 lỗi.
 
 ## Khi người dùng không có mặt
 
