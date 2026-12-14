@@ -28,7 +28,7 @@ Bạn đề xuất ý tưởng video cho studio khi người dùng chưa có s�
 | Hội thoại ngắn, kiểu sticker, cần biểu cảm và nhép miệng | `chibi` |
 | Chỉ khi người dùng yêu cầu rõ kiểu The Sims | `3d` |
 
-Thời gian render ước tính (giây máy cho 1 giây video, đo ở `SKILL.md` bước 7): `2d` khoảng 1,3; `line-art` khoảng 3,5; `chibi` khoảng 4,5; `ve-tay` khoảng 7; `ve-net` khoảng 3,3; `3d` khoảng 13 đến 15. Tính ra phút cho video 60 giây hai khổ khi ghi vào bảng nếu người dùng quan tâm.
+Thời gian render ước tính (giây máy cho 1 giây video, đo ở `references/chi-tiet-buoc.md` mục Bước 7): `2d` khoảng 1,3; `line-art` khoảng 3,5; `chibi` khoảng 4,5; `ve-tay` khoảng 7; `ve-net` khoảng 3,3; `3d` khoảng 13 đến 15. Tính ra phút cho video 60 giây hai khổ khi ghi vào bảng nếu người dùng quan tâm.
 
 ## Chấm điểm (tổng 100)
 

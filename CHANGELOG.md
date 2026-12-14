@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.70.2] - 2026-12-14
+
+Rút gọn `SKILL.md` từ khoảng 71 KB xuống khoảng 58 KB để phiên điều phối nạp ít hơn. Không đổi quy tắc, không đổi script.
+
+- Chuyển nguyên văn sang `references/chi-tiet-buoc.md` (mục mới ở cuối file): bảng thể loại đầy đủ, mô tả từng kiểu hình, phân tích clip tham khảo, cách làm file nghe thử giọng, việc riêng theo kiểu hình ở bước 5, phụ đề cụm ngắn và từng từ, `doc_chu.py`, cách render nền, số đo tốc độ render, các tùy chọn hoàn thiện (tiếng bút, giữ tiếng khi đổi hình, chữ ký kênh), danh mục tài liệu tham khảo đầy đủ.
+- `SKILL.md` giữ tóm tắt, câu gọi biến thể, lệnh bắt buộc và mọi quy tắc mức "Chặn" (casting, kiểm chứng, khóa kịch bản, không tự đăng, nhãn AI), kèm chỗ trỏ tới mục chi tiết.
+- Sửa chỗ trỏ trong `agents/y-tuong.md` (số đo render) và `profiles/ke-chuyen.md` (phụ đề cụm ngắn).
+
 ## [1.70.1] - 2026-12-14
 
 Tối ưu zip skill: từ 200/200 file (chạm giới hạn của claude.ai) xuống 189/200, để còn chỗ thêm script về sau. Không đổi cách chạy.
