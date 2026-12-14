@@ -78,7 +78,7 @@ Máy đọc không hiểu ngữ cảnh như người, nên viết sao cho chỉ 
 
 ## Soát giọng văn máy
 
-Viết xong `narration` và `on_screen`, đọc lại cả kịch bản một lượt và sửa những lối viết làm câu nghe như máy viết. Sửa ngay trong lượt viết này, không chuyển cho agent khác. Ý tưởng lấy từ [blader/humanizer](https://github.com/blader/humanizer) (MIT, `references/LICENSE-humanizer.txt`), việt hóa cho lời đọc.
+Viết xong `narration` và `on_screen`, đọc lại cả kịch bản một lượt và sửa những lối viết làm câu nghe như máy viết. Sửa ngay trong lượt viết này, không chuyển cho agent khác. Ý tưởng lấy từ [blader/humanizer](https://github.com/blader/humanizer) (MIT, `references/GIAY-PHEP-MIT.md` mục `humanizer`), việt hóa cho lời đọc.
 
 Mỗi câu giữ lại phải cho người xem thêm một điều họ chưa có. Sửa xong, so lại với `claims`: không được làm mất, đổi hay thêm số liệu, tên, ngày, khuyến cáo, mức độ chắc chắn. Câu chứa thông tin cần kiểm chứng thì chỉ đổi cách nói; nếu buộc phải đổi nội dung thì sửa cả `claims`.
 

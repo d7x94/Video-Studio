@@ -979,7 +979,12 @@ for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"
 # 7. Thu vien canh 3D diorama: cu phap js va python (khong chay trinh duyet)
 D="$ROOT/video-studio/assets/diorama3d"
-for f in "$D"/*.js "$D"/vi-du/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+for f in "$D"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+# 9 canh mau gop trong vi-du/canh-mau.md: tach bang dung lenh trong file roi kiem tung canh
+mkdir -p "$P/vd"
+awk -v d="$P/vd" '/^### /{f=d"/"$2; next} /^~~~/{on=!on; next} on{print > f}' "$D/vi-du/canh-mau.md"
+[ "$(ls "$P/vd"/*.js | wc -l)" -eq 9 ] || { echo "vi-du/canh-mau.md: khong tach du 9 canh"; exit 1; }
+for f in "$P/vd"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
 # mau to-manh gop mot file .md: tach bang dung lenh trong file roi kiem tung canh
 mkdir -p "$P/tm/canh_src"
 awk -v d="$P/tm" '/^### /{f=d"/"$2; next} /^~~~/{on=!on; next} on{print > f}' "$D/vi-du/to-manh.md"

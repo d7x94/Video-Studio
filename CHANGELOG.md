@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.70.1] - 2026-12-14
+
+Tối ưu zip skill: từ 200/200 file (chạm giới hạn của claude.ai) xuống 189/200, để còn chỗ thêm script về sau. Không đổi cách chạy.
+
+- 9 cảnh mẫu `assets/diorama3d/vi-du/*.js` gộp thành `vi-du/canh-mau.md` (mỗi cảnh một khối giữa hai dòng `~~~`, lệnh `awk` tách ở đầu file, cùng kiểu với `to-manh.md`); tách lại khớp từng byte với file cũ. Cập nhật chỗ trỏ tới trong `canh-3d-ba-kieu.md`, `dien-xuat-3d.md`, `moi-truong.md`, `build_mau.py`.
+- 4 giấy phép MIT chỉ dùng để ghi công (`LICENSE-gsap-skills.txt`, `LICENSE-humanizer.txt`, `LICENSE-claude-video.txt`, `LICENSE-lemo-opuscar.txt`) gộp nguyên văn vào `references/GIAY-PHEP-MIT.md` (đã kiểm từng mục khớp văn bản gốc); README, `gsap.md`, `bien-kich.md` trỏ tới file mới. `LICENSE-whisper.txt` và `LICENSE-firered.txt` giữ riêng vì script phát hành chép nguyên file kèm mô hình.
+- Sửa chỗ trỏ cũ trong `nhan-vat-chibi.md`: cảnh mẫu `s31-dan-phu.js` nằm trong `canh-3d-ba-kieu.md` từ 1.69.0, không phải `vi-du/`.
+- `tools/smoke_test.sh`: tách `canh-mau.md` rồi `node --check` từng cảnh.
+- Chạy thử: `smoke_test.sh` đạt; `package_skill.sh` 189/200 file, chỉ có file của skill; dự án 1 cảnh `dio` dùng mẫu `s08-3d.js` tách từ `canh-mau.md`: `tts.py`, `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes check` 0 lỗi, `dung_tung_canh.py render` (29 giây cho 3,6 giây video, 4 nhân), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT.
+
 ## [1.70.0] - 2026-12-14
 
 Rút từ ba gói quy trình người dùng gửi (Claude Duet `quy-trinh-video`, Grok Bot Video TikTok Chibi v2.8, Grok Bot UnboxStudio v2.3): chỉ lấy ý tưởng; không chép tệp, nhân vật, âm thanh hay hình của các gói đó.

@@ -132,7 +132,7 @@ Không đổi tông trong một cảnh trừ khi đó là sự kiện của cả
 
 ## Số đo
 
-Thử ngày 2026-12-09 trên workspace 2 nhân: 4 cảnh mẫu (bị đẩy ngã có bụi và sao va, dấu tay từ trên xuống, phản diện nhìn lên có đèn báo và máy nghiêng, người hóa kim cương có mưa và lấp lánh), khổ dọc, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (video 9,9 giây). Render từng cảnh khoảng 10 đến 20 giây máy cho mỗi giây video (cảnh 1,7 đến 2,4 giây mất 20 đến 47 giây), cùng mức với cảnh 3D cũ; mặt vẽ chỉ vẽ lại khi trạng thái đổi nên không làm chậm thêm thấy rõ. Ba cảnh mẫu nằm ở `assets/diorama3d/vi-du/s22` đến `s24`. Chưa dùng trong video thật; chưa đo trên cảnh nhiều nhân vật.
+Thử ngày 2026-12-09 trên workspace 2 nhân: 4 cảnh mẫu (bị đẩy ngã có bụi và sao va, dấu tay từ trên xuống, phản diện nhìn lên có đèn báo và máy nghiêng, người hóa kim cương có mưa và lấp lánh), khổ dọc, `build_mau.py`, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render`, `ghep_tung_canh.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (video 9,9 giây). Render từng cảnh khoảng 10 đến 20 giây máy cho mỗi giây video (cảnh 1,7 đến 2,4 giây mất 20 đến 47 giây), cùng mức với cảnh 3D cũ; mặt vẽ chỉ vẽ lại khi trạng thái đổi nên không làm chậm thêm thấy rõ. Ba cảnh mẫu `s22` đến `s24` nằm trong `assets/diorama3d/vi-du/canh-mau.md`. Chưa dùng trong video thật; chưa đo trên cảnh nhiều nhân vật.
 
 ## Ghi công
 

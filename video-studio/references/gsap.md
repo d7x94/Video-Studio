@@ -1,6 +1,6 @@
 # Viết tween GSAP cho HyperFrames
 
-Quy tắc cho agent dựng cảnh khi viết khối `// ANIMATION` (và tween trong `SETUP`, `DIRECTION` nếu có). Rút từ bộ skill chính thức [greensock/gsap-skills](https://github.com/greensock/gsap-skills) (MIT, giấy phép ở `LICENSE-gsap-skills.txt`, commit `aed9cfd`, các skill `gsap-core`, `gsap-timeline`, `gsap-performance`, `gsap-utils`, `gsap-plugins`), chỉ giữ phần hợp với cách HyperFrames render, đối chiếu tài liệu đi kèm `hyperframes` 0.9.38 (`references/runtimes.md`, `references/motion.md`). Các điểm ghi "đã thử" được chạy lại trên gsap 3.15.0 ngày 2026-11-13.
+Quy tắc cho agent dựng cảnh khi viết khối `// ANIMATION` (và tween trong `SETUP`, `DIRECTION` nếu có). Rút từ bộ skill chính thức [greensock/gsap-skills](https://github.com/greensock/gsap-skills) (MIT, giấy phép ở `GIAY-PHEP-MIT.md` mục `gsap-skills`, commit `aed9cfd`, các skill `gsap-core`, `gsap-timeline`, `gsap-performance`, `gsap-utils`, `gsap-plugins`), chỉ giữ phần hợp với cách HyperFrames render, đối chiếu tài liệu đi kèm `hyperframes` 0.9.38 (`references/runtimes.md`, `references/motion.md`). Các điểm ghi "đã thử" được chạy lại trên gsap 3.15.0 ngày 2026-11-13.
 
 Khác biệt gốc: gsap-skills viết cho trang web chạy theo thời gian thực. HyperFrames thì **tua timeline tới từng khung hình rồi chụp**, có khi nhảy cóc, có khi lùi lại. Mọi thứ nhìn thấy phải là hàm của thời gian timeline, không phụ thuộc khung trước.
 
