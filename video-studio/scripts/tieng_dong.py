@@ -11,7 +11,7 @@ Sau do chay nhac_nen.py nhu thuong le: co audio/tieng-dong.wav thi tu tron vao (
 Truong "sfx" cua canh trong scenes.json (moi muc mot tieng):
   {"loai": "vut", "luc": 0.3}                  luc: giay tinh tu dau hinh canh (T.<id>), cung moc voi tween
   {"loai": "ding", "tu": "xa phong"}           tu: tieng dong vang dung luc cum tu nay duoc doc (trong canh do;
-                                               khop dung dau truoc, khong thay moi bo dau; "cum#2" lan thu 2,
+                                               khop dung dau truoc, khong thay moi bo dau va canh bao; "cum#2" lan thu 2,
                                                "cum$" cuoi cum; khong phan biet hoa thuong; moc tu moc_tu.py)
   {"loai": "nuoc", "luc": 0, "dai": 3.5}       dai: giay, cho tieng keo dai (buoc-chan, vo-tay, nuoc, tim-dap, dong-ho, sam)
   them "muc" (dB cong them, vd -6) va "pan" (-1 trai .. 1 phai) neu can.

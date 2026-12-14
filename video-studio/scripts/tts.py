@@ -8,7 +8,7 @@ Dung:
   python3 tts.py PROJECT/scenes.json PROJECT --lam-lai  # doc lai tat ca
   python3 tts.py PROJECT/scenes.json PROJECT --kiem     # chi kiem tieng co lech loi khong (thoat 1 neu lech)
   python3 tts.py PROJECT/scenes.json PROJECT --retime   # chi tinh lai moc (doi pause_before)
-  python3 tts.py PROJECT/scenes.json PROJECT --rut-lang 0.3   # rut khoang lang trong cau ve toi da 0,3 giay
+  python3 tts.py PROJECT/scenes.json PROJECT --rut-lang 0.3   # rut khoang lang ve toi da 0,3 giay, ghi vao scenes.json
 
 Loi doc sat (tuy chon, mac dinh tat): "rut_lang": 0.3 o dau scenes.json (hoac rieng tung canh, hoac --rut-lang)
 cat moi khoang lang giua hai cum dai hon nguong ve dung nguong (cat giua khoang lang, noi cheo 10 ms) va gon
@@ -222,7 +222,7 @@ def main():
     ap.add_argument("--kiem", action="store_true",
                     help="Khong doc, khong ghi gi: chi bao canh nao thieu file hoac lech van tay (thoat 1 neu co)")
     ap.add_argument("--rut-lang", type=float, metavar="GIAY",
-                    help="Rut khoang lang trong cau ve toi da GIAY (0,25 den 0,6; 0 la tat); ghi de scenes.json")
+                    help="Rut khoang lang trong cau ve toi da GIAY (0,25 den 0,6; 0 la tat); ghi vao scenes.json, thay ca gia tri rieng tung canh")
     ap.add_argument("--warmup", action="store_true")
     ap.add_argument("--list-voices", action="store_true")
     a = ap.parse_args()
@@ -255,7 +255,16 @@ def main():
     if not SPEED_MIN <= speed <= SPEED_MAX:
         sys.exit("speed phai trong khoang 0.85 den 1.15 de giong khong bi meo")
     only = set(a.only.split(",")) if a.only else (set() if a.retime else None)
-    rut = a.rut_lang if a.rut_lang is not None else float(data.get("rut_lang", 0) or 0)
+    if a.rut_lang is not None:     # ghi vao scenes.json (thay ca gia tri rieng tung canh) de lan chay sau khong lech van tay
+        if a.rut_lang and not 0.25 <= a.rut_lang <= 0.6:
+            sys.exit("--rut-lang phai trong khoang 0.25 den 0.6 giay (0 la tat)")
+        data["rut_lang"] = a.rut_lang
+        for sc in data["scenes"]:
+            sc.pop("rut_lang", None)
+        if not a.kiem:
+            Path(a.scenes).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"Da ghi \"rut_lang\": {a.rut_lang} vao {a.scenes}", flush=True)
+    rut = float(data.get("rut_lang", 0) or 0)
 
     audio_dir = project / "audio"
     if not a.kiem:
@@ -284,7 +293,7 @@ def main():
         t += gap
         wav = audio_dir / f"{sid}.wav"
         sc_voice = a.voice or sc.get("voice") or voice   # canh co the co giong rieng (ke chuyen)
-        sc_rut = a.rut_lang if a.rut_lang is not None else float(sc.get("rut_lang", rut) or 0)
+        sc_rut = float(sc.get("rut_lang", rut) or 0)
         if sc_rut and not 0.25 <= sc_rut <= 0.6:
             sys.exit(f"{sid}: rut_lang phai trong khoang 0.25 den 0.6 giay (0 la tat)")
         fp = van_tay(text, sc_voice, sc_speed, sc_rut)

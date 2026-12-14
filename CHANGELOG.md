@@ -2,6 +2,13 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.70.3] - 2026-12-14
+
+Sửa hai lỗi của 1.70.0 phát hiện khi soát PR.
+
+- `moc_tu.py --tim "cụm#n"` (và trường `"tu"` của `sfx` trong `tieng_dong.py`, `sfx_kinh_di.py`): khi đã có lần khớp đúng dấu thì chỉ đếm trên các lần đó; thiếu lần thứ n thì báo không thấy. Trước đây rơi sang khớp bỏ dấu và đếm lại, nên `"mát#2"` trong câu "trời mát rồi mất điện" trả về mốc của "mất". Chỉ khi không có lần khớp đúng dấu nào mới khớp bỏ dấu; `moc_tu.find` (hàm `tieng_dong.py` dùng) giờ cũng in `[CANH BAO]` ra stderr lúc đó.
+- `tts.py --rut-lang`: ghi giá trị vào đầu `scenes.json` (bỏ giá trị riêng từng cảnh) thay vì chỉ dùng cho lần chạy đó. Trước đây lần chạy sau không có cờ thì lệch vân tay và đọc lại mọi cảnh không rút lặng. Đi cùng `--kiem` thì không ghi file.
+
 ## [1.70.2] - 2026-12-14
 
 Rút gọn `SKILL.md` từ khoảng 71 KB xuống khoảng 58 KB để phiên điều phối nạp ít hơn. Không đổi quy tắc, không đổi script.

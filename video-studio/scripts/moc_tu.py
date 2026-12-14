@@ -9,7 +9,8 @@ Dung:
 
 Cu phap --tim: "cum" giay bat dau; "cum$" giay ket thuc tieng cuoi cua cum; "cum#2" lan xuat hien thu 2
 (dem trong --canh neu co, khong thi trong ca bai); " +0.3" hoac " -0.2" o cuoi cong tru giay. Khop dung dau
-truoc (mui khac mui, mat khac mat), khong thay moi khop bo dau va in [CANH BAO] ra stderr de nguoi viet kiem lai.
+truoc (mui khac mui, mat khac mat), "#2" dem tren cac lan khop dung dau (thieu thi bao khong thay, khong roi sang
+tieng khac dau); khong co lan khop dung dau nao moi khop bo dau va in [CANH BAO] ra stderr de nguoi viet kiem lai.
 Che do thuong in them [CANH BAO] khi trong mot canh co hai tieng chi khac dau (vd "mát" va "mất"): mot moc
 go thieu dau se roi nham tieng.
 
@@ -277,22 +278,28 @@ def tim_chi_tiet(data, phrase, canh=None):
         q = f(cum).split()
         if not q:
             return None
-        con = lan
+        cac = []    # moi lan khop: (canh, vi tri tieng dau)
         for sc in scenes:
             ws = [f(w["w"]) for w in sc["words"]]
-            for i in range(len(ws) - len(q) + 1):
-                if ws[i:i + len(q)] == q:
-                    con -= 1
-                    if con == 0:
-                        t = sc["words"][i + len(q) - 1]["e"] if cuoi else sc["words"][i]["s"]
-                        return round(t + lech, 3), sc["id"], khop
+            cac += [(sc, i) for i in range(len(ws) - len(q) + 1) if ws[i:i + len(q)] == q]
+        if cac:     # co khop dung dau thi chi dem tren do: khong roi sang tieng khac dau (mát#2 khong thanh mất)
+            if lan > len(cac):
+                return None
+            sc, i = cac[lan - 1]
+            t = sc["words"][i + len(q) - 1]["e"] if cuoi else sc["words"][i]["s"]
+            return round(t + lech, 3), sc["id"], khop
     return None
 
 
 def find(data, phrase):
-    """Giay bat dau cua cum tu trong loi doc (khop dung dau truoc, roi bo dau); None neu khong thay."""
+    """Giay bat dau cua cum tu trong loi doc (khop dung dau truoc, roi bo dau); None neu khong thay.
+    Khop bo dau thi in [CANH BAO] ra stderr (tieng_dong.py, sfx_kinh_di.py goi ham nay)."""
     r = tim_chi_tiet(data, phrase)
-    return None if r is None else r[0]
+    if r is None:
+        return None
+    if r[2] == "bo-dau":
+        print(f"[CANH BAO] \"{phrase}\" chi khop khi bo dau (o {r[1]}): go dung dau nhu trong loi doc", file=sys.stderr)
+    return r[0]
 
 
 def chi_khac_dau(sc):

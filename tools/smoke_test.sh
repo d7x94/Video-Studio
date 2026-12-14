@@ -61,6 +61,25 @@ g = lambda q: float(subprocess.run([sys.executable, f"{S}/moc_tu.py", P, "--tim"
 assert g("vằn$") > g("vằn") and abs(g("vằn +0.5") - g("vằn") - 0.5) < 1e-6
 PY
 expect_fail python3 "$S/moc_tu.py" "$P" --tim "muỗi" --canh s09
+python3 -I - "$S" <<'PY' || loi "moc_tu #n khong duoc roi sang tieng khac dau"
+import sys; sys.path.insert(0, sys.argv[1]); import moc_tu
+w = lambda t, s: {"w": t, "s": s, "e": s + 0.3}
+d = {"scenes": [{"id": "s01", "words": [w("trời", 0), w("mát", 1), w("rồi", 2), w("mất", 3), w("điện", 4)]}]}
+assert moc_tu.tim_chi_tiet(d, "mát#2") is None and moc_tu.find(d, "mát#2") is None
+assert moc_tu.tim_chi_tiet(d, "mat#2") == (3.0, "s01", "bo-dau")
+PY
+# tts.py --rut-lang ghi vao scenes.json (--retime: khong can mo hinh giong doc)
+mkdir -p "$P/rl/audio" && cp "$P/audio/s01.wav" "$P/audio/s02.wav" "$P/rl/audio/"
+python3 -I - "$P/scenes.json" "$P/rl/scenes.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); d["scenes"][1]["rut_lang"] = 0.5
+json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
+PY
+python3 "$S/tts.py" "$P/rl/scenes.json" "$P/rl" --retime --rut-lang 0.3 >/dev/null
+python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["rut_lang"] == 0.3 and all("rut_lang" not in s for s in d["scenes"]), d' "$P/rl/scenes.json" \
+  || loi "tts.py --rut-lang phai ghi vao scenes.json"
+expect_fail python3 "$S/tts.py" "$P/rl/scenes.json" "$P/rl" --retime --rut-lang 0.1
+rm -r "$P/rl"
 pass "moc_tu.py --tim (dung dau, #n, \$, +giay, --canh)"
 python3 -I - "$S" "$P" <<'PY' || loi "tts.rut_lang hoac package.py nguon"
 import json, sys, zipfile
