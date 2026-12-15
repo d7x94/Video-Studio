@@ -4,11 +4,12 @@
 Dung:  python3 lam_loat.py dung PROJECT [PROJECT ...]     # khuon_canh --loat, inject, hyperframes check, kiem bo cuc, anh khung hinh
        python3 lam_loat.py render PROJECT [PROJECT ...] [--nhac vui]   # render, nhac, chuan am, srt, check_output
 Can truoc: tts.py, casting.json, tools/canh.js. Moi du an in mot dong ket qua; chi tiet o PROJECT/qa/loat-*.log.
-Chay render SAU khi dung xong het: render chay cung luc voi kiem bo cuc hay chup anh cham han.
        python3 lam_loat.py goi PROJECT [PROJECT ...]                   # credits.md (neu chua co) + package.py; viet metadata.md vao PROJECT truoc khi goi
+Chay render SAU khi dung xong het: render chay cung luc voi kiem bo cuc hay chup anh cham han.
 Lenh dai (hon 2 du an) thi chay nen. Ma thoat 1 neu co du an khong dat.
-Chay nen bang `setsid nohup ... &` (hoac de lenh tu tach phien): neu shell goi lenh thoat som, render.sh bi huy
-(`render_cancelled_parent_exited`); render() tu thu lai mot lan khi gap loi nay, nhung du an dau loat van nen tach phien tu dau.
+Chay nen bang `setsid nohup ... &`: neu shell goi lenh thoat som, render.sh bi huy (`render_cancelled_parent_exited`);
+render() tu thu lai mot lan khi gap loi nay. Moi lenh con chay trong phien rieng nen Ctrl+C hay kill lam_loat.py KHONG dung
+lenh con dang chay: dung han thi `pkill -f "hyperframes render"`.
 """
 import argparse
 import json
@@ -73,17 +74,22 @@ def render(p, log, nhac):
 
 
 def goi(p, log):
-    """Viet PROJECT/credits.md (neu chua co) tu casting.json/scenes.json, roi package.py chep no vao output/."""
+    """Viet PROJECT/credits.md (neu chua co) tu casting.json/timeline.json, roi package.py chep no vao output/.
+    Chi dung cho loat lam bang lam_loat.py render (nhac do nhac_nen.py sang tac); dung nhac nguoi dung thi tu viet credits.md."""
     cr = p / "credits.md"
     if not cr.exists():
-        vai = json.loads((p / "casting.json").read_text(encoding="utf-8"))["vai"]
-        nv = ", ".join(sorted({v["character"] for v in vai}))
-        sc = json.loads((p / "scenes.json").read_text(encoding="utf-8"))
-        giong = sc.get("voice") or sc.get("scenes", [{}])[0].get("voice", "VieNeu")
-        cr.write_text(f"# Credits: {p.name}\n\n- Giong doc: VieNeu, giong {giong} (giu nguyen watermark am thanh).\n"
-                      f"- Nhan vat chibi ({nv}) va boi canh: studio tu ve bang ma, dan nhan vat da khoa cua du an.\n"
-                      "- Nhac nen: nhac tu tao bang ma cua studio (nhac_nen.py); neu dung nhac nguoi dung gui thi ghi them nguon.\n"
-                      "- Dung hinh: HyperFrames.\n", encoding="utf-8")
+        cj = json.loads((p / "casting.json").read_text(encoding="utf-8"))
+        vai = cj if isinstance(cj, list) else (cj.get("vai") or cj.get("roles") or [])
+        nv = ", ".join(sorted({v["character"] for v in vai if v.get("character")}))
+        tl = json.loads((p / "timeline.json").read_text(encoding="utf-8"))
+        giong = ", ".join(tl.get("voices") or [tl["voice"]])
+        nhac = ("do studio tự sáng tác bằng code (nhac_nen.py)" if (p / "audio" / "nhac-nen.wav").exists() else "không có")
+        cr.write_text(f"# Credits: {p.name}\n\n"
+                      f"- Giọng đọc: VieNeu, giọng {giong}; giữ nguyên watermark âm thanh mặc định.\n"
+                      f"- Nhân vật chibi ({nv}): đồ họa tự vẽ của studio (SVG).\n"
+                      "- Bối cảnh và đạo cụ: đồ họa tự vẽ của studio (SVG).\n"
+                      f"- Nhạc nền: {nhac}.\n"
+                      "- Dựng hình: HyperFrames.\n", encoding="utf-8")
     if not chay(log, p, py, S / "package.py", p):
         return "package.py"
     return None
