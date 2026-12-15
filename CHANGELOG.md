@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.73.0] - 2026-12-15
+
+Rút từ lượt 6 video chibi "quy luật kỳ lạ" thứ hai trong ngày.
+
+- `assets/boi-canh/canh-loat.js`: thêm thư viện đạo cụ dùng chung tiền tố `h_` (bóng, gối, nồi, ớt, giày, giỏ cam, cổng, mèo, mặt cười và lưới mặt, hàng chữ có chân, loa, vali, biển chỉ đường, khói). Trước đây mỗi lượt phải viết lại các đạo cụ này trong `tools/do-hoa.js`.
+- `scripts/lam_loat.py`: mỗi lệnh con chạy trong phiên riêng (`start_new_session`); `render` tự thử lại một lần khi `render.sh` báo `render_cancelled` (lượt này render đầu loạt bị huỷ vì shell gọi lệnh thoát sớm, 4 clip sau vẫn chạy); lệnh mới `goi DU_AN...` viết `credits.md` nếu chưa có rồi chạy `package.py` (trước đây `package.py` không tạo `credits.md` nên gói giao thiếu file này).
+- `SKILL.md` mục nhiều clip một lượt và `agents/dung-canh.md`: ghi lại các bài học (chạy nền bằng `setsid nohup`, so sổ video đã làm trước khi chọn tiền đề, kiểm lại vị trí cú lật bằng `timeline.json` thật, `"từ#2"`, giới hạn x của hàng chữ).
+- Sửa sau review: `h_hangchu` vẽ đúng khi đi ngược chiều (x0 > x1 hoặc y0 > y1); khung của `h_ot`, `h_giay`, `h_cam`, `h_cong`, `h_meo`, `h_loa`, `h_vali`, `h_bienchi` theo đúng tỉ lệ viewBox (svg dùng `preserveAspectRatio="none"` nên trước đó bị kéo méo, ớt béo ngang 1,6 lần); `h_dam` có màu mặc định; chú thích ghi chữ ký và gốc toạ độ từng hàm. `credits.md` do `goi` viết có dấu, giọng lấy từ `timeline.json` (`voices`), dòng nhạc nền theo việc có `audio/nhac-nen.wav` hay không.
+- Đã thử: `setup.sh`, rồi một loạt mẫu 2 cảnh dùng hết đạo cụ `h_` (có hàng chữ đi ngược): `tts.py`, `lam_loat.py dung` (`hyperframes check` qua, `kiem_bo_cuc.py` ĐẠT, ảnh khung hình đúng tỉ lệ), `lam_loat.py render` (`check_output.py` ĐẠT, khoảng 33 giây cho clip 8,9 giây), `lam_loat.py goi` cho `output/` đủ `credits.md`, `metadata.md`, `.srt`, thumbnail, MP4, zip nguồn; `tools/smoke_test.sh` đạt. Nhánh tự thử lại của `render` thử bằng giả lập lỗi `render_cancelled_parent_exited` (chạy lại `render.sh` một lần rồi đi tiếp), chưa tái hiện được lỗi huỷ thật.
+
 ## [1.72.0] - 2026-12-15
 
 Sân khấu chibi thêm thị sai nhiều tầng và lắc máy (học cách dựng của clip chibi 2D: nền cắt lớp trượt lệch nhau, máy rung khi va chạm).
