@@ -108,6 +108,10 @@ K.hien(tl, p, T.s09);
 - Chữ tiếng Việt có dấu, gõ thẳng trong chuỗi; biển tự xuống dòng ở dấu cách, `\n` để ngắt dòng chủ ý.
 - Đã chạy thử trên video mẫu chibi khổ dọc 30,6 giây (2026-12-05): `hyperframes check` 0 lỗi, render final 137 giây, `check_output.py` ĐẠT; số chạy, chữ rơi, tít báo hiện đúng khi xem ảnh khung hình.
 
+## Loạt clip: cảnh khai báo
+
+Làm nhiều clip chibi khổ dọc (chế độ nhanh): mỗi cảnh một lệnh `canh(id, {...})` của `assets/boi-canh/canh-loat.js` (cú pháp ở đầu file), chạy `khuon_canh.py <PROJECT> --loat` (thêm `--que` nếu cần). Trước khi dựng, script báo một lần mọi từ mốc không có trong lời đọc và mọi nhân vật thiếu trong `casting.json`. `tools/do-hoa.js` chỉ chứa đạo cụ riêng của clip, không khai lại tên đã có trong thư viện. Sau đó vẫn xem ảnh từng cảnh: thư viện không tự bảo đảm bố cục, `kiem_bo_cuc.py` phải 0 LỖI.
+
 ## Khuôn cảnh (biến thể "quy luật kỳ lạ", kiểu chibi)
 
 Với biến thể này, không viết `index.html` bằng tay và không tự viết lại tiện ích (tìm mốc từ, hiện, ẩn, máy quay). Video loại này có 30 đến 45 cảnh đổi khung liên tục; tự viết từng thứ làm tốn nhiều lượt và dễ lỗi bố cục (chữ đè tiêu đề, vật và người bị mép khung cắt khi zoom). Dùng khuôn có sẵn:

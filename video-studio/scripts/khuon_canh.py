@@ -12,6 +12,7 @@ lop fr (truoc nhan vat) va tieu de (on_screen.eyebrow, on_screen.title), nap chu
 chen moc tung tu (moc_tu.py) va casting vao khoi ANIMATION, goi K.dungNhanVat(C) trong khoi SETUP.
 Trong canh.js co san: K va cac ham m, at, VIS, lop, box, svg, nhan, bongNoi, hien, an, di, nay, rung, bui,
 lapLanh, vatLuat, cam, nv, O (xem chu thich dau assets/boi-canh/khuon-canh.js).
+--loat: chen thu vien canh khai bao canh-loat.js va kiem truoc moi tu moc, nhan vat (bao het mot lan).
 --que: tay chan que cho moi nhan vat va tat vien sticker.
 Chay lai bao nhieu lan cung duoc: index.html luon sinh lai tu template, nen chi sua canh.js va do-hoa.js.
 """
@@ -73,12 +74,44 @@ def casting_js(project):
     return out
 
 
+def _sach(s):
+    return re.sub(r"\.+$", "", re.sub(r"[^\w.]+", "", nfc(s).lower()))
+
+
+def kiem_loat(js, W, cast_ids):
+    """Canh khai bao (--loat): gom MOI tu moc khong co trong loi doc va nhan vat khong co trong casting.
+    Chi thay tu moc viet truc tiep: t("..."), luc2:"...", doi:["..."], nhan:[["CHU", y, "tu"]]."""
+    loi = []
+    alias = dict(re.findall(r'\b([A-Z][A-Z0-9]?)\s*=\s*"([a-z][a-z-]+)"', js))
+    for k in re.split(r'(?=\bcanh\(\s*")', js)[1:]:
+        sid = re.match(r'canh\(\s*"([^"]+)"', k).group(1)
+        if sid not in W:
+            loi.append(f"{sid}: khong co canh nay trong timeline.json")
+            continue
+        ws = [w for w in (_sach(x[0]) for x in W[sid]) if w]
+        tu = (re.findall(r'\bt\("([^"]+)"\)', k) + re.findall(r'(?:doi:\s*\[|luc2:\s*)"([^"]+)"', k)
+              + re.findall(r'\["(?:[^"\\]|\\.)*",\s*\d+,\s*"([^"]+)"', k))
+        for u in tu:
+            cum, _, lan = u.partition("#")
+            q = [_sach(x) for x in cum.split()]
+            if sum(ws[i:i + len(q)] == q for i in range(len(ws))) < int(lan or 1):
+                loi.append(f'{sid}: khong thay tu moc "{u}" trong: ' + " ".join(x[0] for x in W[sid]))
+        ma = re.findall(r'\[\s*"([a-z]+(?:-[a-z]+)+)",\s*-?\d', k)
+        ma += [v for a, v in alias.items() if re.search(r'\[\s*' + a + r'\s*,', k)]
+        for x in sorted(set(ma) - set(cast_ids)):
+            loi.append(f"{sid}: nhan vat {x} khong co trong casting.json")
+    return loi
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project")
     ap.add_argument("--kho", default="portrait", choices=["portrait", "landscape"])
     ap.add_argument("--que", action="store_true", help="tay chan que, tat vien sticker")
+    ap.add_argument("--loat", action="store_true", help="canh.js viet bang canh() cua assets/boi-canh/canh-loat.js (chi kho doc)")
     a = ap.parse_args()
+    if a.loat and a.kho != "portrait":
+        sys.exit("[LOI] --loat chi dung cho kho portrait")
     P = Path(a.project).expanduser().resolve()
     build = P / "build" / a.kho
     canh = P / "tools" / "canh.js"
@@ -118,6 +151,11 @@ def main():
           "const CASTING = " + json.dumps(cast, ensure_ascii=False) + ";\n"
           f"const K = KhuonCanh.tao({{ tl, T, DUR, W, CASTING, rong: {w}, cao: {h} }});\n"
           "const { m, at, VIS, lop, box, svg, nhan, bongNoi, hien, an, di, nay, rung, bui, lapLanh, vatLuat, cam, nv, O } = K;\n")
+    if a.loat:
+        sai = kiem_loat(canh.read_text(encoding="utf-8"), W, cast)
+        if sai:
+            sys.exit("[LOI] canh.js:\n  " + "\n  ".join(sai))
+        js += (SKILL / "assets" / "boi-canh" / "canh-loat.js").read_text(encoding="utf-8") + "\n"
     dh = P / "tools" / "do-hoa.js"
     if dh.exists():
         js += dh.read_text(encoding="utf-8") + "\n"

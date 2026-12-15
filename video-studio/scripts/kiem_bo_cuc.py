@@ -310,6 +310,7 @@ def main():
     if rep.get("error"):
         sys.exit(f"[LOI] Script do bo cuc loi: {rep['error']}")
     if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
         Path(a.json).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     items = rep["items"]
     for it in sorted(items, key=lambda x: (x["level"] != "LOI", x["t"])):
