@@ -68,18 +68,22 @@ d = {"scenes": [{"id": "s01", "words": [w("trời", 0), w("mát", 1), w("rồi",
 assert moc_tu.tim_chi_tiet(d, "mát#2") is None and moc_tu.find(d, "mát#2") is None
 assert moc_tu.tim_chi_tiet(d, "mat#2") == (3.0, "s01", "bo-dau")
 PY
-# tts.py --rut-lang ghi vao scenes.json (--retime: khong can mo hinh giong doc)
-mkdir -p "$P/rl/audio" && cp "$P/audio/s01.wav" "$P/audio/s02.wav" "$P/rl/audio/"
-python3 -I - "$P/scenes.json" "$P/rl/scenes.json" <<'PY'
+# tts.py --rut-lang ghi vao scenes.json (goi ham truc tiep: khong can mo hinh giong doc, khong can ffprobe)
+python3 -I - "$S" "$P" <<'PY' || loi "tts.py --rut-lang phai ghi vao scenes.json"
 import json, sys
-d = json.load(open(sys.argv[1], encoding="utf-8")); d["scenes"][1]["rut_lang"] = 0.5
-json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); import tts
+f = Path(sys.argv[2]) / "rl.json"
+d = json.loads((Path(sys.argv[2]) / "scenes.json").read_text(encoding="utf-8")); d["scenes"][1]["rut_lang"] = 0.5
+tts.dat_rut_lang(d, 0.3, f)
+g = json.loads(f.read_text(encoding="utf-8"))
+assert g["rut_lang"] == 0.3 and all("rut_lang" not in s for s in g["scenes"]), g
+f.unlink()
+try:
+    tts.dat_rut_lang(d, 0.1, None); raise AssertionError("0.1 phai bi tu choi")
+except SystemExit:
+    pass
 PY
-python3 "$S/tts.py" "$P/rl/scenes.json" "$P/rl" --retime --rut-lang 0.3 >/dev/null
-python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["rut_lang"] == 0.3 and all("rut_lang" not in s for s in d["scenes"]), d' "$P/rl/scenes.json" \
-  || loi "tts.py --rut-lang phai ghi vao scenes.json"
-expect_fail python3 "$S/tts.py" "$P/rl/scenes.json" "$P/rl" --retime --rut-lang 0.1
-rm -r "$P/rl"
 pass "moc_tu.py --tim (dung dau, #n, \$, +giay, --canh)"
 python3 -I - "$S" "$P" <<'PY' || loi "tts.rut_lang hoac package.py nguon"
 import json, sys, zipfile

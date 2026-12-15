@@ -208,6 +208,19 @@ def rut_lang(path: Path, tran: float, dau: float = 0.02, cuoi: float = 0.08) -> 
     return (len(x) - len(out)) / sr
 
 
+def dat_rut_lang(data: dict, gia_tri: float, ghi: Path = None):
+    """--rut-lang: dat "rut_lang" o dau scenes.json, bo gia tri rieng tung canh; ghi file (tru khi ghi la None)
+    de lan chay sau khong co co van khop van tay."""
+    if gia_tri and not 0.25 <= gia_tri <= 0.6:
+        sys.exit("--rut-lang phai trong khoang 0.25 den 0.6 giay (0 la tat)")
+    data["rut_lang"] = gia_tri
+    for sc in data["scenes"]:
+        sc.pop("rut_lang", None)
+    if ghi is not None:
+        ghi.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"Da ghi \"rut_lang\": {gia_tri} vao {ghi}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes", nargs="?")
@@ -255,15 +268,8 @@ def main():
     if not SPEED_MIN <= speed <= SPEED_MAX:
         sys.exit("speed phai trong khoang 0.85 den 1.15 de giong khong bi meo")
     only = set(a.only.split(",")) if a.only else (set() if a.retime else None)
-    if a.rut_lang is not None:     # ghi vao scenes.json (thay ca gia tri rieng tung canh) de lan chay sau khong lech van tay
-        if a.rut_lang and not 0.25 <= a.rut_lang <= 0.6:
-            sys.exit("--rut-lang phai trong khoang 0.25 den 0.6 giay (0 la tat)")
-        data["rut_lang"] = a.rut_lang
-        for sc in data["scenes"]:
-            sc.pop("rut_lang", None)
-        if not a.kiem:
-            Path(a.scenes).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-            print(f"Da ghi \"rut_lang\": {a.rut_lang} vao {a.scenes}", flush=True)
+    if a.rut_lang is not None:
+        dat_rut_lang(data, a.rut_lang, None if a.kiem else Path(a.scenes))
     rut = float(data.get("rut_lang", 0) or 0)
 
     audio_dir = project / "audio"
