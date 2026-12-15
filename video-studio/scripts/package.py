@@ -31,6 +31,19 @@ BO_DUOI = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
 TRAN_FILE = 50 * 1024 * 1024
 
 
+def tao_lai_duoc(p: Path, fp: Path):
+    """Tieng chep hay sinh lai duoc khi sua o cuoc chat sau: ban chep trong build/<kho>/audio (inject.py chep lai)
+    va nhac do nhac_nen.py tu sang tac (co nhac-nen.json va moi hon hoac bang file wav; tat dinh theo ten du an).
+    Nhac cua nguoi dung (--nhac-san) khong co dau nay hoac wav moi hon json, nen van duoc giu."""
+    rel = fp.relative_to(p).parts
+    if len(rel) == 4 and rel[0] == "build" and rel[2] == "audio":
+        return True
+    if rel == ("audio", "nhac-nen.wav"):
+        meta = fp.with_suffix(".json")
+        return meta.exists() and meta.stat().st_mtime >= fp.stat().st_mtime - 1
+    return False
+
+
 def dong_goi_nguon(p: Path, dich: Path):
     """Ghi du-an-nguon.zip; tra (so file, so byte goc)."""
     n = tong = 0
@@ -42,7 +55,7 @@ def dong_goi_nguon(p: Path, dich: Path):
             for f in sorted(files):
                 fp = Path(goc) / f
                 if (fp.suffix.lower() in BO_DUOI or f.startswith("__bocuc") or fp.is_symlink()
-                        or fp.stat().st_size > TRAN_FILE or f.endswith((".part", ".lock"))):
+                        or fp.stat().st_size > TRAN_FILE or f.endswith((".part", ".lock")) or tao_lai_duoc(p, fp)):
                     continue
                 z.write(fp, str(Path(p.resolve().name) / rel / f))
                 n += 1

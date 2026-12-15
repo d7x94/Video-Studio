@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.71.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.72.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -307,7 +307,7 @@ Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "ch�
 3. **Lời sát**: `"rut_lang": 0.3`, `"pause_before": 0` ở cảnh đầu; chia ngân sách lời theo `references/giong-doc.md` mục Tốc độ đọc, lồng tiếng xong so tổng với mục tiêu rồi mới viết cảnh (mốc từ lấy bằng `moc_tu.py --tim ... --canh <id>`).
 4. **Không render bản xem trước**: kiểm trước render bằng `hyperframes check` (0 lỗi; đã thử: bắt được `Math.random()`, lỗi cú pháp và gọi hàm không có), `kiem_bo_cuc.py --json` (0 LỖI), và ảnh chụp giữa mỗi cảnh (bước 7 mục 0a) đọc hết trong một lượt; sửa cảnh nào làm lại cảnh đó (dựng từng cảnh thì `dung_tung_canh.py`, xem `references/dung-tung-canh.md`). Render bản cuối một lần.
 5. **Gom lượt**: các lệnh, đọc file, ghi trạng thái không phụ thuộc nhau thì gọi cùng một lượt; lệnh dài (render, lồng tiếng cả bài) chạy nền rồi chờ theo vòng như bước 6, không `sleep` mù rồi đọc log; in ngắn (`| tail`), không in lại tài liệu đã đọc.
-6. **Nhiều clip một lượt**: chạy `setup.sh` và đọc tài liệu một lần; gửi phương án của mọi clip trong cùng một tin; mỗi clip một thư mục dự án; render clip trước ở nền trong lúc viết cảnh clip sau (render vẫn tuần tự, không hai render cùng lúc).
+6. **Nhiều clip một lượt**: chạy `setup.sh` và đọc tài liệu một lần; gửi phương án của mọi clip trong cùng một tin; mỗi clip một thư mục dự án. Loạt chibi khổ dọc: viết cảnh bằng thư viện khai báo (`assets/boi-canh/canh-loat.js`, đọc đầu file), lồng tiếng và viết `tools/canh.js` cho mọi clip, rồi `python3 SKILL/scripts/lam_loat.py dung DU_AN...` (dựng, kiểm, chụp khung), xem ảnh và sửa, sau đó `lam_loat.py render DU_AN...` chạy nền (render, nhạc, chuẩn âm, `check_output.py`). Không chạy kiểm hay chụp ảnh trong lúc đang render: trên máy 2 nhân cả hai cùng chậm hẳn. `package.py` chạy riêng cho từng clip.
 7. **Giao**: như bước 8 (có `du-an-nguon.zip`), tin nhắn cuối ghi những gì đã tự quyết thay cổng duyệt bị gộp.
 
 ## Sửa video đã giao ở cuộc chat mới

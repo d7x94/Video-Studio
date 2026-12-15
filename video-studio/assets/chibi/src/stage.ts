@@ -29,7 +29,7 @@ export interface ChibiStage {
   bench(x: number, y: number, scale: number, width?: number, seat?: number): void;
   /**
    * Lop nen rieng cho thi sai 2.5D. k: he so theo may (0 = dung yen, 1 = di cung nhan vat, nho hon 1 = xa, truot cham;
-   * lon hon 1 = gan, truot nhanh). over=true dat lop truoc nhan vat (tien canh). Lop tao theo thu tu goi, lop sau nam tren.
+   * lon hon 1 = gan, truot nhanh). over=true dat lop truoc nhan vat va tren C.front (tien canh). Lop tao theo thu tu goi, lop sau nam tren.
    */
   layer(k: number, over?: boolean): SVGGElement;
   /** Dua may toi tam (x, y) (toa do hinh) voi do phong zoom trong `giay` giay (mem hai dau). Goi trong C.at hoac SETUP. */
@@ -54,6 +54,8 @@ export function createChibiStage(svg: SVGSVGElement, opt: { width: number; heigh
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const sticker = opt.sticker ?? 7;
   const back = el('g', {}, svg), people = el('g', {}, svg), front = el('g', {}, svg);
+  // Lop tien canh (C.layer(k, true)) nam rieng tren C.front, khong long trong front: front da theo may k = 1, long vao se dich hai lan.
+  const fore = el('g', {}, svg);
   let setupFn: ((C: ChibiStage) => void) | null = null;
   let cast: Chibi[] = [];
   let cues: Array<{ t: number; fn: () => void; done: boolean }> = [];
@@ -64,6 +66,8 @@ export function createChibiStage(svg: SVGSVGElement, opt: { width: number; heigh
   let camSegs: Array<{ t0: number; dur: number; x: number; y: number; z: number }> = [];
   let shakes: Array<{ t0: number; amp: number; dur: number }> = [];
   let ground: SVGGElement | null = null;
+  // Gio hen cua cue dang chay: C.cam, C.shake lay moc nay thay cho simT (simT phu thuoc luoi buoc khi tua).
+  let cueT: number | null = null;
   const spans: Record<string, Array<[number, number, boolean]>> = {};
   function checkWindow(id: string, w0: number, w1: number, windowed: boolean) {
     if (!(w0 < w1)) throw new Error(`${id}: from (${w0}) phai nho hon until (${w1})`);
@@ -97,15 +101,15 @@ export function createChibiStage(svg: SVGSVGElement, opt: { width: number; heigh
       el('rect', { width, height, fill: 'url(#cb-vig)' }, back);
     },
     layer(k, over = false) {
-      const g = el('g', {}, over ? front : back);
+      const g = el('g', {}, over ? fore : back);
       layers.push({ g, k });
       return g;
     },
     cam(x, y, zoom = 1, giay = 0.8) {
-      camSegs.push({ t0: simT, dur: Math.max(1e-6, giay), x, y, z: zoom });
+      camSegs.push({ t0: cueT ?? simT, dur: Math.max(1e-6, giay), x, y, z: zoom });
     },
     shake(amp = 14, giay = 0.5) {
-      shakes.push({ t0: simT, amp, dur: Math.max(1e-6, giay) });
+      shakes.push({ t0: cueT ?? simT, amp, dur: Math.max(1e-6, giay) });
     },
     bench(x, y, scale, w = 170, seat = 60) {
       ground ??= C.layer(1);
@@ -167,9 +171,14 @@ export function createChibiStage(svg: SVGSVGElement, opt: { width: number; heigh
         `translate(${r(width / 2 + sh.x * k)} ${r(height / 2 + sh.y * k)}) scale(${r(z, 5)}) translate(${r(-cx)} ${r(-cy)})`);
     }
   }
-  function fire(now: number) { for (const q of cues) if (!q.done && q.t <= now + 1e-9) { q.done = true; q.fn(); } }
+  function fire(now: number) {
+    for (const q of cues) if (!q.done && q.t <= now + 1e-9) {
+      q.done = true; cueT = q.t;
+      try { q.fn(); } finally { cueT = null; }
+    }
+  }
   function rebuild() {
-    for (const layer of [back, people, front]) while (layer.firstChild) layer.removeChild(layer.firstChild);
+    for (const layer of [back, people, front, fore]) while (layer.firstChild) layer.removeChild(layer.firstChild);
     layers = []; camSegs = []; shakes = []; ground = null;
     cast = []; cues = []; simT = 0; n = 0; windows.length = 0;
     for (const k of Object.keys(spans)) delete spans[k];

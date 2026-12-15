@@ -1017,4 +1017,30 @@ for f in "$P/tm/canh_src"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mj
 python3 -I -m py_compile "$D/build_mau.py" "$D/sheet.py" "$ROOT/tools/tay3d.py"
 bash -n "$D/snap.sh"
 pass "assets/diorama3d (cu phap)"
+# lam loat: kiem truoc tu moc va nhan vat; goi nguon bo tieng sinh lai duoc
+python3 -B - "$S" "$P" <<'PY'
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from khuon_canh import kiem_loat
+from package import tao_lai_duoc
+W = {"s01": [["Xin", 0, 1], ["ch\u00e0o,", 1, 2], ["b\u1ea1n.", 2, 3]]}
+dung = 'const BA="anh-duc";\ncanh("s01",{nguoi:[[BA,300]],ve:({t})=>t("Xin ch\u00e0o"),nhan:[["A",430,"b\u1ea1n"]]});'
+assert kiem_loat(dung, W, ["anh-duc"]) == []
+sai = dung.replace('t("Xin ch\u00e0o")', 't("kh\u00f4ng")').replace('430,"b\u1ea1n"', '430,"b\u1ea1n#2"')
+assert len(kiem_loat(sai, W, [])) == 3
+p = Path(sys.argv[2]) / "goi"; (p / "audio").mkdir(parents=True)
+wav, js = p / "audio/nhac-nen.wav", p / "audio/nhac-nen.json"
+wav.write_bytes(b"x")
+assert not tao_lai_duoc(p, wav)                        # nhac nguoi dung: giu
+js.write_text("{}")
+assert tao_lai_duoc(p, wav)
+os.utime(js, (1, 1))
+assert not tao_lai_duoc(p, wav)                        # wav ghi sau json: nhac thay the, giu
+assert tao_lai_duoc(p, p / "build/portrait/audio/s01.wav") and not tao_lai_duoc(p, p / "audio/s01.wav")
+PY
+pass "lam loat (kiem tu moc, nhan vat) va goi nguon"
+python3 -I -m py_compile "$S/lam_loat.py"
+node --check "$ROOT/video-studio/assets/boi-canh/canh-loat.js"
+
 echo "Tat ca dat."

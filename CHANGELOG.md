@@ -2,14 +2,28 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
-## [1.71.0] - 2026-12-15
+## [1.72.0] - 2026-12-15
 
 Sân khấu chibi thêm thị sai nhiều tầng và lắc máy (học cách dựng của clip chibi 2D: nền cắt lớp trượt lệch nhau, máy rung khi va chạm).
 
 - `C.layer(k, over?)`, `C.cam(x, y, zoom?, giây?)`, `C.shake(biên độ?, giây?)` trong `assets/chibi/src/stage.ts`, build lại `chibi.js`. Máy là hàm thuần của thời gian nên tua lùi và render song song vẫn đúng. Không dùng ba hàm này thì đầu ra không đổi (không gắn `transform` nào).
 - `C.bench` nay nằm trong lớp `k = 1` để đi theo máy; `C.shade` vẫn đứng yên.
-- Đã thử bằng trình duyệt (Playwright): hệ số trượt đúng theo `k`, tua lùi cho cùng `transform`.
-- Chạy trọn video mẫu 2026-12-15 (2 cảnh, 7,75 giây, 1 nhân vật, 3 lớp thị sai, `C.cam` và `C.shake`, hai khổ): `setup.sh`, `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh final`, `check_output.py` ĐẠT cả hai khổ. Render 20 giây mỗi khổ (khoảng 2,6 giây cho mỗi giây video), đã ghi vào bảng ở `nhan-vat-chibi.md`. Xem khung hình: máy phóng và trượt, ba lớp lệch nhau. Chưa đo cảnh nhiều nhân vật, chưa xem bằng mắt khoảnh khắc lắc máy trong video.
+- Lớp tiền cảnh `C.layer(k, true)` nằm trong nhóm riêng trên `C.front` thay vì lồng trong `C.front`: bản nháp đầu của PR làm lớp này dịch hai lần (máy dịch 200 px thì lớp `k = 1,5` dịch 500 px thay vì 300 px).
+- `C.cam`, `C.shake` gọi trong `C.at` bắt đầu đúng giây hẹn, không theo bước mô phỏng, nên render nối tiếp và tua thẳng cho cùng `transform`.
+- Đã thử bằng trình duyệt (Playwright): hệ số trượt đúng theo `k` cho cả lớp nền và lớp tiền cảnh, render nối tiếp có tua lùi cho cùng `transform` với tua thẳng.
+- Chạy trọn video mẫu 2026-12-15 (2 cảnh, 7,75 giây, 1 nhân vật, 3 lớp thị sai, `C.cam` và `C.shake`, hai khổ): `setup.sh`, `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh final`, `check_output.py` ĐẠT cả hai khổ. Render 20 giây mỗi khổ (khoảng 2,6 giây cho mỗi giây video), đã ghi vào bảng ở `nhan-vat-chibi.md`. Xem khung hình: máy phóng và trượt, ba lớp lệch nhau. Chưa đo cảnh nhiều nhân vật.
+- Sau khi sửa: chạy lại trọn video mẫu 2026-12-15 (2 cảnh, 6,6 giây, 1 nhân vật, lớp nền `k` 0, 0,3, 1 và lớp tiền cảnh `k = 1,4`, `C.cam` và `C.shake`, hai khổ): `setup.sh`, `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh final` (20 và 21 giây), `check_output.py` ĐẠT cả hai khổ. Xem khung hình lúc máy đẩy và lúc lắc: bụi cây tiền cảnh nằm trước nhân vật, trượt nhanh hơn hàng rào.
+
+## [1.71.0] - 2026-12-15
+
+Giảm việc làm lại khi làm loạt clip, rút từ một lượt 6 video chibi "quy luật kỳ lạ".
+
+- `scripts/lam_loat.py` (mới): `dung DU_AN...` chạy `khuon_canh.py --loat`, `inject.py --cum-ngan`, `hyperframes check`, `kiem_bo_cuc.py`, chụp khung; `render DU_AN...` render tuần tự, ghép nhạc, chuẩn âm, `check_output.py`. Mỗi dự án in một dòng, chi tiết ở `qa/loat-*.log`.
+- `assets/boi-canh/canh-loat.js` (mới) và `khuon_canh.py --loat`: cảnh khai báo với 8 phông nền; báo một lần mọi từ mốc không có trong lời đọc và nhân vật thiếu trong `casting.json` trước khi dựng (trước đây mỗi lỗi chỉ lộ ở `hyperframes check` hay khi chạy).
+- `kiem_bo_cuc.py --json`: tự tạo thư mục cha (trước đây dừng vì `FileNotFoundError` khi chưa có `qa/`).
+- `package.py`: `du-an-nguon.zip` bỏ tiếng chép trong `build/<khổ>/audio` và nhạc do `nhac_nen.py` tự sáng tác (đều sinh lại được); giữ nhạc người dùng gửi. Video mẫu: 23,8 MB còn 8,8 MB.
+- `references/giong-doc.md`: số đo số tiếng cho clip 60 giây.
+- Chạy thử trên bản sao 6 dự án: `lam_loat.py dung` đạt cả 6; một video mẫu lồng tiếng lại, dựng 98 giây, render đến `check_output.py` ĐẠT 333 giây (2 nhân); giải nén `du-an-nguon.zip`, `tts.py --kiem` khớp và `hyperframes check` đạt.
 
 ## [1.70.3] - 2026-12-14
 

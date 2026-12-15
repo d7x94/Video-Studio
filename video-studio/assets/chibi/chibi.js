@@ -1354,6 +1354,7 @@ function createChibiStage(svg, opt) {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   const sticker = opt.sticker ?? 7;
   const back = el("g", {}, svg), people = el("g", {}, svg), front = el("g", {}, svg);
+  const fore = el("g", {}, svg);
   let setupFn = null;
   let cast = [];
   let cues = [];
@@ -1363,6 +1364,7 @@ function createChibiStage(svg, opt) {
   let camSegs = [];
   let shakes = [];
   let ground = null;
+  let cueT = null;
   const spans = {};
   function checkWindow(id, w0, w1, windowed) {
     if (!(w0 < w1)) throw new Error(`${id}: from (${w0}) phai nho hon until (${w1})`);
@@ -1406,15 +1408,15 @@ function createChibiStage(svg, opt) {
       el("rect", { width, height, fill: "url(#cb-vig)" }, back);
     },
     layer(k, over = false) {
-      const g2 = el("g", {}, over ? front : back);
+      const g2 = el("g", {}, over ? fore : back);
       layers.push({ g: g2, k });
       return g2;
     },
     cam(x, y, zoom = 1, giay = 0.8) {
-      camSegs.push({ t0: simT, dur: Math.max(1e-6, giay), x, y, z: zoom });
+      camSegs.push({ t0: cueT ?? simT, dur: Math.max(1e-6, giay), x, y, z: zoom });
     },
     shake(amp = 14, giay = 0.5) {
-      shakes.push({ t0: simT, amp, dur: Math.max(1e-6, giay) });
+      shakes.push({ t0: cueT ?? simT, amp, dur: Math.max(1e-6, giay) });
     },
     bench(x, y, scale, w = 170, seat = 60) {
       ground ?? (ground = C.layer(1));
@@ -1486,11 +1488,16 @@ function createChibiStage(svg, opt) {
   function fire(now) {
     for (const q of cues) if (!q.done && q.t <= now + 1e-9) {
       q.done = true;
-      q.fn();
+      cueT = q.t;
+      try {
+        q.fn();
+      } finally {
+        cueT = null;
+      }
     }
   }
   function rebuild() {
-    for (const layer of [back, people, front]) while (layer.firstChild) layer.removeChild(layer.firstChild);
+    for (const layer of [back, people, front, fore]) while (layer.firstChild) layer.removeChild(layer.firstChild);
     layers = [];
     camSegs = [];
     shakes = [];
