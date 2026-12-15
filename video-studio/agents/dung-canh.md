@@ -78,7 +78,7 @@ Truyện đời thường có vật chứng (giấy tờ, màn hình điện tho
 
 Cảnh 3D kiểu `dio` có nhân vật kể truyện đọc thêm `<SKILL>/references/dien-xuat-3d.md`: mỗi nhân vật 3D có cảm xúc dùng mặt vẽ `F.mat` (`mat3d.js`) theo biểu cảm ghi trong `visual`, mỗi cảnh một dòng `M.goc` (`may3d.js`) đúng cỡ máy ghi đầu `visual`, hiệu ứng `hieu_ung.js` đặt `t0` đúng mốc từ; hành động then chốt chia ba cảnh (nguyên nhân, va chạm, hệ quả). Soát ảnh chụp theo bảng kiểm mục 7 của tài liệu đó.
 
-Đọc mục "Nhịp hình" của `<SKILL>/references/phu-de-tieng-dong-bo-cuc.md`. Tóm tắt: hành động chính của cảnh rơi đúng từ mà `visual` ghi (lấy mốc bằng `python3 <SKILL>/scripts/moc_tu.py <PROJECT> --tim "<từ>"`, viết tween `T.<id> + (mốc - visual_start)` với `visual_start` trong `timeline.json`); ít cú cắt, cho vật chuyển động trong cảnh (ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: đổi hình khoảng 1,6 đến 2 giây, khung hình đầu là hình mạnh nhất của luật, luật hiện thành chữ hoặc số trong bối cảnh; xem mục biến thể trong hồ sơ; biến thể "Bạn làm ra" của `kien-thuc`: đổi hình khoảng 2 đến 3 giây, mặt cắt là hình chính, nhân vật dẫn đường luôn trong hình làm thước đo, con số hiện thành vật đo trong bối cảnh, xem mục "Hình của biến thể" trong hồ sơ); đèn, lớp tối, biểu tượng hiện mờ dần 0,3 đến 0,5 giây, không bật tắt trong một khung; khổ dọc xếp theo chiều dọc, chiều sâu; nhân vật đi bằng `walkTo`, không tween `x` cả người; đứng hình có chủ ý thì thêm `data-hold`.
+Đọc mục "Nhịp hình" của `<SKILL>/references/phu-de-tieng-dong-bo-cuc.md`. Tóm tắt: hành động chính của cảnh rơi đúng từ mà `visual` ghi (lấy mốc bằng `python3 <SKILL>/scripts/moc_tu.py <PROJECT> --tim "<từ>" --canh <id>`, gõ đúng dấu, viết tween `T.<id> + (mốc - visual_start)` với `visual_start` trong `timeline.json`); ít cú cắt, cho vật chuyển động trong cảnh (ngoại lệ: biến thể "quy luật kỳ lạ" của hồ sơ `ke-chuyen`: đổi hình khoảng 1,6 đến 2 giây, khung hình đầu là hình mạnh nhất của luật, luật hiện thành chữ hoặc số trong bối cảnh; xem mục biến thể trong hồ sơ; biến thể "Bạn làm ra" của `kien-thuc`: đổi hình khoảng 2 đến 3 giây, mặt cắt là hình chính, nhân vật dẫn đường luôn trong hình làm thước đo, con số hiện thành vật đo trong bối cảnh, xem mục "Hình của biến thể" trong hồ sơ); đèn, lớp tối, biểu tượng hiện mờ dần 0,3 đến 0,5 giây, không bật tắt trong một khung; khổ dọc xếp theo chiều dọc, chiều sâu; nhân vật đi bằng `walkTo`, không tween `x` cả người; đứng hình có chủ ý thì thêm `data-hold`.
 
 ## Chữ trong bối cảnh
 
@@ -104,7 +104,7 @@ K.hien(tl, p, T.s09);
 
 - Phần tử gắn vào `<section>` của cảnh (`class="clip scene"`) để chỉ hiện trong cảnh đó. Toạ độ `x`, `y` là góc trên trái, theo px của khung (1080x1920 hoặc 1920x1080); khổ dọc đặt ở nửa trên cho khỏi đè nhân vật và phụ đề.
 - Mỗi màn hình số nhớ giá trị đang có: gọi `demSo` theo thứ tự thời gian. Cảnh sau dùng màn hình mới thì đặt `giaTri` bằng số cuối của cảnh trước.
-- Mốc giờ viết `T.<id> + ...`, đặt vào từ mà `visual` ghi (lấy mốc bằng `moc_tu.py --tim`).
+- Mốc giờ viết `T.<id> + ...`, đặt vào từ mà `visual` ghi (lấy mốc bằng `moc_tu.py --tim "<từ>" --canh <id>`; từ lặp lại trong cảnh: `"<từ>#2"`).
 - Chữ tiếng Việt có dấu, gõ thẳng trong chuỗi; biển tự xuống dòng ở dấu cách, `\n` để ngắt dòng chủ ý.
 - Đã chạy thử trên video mẫu chibi khổ dọc 30,6 giây (2026-12-05): `hyperframes check` 0 lỗi, render final 137 giây, `check_output.py` ĐẠT; số chạy, chữ rơi, tít báo hiện đúng khi xem ảnh khung hình.
 

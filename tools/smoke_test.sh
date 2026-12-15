@@ -50,6 +50,68 @@ for i, s in enumerate(out):
 PY
 cp "$P/audio/s01.wav" "$P/voiceover.wav"
 
+# 1b. moc_tu.py --tim: khop dung dau truoc, lan thu n, chi trong mot canh, giay ket thuc; tts.rut_lang; package.py nguon
+[ "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn#2" 2>/dev/null)" = "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn" --canh s02 2>/dev/null)" ] \
+  || loi "moc_tu --tim lan thu 2 phai la lan dau trong s02"
+python3 "$S/moc_tu.py" "$P" --tim "muoi van" 2>&1 >/dev/null | grep -q "chi khop khi bo dau" || loi "moc_tu go thieu dau phai canh bao"
+python3 -I - "$S" "$P" <<'PY' || loi "moc_tu cu phap \$ va +giay"
+import subprocess, sys
+S, P = sys.argv[1], sys.argv[2]
+g = lambda q: float(subprocess.run([sys.executable, f"{S}/moc_tu.py", P, "--tim", q, "--canh", "s01"], capture_output=True, text=True).stdout)
+assert g("vằn$") > g("vằn") and abs(g("vằn +0.5") - g("vằn") - 0.5) < 1e-6
+PY
+expect_fail python3 "$S/moc_tu.py" "$P" --tim "muỗi" --canh s09
+python3 -I - "$S" <<'PY' || loi "moc_tu #n khong duoc roi sang tieng khac dau"
+import sys; sys.path.insert(0, sys.argv[1]); import moc_tu
+w = lambda t, s: {"w": t, "s": s, "e": s + 0.3}
+d = {"scenes": [{"id": "s01", "words": [w("trời", 0), w("mát", 1), w("rồi", 2), w("mất", 3), w("điện", 4)]}]}
+assert moc_tu.tim_chi_tiet(d, "mát#2") is None and moc_tu.find(d, "mát#2") is None
+assert moc_tu.tim_chi_tiet(d, "mat#2") == (3.0, "s01", "bo-dau")
+PY
+# tts.py --rut-lang ghi vao scenes.json (goi ham truc tiep: khong can mo hinh giong doc, khong can ffprobe)
+python3 -I - "$S" "$P" <<'PY' || loi "tts.py --rut-lang phai ghi vao scenes.json"
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); import tts
+f = Path(sys.argv[2]) / "rl.json"
+d = json.loads((Path(sys.argv[2]) / "scenes.json").read_text(encoding="utf-8")); d["scenes"][1]["rut_lang"] = 0.5
+tts.dat_rut_lang(d, 0.3, f)
+g = json.loads(f.read_text(encoding="utf-8"))
+assert g["rut_lang"] == 0.3 and all("rut_lang" not in s for s in g["scenes"]), g
+f.unlink()
+try:
+    tts.dat_rut_lang(d, 0.1, None); raise AssertionError("0.1 phai bi tu choi")
+except SystemExit:
+    pass
+PY
+pass "moc_tu.py --tim (dung dau, #n, \$, +giay, --canh)"
+python3 -I - "$S" "$P" <<'PY' || loi "tts.rut_lang hoac package.py nguon"
+import json, sys, zipfile
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); P = Path(sys.argv[2])
+import numpy as np, soundfile as sf
+import tts, package
+sr = 24000; tone = lambda d: 0.3 * np.sin(2 * np.pi * 220 * np.arange(int(d * sr)) / sr); z = lambda d: np.zeros(int(d * sr))
+f = P / "rut.wav"
+sf.write(f, np.concatenate([z(0.5), tone(1), z(0.8), tone(0.5), z(0.2), tone(0.7), z(0.6)]).astype(np.float32), sr, subtype="PCM_16")
+bot = tts.rut_lang(f, 0.3); d = sf.info(str(f)).duration
+assert abs(d - 2.8) < 0.05 and abs(bot - 1.5) < 0.05, (d, bot)          # 0,02 + 1 + 0,3 + 0,5 + 0,2 + 0,7 + 0,08
+assert tts.van_tay("a", "b", 1.0) == tts.van_tay("a", "b", 1.0, 0) != tts.van_tay("a", "b", 1.0, 0.3)
+f.unlink()
+(P / "renders").mkdir(exist_ok=True); (P / "renders/x.mp4").write_bytes(b"0")
+(P / "qa").mkdir(exist_ok=True)
+(P / "qa/bo-cuc-portrait.json").write_text(json.dumps({"items": [{"level": "LOI", "t": 1.0, "code": "CHU-RA-NGOAI"}]}))
+assert package.loi_bo_cuc(P) == ["bo-cuc-portrait.json: 1.00s CHU-RA-NGOAI"]
+(P / "qa/bo-cuc-portrait.json").unlink()
+out = P.parent / "nguon-thu.zip"
+n, _ = package.dong_goi_nguon(P, out)
+names = zipfile.ZipFile(out).namelist(); out.unlink()
+assert any(x.endswith("/scenes.json") for x in names) and any("/audio/s01.wav" in x for x in names)
+assert not any("/renders/" in x or "/qa/" in x for x in names), names
+(P / "renders/x.mp4").unlink()
+PY
+pass "tts.rut_lang, package.py (nguon du an, chan giao khi kiem_bo_cuc con LOI)"
+
 # 2. inject.py tren template doc va ngang (them hai section canh, chu go dang NFD)
 for f in portrait landscape; do
   mkdir -p "$P/build/$f"
@@ -940,7 +1002,12 @@ for f in "$S"/*.sh "$ROOT"/tools/*.sh; do bash -n "$f"; done
 pass "cu phap script shell"
 # 7. Thu vien canh 3D diorama: cu phap js va python (khong chay trinh duyet)
 D="$ROOT/video-studio/assets/diorama3d"
-for f in "$D"/*.js "$D"/vi-du/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+for f in "$D"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
+# 9 canh mau gop trong vi-du/canh-mau.md: tach bang dung lenh trong file roi kiem tung canh
+mkdir -p "$P/vd"
+awk -v d="$P/vd" '/^### /{f=d"/"$2; next} /^~~~/{on=!on; next} on{print > f}' "$D/vi-du/canh-mau.md"
+[ "$(ls "$P/vd"/*.js | wc -l)" -eq 9 ] || { echo "vi-du/canh-mau.md: khong tach du 9 canh"; exit 1; }
+for f in "$P/vd"/*.js; do cp "$f" "$P/chk.mjs"; node --check "$P/chk.mjs"; done
 # mau to-manh gop mot file .md: tach bang dung lenh trong file roi kiem tung canh
 mkdir -p "$P/tm/canh_src"
 awk -v d="$P/tm" '/^### /{f=d"/"$2; next} /^~~~/{on=!on; next} on{print > f}' "$D/vi-du/to-manh.md"

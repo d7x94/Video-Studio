@@ -5,12 +5,12 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 ## Thành phần (`assets/diorama3d/`)
 
 - `world.js`: Three.js diorama kiểu đồ chơi đất sét: `stage`, `sea`, `mountains`, `lighthouse`, `boat`, `fish` (chớp mắt, vẫy đuôi), `wings`, `dock`, `pier`, `person(who)` (nhân vật 3D theo mã dàn đã khóa: `chi-nam`, `ba-sau`, `be-an`, `be-mai`, `anh-khoa`; màu áo, quần, nón lấy đúng `roster.ts`, da và tóc đúng `LOOKS` của chibi; tên ngắn `nam`, `sau`, `an`, `mai`, `khoa` vẫn nhận; mã chưa có thì báo lỗi, muốn thêm vai thì chép màu từ hai file đó, không tự chọn màu), `house`, `land`, `palm`, `clothes`, `rack`, `barrel`, `railing`, `crab`, `starfish`, `rainbow`, `stream` (cột nước), `sunBall`, `ambient`, `splashes`.
-- `tuyet.js`: thư viện cảnh Giáng sinh, tuyết (hạt tuyết tròn, cây thông có đèn, hộp quà, thẻ cân, tượng bông gòn, vết nứt nền tuyết, đám đông, dựng cả cảnh từ một đặc tả theo phần trăm thời lượng cảnh); xem mục "Cảnh Giáng sinh" dưới đây và mẫu `vi-du/s30-giang-sinh.js`.
+- `tuyet.js`: thư viện cảnh Giáng sinh, tuyết (hạt tuyết tròn, cây thông có đèn, hộp quà, thẻ cân, tượng bông gòn, vết nứt nền tuyết, đám đông, dựng cả cảnh từ một đặc tả theo phần trăm thời lượng cảnh); xem mục "Cảnh Giáng sinh" dưới đây và mẫu `s30-giang-sinh.js` trong `vi-du/canh-mau.md`.
 - `tay3d.js` + `tay.json`: bàn tay cầm bút 3D (lưới sinh bằng `tools/tay3d.py`, cần `scikit-image`). Nền trong suốt, có bóng đổ lên giấy.
 - `shell.js`: vệt cọ lộ tranh (`brush`), bóng thoại HTML (`bubble`), nhãn (`label`), `run`.
 - `chibi_kit.js`: nhân vật chibi đứng trên nền 3D (canvas 3D phía sau, SVG chibi phía trên; `K.stage(setup, {sticker: 9})` bật viền trắng kiểu sticker, mặc định 0; `K.giot(() => nv, {kieu: "nuoc-mat"})` thêm nước mắt hay mồ hôi bám mặt chibi, xem `references/chuyen-lang-nhieu-tap.md`; `K.tiaSang`, `K.choa`, `K.vetSang`, `K.denLong`, `K.gdef` vẽ ánh sáng SVG, xem mục "Ánh sáng SVG" dưới đây), ống nhòm cầm ngược, củ lạc, gió, bóng đổ, ban công, bến cảng.
 - `venet_kit.js`: thay ảnh bàn tay của `ve-net` bằng bàn tay 3D, giữ nguyên lịch vẽ (`K.run(V, DUR, {but: true})` cho cảnh dùng `hand: "but"`, chỉ còn cây bút, xem `references/ve-net.md`); `grad` tạo chuyển sắc cho `S.toMau`; `gdef`, `rays`, `tiaVe`, `sao4` vẽ tia nắng và chớp sáng (mục "Ánh sáng SVG").
-- `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/`: ba cảnh mẫu.
+- `build_mau.py`: dựng từng cảnh từ `PROJECT/canh_src/<id>.js`; `vi-du/canh-mau.md`: 9 cảnh mẫu gộp một file (lệnh tách ở đầu file).
 - `snap.sh`, `sheet.py`: chụp khung từng cảnh và ghép lưới để soát nhanh.
 - `to_manh.js`, `con_vat.js`, `san_nha.js`, `anh_nang.js`, `nhan_vang.js`, `canh_cho.js`: kiểu cảnh `to-manh` (3D hoạt hình tô mảng, chó có xương, mặt trời theo giờ, nhãn vàng chỉ vật); xem `references/mot-boi-canh-mot-ngay.md`.
 - `motion.js`, `actor3d.js`, `que.js`: chuyển động nhân vật 3D, bóng và anh que dùng chung (mục dưới).
@@ -22,13 +22,13 @@ Rút từ video "Cái ống nhòm cầm ngược" (2026-12-09, 85,8 giây, 20 c�
 
 ```bash
 bash SKILL/scripts/new_project.sh PROJECT portrait dio      # chép three, thư viện diorama3d, chibi.js, venet.js vào PROJECT/build/portrait
-# viết mã từng cảnh: PROJECT/canh_src/<id>.js (mẫu ở SKILL/assets/diorama3d/vi-du/: 3D có bàn tay, chibi trên nền 3D, vẽ nét)
+# viết mã từng cảnh: PROJECT/canh_src/<id>.js (mẫu ở SKILL/assets/diorama3d/vi-du/canh-mau.md: 3D có bàn tay, chibi trên nền 3D, vẽ nét; tách bằng lệnh ở đầu file)
 python3 SKILL/assets/diorama3d/build_mau.py PROJECT [s01 ...]   # ghi canh/<id>/build, tách timeline, inject --cum-ngan
 bash SKILL/assets/diorama3d/snap.sh PROJECT s01 "1,2.5"          # chụp khung; sheet.py ghép lưới để soát
 python3 SKILL/scripts/dung_tung_canh.py render PROJECT          # render cảnh đã đổi (chạy nền)
 ```
 
-Cảnh mẫu `vi-du/s15-venet.js` ghi cứng id `s15` (`V.scene("s15", {start: T.s15, ...})`): đặt vào cảnh khác thì đổi cả hai chỗ, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì mốc thời gian của nét vẽ rỗng.
+Cảnh mẫu `s15-venet.js` (`vi-du/canh-mau.md`) ghi cứng id `s15` (`V.scene("s15", {start: T.s15, ...})`): đặt vào cảnh khác thì đổi cả hai chỗ, nếu không `ghep_tung_canh.py` dừng với `TypeError` vì mốc thời gian của nét vẽ rỗng.
 
 Kiểu dio hiện chỉ có khổ dọc (`new_project.sh` từ chối `landscape`). Mỗi cảnh phải có trường `kieu` trong `scenes.json`: `3d` (3D có bàn tay; `ve-tay` là tên cũ, vẫn nhận), `chibi`, `ve-net`, `to-manh` (3D hoạt hình tô mảng, không bàn tay, không khung tiêu đề); thiếu hoặc sai thì `build_mau.py` dừng và báo cảnh nào. Sau đó ghép và hoàn thiện theo `dung-tung-canh.md`.
 
@@ -39,7 +39,7 @@ Người dùng chê nhân vật 3D cứng, anh que đứng yên, cái bóng kh�
 - `motion.js`: chuỗi động tác theo thời gian (`Track`), là hàm của thời gian nên tua lui, chụp khung, render song song đều đúng. Động tác: `walk` (có `carry:true`), `run`, `jump`, `hop`, `wave`, `cheer`, `clap`, `point`, `shrug`, `think`, `bow`, `sit`, `dance`, `scared`, `laugh`, `cry`, `talk`, `nod`, `shake`, `sleep`, `stretch`, `carry`, `turn`, `lie`, `fall`. Mỗi cue có `dur`, `dx` (đi ngang, đơn vị chiều cao người), tuỳ chọn riêng (`h`, `arm`, `rate`, `amp`). Hai cue chồng giờ thì cue bắt đầu sau thắng, nên muốn vừa đi vừa ôm vật dùng `walk` với `carry:true`, đừng chồng `carry`. Thở, chớp mắt, đầu và tay đung đưa luôn chạy dưới mọi động tác.
 - `que.js` (cảnh ve-net): `Q.add(S1,{x,y,s,color,track})` vẽ người que như `S.person` rồi cho cử động bằng khung xương hai đoạn (khuỷu, gối), chân tự chạm đất khi ngồi hay nhảy. `Q.track({s})` nhận `dxPx` (di chuyển tính bằng điểm ảnh). Track chạy từ lúc bút vẽ xong người (như `S.dong`), nên cảnh ngắn thì để người que vẽ đầu tiên.
 - `actor3d.js` (cảnh 3D): `A.actor(person, track)` cho nhân vật `D.person` thở, chớp mắt, nói (miệng), đi (xoay 3/4 theo hướng đi), ngồi, nhảy; `person()` nay có chân (hông, gối) và tay (vai, khuỷu). `A.shadowOf(scene, who, {track, op})` tạo cái bóng là bản đen phẳng của chính nhân vật `who`, cùng khung xương nên chân, tay, đầu cử động đúng như người, mắt trắng chớp được; bóng đi, nằm, ôm đồ bằng track riêng. Gọi `actor.update(t)` mỗi khung trong `S.run`.
-- Ví dụ: `vi-du/s20-dien-vien-3d.js`, `vi-du/s21-que.js`; mặt vẽ, hiệu ứng, góc máy: `vi-du/s22-dien-xuat.js`, `s23-phan-dien.js`, `s24-hoa-kim-cuong.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
+- Ví dụ (trong `vi-du/canh-mau.md`): `s20-dien-vien-3d.js`, `s21-que.js`; mặt vẽ, hiệu ứng, góc máy: `s22-dien-xuat.js`, `s23-phan-dien.js`, `s24-hoa-kim-cuong.js`. `new_project.sh` đã chép mọi `diorama3d/*.js` nên không cần thêm bước.
 - Lưu ý: vị trí ban đầu của nhân vật lấy từ `D.person`; `x` của track là độ lệch so với chỗ đó. Bóng nằm (`lie`) ngã sang phải màn hình; đặt `x` đủ xa mép. Muốn bóng nằm im hay ngủ, dùng một cue `lie` dài (`lie(-1,{dur:100})`), đừng thêm `sleep` chồng lên.
 
 ## Chỉnh màu kiểu phim (`phim.js`)
@@ -55,7 +55,7 @@ S.run(DUR, (t) => { /* ... */ st.render(t); });   // truyền t để hạt phim
 - Chỉ chỉnh canvas 3D của `stage`. Bàn tay 3D (`#hand`), chibi (SVG) và nhãn nằm ở lớp khác nên không đổi màu; cảnh chibi trên nền 3D chỉ nền được chỉnh.
 - Công thức chỉnh màu lấy ý từ `references/post-chain.md` của michaelheina/threejs-cinematic-skill-for-agents (MIT, commit `036ee2a878f27991a8a3116c3a365f62e2813811`); chỉ lấy phần chỉnh màu, không lấy chuỗi hậu kỳ đầy đủ của họ vì phụ thuộc khung trước và nặng cho GPU giả lập. Cảnh mẫu thử cho thấy hình hơi lạnh và nhạt vùng xa hơn bản gốc: xem mắt trước khi dùng cho cả video, hạ `muc` nếu màu nhân vật đã khóa bị lệch.
 - `new_project.sh` chép `diorama3d/*.js` vào `build/portrait` lúc tạo dự án và `build_mau.py` dựng cảnh từ bản chép đó. Dự án tạo trước khi có `phim.js` phải chép tay `phim.js` vào `build/portrait` hoặc chạy lại `new_project.sh`.
-- Thử (2026-12-10, môi trường không GPU): dự án mẫu 2 cảnh 3D như nhau (`vi-du/s08-3d.js`), một cảnh có `PH.phim(st,{muc:0.6})`; `hyperframes snapshot` ra hình đúng, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` xong cả hai. Một lần đo mỗi cảnh: 34 giây cho 3,8 giây video (không chỉnh màu) và 39 giây cho 4,0 giây video (có chỉnh màu), tức khoảng 9 và 9,8 giây máy cho 1 giây video, chậm hơn khoảng 10%. Chưa lặp lại nhiều lần nên chỉ là ước chừng. Chưa chạy trọn một video có tiếng, ghép và `check_output.py`.
+- Thử (2026-12-10, môi trường không GPU): dự án mẫu 2 cảnh 3D như nhau (`s08-3d.js` trong `vi-du/canh-mau.md`), một cảnh có `PH.phim(st,{muc:0.6})`; `hyperframes snapshot` ra hình đúng, `hyperframes lint` 0 lỗi, `dung_tung_canh.py render` xong cả hai. Một lần đo mỗi cảnh: 34 giây cho 3,8 giây video (không chỉnh màu) và 39 giây cho 4,0 giây video (có chỉnh màu), tức khoảng 9 và 9,8 giây máy cho 1 giây video, chậm hơn khoảng 10%. Chưa lặp lại nhiều lần nên chỉ là ước chừng. Chưa chạy trọn một video có tiếng, ghép và `check_output.py`.
 
 ## Cảnh đêm và tia chớp (`night.js`)
 
@@ -71,7 +71,7 @@ Video "Chớp trước, sấm sau" (2026-12-09) bị chê "tia sét tệ quá", 
 
 ## Cảnh Giáng sinh, tuyết (`tuyet.js`) và bài học từ video "Thị trấn Tuyết Rơi"
 
-Video thật đầu tiên dùng đủ bộ `mat3d.js`, `hieu_ung.js`, `may3d.js` (2026-12-09, truyện quy luật kỳ lạ chủ đề Giáng sinh, 41 cảnh khổ dọc, 141,5 giây, giọng Hải Đăng 1.05; 39 cảnh 3D và 2 cảnh vẽ nét). `tuyet.js` là phần dựng chung rút ra từ đó; cách dùng và các trường đặc tả ở đầu file. Mẫu: `vi-du/s30-giang-sinh.js`.
+Video thật đầu tiên dùng đủ bộ `mat3d.js`, `hieu_ung.js`, `may3d.js` (2026-12-09, truyện quy luật kỳ lạ chủ đề Giáng sinh, 41 cảnh khổ dọc, 141,5 giây, giọng Hải Đăng 1.05; 39 cảnh 3D và 2 cảnh vẽ nét). `tuyet.js` là phần dựng chung rút ra từ đó; cách dùng và các trường đặc tả ở đầu file. Mẫu: `s30-giang-sinh.js` trong `vi-du/canh-mau.md`.
 
 Cách làm đã chạy tốt:
 - **Sinh mã cảnh từ một bảng đặc tả.** Viết một script (đặt trong `PROJECT/tools/`) sinh `canh_src/<id>.js` từ bảng đặc tả mỗi cảnh, gọi `TU.canh(...)`. Mọi thời điểm là phần trăm của cảnh nên đổi lời, đổi độ dài cảnh không phải sửa tay từng mốc. Sửa một cảnh: sửa bảng, chạy lại script, `build_mau.py <id>`, `dung_tung_canh.py render <id>`, `ghep_tung_canh.py`.
@@ -266,7 +266,7 @@ Giới hạn: `tayGap` gắp bằng một thanh co giãn (chưa có khớp khu�
 
 ### Đã chạy thử
 
-Video mẫu 3 cảnh, 13,5 giây, khổ dọc, giọng Thanh Bình 1.08, lời tự viết (không lấy từ clip): người lái trong cabin máy đẩy vào và nét mặt đắc ý; xe chạy, máy bay theo từ phía trước trên cao, bộ đếm 097 lên 099, ô tô chắn đầu, dấu "!" và nét mặt cáu; người đứng cạnh ba thùng rác, máy vòng, số 1 2 3 bật theo lời, nét mặt buồn. `kiem_bo_cuc.py` ĐẠT cả 3 cảnh, `hyperframes check` 0 lỗi, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS). Render một lần đo, 4 nhân: cảnh có `K.tienCanh` khoảng 13 giây máy cho 1 giây video (59 giây cho 4,4 giây), cảnh không có khoảng 10 (37 giây cho 3,8 giây). Chưa ai nghe lại âm thanh. Video thử thứ hai 8 cảnh, 35,8 giây (hai xe cùng khung, ba người cùng khung, người đi bộ) cũng đạt `check_output.py --chuan-am`; render khoảng 9 đến 11 giây máy cho 1 giây video; sinh mã cảnh từ script và lấy mốc từ trong `moc-tu.json` (không dùng `moc_tu.py --tim` cho từ lặp lại ở nhiều cảnh vì nó chỉ trả lần xuất hiện đầu).
+Video mẫu 3 cảnh, 13,5 giây, khổ dọc, giọng Thanh Bình 1.08, lời tự viết (không lấy từ clip): người lái trong cabin máy đẩy vào và nét mặt đắc ý; xe chạy, máy bay theo từ phía trước trên cao, bộ đếm 097 lên 099, ô tô chắn đầu, dấu "!" và nét mặt cáu; người đứng cạnh ba thùng rác, máy vòng, số 1 2 3 bật theo lời, nét mặt buồn. `kiem_bo_cuc.py` ĐẠT cả 3 cảnh, `hyperframes check` 0 lỗi, `check_output.py --chuan-am` ĐẠT (-14,0 LUFS). Render một lần đo, 4 nhân: cảnh có `K.tienCanh` khoảng 13 giây máy cho 1 giây video (59 giây cho 4,4 giây), cảnh không có khoảng 10 (37 giây cho 3,8 giây). Chưa ai nghe lại âm thanh. Video thử thứ hai 8 cảnh, 35,8 giây (hai xe cùng khung, ba người cùng khung, người đi bộ) cũng đạt `check_output.py --chuan-am`; render khoảng 9 đến 11 giây máy cho 1 giây video; sinh mã cảnh từ script và lấy mốc từ trong `moc-tu.json` (hồi đó `moc_tu.py --tim` chỉ trả lần xuất hiện đầu trong cả bài; từ 1.70.0 dùng `--canh <id>` và `"từ#2"`).
 
 ### Cảnh mẫu (gộp vào đây để zip skill không vượt 200 file)
 

@@ -2,6 +2,45 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.70.3] - 2026-12-14
+
+Sửa hai lỗi của 1.70.0 phát hiện khi soát PR.
+
+- `moc_tu.py --tim "cụm#n"` (và trường `"tu"` của `sfx` trong `tieng_dong.py`, `sfx_kinh_di.py`): khi đã có lần khớp đúng dấu thì chỉ đếm trên các lần đó; thiếu lần thứ n thì báo không thấy. Trước đây rơi sang khớp bỏ dấu và đếm lại, nên `"mát#2"` trong câu "trời mát rồi mất điện" trả về mốc của "mất". Chỉ khi không có lần khớp đúng dấu nào mới khớp bỏ dấu; `moc_tu.find` (hàm `tieng_dong.py` dùng) giờ cũng in `[CANH BAO]` ra stderr lúc đó.
+- `tts.py --rut-lang`: ghi giá trị vào đầu `scenes.json` (bỏ giá trị riêng từng cảnh) thay vì chỉ dùng cho lần chạy đó. Trước đây lần chạy sau không có cờ thì lệch vân tay và đọc lại mọi cảnh không rút lặng. Đi cùng `--kiem` thì không ghi file.
+
+## [1.70.2] - 2026-12-14
+
+Rút gọn `SKILL.md` từ khoảng 71 KB xuống khoảng 58 KB để phiên điều phối nạp ít hơn. Không đổi quy tắc, không đổi script.
+
+- Chuyển nguyên văn sang `references/chi-tiet-buoc.md` (mục mới ở cuối file): bảng thể loại đầy đủ, mô tả từng kiểu hình, phân tích clip tham khảo, cách làm file nghe thử giọng, việc riêng theo kiểu hình ở bước 5, phụ đề cụm ngắn và từng từ, `doc_chu.py`, cách render nền, số đo tốc độ render, các tùy chọn hoàn thiện (tiếng bút, giữ tiếng khi đổi hình, chữ ký kênh), danh mục tài liệu tham khảo đầy đủ.
+- `SKILL.md` giữ tóm tắt, câu gọi biến thể, lệnh bắt buộc và mọi quy tắc mức "Chặn" (casting, kiểm chứng, khóa kịch bản, không tự đăng, nhãn AI), kèm chỗ trỏ tới mục chi tiết.
+- Sửa chỗ trỏ trong `agents/y-tuong.md` (số đo render) và `profiles/ke-chuyen.md` (phụ đề cụm ngắn).
+
+## [1.70.1] - 2026-12-14
+
+Tối ưu zip skill: từ 200/200 file (chạm giới hạn của claude.ai) xuống 189/200, để còn chỗ thêm script về sau. Không đổi cách chạy.
+
+- 9 cảnh mẫu `assets/diorama3d/vi-du/*.js` gộp thành `vi-du/canh-mau.md` (mỗi cảnh một khối giữa hai dòng `~~~`, lệnh `awk` tách ở đầu file, cùng kiểu với `to-manh.md`); tách lại khớp từng byte với file cũ. Cập nhật chỗ trỏ tới trong `canh-3d-ba-kieu.md`, `dien-xuat-3d.md`, `moi-truong.md`, `build_mau.py`.
+- 4 giấy phép MIT chỉ dùng để ghi công (`LICENSE-gsap-skills.txt`, `LICENSE-humanizer.txt`, `LICENSE-claude-video.txt`, `LICENSE-lemo-opuscar.txt`) gộp nguyên văn vào `references/GIAY-PHEP-MIT.md` (đã kiểm từng mục khớp văn bản gốc); README, `gsap.md`, `bien-kich.md` trỏ tới file mới. `LICENSE-whisper.txt` và `LICENSE-firered.txt` giữ riêng vì script phát hành chép nguyên file kèm mô hình.
+- Sửa chỗ trỏ cũ trong `nhan-vat-chibi.md`: cảnh mẫu `s31-dan-phu.js` nằm trong `canh-3d-ba-kieu.md` từ 1.69.0, không phải `vi-du/`.
+- `tools/smoke_test.sh`: tách `canh-mau.md` rồi `node --check` từng cảnh.
+- Chạy thử: `smoke_test.sh` đạt; `package_skill.sh` 189/200 file, chỉ có file của skill; dự án 1 cảnh `dio` dùng mẫu `s08-3d.js` tách từ `canh-mau.md`: `tts.py`, `new_project.sh . portrait dio`, `build_mau.py`, `hyperframes check` 0 lỗi, `dung_tung_canh.py render` (29 giây cho 3,6 giây video, 4 nhân), `ghep_tung_canh.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT.
+
+## [1.70.0] - 2026-12-14
+
+Rút từ ba gói quy trình người dùng gửi (Claude Duet `quy-trinh-video`, Grok Bot Video TikTok Chibi v2.8, Grok Bot UnboxStudio v2.3): chỉ lấy ý tưởng; không chép tệp, nhân vật, âm thanh hay hình của các gói đó.
+
+- `tts.py`: lời đọc sát, tùy chọn `"rut_lang": 0.3` (đầu `scenes.json`, từng cảnh hoặc `--rut-lang`): cắt khoảng lặng giữa hai cụm dài hơn ngưỡng về đúng ngưỡng (cắt giữa, nối chéo 10 ms), gọn lặng đầu file còn 0,02 giây và cuối còn 0,08 giây; kết hợp `"pause_before": 0` ở cảnh đầu thì giọng vào ngay giây 0. Ngưỡng nằm trong vân tay (chỉ khi bật, nên vân tay cũ không đổi); `timeline.json` ghi `rut_lang` của cảnh. Mặc định tắt.
+- `moc_tu.py --tim`: khớp đúng dấu trước ("mát" khác "mất"; gõ thiếu dấu vẫn tìm bằng cách bỏ dấu nhưng in `[CANH BAO]`), cú pháp `"cụm#2"` (lần thứ 2), `"cụm$"` (giây kết thúc cụm), `"cụm +0.3"` (cộng giây), `--canh s03` (chỉ tìm trong một cảnh; trước đây chỉ trả lần xuất hiện đầu trong cả bài, lỗi đã ghi ở 1.68.0), `--bang s03` (mốc từng tiếng). Chạy thường in cảnh báo các tiếng chỉ khác dấu trong cùng cảnh. Hàm `find` giữ cách gọi cũ; `tieng_dong.py` dùng hàm này nên trường `"tu"` của `sfx` cũng khớp đúng dấu và nhận `#2`, `$` (thử trên video mẫu: `"mát#2"` ra 3,23 giây, trùng `--tim`).
+- `package.py`: ghi `output/du-an-nguon.zip` (kịch bản, khóa, casting, timeline, mốc từ, giọng từng cảnh, `tools/`, composition từng khổ và từng cảnh kèm thư viện đã chép; bỏ `output/`, `renders/`, `qa/`, `.hyperframes/`, file video và file trên 50 MB; tắt bằng `--khong-nguon`) để sửa video ở cuộc chat sau mà không lồng tiếng và viết lại cảnh. Từ chối giao (`[LOI] CHAN-GIAO`) khi `qa/bo-cuc-*.json` còn mục LỖI; cố ý bỏ qua bằng `--bo-qua-kiem`.
+- `SKILL.md`: mục "Chế độ nhanh" (một cổng duyệt gộp kịch bản và casting, tự làm mọi vai trừ kiểm chứng mức cao, lời sát, không render bản xem trước, gom lượt, nhiều clip một lượt) và mục "Sửa video đã giao ở cuộc chat mới"; bước 4 và bước 8 ghi tính năng mới.
+- `profiles/kien-thuc.md`: biến thể "Phá lầm tưởng" (khung 5 nhịp 60 đến 70 giây, chữ to giữa video, chốt bằng khung Đúng / Sai; lầm tưởng sức khỏe dùng hồ sơ `suc-khoe`).
+- Tài liệu: `references/chi-tiet-buoc.md` (Bước 4, lời đọc sát), `references/giong-doc.md` (tốc độ Hải Đăng 1.05 có rút lặng), `references/phu-de-tieng-dong-bo-cuc.md`, `agents/dung-canh.md`, `references/canh-3d-ba-kieu.md` (cú pháp `--tim` mới), README mục Ghi công. Số file trong zip skill không đổi (không thêm file).
+- Đã xét và không làm: script kiểm tĩnh mã cảnh trước render (như `kiem_truoc.py` của Claude Duet), vì đã thử `hyperframes check` bắt được cả `Math.random()`, lỗi cú pháp lẫn gọi hàm không có; khuôn `canh.json` và kho nhân vật PNG tô bóng của Claude Duet (kiểu hình khác dàn đã khóa); kiểm vấp giọng bằng Whisper của UnboxStudio (đã có `nghe_thu.py`, chưa nâng cấp).
+- `tools/smoke_test.sh`: thêm phép thử `moc_tu.py --tim` (đúng dấu, `#n`, `$`, `+giây`, `--canh`), `tts.rut_lang` trên tiếng giả, vân tay, `package.py` (nguồn dự án, chặn giao).
+- Chạy thử đầu cuối bằng bản trong repo: `setup.sh`, video mẫu 3 cảnh khổ dọc 2D, 13,3 giây, giọng Hải Đăng 1.05, `rut_lang` 0,3, lời tự viết: `tts.py` (mỗi cảnh rút 0,09 đến 0,28 giây, giọng bắt đầu ở 0,02 giây, khoảng lặng dài nhất còn 0,33 giây; chạy lại giữ nguyên 3 cảnh, `--kiem` khớp), `moc_tu.py` (mốc lấy bằng `--tim ... --canh`, cảnh báo "hôi / hơi"), `new_project.sh . portrait`, `inject.py --tung-tu`, `hyperframes check` 0 lỗi (8 cảnh báo `line_unread` của phụ đề từng từ, như trước), `render.sh final` 23 giây, `kiem_bo_cuc.py` ĐẠT, `chuan_am.sh`, `check_output.py --chuan-am` ĐẠT (-14,1 LUFS, đỉnh thật -1,5 dBTP, 0 đoạn đen, 0 đoạn tĩnh), `package.py` (du-an-nguon.zip 42 file, 3,1 MB; thêm một mục LỖI giả vào `qa/bo-cuc-portrait.json` thì bị chặn, thoát 1). Giải nén `du-an-nguon.zip` sang thư mục khác: `tts.py --kiem` khớp 3 cảnh, `hyperframes check` 0 lỗi. Render 2D 23 giây cho 13,3 giây video (khoảng 1,7 giây máy cho 1 giây video, máy 4 nhân, một lần đo; tài liệu ghi 1,3 đo trên 2 nhân với video khác; thay đổi lần này không chạm phần render nên không sửa số trong tài liệu). Chưa ai nghe lại âm thanh; chưa thử `rut_lang` với chibi, khổ ngang hay dựng từng cảnh.
+
 ## [1.69.0] - 2026-12-10
 
 Bổ sung tạo hình nhân vật và đồ dùng theo clip tham khảo của 1.68.0 (xe chở rác, người que viền đen trong thế giới 3D).

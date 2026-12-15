@@ -5,7 +5,7 @@ import json, os, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 # Dung:  python3 build_mau.py PROJECT [s01 s02 ...]   (can new_project.sh PROJECT portrait dio truoc)
-# Ma tung canh: PROJECT/canh_src/<id>.js (xem vi-du/). Sua canh nao thi chay lai voi id do roi render canh do.
+# Ma tung canh: PROJECT/canh_src/<id>.js (mau: vi-du/canh-mau.md). Sua canh nao thi chay lai voi id do roi render canh do.
 P = Path(sys.argv[1]).resolve()
 sys.argv = [sys.argv[0]] + sys.argv[2:]
 SKILL = Path(os.environ["STUDIO_SKILL"])
