@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.71.0] - 2026-12-15
+
+Giảm việc làm lại khi làm loạt clip, rút từ một lượt 6 video chibi "quy luật kỳ lạ".
+
+- `scripts/lam_loat.py` (mới): `dung DU_AN...` chạy `khuon_canh.py --loat`, `inject.py --cum-ngan`, `hyperframes check`, `kiem_bo_cuc.py`, chụp khung; `render DU_AN...` render tuần tự, ghép nhạc, chuẩn âm, `check_output.py`. Mỗi dự án in một dòng, chi tiết ở `qa/loat-*.log`.
+- `assets/boi-canh/canh-loat.js` (mới) và `khuon_canh.py --loat`: cảnh khai báo với 8 phông nền; báo một lần mọi từ mốc không có trong lời đọc và nhân vật thiếu trong `casting.json` trước khi dựng (trước đây mỗi lỗi chỉ lộ ở `hyperframes check` hay khi chạy).
+- `kiem_bo_cuc.py --json`: tự tạo thư mục cha (trước đây dừng vì `FileNotFoundError` khi chưa có `qa/`).
+- `package.py`: `du-an-nguon.zip` bỏ tiếng chép trong `build/<khổ>/audio` và nhạc do `nhac_nen.py` tự sáng tác (đều sinh lại được); giữ nhạc người dùng gửi. Video mẫu: 23,8 MB còn 8,8 MB.
+- `references/giong-doc.md`: số đo số tiếng cho clip 60 giây.
+- Chạy thử trên bản sao 6 dự án: `lam_loat.py dung` đạt cả 6; một video mẫu lồng tiếng lại, dựng 98 giây, render đến `check_output.py` ĐẠT 333 giây (2 nhân); giải nén `du-an-nguon.zip`, `tts.py --kiem` khớp và `hyperframes check` đạt.
+
 ## [1.70.3] - 2026-12-14
 
 Sửa hai lỗi của 1.70.0 phát hiện khi soát PR.
