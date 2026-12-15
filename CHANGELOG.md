@@ -8,7 +8,8 @@ Sân khấu chibi thêm thị sai nhiều tầng và lắc máy (học cách d�
 
 - `C.layer(k, over?)`, `C.cam(x, y, zoom?, giây?)`, `C.shake(biên độ?, giây?)` trong `assets/chibi/src/stage.ts`, build lại `chibi.js`. Máy là hàm thuần của thời gian nên tua lùi và render song song vẫn đúng. Không dùng ba hàm này thì đầu ra không đổi (không gắn `transform` nào).
 - `C.bench` nay nằm trong lớp `k = 1` để đi theo máy; `C.shade` vẫn đứng yên.
-- Đã thử bằng trình duyệt (Playwright): hệ số trượt đúng theo `k`, tua lùi cho cùng `transform`. Chưa chạy trọn quy trình video mẫu (`hyperframes` không có trong môi trường này) và chưa đo thời gian render.
+- Đã thử bằng trình duyệt (Playwright): hệ số trượt đúng theo `k`, tua lùi cho cùng `transform`.
+- Chạy trọn video mẫu 2026-12-15 (2 cảnh, 7,75 giây, 1 nhân vật, 3 lớp thị sai, `C.cam` và `C.shake`, hai khổ): `setup.sh`, `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh final`, `check_output.py` ĐẠT cả hai khổ. Render 20 giây mỗi khổ (khoảng 2,6 giây cho mỗi giây video), đã ghi vào bảng ở `nhan-vat-chibi.md`. Xem khung hình: máy phóng và trượt, ba lớp lệch nhau. Chưa đo cảnh nhiều nhân vật, chưa xem bằng mắt khoảnh khắc lắc máy trong video.
 
 ## [1.70.3] - 2026-12-14
 
