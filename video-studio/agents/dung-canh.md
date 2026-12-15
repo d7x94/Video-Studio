@@ -110,7 +110,7 @@ K.hien(tl, p, T.s09);
 
 ## Loạt clip: cảnh khai báo
 
-Làm nhiều clip chibi khổ dọc (chế độ nhanh): mỗi cảnh một lệnh `canh(id, {...})` của `assets/boi-canh/canh-loat.js` (cú pháp ở đầu file), chạy `khuon_canh.py <PROJECT> --loat` (thêm `--que` nếu cần). Trước khi dựng, script báo một lần mọi từ mốc không có trong lời đọc và mọi nhân vật thiếu trong `casting.json`. `tools/do-hoa.js` chỉ chứa đạo cụ riêng của clip, không khai lại tên đã có trong thư viện. Sau đó vẫn xem ảnh từng cảnh: thư viện không tự bảo đảm bố cục, `kiem_bo_cuc.py` phải 0 LỖI.
+Làm nhiều clip chibi khổ dọc (chế độ nhanh): mỗi cảnh một lệnh `canh(id, {...})` của `assets/boi-canh/canh-loat.js` (cú pháp ở đầu file), chạy `khuon_canh.py <PROJECT> --loat` (thêm `--que` nếu cần). Trước khi dựng, script báo một lần mọi từ mốc không có trong lời đọc và mọi nhân vật thiếu trong `casting.json`. `tools/do-hoa.js` chỉ chứa đạo cụ riêng của clip, không khai lại tên đã có trong thư viện. Thư viện đã có sẵn đạo cụ tiền tố `h_` (bóng, gối, nồi, ớt, giày, giỏ cam, cổng, mèo, mặt cười, lưới mặt, hàng chữ có chân, loa, vali, biển chỉ đường, khói; danh sách ở đầu phần đó trong `canh-loat.js`): dùng lại, chỉ viết đạo cụ mới khi chưa có. Mốc từ trong `t("...")` chỉ nhận một đối số; từ lặp dùng `"từ#2"`. `h_hangchu` giữ x trong khoảng 200 đến 880, rộng hơn thì `kiem_bo_cuc.py` báo VẬT BỊ CẮT. Sau đó vẫn xem ảnh từng cảnh: thư viện không tự bảo đảm bố cục, `kiem_bo_cuc.py` phải 0 LỖI.
 
 ## Khuôn cảnh (biến thể "quy luật kỳ lạ", kiểu chibi)
 

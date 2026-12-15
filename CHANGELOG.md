@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.73.0] - 2026-12-15
+
+Rút từ lượt 6 video chibi "quy luật kỳ lạ" thứ hai trong ngày.
+
+- `assets/boi-canh/canh-loat.js`: thêm thư viện đạo cụ dùng chung tiền tố `h_` (bóng, gối, nồi, ớt, giày, giỏ cam, cổng, mèo, mặt cười và lưới mặt, hàng chữ có chân, loa, vali, biển chỉ đường, khói). Trước đây mỗi lượt phải viết lại các đạo cụ này trong `tools/do-hoa.js`.
+- `scripts/lam_loat.py`: mỗi lệnh con chạy trong phiên riêng (`start_new_session`); `render` tự thử lại một lần khi `render.sh` báo `render_cancelled` (lượt này render đầu loạt bị huỷ vì shell gọi lệnh thoát sớm, 4 clip sau vẫn chạy); lệnh mới `goi DU_AN...` viết `credits.md` nếu chưa có rồi chạy `package.py` (trước đây `package.py` không tạo `credits.md` nên gói giao thiếu file này).
+- `SKILL.md` mục nhiều clip một lượt và `agents/dung-canh.md`: ghi lại các bài học (chạy nền bằng `setsid nohup`, so sổ video đã làm trước khi chọn tiền đề, kiểm lại vị trí cú lật bằng `timeline.json` thật, `"từ#2"`, giới hạn x của hàng chữ).
+- Đã thử: `lam_loat.py dung` trên bản sao một dự án với `do-hoa.js` bị xoá (đạo cụ lấy từ thư viện) cho `kiem_bo_cuc.py` ĐẠT; `lam_loat.py goi` trên bản sao cho `output/` đủ `credits.md`, `metadata.md`, `.srt`, thumbnail, MP4, zip nguồn. Chưa thử riêng nhánh tự thử lại của `render` (chưa tái hiện được lỗi huỷ); chưa chạy lại trọn quy trình từ `setup.sh`.
+
 ## [1.72.0] - 2026-12-15
 
 Sân khấu chibi thêm thị sai nhiều tầng và lắc máy (học cách dựng của clip chibi 2D: nền cắt lớp trượt lệch nhau, máy rung khi va chạm).
