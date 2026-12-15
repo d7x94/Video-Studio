@@ -1359,6 +1359,10 @@ function createChibiStage(svg, opt) {
   let cues = [];
   let simT = 0, built = false, n = 0;
   const windows = [];
+  let layers = [];
+  let camSegs = [];
+  let shakes = [];
+  let ground = null;
   const spans = {};
   function checkWindow(id, w0, w1, windowed) {
     if (!(w0 < w1)) throw new Error(`${id}: from (${w0}) phai nho hon until (${w1})`);
@@ -1401,8 +1405,20 @@ function createChibiStage(svg, opt) {
       el("rect", { width, height, fill: colour, opacity }, back);
       el("rect", { width, height, fill: "url(#cb-vig)" }, back);
     },
+    layer(k, over = false) {
+      const g2 = el("g", {}, over ? front : back);
+      layers.push({ g: g2, k });
+      return g2;
+    },
+    cam(x, y, zoom = 1, giay = 0.8) {
+      camSegs.push({ t0: simT, dur: Math.max(1e-6, giay), x, y, z: zoom });
+    },
+    shake(amp = 14, giay = 0.5) {
+      shakes.push({ t0: simT, amp, dur: Math.max(1e-6, giay) });
+    },
     bench(x, y, scale, w = 170, seat = 60) {
-      const b = el("g", { transform: `translate(${f(x)} ${f(y)}) scale(${f(scale)})` }, back);
+      ground ?? (ground = C.layer(1));
+      const b = el("g", { transform: `translate(${f(x)} ${f(y)}) scale(${f(scale)})` }, ground);
       const top = -seat;
       for (const sd of [-1, 1]) line(b, `M${sd * (w / 2 - 14)} ${top} L${sd * (w / 2 - 14)} 0`, W * 1.4, OUT);
       fill(b, `M${-w / 2} ${top - 12} L${w / 2} ${top - 12} L${w / 2} ${top + 4} L${-w / 2} ${top + 4} Z`, "#8a6a4a");
@@ -1417,9 +1433,56 @@ function createChibiStage(svg, opt) {
         fire(simT);
         for (const c of cast) c.update(simT, dt, speechAt);
       }
+      applyCamera(simT);
       for (const [c, w0, w1] of windows) c.root.style.display = simT >= w0 - 1e-9 && simT < w1 - 1e-9 ? "" : "none";
     }
   };
+  const ease2 = (p) => p * p * (3 - 2 * p);
+  function camAt(t) {
+    const st = (i, at) => {
+      if (i < 0) return { x: width / 2, y: height / 2, z: 1 };
+      const s = camSegs[i], from = st(i - 1, s.t0);
+      const p = ease2(Math.max(0, Math.min(1, (at - s.t0) / s.dur)));
+      return { x: from.x + (s.x - from.x) * p, y: from.y + (s.y - from.y) * p, z: from.z + (s.z - from.z) * p };
+    };
+    let last = -1;
+    for (let i = 0; i < camSegs.length; i++) if (camSegs[i].t0 <= t + 1e-9) last = i;
+    return st(last, t);
+  }
+  function shakeAt(t) {
+    let x = 0, y = 0, a = 0;
+    for (const s of shakes) {
+      const d = t - s.t0;
+      if (d < 0 || d >= s.dur) continue;
+      const e = (1 - d / s.dur) ** 2 * s.amp;
+      x += e * (Math.sin(d * 47) + 0.5 * Math.sin(d * 83 + 1)) / 1.5;
+      y += e * (Math.sin(d * 59 + 2) + 0.5 * Math.sin(d * 97 + 3)) / 1.5;
+      a += e;
+    }
+    return { x, y, a };
+  }
+  const r = (n2, d = 2) => n2.toFixed(d);
+  function applyCamera(t) {
+    const all = [{ g: people, k: 1 }, { g: front, k: 1 }, ...layers];
+    if (!camSegs.length && !shakes.length) {
+      for (const l of all) l.g.removeAttribute("transform");
+      return;
+    }
+    const c = camAt(t), sh = shakeAt(t);
+    const over = 2 * sh.a / Math.min(width, height);
+    for (const { g: g2, k } of all) {
+      if (k === 0) {
+        g2.removeAttribute("transform");
+        continue;
+      }
+      const z = (1 + (c.z - 1) * k) * (1 + over * k);
+      const cx = width / 2 + (c.x - width / 2) * k, cy = height / 2 + (c.y - height / 2) * k;
+      g2.setAttribute(
+        "transform",
+        `translate(${r(width / 2 + sh.x * k)} ${r(height / 2 + sh.y * k)}) scale(${r(z, 5)}) translate(${r(-cx)} ${r(-cy)})`
+      );
+    }
+  }
   function fire(now) {
     for (const q of cues) if (!q.done && q.t <= now + 1e-9) {
       q.done = true;
@@ -1428,6 +1491,10 @@ function createChibiStage(svg, opt) {
   }
   function rebuild() {
     for (const layer of [back, people, front]) while (layer.firstChild) layer.removeChild(layer.firstChild);
+    layers = [];
+    camSegs = [];
+    shakes = [];
+    ground = null;
     cast = [];
     cues = [];
     simT = 0;

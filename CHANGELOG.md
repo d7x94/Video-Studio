@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.71.0] - 2026-12-15
+
+Sân khấu chibi thêm thị sai nhiều tầng và lắc máy (học cách dựng của clip chibi 2D: nền cắt lớp trượt lệch nhau, máy rung khi va chạm).
+
+- `C.layer(k, over?)`, `C.cam(x, y, zoom?, giây?)`, `C.shake(biên độ?, giây?)` trong `assets/chibi/src/stage.ts`, build lại `chibi.js`. Máy là hàm thuần của thời gian nên tua lùi và render song song vẫn đúng. Không dùng ba hàm này thì đầu ra không đổi (không gắn `transform` nào).
+- `C.bench` nay nằm trong lớp `k = 1` để đi theo máy; `C.shade` vẫn đứng yên.
+- Đã thử bằng trình duyệt (Playwright): hệ số trượt đúng theo `k`, tua lùi cho cùng `transform`. Chưa chạy trọn quy trình video mẫu (`hyperframes` không có trong môi trường này) và chưa đo thời gian render.
+
 ## [1.70.3] - 2026-12-14
 
 Sửa hai lỗi của 1.70.0 phát hiện khi soát PR.
