@@ -68,6 +68,7 @@ def tach(s):
     s = re.sub(r"\d{1,3}(?:\.\d{3})+(?!\d)", lambda m: m.group().replace(".", ""), s)    # 1.000.000
     s = re.sub(r"(\d+)[.,](\d+)", lambda m: f" {m.group(1)} phẩy {m.group(2)} ", s)        # 2,5
     s = s.replace("%", " phần trăm ")
+    s = re.sub(r"(\d)h\b", r"\1 giờ", s)                                                  # 24h
     s = re.sub(r"\d+", lambda m: f" {doc_so(int(m.group()))} " if len(m.group()) <= 12 else m.group(), s)
     return [DONG_NGHIA.get(w, w) for w in re.findall(r"\w+", s)]
 

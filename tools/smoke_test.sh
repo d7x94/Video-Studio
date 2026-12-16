@@ -253,7 +253,7 @@ assert s[0]["pause_before"] == 0 and s[1]["chia_khoa"] and s[1]["claims"] == ["�
 assert G.doc_so(305) == "ba trăm lẻ năm" and G.doc_so(21) == "hai mươi mốt" and G.doc_so(15) == "mười lăm"
 assert G.so_loi("Ba trăm bậc.", "300 bậc", 0.85)[2] is False
 assert G.doc_so(2026) == "hai nghìn không trăm hai mươi sáu" and G.doc_so(2005) == "hai nghìn không trăm lẻ năm"
-assert G.so_loi("Năm hai nghìn không trăm hai mươi sáu, hai mươi tư giờ", "Năm 2026, 24 giờ", 0.85)[2] is False
+assert G.so_loi("Năm hai nghìn không trăm hai mươi sáu, hai mươi tư giờ", "Năm 2026, 24h", 0.85) == (1.0, [], False)
 assert G.so_loi("Cô Út hẹn khách", "bậc mọc ngay chỗ đang đứng", 0.85)[2] is True
 PY
 echo '{"requests":2,"tokens":{"input":10,"cacheWrite":20,"cacheRead":30,"output":4}}' > "$P/u.json"
