@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.80.2] - 2026-12-16
+
+### Sửa
+- `setup.sh`: ghim `tokenizers==0.23.3`. `vieneu` 3.8.7 chỉ yêu cầu `tokenizers>=0.20`, nên máy mới cài lấy bản 1.0.0 (phát hành 2026-12-15), bản này không còn `Tokenizer.encode` và lồng tiếng lỗi `AttributeError`. Máy đã cài 1.0.0 thì chạy lại `setup.sh` sẽ tự hạ và đọc thử lại.
+- Chạy thử: cài `tokenizers` 1.0.0 rồi chạy `setup.sh` cũ thì lỗi ở bước khởi động VieNeu; `setup.sh` mới hạ về 0.23.3 và đọc thử đạt.
+
 ## [1.80.1] - 2026-12-16
 
 ### Sửa

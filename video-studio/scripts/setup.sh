@@ -20,6 +20,7 @@ GSAP_VER="3.15.1"
 FONT_VER="5.3.1"
 VIENEU_VER="3.8.7"     # nang tu 3.8.4, kiem chung 2026-12-06 (setup, tts, video mau 2D)
 ONNX_VER="1.32.0"      # nang tu 1.29.0, thu 2026-12-10: tts.py, tts.py --kiem, rapidocr (xem CHANGELOG 1.62.3)
+TOKENIZERS_VER="0.23.3"  # vieneu chi doi >=0.20; ban 1.0.0 (2026-12-15) bo Tokenizer.encode nen long tieng loi (thu 2026-12-16)
 THREE_VER="0.187.0"
 OPENCV_VER="5.1.0.95"   # che do video co san (lam mo, kiem khung); kiem chung 2026-11-17; 5.1.0.95 thu 2026-12-10 (dau ra giong het 5.0.0.93)
 FWHISPER_VER="1.2.1"    # che do dich (setup.sh --dich): chep loi goc bang Whisper; kiem chung 2026-11-18
@@ -85,11 +86,11 @@ ok "hyperframes $HF_VER, gsap $GSAP_VER, be-vietnam-pro $FONT_VER, three $THREE_
 
 # 4. Giong doc VieNeu (ONNX/CPU, khong can PyTorch)
 pyver() { python3 -c "import importlib.metadata as m; print(m.version('$1'))" 2>/dev/null || true; }
-if [ "$(pyver vieneu)" != "$VIENEU_VER" ] || [ "$(pyver onnxruntime)" != "$ONNX_VER" ]; then
-  pip install --break-system-packages -q "vieneu==$VIENEU_VER" "onnxruntime==$ONNX_VER" >/dev/null 2>&1 \
+if [ "$(pyver vieneu)" != "$VIENEU_VER" ] || [ "$(pyver onnxruntime)" != "$ONNX_VER" ] || [ "$(pyver tokenizers)" != "$TOKENIZERS_VER" ]; then
+  pip install --break-system-packages -q "vieneu==$VIENEU_VER" "onnxruntime==$ONNX_VER" "tokenizers==$TOKENIZERS_VER" >/dev/null 2>&1 \
     || fail "pip install vieneu/onnxruntime that bai"
 fi
-ok "vieneu $(pyver vieneu), onnxruntime $(pyver onnxruntime)"
+ok "vieneu $(pyver vieneu), onnxruntime $(pyver onnxruntime), tokenizers $(pyver tokenizers)"
 
 # 4b. OpenCV cho cac script lam mo va kiem khung (che do video co san); chap nhan ban opencv-python da co dung pin
 cv_ver() { for p in opencv-python-headless opencv-python opencv-contrib-python-headless opencv-contrib-python; do v="$(pyver $p)"; [ -n "$v" ] && { echo "$v"; return; }; done; }
@@ -148,7 +149,7 @@ ok "Ghi $ENV_FILE"
 
 # 6. Tai san mo hinh giong doc va thu mot cau
 # .voice_done ghi ban vieneu, onnxruntime va tag mo hinh da thu: khop thi bo qua (chay lai setup nhanh)
-VOICE_PINS="vieneu@$VIENEU_VER onnxruntime@$ONNX_VER models@$MODELS_TAG"
+VOICE_PINS="vieneu@$VIENEU_VER onnxruntime@$ONNX_VER tokenizers@$TOKENIZERS_VER models@$MODELS_TAG"
 if [ "$(cat "$TOOLS/.voice_done" 2>/dev/null)" = "$VOICE_PINS" ]; then
   ok "Giong doc VieNeu san sang (da thu truoc do)"
 elif [ "$VOICE_NET" = 1 ]; then
