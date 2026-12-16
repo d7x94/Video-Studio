@@ -31,6 +31,7 @@ Không chạm khối `TIMES`, `AUDIO`, `CAPTIONS`, không đổi `id="root"`.
 - **Tất định**: không `Math.random()`, không `Date.now()`, không fetch. Render chụp từng khung hình bằng cách tua timeline; thứ gì không gắn vào timeline sẽ không chạy đúng.
 - Không thêm `<script>` ngoài khối được phép; không dùng `requestAnimationFrame` hay `setTimeout`.
 - **Vùng an toàn khổ dọc**: giữ nội dung quan trọng trong vùng padding mà lớp `.scene` của template đã chừa; giao diện TikTok che phần dưới và mép phải. Không đặt chữ chồng lên vùng phụ đề (phần dưới, phía trên mép đáy).
+- **Tiêu đề video chỉ hiện lúc đầu**: khoảng 2 giây rồi mờ đi, không để cố định suốt video (người dùng yêu cầu, 2026-12-16). Tiêu đề mục mới khác tiêu đề trước thì cũng chỉ hiện lúc mở mục. `khuon_canh.py` làm sẵn (`--giu-tieu-de` khi người dùng muốn giữ); template viết tay thì tự thêm lệnh ẩn. Ảnh bìa và thumbnail lấy khung trong 2 giây đầu hoặc dùng `anh_bia.py`.
 - **Chữ đủ lớn**: khổ dọc tiêu đề từ 80px, thân từ 44px; khổ ngang tiêu đề từ 72px, thân từ 38px. Riêng template 3D, chữ nằm trong thẻ nền sáng phía trên nhân vật nên tối thiểu là cỡ có sẵn của template: khổ dọc tiêu đề 72px, thân 44px; khổ ngang tiêu đề 64px, thân 38px. Không giảm dưới các mức này.
 - **Chữ đứng đủ lâu**: chữ trên hình (không tính phụ đề) phải hiện ít nhất 0,5 giây + 0,3 giây mỗi từ trước khi biến mất.
 

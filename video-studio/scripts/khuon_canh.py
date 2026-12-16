@@ -13,6 +13,7 @@ chen moc tung tu (moc_tu.py) va casting vao khoi ANIMATION, goi K.dungNhanVat(C)
 Trong canh.js co san: K va cac ham m, at, VIS, lop, box, svg, nhan, bongNoi, hien, an, di, nay, rung, bui,
 lapLanh, vatLuat, cam, nv, O (xem chu thich dau assets/boi-canh/khuon-canh.js).
 --loat: chen thu vien canh khai bao canh-loat.js va kiem truoc moi tu moc, nhan vat (bao het mot lan).
+Tieu de (on_screen) chi hien 2 giay dau roi mo; canh sau cung tieu de thi khong hien lai. --giu-tieu-de de giu suot.
 --que: tay chan que cho moi nhan vat va tat vien sticker.
 Chay lai bao nhieu lan cung duoc: index.html luon sinh lai tu template, nen chi sua canh.js va do-hoa.js.
 """
@@ -29,6 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import moc_tu  # noqa: E402
 
 nfc = lambda s: unicodedata.normalize("NFC", s)
+
+HIEN_TIEU_DE = 2.0  # giay tieu de dung tren hinh truoc khi mo
 
 CSS = """
       /* khuon_canh.py: lop nen (sau nhan vat), san khau, lop truoc, tieu de */
@@ -107,6 +110,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project")
     ap.add_argument("--kho", default="portrait", choices=["portrait", "landscape"])
+    ap.add_argument("--giu-tieu-de", action="store_true", help="giu tieu de tren moi canh (mac dinh chi hien luc dau)")
     ap.add_argument("--que", action="store_true", help="tay chan que, tat vien sticker")
     ap.add_argument("--loat", action="store_true", help="canh.js viet bang canh() cua assets/boi-canh/canh-loat.js (chi kho doc)")
     a = ap.parse_args()
@@ -132,9 +136,16 @@ def main():
             o["limbs"] = "que"
 
     src = (SKILL / "templates" / f"{a.kho}-chibi.html").read_text(encoding="utf-8")
-    secs = []
+    secs, tat, truoc = [], [], None
     for s in scenes:
         o = s.get("on_screen") or {}
+        dau = (o.get("eyebrow"), o.get("title"))
+        if not a.giu_tieu_de:
+            if dau == truoc:     # tieu de lap lai: khong hien nua
+                o = {}
+            elif any(dau):       # tieu de moi: hien HIEN_TIEU_DE giay roi mo
+                tat.append(s["id"])
+        truoc = dau
         eb = f'<div class="eyebrow">{html.escape(o["eyebrow"])}</div>' if o.get("eyebrow") else ""
         tt = f'<div class="title">{html.escape(o["title"])}</div>' if o.get("title") else ""
         secs.append(f'      <section id="sc-{s["id"]}" class="clip scene" data-start="0" data-duration="1">'
@@ -160,6 +171,8 @@ def main():
     if dh.exists():
         js += dh.read_text(encoding="utf-8") + "\n"
     js += canh.read_text(encoding="utf-8") + "\n"
+    for i in tat:
+        js += f'an(lop("{i}").hd, at("{i}", {HIEN_TIEU_DE}), 0.35);\n'
     src = thay(src, r"(// ANIMATION:BEGIN\n).*?(// ANIMATION:END)", lambda m: m.group(1) + js + "      " + m.group(2), "ANIMATION:BEGIN/END")
     (build / "index.html").write_text(nfc(src), encoding="utf-8")
     kc = SKILL / "assets" / "boi-canh" / "khuon-canh.js"

@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.74.0] - 2026-12-16
+
+Rút từ lượt 6 video chibi "quy luật kỳ lạ" ngày 2026-12-16.
+
+- `khuon_canh.py`: tiêu đề (`on_screen`) chỉ hiện 2 giây đầu rồi mờ, cảnh sau cùng tiêu đề không hiện lại; tiêu đề mới hiện lại 2 giây. `--giu-tieu-de` để giữ như cũ. Theo phản hồi người dùng: tiêu đề cố định suốt video gây vướng.
+- `scripts/anh_bia.py` (mới): ảnh bìa 9:16 từ khung hình của chính video, chữ trong vùng an toàn, xuất thêm bản cắt 3:4. `package.py` tự dùng `bia_9x16.png` làm `thumbnail_9x16.png`.
+- `lam_loat.py render`: bỏ qua clip đã ĐẠT khi `build/portrait` và kiểu nhạc không đổi (máy khởi động lại giữa loạt thì chạy lại đúng lệnh cũ); `--lai` để render lại.
+
 ## [1.73.0] - 2026-12-15
 
 Rút từ lượt 6 video chibi "quy luật kỳ lạ" thứ hai trong ngày.
