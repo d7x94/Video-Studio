@@ -132,7 +132,7 @@ function h_giat(ppl,a,b,s,hinh){ ppl[a].luc(s,c=>{ c.expr("angry"); c.act("giat"
   ppl[b].luc(s+0.25,c=>{ c.hold(null); c.expr("surprised"); }); }
 function h_om(ppl,a,b,s,d){ [a,b].forEach(k=>ppl[k].luc(s,c=>{ c.expr("happy"); c.act("hug",d||1.8); })); }
 function h_duoi(ppl,truoc,sau,s,x){ const lui = x>ppl[truoc].x ? -240 : 240;
-  const deu = c=>120/({elder:70,child:105}[c.spec.build]||120);   // cu gia, tre em chay cung toc do nguoi lon
+  const deu = c=>120/({elder:70,child:105,baby:60}[c.spec.build]||120);   // cu gia, tre em chay cung toc do nguoi lon
   ppl[truoc].luc(s,c=>{ c.expr("surprised"); c.runTo(x,deu(c)); }); ppl[sau].luc(s+0.3,c=>{ c.expr("angry"); c.runTo(x+lui,deu(c)); }); }
 // ---- khong khi va ke chuyen (1.78: hoc cach lam tu video mau, khong lay nhan vat hay hinh cua mau) ----
 // nen "tiem" (trong tiem: ke hang, quay) va "mat_tien" (mat tien tiem, o.bien = chu tren bien).
@@ -163,9 +163,76 @@ function h_bang(p,t,tieu,dong){
 function h_giai(p,t,khung){ return khung.slice(0,3).map((k,i)=>{ const e=box(p,100,420+i*260,880,226,{boxSizing:"border-box",background:"#232a4d",border:"7px solid #fff",borderRadius:"26px",padding:"24px 34px",color:"#fff"},
     `<div data-giu="" style="font-size:44px;font-weight:800;color:#ffe14d">${k[0]}</div><div style="font-size:42px;font-weight:700;line-height:1.3;margin-top:8px">${k[1]}</div>`);
   hien(e,t(k[2])); return e; }); }
+// ---- con vat (1.79) ----
+// h_thu(p,loai,x,y,w,[o]) ve con vat: x = tam, y = cho dat chan, w = be ngang. o.lat:true quay sang trai; o.mau doi mau than.
+//   loai: cho meo ga gacon vit heo trau bo de tho chuot ech rua voi khi ca chim buom
+// h_thu_di(el,t,d,dx) di dx px trong d giay, nhun theo buoc | h_thu_nhay(el,t,n,cao) nhay n lan | h_vay(el,t,d) vay duoi
+const THU = {
+  cho:{m:"#d9a066",tai:"cup",duoi:"cong",mom:1}, meo:{m:"#f5a35c",tai:"nhon",duoi:"dai",rau:1}, heo:{m:"#f79ab0",tai:"nhon",duoi:"xoan",mui:1},
+  trau:{m:"#7d7f88",tai:"ngang",sung:"cong",duoi:"chom",mui:1,to:1}, bo:{m:"#fff6e0",tai:"ngang",sung:"nho",duoi:"chom",mui:1,dom:"#8a5a3b",to:1},
+  de:{m:"#e9e2d4",tai:"ngang",sung:"nho",duoi:"cut",rau_cam:1}, tho:{m:"#ffffff",tai:"dai",duoi:"tron",rau:1}, chuot:{m:"#b9b3bd",tai:"tron",duoi:"dai",rau:1},
+  voi:{m:"#a9b4c2",tai:"quat",duoi:"chom",voi:1,to:1}, khi:{m:"#a8714a",tai:"tron",duoi:"xoan",mat_na:"#f1d0b6"},
+};
+function thuBon(k,mau){ const c=THU[k], m=mau||c.m; let duoi="", s="";
+  duoi = c.duoi==="cong"?PA("M62 120 Q22 112 30 74",null,20)+PA("M62 120 Q22 112 30 74",null,9,m)
+    : c.duoi==="dai"?PA("M62 130 Q10 140 18 80 Q22 56 40 62",null,18)+PA("M62 130 Q10 140 18 80 Q22 56 40 62",null,7,m)
+    : c.duoi==="xoan"?PA("M62 118 q-34 -2 -26 -24 q10 -18 22 0 q4 14 -14 12",null,9)
+    : c.duoi==="chom"?PA("M62 112 Q30 120 30 160",null,9)+C_(30,166,11,OL,0)
+    : c.duoi==="tron"?C_(56,126,18,"#fff"):PA("M62 112 L40 90",null,16);
+  s+=`<g data-duoi="">${duoi}</g>`;
+  [72,100,140,168].forEach(x=>{ s+=R(x-11,150,22,48,m,1,10); });
+  s+=`<ellipse cx="118" cy="130" rx="68" ry="44" fill="${m}" stroke="${OL}" stroke-width="6"/>`;
+  if(c.dom) s+=`<ellipse cx="96" cy="118" rx="24" ry="17" fill="${c.dom}"/><ellipse cx="130" cy="150" rx="18" ry="12" fill="${c.dom}"/>`;
+  const T={ nhon:PA("M140 62 L138 14 L178 42 Z",m)+PA("M228 62 L232 14 L192 42 Z",m),
+    cup:PA("M146 46 Q112 40 118 100 Q140 108 156 70 Z","#9a6a3c")+PA("M222 46 Q256 40 250 100 Q228 108 212 70 Z","#9a6a3c"),
+    ngang:PA("M142 70 Q104 58 106 84 Q122 98 146 88 Z",m)+PA("M226 70 Q264 58 262 84 Q246 98 222 88 Z",m),
+    dai:PA("M160 52 Q136 -34 160 -38 Q184 -34 180 50 Z",m)+PA("M192 50 Q188 -34 212 -38 Q236 -34 212 54 Z",m),
+    tron:C_(140,52,27,m)+C_(228,52,27,m)+C_(140,52,13,"#f6c3c8",0)+C_(228,52,13,"#f6c3c8",0),
+    quat:PA("M146 56 Q80 20 86 92 Q96 138 150 112 Z",m)+PA("M222 56 Q288 20 282 92 Q272 138 218 112 Z",m) }[c.tai];
+  s+=T;
+  if(c.sung) s+= c.sung==="cong"?PA("M154 46 Q112 34 112 6 M214 46 Q256 34 256 6",null,16)+PA("M154 46 Q112 34 112 6 M214 46 Q256 34 256 6",null,7,"#e8dcc0")
+    : PA("M164 46 L154 16 M204 46 L214 16",null,14)+PA("M164 46 L154 16 M204 46 L214 16",null,6,"#e8dcc0");
+  s+=C_(184,86,52,m);
+  if(c.mat_na) s+=`<ellipse cx="184" cy="96" rx="36" ry="32" fill="${c.mat_na}"/>`;
+  s+=C_(166,78,7,OL,0)+C_(204,78,7,OL,0)+C_(169,75,2.5,"#fff",0)+C_(207,75,2.5,"#fff",0);
+  if(c.mui) s+=`<ellipse cx="185" cy="110" rx="30" ry="20" fill="#f6b7bf" stroke="${OL}" stroke-width="5"/>`+C_(174,110,4,OL,0)+C_(196,110,4,OL,0);
+  else if(c.voi) s+=PA("M184 96 Q182 152 216 160 Q232 160 228 146",null,32)+PA("M184 96 Q182 152 216 160 Q232 160 228 146",null,21,m);
+  else s+=(c.mom?`<ellipse cx="185" cy="108" rx="26" ry="18" fill="#fff6e0"/>`:"")+C_(185,100,7,OL,0)+PA("M172 112 Q179 122 185 112 Q191 122 198 112",null,4);
+  if(c.rau) s+=PA("M148 102 L112 94 M148 112 L114 118 M222 102 L258 94 M222 112 L256 118",null,3);
+  if(c.rau_cam) s+=PA("M174 134 Q184 166 196 134 Z","#fff",5);
+  return {vb:"0 -44 290 248",s,tile:248/290,goc:"62 120"}; }
+function thuKhac(k,mau){
+  const mat=(x,y)=>C_(x,y,7,OL,0)+C_(x+2,y-3,2.5,"#fff",0);
+  if(k==="ga"||k==="gacon"||k==="vit"){ const con=k==="gacon", m=mau||(con?"#ffe14d":k==="vit"?"#ffffff":"#e0803a");
+    let s=`<g data-duoi="">${con?"":k==="vit"?PA("M40 96 L14 70 L60 80 Z",m):PA("M44 100 Q0 90 8 40 Q36 50 40 70 Q44 36 70 40 Q56 70 70 92 Z","#2f6b57")}</g>`;
+    s+=PA("M82 150 V188 M66 188 H94 M122 150 V188 M108 188 H136",null,9,"#f08a1d")+`<ellipse cx="96" cy="112" rx="62" ry="46" fill="${m}" stroke="${OL}" stroke-width="6"/>`+PA("M62 108 Q92 146 124 112",null,5)+C_(136,66,40,m);
+    if(k==="ga") s+=PA("M112 34 Q116 6 130 24 Q140 0 150 24 Q166 12 160 38 Z","#e5322d",5)+PA("M160 92 Q168 118 150 106 Z","#e5322d",4);
+    s+= k==="vit"?PA("M166 62 Q204 62 200 78 Q196 90 162 84 Z","#f08a1d",5):PA("M170 60 L196 72 L170 84 Z","#f6a81c",5);
+    return {vb:"0 0 210 196",s:s+mat(146,58),tile:196/210,goc:"50 95"}; }
+  if(k==="ech"){ const m=mau||"#7fbf4d"; return {vb:"0 0 200 160",tile:0.8,goc:"100 120",
+    s:PA("M40 130 Q0 150 20 156 H60 M160 130 Q200 150 180 156 H140",null,16)+PA("M40 130 Q0 150 20 156 H60 M160 130 Q200 150 180 156 H140",null,7,m)+`<ellipse cx="100" cy="102" rx="74" ry="50" fill="${m}" stroke="${OL}" stroke-width="6"/>`+C_(62,48,28,m)+C_(138,48,28,m)+C_(62,46,14,"#fff")+C_(138,46,14,"#fff")+mat(62,48)+mat(138,48)+PA("M58 104 Q100 134 142 104",null,6)}; }
+  if(k==="rua"){ const m=mau||"#5f9a4e"; return {vb:"0 0 240 160",tile:2/3,goc:"30 110",
+    s:`<g data-duoi="">${PA("M40 112 L12 122 L42 126 Z","#b9d18a",5)}</g>`+[60,86,134,158].map(x=>R(x-12,110,24,40,"#b9d18a",1,10)).join("")+PA("M32 122 C36 20 180 20 186 122 Z",m)+PA("M70 70 L100 52 L134 62 L148 96 L116 112 L80 102 Z",null,5)+C_(200,88,32,"#b9d18a")+mat(208,80)+PA("M200 102 Q212 110 222 98",null,4)}; }
+  if(k==="ca"){ const m=mau||"#ff9f1c"; return {vb:"0 0 210 140",tile:2/3,goc:"60 70",
+    s:`<g data-duoi="">${PA("M60 70 L10 26 Q26 70 10 114 Z",m)}</g>`+`<ellipse cx="122" cy="70" rx="72" ry="48" fill="${m}" stroke="${OL}" stroke-width="6"/>`+PA("M100 24 Q126 0 150 26",m)+PA("M110 44 Q92 70 110 98",null,5)+C_(160,56,15,"#fff")+mat(163,57)+PA("M186 82 Q174 90 166 82",null,5)}; }
+  if(k==="chim"){ const m=mau||"#6fb7e8"; return {vb:"0 0 190 150",tile:150/190,goc:"46 80",
+    s:`<g data-duoi="">${PA("M50 80 L6 62 L14 98 Z",m)}</g>`+PA("M84 122 V144 M108 122 V144",null,7,"#f08a1d")+C_(98,80,48,m)+PA("M66 76 Q92 130 122 86 Q96 98 66 76 Z","#fff6e0",5)+PA("M140 66 L176 78 L140 92 Z","#f6a81c",5)+mat(116,62)}; }
+  if(k==="buom"){ const m=mau||"#f7a8c0"; return {vb:"0 0 180 150",tile:150/180,goc:"90 75",
+    s:`<g data-duoi="">${PA("M86 70 C20 -10 -6 60 76 80 C10 96 40 168 88 96 Z",m)+PA("M94 70 C160 -10 186 60 104 80 C170 96 140 168 92 96 Z",m)}</g>`+`<ellipse cx="90" cy="82" rx="10" ry="40" fill="${OL}"/>`+PA("M86 44 Q76 20 66 18 M94 44 Q104 20 114 18",null,5)}; }
+  return null; }
+const THU_CO = { chuot:0.8 };
+function h_thu(p,loai,x,y,w,o){ o=o||{}; const d=THU[loai]?thuBon(loai,o.mau):thuKhac(loai,o.mau);
+  if(!d) throw new Error("h_thu: khong co con vat "+loai);
+  const h=w*d.tile, e=gd(p,x-w/2,y-h,w,h,d.s,d.vb); e.__duoi=d.goc; e.__lat=o.lat?-1:1;
+  if(o.lat) e.firstChild.style.transform="scaleX(-1)"; return e; }
+function h_thu_di(e,t,d,dx){ h_tha(e); di(e,t,d,{x:0},{x:dx},"none"); for(let k=0;k*0.3<d-0.29;k++){ di(e,t+k*0.3,0.14,{y:0},{y:-16},"power1.out"); di(e,t+k*0.3+0.15,0.14,{y:-16},{y:0},"power1.in"); } return e; }
+function h_thu_nhay(e,t,n,cao){ cao=cao||110; for(let k=0;k<(n||2);k++){ di(e,t+k*0.5,0.24,{y:0},{y:-cao},"power2.out"); di(e,t+k*0.5+0.25,0.22,{y:-cao},{y:0},"power2.in"); } return e; }
+function h_vay(e,t,d){ const g=e.querySelector("[data-duoi]"); if(!g) return e;
+  for(let k=0;k*0.3<d-0.29;k++){ di(g,t+k*0.3,0.14,{rotation:-13,svgOrigin:e.__duoi},{rotation:13,svgOrigin:e.__duoi}); di(g,t+k*0.3+0.15,0.14,{rotation:13,svgOrigin:e.__duoi},{rotation:-13,svgOrigin:e.__duoi}); } return e; }
 // ---- khai bao canh ----
 const AI = { "anh-tuan":[2.05,1620], "ong-bay":[2.05,1590], "ba-sau":[2.05,1570], "co-giao-hoa":[2.05,1620], "be-an":[2.1,1590], "be-mai":[2.1,1590],
-  "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620] };
+  "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620],
+  "be-bo":[2.05,1760], "be-na":[2.05,1760], "be-tin":[2.1,1590], "ban-khoi":[2.05,1620], "ban-vy":[2.05,1620], "anh-huy":[2.05,1620], "chi-thao":[2.05,1620], "chu-tam":[2.05,1620], "co-ut":[2.05,1620], "bac-hai":[2.05,1620], "ba-tu":[2.05,1590], "cu-loi":[2.05,1590] };
 function canh(id, o){
   const {bk,fr}=lop(id), ppl={}, M=(w)=>{ if(typeof w==="number") return w; const p=w.split("#"); return m(id,p[0],+(p[1]||1)); }, t=(w)=>at(id,M(w));
   if(o.nen==="tiem"||o.nen==="mat_tien") nenTiem(bk,o.nen,o.bien); else nen(bk,o.nen||"pho");

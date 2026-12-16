@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.79.0] - 2026-12-16
+
+### Thêm
+- 12 nhân vật chibi phụ từ em bé tới cụ già; dáng `baby`, `teen`; tóc hói, chỏm; râu dài. Dàn khóa không đổi.
+- 18 con vật `h_thu` cùng `h_thu_di`, `h_thu_nhay`, `h_vay`.
+
 ## [1.78.0] - 2026-12-16
 
 ### Thêm

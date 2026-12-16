@@ -201,6 +201,23 @@ C.at(T.s03, () => hung.nghe(2));
 - `tinh-cach.js` do `inject.py` sinh từ thư viện và `PROJECT/tinh-cach/`; ghi `tinhCach` sai mã thì thư viện báo lỗi ngay khi dựng.
 
 
+## Dàn theo lứa tuổi và con vật (từ 1.79.0)
+
+Thêm vào `dan-phu.ts`, chỉ có bản chibi, dàn khóa không đổi. Ghi mã vào `casting.json` như nhân vật khóa.
+
+| Lứa | Mã (tên) |
+|---|---|
+| Em bé | `be-bo` (Bé Bo, trai), `be-na` (Bé Na, gái) |
+| Mẫu giáo | `be-tin` (Bé Tin) |
+| Thiếu niên | `ban-khoi` (Khôi), `ban-vy` (Vy, áo dài trắng) |
+| Thanh niên | `anh-huy` (giao hàng), `chi-thao` (cô gái trẻ) |
+| Trung niên | `chu-tam` (nông dân), `co-ut` (chủ quán), `bac-hai` (sắp hưu) |
+| Cao tuổi | `ba-tu` (bà ngoại), `cu-loi` (cụ rất già) |
+
+Cùng với dàn khóa (`be-an`, `be-mai` tiểu học; `ong-bay`, `ba-sau`) là đủ từ em bé tới cụ già. Nét mới: dáng `baby`, `teen`; tóc `bald`, `tuft`; `extras: ["beard"]`; `skin` đổi màu da cho nhân vật phụ.
+
+Con vật (`canh-loat.js`): `h_thu(fr, loại, x, y, w, {lat, mau})`, loại `cho`, `meo`, `ga`, `gacon`, `vit`, `heo`, `trau`, `bo`, `de`, `tho`, `chuot`, `voi`, `khi`, `ech`, `rua`, `ca`, `chim`, `buom`. Cử động: `h_thu_di`, `h_thu_nhay`, `h_vay` (vẫy đuôi, cánh; con không có đuôi thì không đổi).
+
 ## Nhân vật phụ ngoài dàn khóa (`dan-phu.ts`, từ 1.69.0)
 
 Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Video cần nhiều vai cùng một nghề (đội xe, xưởng) dùng thêm 4 nhân vật phụ khai báo trong `assets/chibi/src/dan-phu.ts`; `C.add("<id>", {...})` tìm trong dàn phụ trước, không thấy thì tìm trong dàn khóa. Da lấy màu mặc định của chibi, tóc lấy từ `hairColor`. Chỉ có bản chibi: dùng với line-art sẽ lỗi vì chưa vẽ.

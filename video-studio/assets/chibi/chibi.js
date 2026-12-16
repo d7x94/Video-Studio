@@ -286,7 +286,19 @@ var DAN_PHU = [
     extras: ["mustache", "browdam"],
     prop: "clipboard",
     shoeColor: "#2b2b2b"
-  })
+  }),
+  S({ id: "be-bo", name: "B\xE9 Bo", role: "Em b\xE9 trai", build: "baby", sex: "nam", top: "shirt", topColor: "#8fd0e8", sleeve: "short", bottom: "shorts", bottomColor: "#4a7fb5", hair: "tuft", hairColor: "#3a2621", skin: "#f9ddcc" }),
+  S({ id: "be-na", name: "B\xE9 Na", role: "Em b\xE9 g\xE1i", build: "baby", sex: "nu", top: "dress", topColor: "#f7a8c0", sleeve: "short", bottom: "plain", bottomColor: "#fdfdfc", hair: "pigtails", hairColor: "#4a2f26", skin: "#f9e0d0" }),
+  S({ id: "be-tin", name: "B\xE9 Tin", role: "Tr\u1EBB m\u1EABu gi\xE1o trai", build: "child", sex: "nam", height: 0.88, top: "shirt", topColor: "#f2b134", sleeve: "short", bottom: "shorts", bottomColor: "#6b4a2e", hair: "curly", hairColor: "#2b211e", hat: "cap", hatColor: "#d9483b", skin: "#e9bc97" }),
+  S({ id: "ban-khoi", name: "Kh\xF4i", role: "Thi\u1EBFu ni\xEAn nam", build: "teen", sex: "nam", top: "jacket", topColor: "#3f6ea8", sleeve: "long", bottom: "trousers", bottomColor: "#2f3540", hair: "curly", hairColor: "#1f1715", prop: "backpack", propColor: "#d9483b", skin: "#f0cbac" }),
+  S({ id: "ban-vy", name: "Vy", role: "Thi\u1EBFu ni\xEAn n\u1EEF", build: "teen", sex: "nu", height: 0.97, top: "aodai", topColor: "#fdfdfc", sleeve: "long", bottom: "plain", bottomColor: "#fdfdfc", hair: "ponytail", hairColor: "#241a18", prop: "books", skin: "#f8dfcd" }),
+  S({ id: "anh-huy", name: "Anh Huy", role: "Thanh ni\xEAn giao h\xE0ng", build: "adult", sex: "nam", top: "jacket", topColor: "#e8762c", sleeve: "long", bottom: "trousers", bottomColor: "#2b2b2b", hair: "side", hairColor: "#3b2417", hat: "hardhat", hatColor: "#2f86d6", skin: "#e2b08a" }),
+  S({ id: "chi-thao", name: "Ch\u1ECB Th\u1EA3o", role: "C\xF4 g\xE1i tr\u1EBB", build: "adult", sex: "nu", height: 0.95, top: "shirt", topColor: "#b79be0", sleeve: "short", bottom: "trousers", bottomColor: "#3d4f6b", hair: "long", hairColor: "#4a2a20", extras: ["glasses"], skin: "#f7dcc9" }),
+  S({ id: "chu-tam", name: "Ch\xFA T\xE1m", role: "Trung ni\xEAn, n\xF4ng d\xE2n", build: "adult", sex: "nam", top: "baba", topColor: "#6b5a3e", sleeve: "long", bottom: "wide", bottomColor: "#2b2b2b", hair: "short", hat: "nonla", extras: ["mustache"], skin: "#c99372" }),
+  S({ id: "co-ut", name: "C\xF4 \xDAt", role: "Trung ni\xEAn, ch\u1EE7 qu\xE1n", build: "adult", sex: "nu", height: 0.94, top: "baba", topColor: "#2f9e8f", sleeve: "long", bottom: "wide", bottomColor: "#33261f", hair: "curly", hairColor: "#2b1b16", prop: "basket", skin: "#e6b795" }),
+  S({ id: "bac-hai", name: "B\xE1c Hai", role: "S\u1EAFp ngh\u1EC9 h\u01B0u", build: "adult", sex: "nam", height: 1.02, top: "shirt", topColor: "#dfe6ea", sleeve: "short", bottom: "trousers", bottomColor: "#4a4f57", hair: "bald", hairColor: "#8d8780", extras: ["glasses", "tie"], prop: "briefcase", skin: "#eac3a3" }),
+  S({ id: "ba-tu", name: "B\xE0 T\u01B0", role: "B\xE0 ngo\u1EA1i", build: "elder", sex: "nu", height: 0.93, stoop: 8, top: "baba", topColor: "#8a3f55", sleeve: "long", bottom: "wide", bottomColor: "#2b2b2b", hair: "bun", hairColor: "#d9d5cd", extras: ["glasses"], prop: "cane", skin: "#e8c0a0" }),
+  S({ id: "cu-loi", name: "C\u1EE5 L\u1EE3i", role: "C\u1EE5 \xF4ng r\u1EA5t gi\xE0", build: "elder", sex: "nam", height: 0.9, stoop: 14, top: "baba", topColor: "#d8d2c4", sleeve: "long", bottom: "wide", bottomColor: "#5a5248", hair: "bald", hairColor: "#eeeeee", extras: ["beard", "mustache", "browdam"], prop: "cane", skin: "#ddb292" })
 ];
 var danPhuById = (id) => DAN_PHU.find((s) => s.id === id);
 
@@ -580,12 +592,12 @@ var DEFAULT_LOOK = { skin: "#f5d6c0", hair: "#352420" };
 var SUPPORTED = {
   top: ["shirt", "coat", "aodai", "baba", "dress", "jacket", "scrubs", "uniform"],
   bottom: ["trousers", "wide", "shorts", "plain"],
-  hair: ["short", "side", "bun", "long", "ponytail", "pigtails", "curly"],
+  hair: ["short", "side", "bun", "long", "ponytail", "pigtails", "curly", "bald", "tuft"],
   hat: ["none", "nonla", "cap", "hardhat", "officer", "nurse"],
-  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie", "vestlime", "mustache", "browdam"],
+  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie", "vestlime", "mustache", "browdam", "beard"],
   // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
   prop: ["none", "clipboard", "books", "briefcase", "basket", "backpack", "cane", "ganh", "suitcase"],
-  build: ["adult", "child", "elder"]
+  build: ["adult", "child", "elder", "baby", "teen"]
 };
 function checkSpec(s) {
   const bad = [];
@@ -608,7 +620,9 @@ var FORE = 32;
 var BUILD = {
   adult: { body: 1, head: 1, speed: 120 },
   child: { body: 0.7, head: 0.86, speed: 105 },
-  elder: { body: 0.97, head: 0.97, speed: 70 }
+  elder: { body: 0.97, head: 0.97, speed: 70 },
+  baby: { body: 0.5, head: 0.76, speed: 60 },
+  teen: { body: 0.86, head: 0.93, speed: 120 }
 };
 var vestColor = (s) => (s.extras ?? []).includes("vestlime") ? "#c9e63c" : (s.extras ?? []).includes("vest") ? "#ef7d2a" : null;
 function torsoPath(top) {
@@ -853,7 +867,8 @@ function drawHead(parent, s, look, hair) {
       fill(head, `M${sd * 62} -98 a8 8 0 1 0 ${sd * 16} 0 a8 8 0 1 0 ${-sd * 16} 0`, "#e0613f", W * 0.6);
     }
   }
-  fill(head, "M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z", hair);
+  if (s.hair !== "bald" && s.hair !== "tuft") fill(head, "M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z", hair);
+  else if (s.hair === "bald") for (const sd of [-1, 1]) fill(head, `M${sd * 66} -96 Q${sd * 92} -84 ${sd * 80} -44 Q${sd * 70} -50 ${sd * 66} -66 Z`, hair);
   for (const sd of [-1, 1]) fill(head, `M${sd * 70} -70 Q${sd * 86} -72 ${sd * 84} -54 Q${sd * 82} -40 ${sd * 68} -42`, look.skin);
   fill(head, "M-74 -62 C-74 -116 -42 -140 0 -140 C42 -140 74 -116 74 -62 C74 -22 42 0 0 0 C-42 0 -74 -22 -74 -62 Z", look.skin);
   flat(head, "M-40 -6 Q0 8 40 -6 Q20 0 0 0 Q-20 0 -40 -6 Z", shade(look.skin, 0.9));
@@ -873,7 +888,9 @@ function drawHead(parent, s, look, hair) {
     const bump = (x, y, r) => fill(head, `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, hair, W * 0.6);
     for (const x of [-68, -46, -22, 4, 30, 54, 72]) bump(x, -142 + Math.abs(x) * 0.14, 17);
     for (const x of [-58, -36, -12, 12, 36, 58]) bump(x, -100 + Math.abs(x) * 0.05, 11);
-  } else fill(head, fringe[s.hair], hair);
+  } else if (s.hair === "tuft") {
+    line(head, "M-6 -138 Q-10 -168 12 -166 Q28 -160 14 -150", W * 1.5, hair);
+  } else if (s.hair !== "bald") fill(head, fringe[s.hair], hair);
   if (s.hair === "side") line(head, "M-28 -88 Q-10 -110 20 -114", W * 0.45, hairDark);
   if (s.hair === "bun" || s.hair === "long") line(head, "M0 -98 L0 -130", W * 0.45, hairDark);
   if (hat === "officer") {
@@ -1022,6 +1039,11 @@ function drawFace(face, s, look) {
     fill(face, "M0 -33 Q-14 -41 -36 -31 Q-34 -21 -18 -25 Q-8 -23 0 -28 Q8 -23 18 -25 Q34 -21 36 -31 Q14 -41 0 -33 Z", mc, W * 0.65);
     line(face, "M-26 -30 Q-14 -33 -4 -30 M26 -30 Q14 -33 4 -30", W * 0.3, shade(mc, 0.7));
   }
+  if (s.extras?.includes("beard")) {
+    const bc = s.hairColor ?? "#e5e5e5";
+    fill(face, "M-30 -8 Q-36 26 0 40 Q36 26 30 -8 Q14 2 0 -2 Q-14 2 -30 -8 Z", bc, W * 0.65);
+    line(face, "M-10 8 Q-8 22 0 28 M10 8 Q8 20 2 24", W * 0.3, shade(bc, 0.75));
+  }
   let mask;
   if (ex.includes("mask")) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, "#b8c4cc");
@@ -1072,7 +1094,8 @@ function gesturePose(gest, k) {
 }
 function createChibi(layer, spec, opt, uid, sticker = 7) {
   checkSpec(spec);
-  const look = LOOKS[spec.id] ?? DEFAULT_LOOK;
+  const da = spec.skin;
+  const look = LOOKS[spec.id] ?? (da ? { ...DEFAULT_LOOK, skin: da } : DEFAULT_LOOK);
   const hair = spec.hairColor ?? look.hair;
   const B = BUILD[spec.build];
   const h = spec.height ?? 1;

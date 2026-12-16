@@ -80,11 +80,11 @@ export interface Chibi {
 const SUPPORTED: Record<string, string[]> = {
   top: ['shirt', 'coat', 'aodai', 'baba', 'dress', 'jacket', 'scrubs', 'uniform'],
   bottom: ['trousers', 'wide', 'shorts', 'plain'],
-  hair: ['short', 'side', 'bun', 'long', 'ponytail', 'pigtails', 'curly'],
+  hair: ['short', 'side', 'bun', 'long', 'ponytail', 'pigtails', 'curly', 'bald', 'tuft'],
   hat: ['none', 'nonla', 'cap', 'hardhat', 'officer', 'nurse'],
-  extras: ['mask', 'glasses', 'stethoscope', 'redscarf', 'vest', 'lanyard', 'tie', 'vestlime', 'mustache', 'browdam'],   // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
+  extras: ['mask', 'glasses', 'stethoscope', 'redscarf', 'vest', 'lanyard', 'tie', 'vestlime', 'mustache', 'browdam', 'beard'],   // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
   prop: ['none', 'clipboard', 'books', 'briefcase', 'basket', 'backpack', 'cane', 'ganh', 'suitcase'],
-  build: ['adult', 'child', 'elder'],
+  build: ['adult', 'child', 'elder', 'baby', 'teen'],
 };
 function checkSpec(s: Spec) {
   const bad: string[] = [];
@@ -102,6 +102,8 @@ const BUILD = {
   adult: { body: 1, head: 1, speed: 120 },
   child: { body: 0.7, head: 0.86, speed: 105 },
   elder: { body: 0.97, head: 0.97, speed: 70 },
+  baby: { body: 0.5, head: 0.76, speed: 60 },
+  teen: { body: 0.86, head: 0.93, speed: 120 },
 };
 
 /** Mau ao phan quang: 'vest' cam, 'vestlime' xanh chanh; null neu khong mac. */
@@ -363,7 +365,8 @@ function drawHead(parent: Element, s: Spec, look: Look, hair: string): { face: F
       fill(head, `M${sd * 62} -98 a8 8 0 1 0 ${sd * 16} 0 a8 8 0 1 0 ${-sd * 16} 0`, '#e0613f', W * 0.6);
     }
   }
-  fill(head, 'M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z', hair);
+  if ((s.hair as string) !== 'bald' && (s.hair as string) !== 'tuft') fill(head, 'M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z', hair);
+  else if ((s.hair as string) === 'bald') for (const sd of [-1, 1]) fill(head, `M${sd * 66} -96 Q${sd * 92} -84 ${sd * 80} -44 Q${sd * 70} -50 ${sd * 66} -66 Z`, hair);
   // tai
   for (const sd of [-1, 1]) fill(head, `M${sd * 70} -70 Q${sd * 86} -72 ${sd * 84} -54 Q${sd * 82} -40 ${sd * 68} -42`, look.skin);
   fill(head, 'M-74 -62 C-74 -116 -42 -140 0 -140 C42 -140 74 -116 74 -62 C74 -22 42 0 0 0 C-42 0 -74 -22 -74 -62 Z', look.skin);
@@ -386,7 +389,9 @@ function drawHead(parent: Element, s: Spec, look: Look, hair: string): { face: F
     const bump = (x: number, y: number, r: number) => fill(head, `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, hair, W * 0.6);
     for (const x of [-68, -46, -22, 4, 30, 54, 72]) bump(x, -142 + Math.abs(x) * 0.14, 17);
     for (const x of [-58, -36, -12, 12, 36, 58]) bump(x, -100 + Math.abs(x) * 0.05, 11);
-  } else fill(head, fringe[s.hair], hair);
+  } else if ((s.hair as string) === 'tuft') {   // em be: mot chom toc xoan giua dinh
+    line(head, 'M-6 -138 Q-10 -168 12 -166 Q28 -160 14 -150', W * 1.5, hair);
+  } else if ((s.hair as string) !== 'bald') fill(head, fringe[s.hair], hair);
   if (s.hair === 'side') line(head, 'M-28 -88 Q-10 -110 20 -114', W * 0.45, hairDark);
   if (s.hair === 'bun' || s.hair === 'long') line(head, 'M0 -98 L0 -130', W * 0.45, hairDark);
   // mu
@@ -517,6 +522,11 @@ function drawFace(face: SVGGElement, s: Spec, look: Look): Face {
     fill(face, 'M0 -33 Q-14 -41 -36 -31 Q-34 -21 -18 -25 Q-8 -23 0 -28 Q8 -23 18 -25 Q34 -21 36 -31 Q14 -41 0 -33 Z', mc, W * 0.65);
     line(face, 'M-26 -30 Q-14 -33 -4 -30 M26 -30 Q14 -33 4 -30', W * 0.3, shade(mc, 0.7));
   }
+  if ((s.extras as string[] | undefined)?.includes('beard')) {   // rau dai duoi cam
+    const bc = s.hairColor ?? '#e5e5e5';
+    fill(face, 'M-30 -8 Q-36 26 0 40 Q36 26 30 -8 Q14 2 0 -2 Q-14 2 -30 -8 Z', bc, W * 0.65);
+    line(face, 'M-10 8 Q-8 22 0 28 M10 8 Q8 20 2 24', W * 0.3, shade(bc, 0.75));
+  }
   let mask: SVGGElement | undefined;
   if (ex.includes('mask')) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, '#b8c4cc');
@@ -560,7 +570,8 @@ function gesturePose(gest: Move, k: number): Pose {
 
 export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: string, sticker = 7): Chibi {
   checkSpec(spec);
-  const look = LOOKS[spec.id] ?? DEFAULT_LOOK;
+  const da = (spec as unknown as { skin?: string }).skin;   // dan phu: mau da rieng
+  const look = LOOKS[spec.id] ?? (da ? { ...DEFAULT_LOOK, skin: da } : DEFAULT_LOOK);
   const hair = spec.hairColor ?? look.hair;
   const B = BUILD[spec.build];
   const h = spec.height ?? 1;
