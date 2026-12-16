@@ -2,6 +2,61 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.80.0] - 2026-12-16
+
+### Thêm
+- `lam_loat.py soat`: soát từ mốc, nhân vật, con vật và ước thời lượng trước khi lồng tiếng.
+- `lam_loat.py goi --giao`: chép video và ảnh bìa với tên theo tiêu đề.
+
+## [1.79.0] - 2026-12-16
+
+### Thêm
+- 12 nhân vật chibi phụ từ em bé tới cụ già; dáng `baby`, `teen`; tóc hói, chỏm; râu dài. Dàn khóa không đổi.
+- 18 con vật `h_thu` cùng `h_thu_di`, `h_thu_nhay`, `h_vay`.
+- Nhân vật nằm ngủ `lie()`, bế con vật `cradle()` và `V_THU`; phông `nha_tre`; cổng `h_cong_ngo`.
+
+## [1.78.0] - 2026-12-16
+
+### Thêm
+- `canh-loat.js`: phông `tiem`, `mat_tien`; thẻ nơi và giờ `the`; phủ tông `tong` (đêm, hồi tưởng, ấm); mờ phông `can`; bảng nội quy `h_bang`; khung giải thích `h_giai`.
+- Hồ sơ kể chuyện: kiểu "luật có lý do", rút cách làm từ video mẫu người dùng gửi.
+
+### Đổi
+- "Quy luật kỳ lạ" chibi khổ dọc, kể cả video lẻ, dựng bằng `canh-loat.js` và `lam_loat.py`.
+
+## [1.77.0] - 2026-12-16
+
+Động tác đợt 2.
+
+- Chibi `que`: cử chỉ `hug` (ôm), `giat` (giật); `hold()` nhận hình SVG bất kỳ, đi theo tay. Build lại `chibi.js`.
+- `canh-loat.js`: `h_cam_tay`, `h_giat`, `h_om`, `h_duoi`, `h_tay`, hình cầm `V_GIAY`, `V_HOP`.
+
+## [1.76.0] - 2026-12-16
+
+Động tác đợt 1 theo yêu cầu người dùng.
+
+- Chibi: `fall()` (té ngửa rồi dậy), cử chỉ `reach` (với lấy), `throw` (ném); build lại `chibi.js`.
+- `canh-loat.js`: `h_nem` (vật bay vòng cung), `lia` (máy lia theo người chạy, nhãn đứng yên).
+- `agents/dung-canh.md`: mỗi cảnh một hành động rõ, hành động lớn để dành cho điểm nhấn.
+- Chưa làm (đợt 2): ôm, giật, đuổi nhau tự động; vật dính theo tay khi cầm.
+
+## [1.75.0] - 2026-12-16
+
+Người dùng thấy video đứng yên kém thú vị; bản thử 16 giây thêm chuyển động được khen "thú vị hơn".
+
+- `canh-loat.js`: mây và chim tự bay ở cảnh ngoài trời (`tinh:true` để tắt); `h_roi`, `h_dap`, `h_vang`, `h_lac`; `may:[[mốc, zoom, x, y]]` cắt góc máy theo từ; `ve()` có thêm `M("từ")`.
+- `khuon-canh.js`: máy quay giữ cả chỗ đứng của vật `data-bay` (vật rơi, văng; `kiem_bo_cuc.py` không xét lúc bay).
+- `khuon_canh.py --loat`: kiểm cả mốc trong `may` và `M()`.
+- `agents/dung-canh.md`: quy tắc cảnh phải có chuyển động.
+
+## [1.74.0] - 2026-12-16
+
+Rút từ lượt 6 video chibi "quy luật kỳ lạ" ngày 2026-12-16.
+
+- `khuon_canh.py`: tiêu đề (`on_screen`) chỉ hiện 2 giây đầu rồi mờ, cảnh sau cùng tiêu đề không hiện lại; tiêu đề mới hiện lại 2 giây. `--giu-tieu-de` để giữ như cũ. Theo phản hồi người dùng: tiêu đề cố định suốt video gây vướng.
+- `scripts/anh_bia.py` (mới): ảnh bìa 9:16 từ khung hình của chính video, chữ trong vùng an toàn, xuất thêm bản cắt 3:4. `package.py` tự dùng `bia_9x16.png` làm `thumbnail_9x16.png`.
+- `lam_loat.py render`: bỏ qua clip đã ĐẠT khi `build/portrait` và kiểu nhạc không đổi (máy khởi động lại giữa loạt thì chạy lại đúng lệnh cũ); `--lai` để render lại.
+
 ## [1.73.0] - 2026-12-15
 
 Rút từ lượt 6 video chibi "quy luật kỳ lạ" thứ hai trong ngày.

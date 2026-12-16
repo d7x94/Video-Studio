@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Chay loat clip chibi kho doc: dung va kiem tung du an, roi render tuan tu.
 
-Dung:  python3 lam_loat.py dung PROJECT [PROJECT ...]     # khuon_canh --loat, inject, hyperframes check, kiem bo cuc, anh khung hinh
+Dung:  python3 lam_loat.py soat PROJECT [PROJECT ...] [--giay 60]   # TRUOC tts.py: tu moc, nhan vat, con vat, uoc thoi luong
+       python3 lam_loat.py dung PROJECT [PROJECT ...]     # khuon_canh --loat, inject, hyperframes check, kiem bo cuc, anh khung hinh
        python3 lam_loat.py render PROJECT [PROJECT ...] [--nhac vui]   # render, nhac, chuan am, srt, check_output
 Can truoc: tts.py, casting.json, tools/canh.js. Moi du an in mot dong ket qua; chi tiet o PROJECT/qa/loat-*.log.
-       python3 lam_loat.py goi PROJECT [PROJECT ...]                   # credits.md (neu chua co) + package.py; viet metadata.md vao PROJECT truoc khi goi
+       python3 lam_loat.py goi PROJECT [PROJECT ...] [--giao THU_MUC]  # credits.md (neu chua co) + package.py; viet metadata.md vao PROJECT truoc khi goi
+render bi ngat (may khoi dong lai) thi chay lai dung lenh cu: du an da DAT va build khong doi duoc bo qua.
 Chay render SAU khi dung xong het: render chay cung luc voi kiem bo cuc hay chup anh cham han.
 Lenh dai (hon 2 du an) thi chay nen. Ma thoat 1 neu co du an khong dat.
 Chay nen bang `setsid nohup ... &`: neu shell goi lenh thoat som, render.sh bi huy (`render_cancelled_parent_exited`);
@@ -12,8 +14,10 @@ render() tu thu lai mot lan khi gap loi nay. Moi lenh con chay trong phien rieng
 lenh con dang chay: dung han thi `pkill -f "hyperframes render"`.
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -32,6 +36,55 @@ def chay(log, cwd, *lenh):
     log.flush()
     return subprocess.run(["bash", "-c", cau], cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
                           start_new_session=True).returncode == 0
+
+
+# So tu moi giay do tu timeline.json cua 11 du an chibi ngay 16/12/2026 (giong Hai Dang, rut_lang 0.3, toc do 0.97-1.05):
+# 3,85 den 4,2 khi quy ve toc do 1.0; lay 4,05. Giong khac chua do nen khong uoc.
+TU_MOI_GIAY = {"Hải Đăng": 4.05}
+
+
+def soat(p, log, giay=None):
+    """Soat truoc khi long tieng (vai giay, khong can timeline.json): loi nao o day thi khoi mat cong tts roi moi biet."""
+    sys.path.insert(0, str(S))
+    import khuon_canh as K
+    d = json.loads((p / "scenes.json").read_text(encoding="utf-8"))
+    js = (p / "tools" / "canh.js").read_text(encoding="utf-8")
+    hinh = p / "tools" / "do-hoa.js"
+    W = {s["id"]: [[w] for w in K.nfc(s["narration"]).split()] for s in d["scenes"]}
+    loi = K.kiem_loat(K.nfc(js), W, set(K.casting_js(p)))
+    loi += [f"{i}: chua co canh() trong tools/canh.js" for i in W if not re.search(r'\bcanh\(\s*"' + i + '"', js)]
+    thu_vien = (S.parent / "assets" / "boi-canh" / "canh-loat.js").read_text(encoding="utf-8")
+    bon = thu_vien.split("const THU = {", 1)[1].split("\n};", 1)[0]
+    loai = set(re.findall(r'(\w+):\{m:', bon)) | set(re.findall(r'k===?"(\w+)"', thu_vien.split("function thuKhac", 1)[1].split("const THU_CO")[0]))
+    tat = js + (hinh.read_text(encoding="utf-8") if hinh.exists() else "")
+    dung_thu = re.findall(r'\bh_thu\(\s*\w+\s*,\s*"(\w+)"', tat) + re.findall(r'\bV_THU\(\s*"(\w+)"', tat)
+    loi += [f"khong co con vat '{x}' (co: {', '.join(sorted(loai))})" for x in sorted(set(dung_thu) - loai)]
+    so_tu = sum(len(w) for w in W.values())
+    toc = TU_MOI_GIAY.get(d.get("voice"))
+    uoc = f"{so_tu} tu"
+    if toc and d.get("rut_lang"):
+        t = so_tu / toc / float(d.get("speed", 1.0))
+        uoc += f", uoc khoang {t:.0f} giay"
+        if giay and abs(t - giay) > 0.08 * giay:
+            loi.append(f"uoc {t:.0f} giay, muc tieu {giay:.0f}: {'them' if t < giay else 'bot'} khoang {abs(giay - t) * toc:.0f} tu")
+    for x in loi:
+        log.write(x + "\n")
+        print("  " + x)
+    print(f"  {p.name}: {uoc}")
+    return "soat (sua roi chay lai)" if loi else None
+
+
+def giao(p, dich):
+    """Chep video va anh bia sang thu muc giao voi ten doc duoc, lay tu "title" trong scenes.json."""
+    ten = json.loads((p / "scenes.json").read_text(encoding="utf-8")).get("title") or p.name
+    ten = " ".join(re.sub(r"[^\w .-]", " ", ten).split()).title()
+    dich.mkdir(parents=True, exist_ok=True)
+    for nguon, moi in ((p / "renders" / "final_portrait.mp4", f"{ten} 9x16.mp4"), (p / "bia_9x16.png", f"{ten} bia.png")):
+        if nguon.exists():
+            shutil.copy2(nguon, dich / moi)
+            print(f"  {dich / moi}")
+        else:
+            print(f"  [THIEU] {nguon}")
 
 
 def dung(p, log):
@@ -53,8 +106,24 @@ def dung(p, log):
     return None
 
 
-def render(p, log, nhac):
+def dau_van(p, nhac):
+    """Dau cua dau vao render: moi file trong build/portrait va kieu nhac. Khop thi ban render cu con dung."""
+    h = hashlib.sha256(nhac.encode())
+    b = p / "build" / "portrait"
+    for f in sorted(b.rglob("*")):
+        if f.is_file() and not any(x.startswith(".") or x == "snapshots" for x in f.relative_to(b).parts):
+            h.update(str(f.relative_to(b)).encode() + b"\0" + f.read_bytes())
+    return h.hexdigest()
+
+
+def render(p, log, nhac, lai=False):
     out = "renders/final_portrait.mp4"
+    xong = p / "qa" / "loat-render.ok"
+    dau = dau_van(p, nhac)
+    if not lai and (p / out).exists() and xong.exists() and xong.read_text() == dau:
+        log.write("[BO QUA] da render va dat voi dung dau vao nay (--lai de render lai)\n")
+        return None
+    xong.unlink(missing_ok=True)
     buoc = [("render.sh", ("bash", S / "render.sh", "build/portrait", "final", out))]
     if nhac != "khong":
         buoc.append(("nhac_nen.py", (py, S / "nhac_nen.py", p, "--kieu", nhac)))
@@ -70,6 +139,7 @@ def render(p, log, nhac):
     if not chay(log, p, py, S / "check_output.py", "timeline.json", out, "--frames", "qa/portrait",
                 "--srt", "phu-de.srt", "--chuan-am"):
         return "check_output.py"
+    xong.write_text(dau)
     return None
 
 
@@ -97,9 +167,12 @@ def goi(p, log):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["dung", "render", "goi"])
+    ap.add_argument("viec", choices=["soat", "dung", "render", "goi"])
     ap.add_argument("du_an", nargs="+")
     ap.add_argument("--nhac", default="vui", help="kieu nhac_nen.py, hoac 'khong'")
+    ap.add_argument("--lai", action="store_true", help="render lai ca du an da dat")
+    ap.add_argument("--giay", type=float, help="soat: thoi luong muc tieu")
+    ap.add_argument("--giao", help="goi: chep video va anh bia sang thu muc nay")
     a = ap.parse_args()
     hong = 0
     for d in a.du_an:
@@ -107,7 +180,9 @@ def main():
         (p / "qa").mkdir(parents=True, exist_ok=True)
         f = p / "qa" / f"loat-{a.viec}.log"
         with f.open("w", encoding="utf-8") as log:
-            loi = {"dung": lambda: dung(p, log), "render": lambda: render(p, log, a.nhac), "goi": lambda: goi(p, log)}[a.viec]()
+            loi = {"soat": lambda: soat(p, log, a.giay), "dung": lambda: dung(p, log), "render": lambda: render(p, log, a.nhac, a.lai), "goi": lambda: goi(p, log)}[a.viec]()
+        if a.viec == "goi" and a.giao and not loi:
+            giao(p, Path(a.giao).expanduser().resolve())
         hong += bool(loi)
         print(f"[{'LOI' if loi else 'DAT'}] {p.name}" + (f": {loi}, xem {f}" if loi else ""), flush=True)
     sys.exit(1 if hong else 0)

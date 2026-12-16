@@ -286,7 +286,19 @@ var DAN_PHU = [
     extras: ["mustache", "browdam"],
     prop: "clipboard",
     shoeColor: "#2b2b2b"
-  })
+  }),
+  S({ id: "be-bo", name: "B\xE9 Bo", role: "Em b\xE9 trai", build: "baby", sex: "nam", top: "shirt", topColor: "#8fd0e8", sleeve: "short", bottom: "shorts", bottomColor: "#4a7fb5", hair: "tuft", hairColor: "#3a2621", skin: "#f9ddcc" }),
+  S({ id: "be-na", name: "B\xE9 Na", role: "Em b\xE9 g\xE1i", build: "baby", sex: "nu", top: "dress", topColor: "#f7a8c0", sleeve: "short", bottom: "plain", bottomColor: "#fdfdfc", hair: "pigtails", hairColor: "#4a2f26", skin: "#f9e0d0" }),
+  S({ id: "be-tin", name: "B\xE9 Tin", role: "Tr\u1EBB m\u1EABu gi\xE1o trai", build: "child", sex: "nam", height: 0.88, top: "shirt", topColor: "#f2b134", sleeve: "short", bottom: "shorts", bottomColor: "#6b4a2e", hair: "curly", hairColor: "#2b211e", hat: "cap", hatColor: "#d9483b", skin: "#e9bc97" }),
+  S({ id: "ban-khoi", name: "Kh\xF4i", role: "Thi\u1EBFu ni\xEAn nam", build: "teen", sex: "nam", top: "jacket", topColor: "#3f6ea8", sleeve: "long", bottom: "trousers", bottomColor: "#2f3540", hair: "curly", hairColor: "#1f1715", prop: "backpack", propColor: "#d9483b", skin: "#f0cbac" }),
+  S({ id: "ban-vy", name: "Vy", role: "Thi\u1EBFu ni\xEAn n\u1EEF", build: "teen", sex: "nu", height: 0.97, top: "aodai", topColor: "#fdfdfc", sleeve: "long", bottom: "plain", bottomColor: "#fdfdfc", hair: "ponytail", hairColor: "#241a18", prop: "books", skin: "#f8dfcd" }),
+  S({ id: "anh-huy", name: "Anh Huy", role: "Thanh ni\xEAn giao h\xE0ng", build: "adult", sex: "nam", top: "jacket", topColor: "#e8762c", sleeve: "long", bottom: "trousers", bottomColor: "#2b2b2b", hair: "side", hairColor: "#3b2417", hat: "hardhat", hatColor: "#2f86d6", skin: "#e2b08a" }),
+  S({ id: "chi-thao", name: "Ch\u1ECB Th\u1EA3o", role: "C\xF4 g\xE1i tr\u1EBB", build: "adult", sex: "nu", height: 0.95, top: "shirt", topColor: "#b79be0", sleeve: "short", bottom: "trousers", bottomColor: "#3d4f6b", hair: "long", hairColor: "#4a2a20", extras: ["glasses"], skin: "#f7dcc9" }),
+  S({ id: "chu-tam", name: "Ch\xFA T\xE1m", role: "Trung ni\xEAn, n\xF4ng d\xE2n", build: "adult", sex: "nam", top: "baba", topColor: "#6b5a3e", sleeve: "long", bottom: "wide", bottomColor: "#2b2b2b", hair: "short", hat: "nonla", extras: ["mustache"], skin: "#c99372" }),
+  S({ id: "co-ut", name: "C\xF4 \xDAt", role: "Trung ni\xEAn, ch\u1EE7 qu\xE1n", build: "adult", sex: "nu", height: 0.94, top: "baba", topColor: "#2f9e8f", sleeve: "long", bottom: "wide", bottomColor: "#33261f", hair: "curly", hairColor: "#2b1b16", prop: "basket", skin: "#e6b795" }),
+  S({ id: "bac-hai", name: "B\xE1c Hai", role: "S\u1EAFp ngh\u1EC9 h\u01B0u", build: "adult", sex: "nam", height: 1.02, top: "shirt", topColor: "#dfe6ea", sleeve: "short", bottom: "trousers", bottomColor: "#4a4f57", hair: "bald", hairColor: "#8d8780", extras: ["glasses", "tie"], prop: "briefcase", skin: "#eac3a3" }),
+  S({ id: "ba-tu", name: "B\xE0 T\u01B0", role: "B\xE0 ngo\u1EA1i", build: "elder", sex: "nu", height: 0.93, stoop: 8, top: "baba", topColor: "#8a3f55", sleeve: "long", bottom: "wide", bottomColor: "#2b2b2b", hair: "bun", hairColor: "#d9d5cd", extras: ["glasses"], prop: "cane", skin: "#e8c0a0" }),
+  S({ id: "cu-loi", name: "C\u1EE5 L\u1EE3i", role: "C\u1EE5 \xF4ng r\u1EA5t gi\xE0", build: "elder", sex: "nam", height: 0.9, stoop: 14, top: "baba", topColor: "#d8d2c4", sleeve: "long", bottom: "wide", bottomColor: "#5a5248", hair: "bald", hairColor: "#eeeeee", extras: ["beard", "mustache", "browdam"], prop: "cane", skin: "#ddb292" })
 ];
 var danPhuById = (id) => DAN_PHU.find((s) => s.id === id);
 
@@ -580,12 +592,12 @@ var DEFAULT_LOOK = { skin: "#f5d6c0", hair: "#352420" };
 var SUPPORTED = {
   top: ["shirt", "coat", "aodai", "baba", "dress", "jacket", "scrubs", "uniform"],
   bottom: ["trousers", "wide", "shorts", "plain"],
-  hair: ["short", "side", "bun", "long", "ponytail", "pigtails", "curly"],
+  hair: ["short", "side", "bun", "long", "ponytail", "pigtails", "curly", "bald", "tuft"],
   hat: ["none", "nonla", "cap", "hardhat", "officer", "nurse"],
-  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie", "vestlime", "mustache", "browdam"],
+  extras: ["mask", "glasses", "stethoscope", "redscarf", "vest", "lanyard", "tie", "vestlime", "mustache", "browdam", "beard"],
   // uniform, curly, vestlime, mustache, browdam: chi chibi (dan-phu.ts), line-art chua ve
   prop: ["none", "clipboard", "books", "briefcase", "basket", "backpack", "cane", "ganh", "suitcase"],
-  build: ["adult", "child", "elder"]
+  build: ["adult", "child", "elder", "baby", "teen"]
 };
 function checkSpec(s) {
   const bad = [];
@@ -608,7 +620,9 @@ var FORE = 32;
 var BUILD = {
   adult: { body: 1, head: 1, speed: 120 },
   child: { body: 0.7, head: 0.86, speed: 105 },
-  elder: { body: 0.97, head: 0.97, speed: 70 }
+  elder: { body: 0.97, head: 0.97, speed: 70 },
+  baby: { body: 0.5, head: 0.76, speed: 60 },
+  teen: { body: 0.86, head: 0.93, speed: 120 }
 };
 var vestColor = (s) => (s.extras ?? []).includes("vestlime") ? "#c9e63c" : (s.extras ?? []).includes("vest") ? "#ef7d2a" : null;
 function torsoPath(top) {
@@ -853,7 +867,8 @@ function drawHead(parent, s, look, hair) {
       fill(head, `M${sd * 62} -98 a8 8 0 1 0 ${sd * 16} 0 a8 8 0 1 0 ${-sd * 16} 0`, "#e0613f", W * 0.6);
     }
   }
-  fill(head, "M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z", hair);
+  if (s.hair !== "bald" && s.hair !== "tuft") fill(head, "M-80 -62 C-82 -124 -44 -150 0 -150 C44 -150 82 -124 80 -62 C80 -40 72 -30 66 -26 L-66 -26 C-72 -30 -80 -40 -80 -62 Z", hair);
+  else if (s.hair === "bald") for (const sd of [-1, 1]) fill(head, `M${sd * 66} -96 Q${sd * 92} -84 ${sd * 80} -44 Q${sd * 70} -50 ${sd * 66} -66 Z`, hair);
   for (const sd of [-1, 1]) fill(head, `M${sd * 70} -70 Q${sd * 86} -72 ${sd * 84} -54 Q${sd * 82} -40 ${sd * 68} -42`, look.skin);
   fill(head, "M-74 -62 C-74 -116 -42 -140 0 -140 C42 -140 74 -116 74 -62 C74 -22 42 0 0 0 C-42 0 -74 -22 -74 -62 Z", look.skin);
   flat(head, "M-40 -6 Q0 8 40 -6 Q20 0 0 0 Q-20 0 -40 -6 Z", shade(look.skin, 0.9));
@@ -873,7 +888,9 @@ function drawHead(parent, s, look, hair) {
     const bump = (x, y, r) => fill(head, `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, hair, W * 0.6);
     for (const x of [-68, -46, -22, 4, 30, 54, 72]) bump(x, -142 + Math.abs(x) * 0.14, 17);
     for (const x of [-58, -36, -12, 12, 36, 58]) bump(x, -100 + Math.abs(x) * 0.05, 11);
-  } else fill(head, fringe[s.hair], hair);
+  } else if (s.hair === "tuft") {
+    line(head, "M-6 -138 Q-10 -168 12 -166 Q28 -160 14 -150", W * 1.5, hair);
+  } else if (s.hair !== "bald") fill(head, fringe[s.hair], hair);
   if (s.hair === "side") line(head, "M-28 -88 Q-10 -110 20 -114", W * 0.45, hairDark);
   if (s.hair === "bun" || s.hair === "long") line(head, "M0 -98 L0 -130", W * 0.45, hairDark);
   if (hat === "officer") {
@@ -1022,6 +1039,11 @@ function drawFace(face, s, look) {
     fill(face, "M0 -33 Q-14 -41 -36 -31 Q-34 -21 -18 -25 Q-8 -23 0 -28 Q8 -23 18 -25 Q34 -21 36 -31 Q14 -41 0 -33 Z", mc, W * 0.65);
     line(face, "M-26 -30 Q-14 -33 -4 -30 M26 -30 Q14 -33 4 -30", W * 0.3, shade(mc, 0.7));
   }
+  if (s.extras?.includes("beard")) {
+    const bc = s.hairColor ?? "#e5e5e5";
+    fill(face, "M-30 -8 Q-36 26 0 40 Q36 26 30 -8 Q14 2 0 -2 Q-14 2 -30 -8 Z", bc, W * 0.65);
+    line(face, "M-10 8 Q-8 22 0 28 M10 8 Q8 20 2 24", W * 0.3, shade(bc, 0.75));
+  }
   let mask;
   if (ex.includes("mask")) {
     for (const sd of [-1, 1]) line(face, `M${sd * 40} -38 Q${sd * 62} -46 ${sd * 72} -58`, W * 0.5, "#b8c4cc");
@@ -1054,13 +1076,26 @@ function gesturePose(gest, k) {
       return { u1: 18, u2: -112 + 12 * Math.sin(k * 7) };
     case "sweep":
       return { u1: 52 + 26 * Math.sin(k * 2.2), u2: 22 };
+    case "hug":
+      return { u1: 78, u2: 38 + 3 * Math.sin(k * 4) };
+    case "giat": {
+      const b = ease(clamp((k - 0.25) / 0.15));
+      return { u1: lerp(lerp(10, 104, ease(clamp(k / 0.2))), 38, b), u2: lerp(4, -105, b) };
+    }
+    case "reach":
+      return { u1: 102, u2: 4 + 6 * Math.sin(k * 9) };
+    case "throw": {
+      const a = ease(clamp(k / 0.3)), b = ease(clamp((k - 0.3) / 0.15));
+      return { u1: lerp(lerp(10, 205, a), 70, b), u2: lerp(lerp(6, -60, a), 8, b) };
+    }
     default:
       return REST;
   }
 }
 function createChibi(layer, spec, opt, uid, sticker = 7) {
   checkSpec(spec);
-  const look = LOOKS[spec.id] ?? DEFAULT_LOOK;
+  const da = spec.skin;
+  const look = LOOKS[spec.id] ?? (da ? { ...DEFAULT_LOOK, skin: da } : DEFAULT_LOOK);
   const hair = spec.hairColor ?? look.hair;
   const B = BUILD[spec.build];
   const h = spec.height ?? 1;
@@ -1090,13 +1125,14 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     const qFront = que ? drawQueArm(upper, spec, 1) : null;
     const armFront = que ? { root: g(upper), elbow: g(upper), side: 1 } : drawArm(upper, spec, look, 1);
     const itemG = g(upper, { display: "none" });
+    const vatG = g(upper, { display: "none" });
     if (que) drawFlashlight(itemG, id + "den", r === 0);
     if (holds === "clipboard" || holds === "books" || holds === "ganh") {
       upper.appendChild(armBack.root);
       if (qBack) for (const n of [qBack.stick, qBack.hand, qBack.sleeveO, qBack.sleeveI]) upper.appendChild(n);
     }
     setUnder(0);
-    return { legs, upper, hairBack, headWrap, armBack, armFront, face: face2, tail, qLegs, qBack, qFront, itemG };
+    return { legs, upper, hairBack, headWrap, armBack, armFront, face: face2, tail, qLegs, qBack, qFront, itemG, vatG };
   };
   const parts = sticker > 0 ? [build(sticker / bodyK, uid + "u"), build(0, uid)] : [build(0, uid)];
   const face = parts[parts.length - 1].face;
@@ -1104,10 +1140,13 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
   let x = opt.x, y = opt.y, scale = opt.scale ?? 1, dir = opt.dir ?? 1;
   let flipFrom = dir, flipAt = -10;
   let yawFrom = 0, yawTo = 0, yawAt = -10, yawDur = 0.4;
-  let target = null, walkPhase = 0, walking = false, running = false;
+  let target = null, walkPhase = 0, walking = false, running = false, heSo = 1;
   let sitting = false, sitAt = -10;
   let gest = null;
   let item = null;
+  let vat = null, vatVe = null;
+  let te = null;
+  let be = null;
   let mo = null;
   let moPrev = null;
   const mv = new Array(20).fill(0), mvPrev = new Array(20).fill(0);
@@ -1155,12 +1194,14 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     walkTo(tx) {
       target = tx;
       running = false;
+      heSo = 1;
       if (sitting) c.sit(false);
       if (Math.abs(tx - x) > 1) c.face(tx > x ? 1 : -1);
     },
-    runTo(tx) {
+    runTo(tx, k = 1) {
       c.walkTo(tx);
       running = true;
+      heSo = k;
     },
     sit(on) {
       if (on !== sitting) {
@@ -1171,8 +1212,23 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     act(name, seconds) {
       gest = { name, t0: now, t1: now + Math.max(0.6, seconds) };
     },
+    fall(seconds = 1.8) {
+      te = { t0: now, t1: now + Math.max(1.2, seconds) };
+      target = null;
+      running = false;
+    },
+    lie(seconds = 4) {
+      te = { t0: now, t1: now + Math.max(1.6, seconds), ngu: true };
+      target = null;
+      running = false;
+    },
+    cradle(svg) {
+      be = que ? svg : null;
+    },
     hold(it) {
-      item = que ? it : null;
+      const rieng = typeof it === "string" && it.startsWith("<");
+      vat = que && rieng ? it : null;
+      item = que && !rieng ? it : null;
     },
     play(id, seconds) {
       if (!que) {
@@ -1212,10 +1268,18 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     update(t, dt, speech) {
       now = t;
       walking = false;
+      if (te && t >= te.t1) te = null;
+      let fall = 0;
+      if (te) {
+        const k2 = t - te.t0, up = clamp((t - (te.t1 - 0.45)) / 0.45);
+        fall = k2 < 0.35 ? (k2 / 0.35) ** 2 : 1 - (k2 < 0.55 ? Math.sin((k2 - 0.35) / 0.2 * Math.PI) * 0.09 : 0);
+        if (te.ngu) fall = ease(clamp(k2 / 0.6));
+        fall *= 1 - ease(up);
+      }
       if (target !== null) {
         const sitK0 = clamp((t - sitAt) / 0.35);
         const ready = sitting ? false : sitK0 >= 1;
-        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 : 1);
+        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 * heSo : 1);
         if (!ready) {
         } else if (Math.abs(d) <= step) {
           x = target;
@@ -1230,7 +1294,8 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       const fk = clamp((t - flipAt) / 0.16);
       const sx = fk >= 1 ? dir : lerp(flipFrom, dir, ease(fk));
       root.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${f(scale)})`);
-      flip.setAttribute("transform", `scale(${f(Math.abs(sx) < 0.04 ? 0.04 * Math.sign(sx || 1) : sx)} 1)`);
+      const ngax = fall > 0 ? `translate(0 ${f(-52 * bodyK * fall)}) ` : "";
+      flip.setAttribute("transform", `scale(${f(Math.abs(sx) < 0.04 ? 0.04 * Math.sign(sx || 1) : sx)} 1)` + (fall > 0 ? ` ${ngax}rotate(${f(-88 * fall)})` : ""));
       const bob = walking ? -Math.abs(Math.sin(walkPhase)) * (running ? 16 : 10) : Math.sin(t * 2.1 + blinkSeed * 6) * 1.2;
       const sk = ease(clamp((t - sitAt) / 0.35));
       const sitK = sitting ? sk : 1 - sk;
@@ -1245,14 +1310,16 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       } else gest = null;
       const sw = walking ? Math.sin(walkPhase) * (running ? 30 : 16) : 0;
       const armGest = gname ? gesturePose(gname, k) : REST;
+      const ngu = !!te?.ngu && fall > 0, nga = ngu ? 0 : fall;
       const base = item ? { u1: 40, u2: 26 } : REST;
-      const fp = { u1: lerp(base.u1, armGest.u1, w), u2: lerp(base.u2, armGest.u2, w) };
+      const fp = be ? { u1: 30, u2: -112 } : { u1: lerp(lerp(base.u1, armGest.u1, w), 150, nga), u2: lerp(lerp(base.u2, armGest.u2, w), 10, nga) };
       let hy = stoop, hr = 0, by = 0;
       if (gname === "nod") hy += w * Math.max(0, Math.sin(k * 7)) * 6;
       if (gname === "bow") {
         hy += w * 12;
         by = w * 6;
       }
+      const nghieng = gname === "reach" ? 13 * w : gname === "hug" ? 11 * w : gname === "giat" ? (k < 0.25 ? 14 : -13) * w : gname === "throw" ? (k < 0.3 ? -8 : 10) * w : 0;
       const talking = t >= speakFrom && t < speakUntil;
       hr += talking ? Math.sin(t * 4.3) * 2.2 : Math.sin(t * 0.9 + blinkSeed * 9) * 1.2;
       const tr = `rotate(${f(walking ? Math.sin(walkPhase * 2) * 5 : Math.sin(t * 1.7) * 2)} 46 -116)`;
@@ -1274,13 +1341,19 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       if (wm > 0) hy += clamp(mv[19] / 60) * 14 * wm;
       const yaw = yawNow(), ya = Math.abs(yaw);
       const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
-      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
+      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (nghieng ? ` rotate(${f(nghieng)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
+      const cam = be ?? vat;
+      if (cam !== vatVe) {
+        for (const p of parts) p.vatG.innerHTML = cam ?? "";
+        vatVe = cam;
+      }
       for (const p of parts) {
-        p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 ? ut : `translate(0 ${f(bob + by + raise)})`);
+        p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 || nghieng ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute("transform", l0);
         p.legs[1].setAttribute("transform", l1);
-        setPose(p.armFront, fp, sw);
-        setPose(p.armBack, HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
+        setPose(p.armFront, fp, be ? 0 : sw);
+        const om = gname === "hug" ? w : 0;
+        setPose(p.armBack, om ? { u1: lerp((HOLD[holds] ?? REST).u1, -72, om), u2: lerp((HOLD[holds] ?? REST).u2, -25, om) } : fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
         if (que) {
           const stub = spec.top === "coat" || spec.top === "aodai" || spec.top === "dress" ? 0 : 12;
           for (const L of p.qLegs) {
@@ -1307,10 +1380,13 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
             }
             return drawQueArmAt(a, q.E, q.H);
           };
-          const hf = armAt(p.qFront, fp.u1 + (item ? sw * 0.3 : sw), fp.u2, 4);
-          armAt(p.qBack, hb.u1 + (HOLD[holds] ? 0 : -sw), hb.u2, 0);
+          const hf = armAt(p.qFront, fp.u1 + (be ? 0 : item ? sw * 0.3 : sw), fp.u2, 4);
+          if (be) armAt(p.qBack, 30, -112, 0);
+          else armAt(p.qBack, lerp(lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, nga), -72, om), lerp(hb.u2 * (1 - nga), -25, om), 0);
           p.itemG.setAttribute("display", item ? "inline" : "none");
           if (item) p.itemG.setAttribute("transform", `translate(${f(hf.hand[0])} ${f(hf.hand[1])}) rotate(${f(hf.angle)})`);
+          p.vatG.setAttribute("display", cam ? "inline" : "none");
+          if (cam) p.vatG.setAttribute("transform", be ? `translate(0 -78) rotate(${f(ngu ? 88 * fall : 0)})` : `translate(${f(hf.hand[0])} ${f(hf.hand[1])})`);
         }
         p.headWrap.setAttribute("transform", ht);
         p.hairBack.setAttribute("transform", ht);
@@ -1322,7 +1398,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       const period = 3.1 + blinkSeed * 1.6;
       const ph = (t + blinkSeed * period) % period;
       const blink = ph < 0.13 && (ex === "neutral" || ex === "surprised" || ex === "worried" || ex === "angry" || ex === "sad");
-      show(face.eyes, blink ? "closed" : ex === "neutral" || ex === "worried" || ex === "angry" ? "open" : ex);
+      show(face.eyes, blink || ngu ? "closed" : ex === "neutral" || ex === "worried" || ex === "angry" ? "open" : ex);
       show(face.brows, ex === "surprised" || ex === "happy" ? "up" : ex === "worried" || ex === "sad" ? "worried" : ex === "deadpan" ? "flat" : ex === "angry" ? "angry" : ex === "smug" ? "smug" : "normal");
       let m = 0;
       if (talking) {
@@ -1333,6 +1409,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       else if (ex === "happy") m = 2;
       else if (ex === "smug") m = 4;
       else if (ex === "angry" || ex === "sad") m = 5;
+      if (ngu) m = 0;
       show(face.mouths, m);
       if (face.mask) face.mask.setAttribute("transform", `translate(0 -26) scale(1 ${f(1 + m * 0.05)}) translate(0 26)`);
     }

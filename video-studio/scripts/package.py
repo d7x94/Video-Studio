@@ -9,6 +9,7 @@ Lay tu PROJECT:
   phu-de.srt, metadata.md, kich-ban.md, kiem-chung.md, credits.md (file nao co thi chep)
 Tao thumbnail:
   thumbnail_16x9.png (1280x720) tu ban ngang, hoac thumbnail_9x16.png tu ban doc neu chi co ban doc
+  PROJECT/bia_9x16.png (anh_bia.py) neu co thi lam thumbnail_9x16.png
 Nguon du an (mac dinh, tat bang --khong-nguon): du-an-nguon.zip gom kich ban, khoa, casting, timeline, moc tu,
 giong doc tung canh (audio/), script sinh canh (tools/), composition tung kho va tung canh (build/, canh/) kem thu vien
 da chep vao do, tranh cua ve-tay. Bo: output/, renders/, qa/, node_modules, file video (mp4, mov, mkv, webm) va file
@@ -116,6 +117,12 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a.thumb_at), "-i", str(src), "-frames:v", "1",
                     "-vf", vf, str(thumb)], check=True)
     made.append(thumb)
+    bia = p / "bia_9x16.png"   # anh bia tu lam (anh_bia.py) thay khung hinh tren ban doc
+    if bia.exists():
+        doc = out / "thumbnail_9x16.png"
+        shutil.copy2(bia, doc)
+        if doc not in made:
+            made.append(doc)
 
     if not a.khong_nguon:
         zf = out / "du-an-nguon.zip"

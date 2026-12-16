@@ -72,6 +72,10 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 - `c.runTo(x)`: chạy tới `x` (nhanh khoảng 2,3 lần đi bộ, nhún và vung tay mạnh hơn).
 - `c.sit(true | false)`: ngồi xuống hoặc đứng lên trong 0,35 giây, tại chỗ. Vẽ ghế dưới người ngồi bằng `C.bench(x, y, scale, rộng, chiều cao mặt ghế)`: chiều cao mặt ghế theo đơn vị hình là 60 cho `que`, 30 cho `chibi`; trẻ em nhân 0,7. Gọi `walkTo` khi đang ngồi thì tự đứng lên rồi mới đi.
 - `c.hold("den-pin" | null)` (chỉ kiểu `que`): cầm đèn pin bằng tay trước, có luồng sáng hình nón theo hướng cẳng tay; tay nghỉ là rọi xuống đất phía trước. `c.act("sweep", giây)` rọi quét qua lại.
+- `c.act("reach", giây)` với tay ra trước, người chúi theo; `c.act("throw", giây)` kéo tay ra sau rồi vung, thả vật ở khoảng 0,4 giây (vật do cảnh vẽ, cho bay bằng `h_nem`).
+- `c.act("hug", giây)` ôm (hai người cùng gọi, quay mặt vào nhau); `c.act("giat", giây)` với tới rồi kéo về. `c.hold("<svg...>")` cầm một hình bất kỳ, đi theo tay.
+- `c.lie(giây)` nằm ngủ: hạ người xuống, nhắm mắt, hết giờ thì ngồi dậy. `c.cradle(V_THU("meo"))` bế con vật trước ngực bằng hai tay (chỉ kiểu `que`; `null` để đặt xuống).
+- `c.fall(giây)` té ngửa: chạm đất sau 0,35 giây, nằm, tự dậy ở 0,45 giây cuối. Người té chiếm bề ngang gần bằng chiều cao, chừa chỗ phía sau lưng.
 - `c.play(mã, giây?)` (chỉ kiểu `que`): diễn một clip chuyển động thật, xem mục Động tác mocap.
 - `c.face(1 | -1)`: quay sang phải hoặc trái (lật gương trong 0,16 giây).
 - `c.look(yaw, giây?)`: quay đầu và người 3/4 trong `giây` giây (mặc định 0,4). `yaw` từ -1 đến 1: 0 là chính diện, dương là mặt nhìn về phía nhân vật đang hướng tới, âm là mặt quay về phía sau lưng; giữ nguyên đến khi gọi lại. Độc lập với `face`, dùng cho cảnh nghe ai đó bên cạnh, liếc nhìn vật, quay sang đối thoại. Dùng `C.at(t, () => c.look(0.8, 0.3))`. Hiệu ứng là phép biến đổi phẳng nên `yaw` quanh 0,6 đến 1 là đẹp nhất.
@@ -198,6 +202,23 @@ C.at(T.s03, () => hung.nghe(2));
 - `tinh-cach.js` do `inject.py` sinh từ thư viện và `PROJECT/tinh-cach/`; ghi `tinhCach` sai mã thì thư viện báo lỗi ngay khi dựng.
 
 
+## Dàn theo lứa tuổi và con vật (từ 1.79.0)
+
+Thêm vào `dan-phu.ts`, chỉ có bản chibi, dàn khóa không đổi. Ghi mã vào `casting.json` như nhân vật khóa.
+
+| Lứa | Mã (tên) |
+|---|---|
+| Em bé | `be-bo` (Bé Bo, trai), `be-na` (Bé Na, gái) |
+| Mẫu giáo | `be-tin` (Bé Tin) |
+| Thiếu niên | `ban-khoi` (Khôi), `ban-vy` (Vy, áo dài trắng) |
+| Thanh niên | `anh-huy` (giao hàng), `chi-thao` (cô gái trẻ) |
+| Trung niên | `chu-tam` (nông dân), `co-ut` (chủ quán), `bac-hai` (sắp hưu) |
+| Cao tuổi | `ba-tu` (bà ngoại), `cu-loi` (cụ rất già) |
+
+Cùng với dàn khóa (`be-an`, `be-mai` tiểu học; `ong-bay`, `ba-sau`) là đủ từ em bé tới cụ già. Nét mới: dáng `baby`, `teen`; tóc `bald`, `tuft`; `extras: ["beard"]`; `skin` đổi màu da cho nhân vật phụ.
+
+Con vật (`canh-loat.js`): `h_thu(fr, loại, x, y, w, {lat, mau})`, loại `cho`, `meo`, `ga`, `gacon`, `vit`, `heo`, `trau`, `bo`, `de`, `tho`, `chuot`, `voi`, `khi`, `ech`, `rua`, `ca`, `chim`, `buom`. Cử động: `h_thu_di`, `h_thu_nhay`, `h_vay` (vẫy đuôi, cánh; con không có đuôi thì không đổi).
+
 ## Nhân vật phụ ngoài dàn khóa (`dan-phu.ts`, từ 1.69.0)
 
 Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Video cần nhiều vai cùng một nghề (đội xe, xưởng) dùng thêm 4 nhân vật phụ khai báo trong `assets/chibi/src/dan-phu.ts`; `C.add("<id>", {...})` tìm trong dàn phụ trước, không thấy thì tìm trong dàn khóa. Da lấy màu mặc định của chibi, tóc lấy từ `hairColor`. Chỉ có bản chibi: dùng với line-art sẽ lỗi vì chưa vẽ.
@@ -210,3 +231,5 @@ Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Vide
 | `ong-chu-ria` | chủ xưởng, cao tuổi | áo khoác nâu, tóc bạc, ria, mày dày, cầm bìa kẹp giấy |
 
 Các nét vẽ mới (dùng được trong `Spec` của video qua `C.add(spec, ...)`): `top: "uniform"`, `hair: "curly"`, `extras: ["mustache"]` (ria theo màu `hairColor`), `extras: ["browdam"]` (lông mày dày gấp đôi), `extras: ["vestlime"]` (áo phản quang xanh chanh; `vest` cũ vẫn là màu cam). Muốn thêm một vai phụ, thêm `Spec` vào `DAN_PHU` rồi chạy `bash tools/build_chibi.sh`; không đưa vào `roster.ts` khi người dùng chưa yêu cầu rõ. Cảnh mẫu: `s31-dan-phu.js`, khối mã trong `references/canh-3d-ba-kieu.md` (mục "Hoạt hình người que 2D sống trong thế giới 3D"). Đã xem khung hình: bốn người đứng một hàng cách nhau 1,2 đơn vị, máy cách 12 đơn vị thì lọt đủ khung dọc (cách 1,8 hay máy cách 9,5 thì mất hai người ở mép).
+
+Phông `nha_tre` (phòng giữ trẻ) và `h_cong_ngo(p, x, y, w)` (cổng nhà có mái ngói, `y` là chân cổng) trong `canh-loat.js`.

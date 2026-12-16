@@ -226,7 +226,7 @@
     function cam(id, canh, op) {
       op = op || {};
       var L = lop(id), els = [L.bk, L.fr, san].filter(Boolean);
-      var giu = op.giu || Array.prototype.slice.call(L.bk.querySelectorAll("[data-giu]")).concat(Array.prototype.slice.call(L.fr.querySelectorAll("[data-giu]")));
+      var giu = op.giu || Array.prototype.slice.call(L.bk.querySelectorAll("[data-giu],[data-bay]")).concat(Array.prototype.slice.call(L.fr.querySelectorAll("[data-giu],[data-bay]")));
       var u = khungBao(giu.map(hop).filter(function (r) { return r[2] > 0 && r[3] > 0; }), beNgang(id, op.nguoi));
       canh.forEach(function (c, i) {
         var t0 = c[0], s = c[1], fx = c[2] == null ? RONG / 2 : c[2], fy = c[3] == null ? CAO / 2 : c[3], ty = c[4];
