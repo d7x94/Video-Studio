@@ -5,7 +5,10 @@
  *     nguoi: [["ong-bay", 330, { expr, act, play, luc, tu, dir, s, y, doi: ["tu", "bieu-cam"] }]],
  *     ve: ({ bk, fr, t, ppl, d }) => { hien(em(fr, "?", 540, 800, 90), t("tu")); },   // dao cu rieng
  *     nhan: [["CHỮ", 430, "tu"], ["CHỮ 2", 540, 0, { nen: "#fff" }]],                 // tu = 0: hien tu dau canh
- *     cam: [1.0, 1.05, 540, 1000], luc2: "tu" });
+ *     cam: [1.0, 1.05, 540, 1000], luc2: "tu",       // day may nhe mot lan
+ *     may: [[0, 1.0, 540, 1000], ["tu", 1.28, 400, 1050]],  // thay cam: cat goc may theo tu [moc, zoom, tam x, tam y]
+ *     tinh: true });                                 // tat may va chim nen
+ * ve() co them M("tu") = giay trong canh, dung cho ppl[ai].luc(M("tu"), c => c.play("nhay", 1.5)).
  * Tu moc viet dang chuoi truc tiep trong khai bao de khuon_canh.py kiem duoc truoc khi dung.
  */
 const G = 1400, OL = "#3b2620";
@@ -85,12 +88,32 @@ const h_loa = (p,x,y,w)=>gd(p,x,y,w,w*130/240,`<path d="M20 50 H70 L170 8 V122 L
 const h_vali = (p,x,y,w)=>gd(p,x,y,w,w*130/160,`<rect x="6" y="20" width="148" height="100" rx="14" fill="#2f86d6" stroke="${OL}" stroke-width="7"/><path d="M52 20 V4 H108 V20" fill="none" stroke="${OL}" stroke-width="7"/><path d="M30 48 V96 M130 48 V96" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,"0 0 160 130");
 const h_bienchi = (p,x,y,w)=>gd(p,x,y,w,w*240/190,`<rect x="86" y="30" width="20" height="200" fill="#9b6b43" stroke="${OL}" stroke-width="7"/><path d="M10 40 H130 L160 62 L130 84 H10 Z" fill="#fff6e0" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/><path d="M180 100 H66 L38 122 L66 144 H180 Z" fill="#ffd84a" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`,"0 0 190 240");
 function h_khoi(p,x,y,t){ bui(p,x,y,t,{n:16,r:150,mau:"#9aa0a6"}); bui(p,x+40,y-60,t+0.2,{n:12,r:120,mau:"#c4c8cc"}); }
+// ---- chuyen dong (ban thu 2026-12-16 duoc nguoi dung khen "thu vi hon") ----
+// canh() tu them may troi va chim bay cho pho | chieu | cho | ruong (tat: tinh:true).
+// h_roi(el,t,[cao]) roi tu tren xuong roi nay (truoc t thi an) | h_dap(fr,x,y,t) rung khung + bui luc cham (t cua h_roi + 0.32)
+// h_vang(el,t,dx) van khoi khung | h_lac(el,t,n) lac n nhip. Vat roi/van doi data-giu thanh data-bay: may van giu
+// cho dung cua no trong khung, kiem_bo_cuc.py khong bao loi luc dang bay (nen tu xem anh cho vat luc nam yen).
+function h_nenDong(id){ const {bk}=lop(id), d=VIS[id], t0=at(id,0);
+  [[80,620,230,90],[620,470,300,-70]].forEach(a=>{ const e=svg(bk,a[0],a[1],a[2],a[2]*0.5,PA("M30 80 C0 80 5 40 40 42 C42 8 100 2 116 34 C140 14 185 30 175 55 C200 58 198 80 170 80 Z","#fff",5),"0 0 200 100");
+    di(e,t0,d,{x:0},{x:a[3]*d/3},"none"); });
+  for(let i=0;i<3;i++){ const e=svg(bk,-90-i*80,680+i*40,60,30,PA("M2 20 Q15 2 30 18 Q45 2 58 20",null,6),"0 0 60 30");
+    di(e,t0+i*0.1,d,{x:0},{x:330*d},"none");
+    for(let k=0;k*0.36<d-0.4;k++){ di(e,t0+k*0.36,0.17,{scaleY:1},{scaleY:-0.5}); di(e,t0+k*0.36+0.18,0.17,{scaleY:-0.5},{scaleY:1}); } } }
+const h_tha = (el)=>{ el.removeAttribute("data-giu"); el.setAttribute("data-bay",""); };
+function h_roi(el,t,cao){ cao=cao||700; h_tha(el); el.style.opacity="0";
+  di(el,t,0.32,{y:-cao,rotation:-35,opacity:1},{y:0,rotation:0,opacity:1},"power2.in");
+  di(el,t+0.33,0.14,{y:0,scaleY:0.65,scaleX:1.2},{y:-70,scaleY:1.08,scaleX:0.96},"power2.out");
+  di(el,t+0.48,0.16,{y:-70,scaleY:1.08,scaleX:0.96},{y:0,scaleY:1,scaleX:1},"power2.in"); return el; }
+function h_dap(fr,x,y,t){ rung(document.getElementById("stage"),t); rung(fr,t); bui(fr,x,y,t,{n:16,r:220}); }
+function h_vang(el,t,dx){ h_tha(el); di(el,t,0.55,{x:0,y:0,rotation:0,opacity:1},{x:dx,y:-500,rotation:dx>0?540:-540,opacity:0},"power1.out"); return el; }
+function h_lac(el,t,n){ for(let i=0;i<(n||4);i++){ const g=i%2?9:-9; di(el,t+i*0.2,0.09,{rotation:0},{rotation:g}); di(el,t+i*0.2+0.1,0.09,{rotation:g},{rotation:0}); } return el; }
 // ---- khai bao canh ----
 const AI = { "anh-tuan":[2.05,1620], "ong-bay":[2.05,1590], "ba-sau":[2.05,1570], "co-giao-hoa":[2.05,1620], "be-an":[2.1,1590], "be-mai":[2.1,1590],
   "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620] };
 function canh(id, o){
   const {bk,fr}=lop(id), ppl={}, M=(w)=>{ if(typeof w==="number") return w; const p=w.split("#"); return m(id,p[0],+(p[1]||1)); }, t=(w)=>at(id,M(w));
   nen(bk,o.nen||"pho");
+  if(!o.tinh && ["pho","chieu","cho","ruong"].includes(o.nen||"pho")) h_nenDong(id);
   (o.nguoi||[]).forEach(a=>{ let [who,x,q={}]=a; const s=q.s||(AI[who]||AI["anh-duc"])[0]*((o.nguoi.length>2)?0.86:1), y=q.y||(AI[who]||AI["anh-duc"])[1];
     x=Math.max(250,Math.min(830,x)); if(who==="chi-nam") x=Math.max(300,Math.min(770,x)); const k=nv(id,who,q.tu!=null?q.tu:x,y,s,q.dir||(x<540?1:-1)); ppl[who]=k;
     if(q.tu!=null) k.luc(0,c=>c.walkTo(x));
@@ -99,9 +122,9 @@ function canh(id, o){
     if(q.play) k.luc(q.luc||0.2,c=>c.play(q.play,Math.max(1,VIS[id]-(q.luc||0.2))));
     if(q.doi) k.luc(M(q.doi[0]), c=>c.expr(q.doi[1]));
   });
-  if(o.ve) o.ve({bk,fr,t,id,ppl,d:VIS[id]});
+  if(o.ve) o.ve({bk,fr,t,M,id,ppl,d:VIS[id]});
   (o.nhan||[]).forEach(a=>{ const [txt,y,w,q={}]=a; const e=nhan(fr,q.x||540,y,txt,{co:Math.min(q.co||60,Math.floor(1350/txt.length)),rong:980,nen:q.nen||"#ffe14d",mau:q.mau});
     if(w!=null && w!==0) hien(e,t(w)); else nay(e,at(id,0.15),1.1); });
   const c=o.cam||[1.0,1.05,540,1000], w2=o.luc2!=null?M(o.luc2):VIS[id]*0.5;
-  cam(id, [[0,c[0]],[w2,c[1],c[2],c[3]]]);
+  cam(id, o.may ? o.may.map(a=>[M(a[0]),a[1],a[2],a[3]]) : [[0,c[0]],[w2,c[1],c[2],c[3]]]);
 }

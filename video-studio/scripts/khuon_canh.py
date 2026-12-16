@@ -92,7 +92,8 @@ def kiem_loat(js, W, cast_ids):
             loi.append(f"{sid}: khong co canh nay trong timeline.json")
             continue
         ws = [w for w in (_sach(x[0]) for x in W[sid]) if w]
-        tu = (re.findall(r'\bt\("([^"]+)"\)', k) + re.findall(r'(?:doi:\s*\[|luc2:\s*)"([^"]+)"', k)
+        may = [u for d in re.findall(r'\bmay:\s*\[((?:\s*\[[^\]]*\]\s*,?)+)\s*\]', k) for u in re.findall(r'\[\s*"([^"]+)"', d)]
+        tu = (may + re.findall(r'\b[tM]\("([^"]+)"\)', k) + re.findall(r'(?:doi:\s*\[|luc2:\s*)"([^"]+)"', k)
               + re.findall(r'\["(?:[^"\\]|\\.)*",\s*\d+,\s*"([^"]+)"', k))
         for u in tu:
             cum, _, lan = u.partition("#")

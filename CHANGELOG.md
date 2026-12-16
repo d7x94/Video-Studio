@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.75.0] - 2026-12-16
+
+Người dùng thấy video đứng yên kém thú vị; bản thử 16 giây thêm chuyển động được khen "thú vị hơn".
+
+- `canh-loat.js`: mây và chim tự bay ở cảnh ngoài trời (`tinh:true` để tắt); `h_roi`, `h_dap`, `h_vang`, `h_lac`; `may:[[mốc, zoom, x, y]]` cắt góc máy theo từ; `ve()` có thêm `M("từ")`.
+- `khuon-canh.js`: máy quay giữ cả chỗ đứng của vật `data-bay` (vật rơi, văng; `kiem_bo_cuc.py` không xét lúc bay).
+- `khuon_canh.py --loat`: kiểm cả mốc trong `may` và `M()`.
+- `agents/dung-canh.md`: quy tắc cảnh phải có chuyển động.
+
 ## [1.74.0] - 2026-12-16
 
 Rút từ lượt 6 video chibi "quy luật kỳ lạ" ngày 2026-12-16.
