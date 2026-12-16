@@ -1,7 +1,8 @@
 /* canh-loat.js: khai bao canh cho loat clip chibi kho doc (rut tu 6 video "quy luat ky la" ngay 15/12/2026).
  * Nap bang: khuon_canh.py PROJECT --loat (chen truoc tools/do-hoa.js va canh.js). Chi dung cho kho 1080x1920.
  * Trong canh.js moi canh mot lenh:
- *   canh("s01", { nen: "pho",                      // pho | dem | hem | chieu | cho | ruong | nha | kham
+ *   canh("s01", { nen: "pho",                      // pho | dem | hem | chieu | cho | ruong | nha | kham | tiem | mat_tien
+ *     the: "Tiem sach · 14:30", tong: "dem", can: true, bien: "SACH CU",
  *     nguoi: [["ong-bay", 330, { expr, act, play, luc, tu, dir, s, y, doi: ["tu", "bieu-cam"] }]],
  *     ve: ({ bk, fr, t, ppl, d }) => { hien(em(fr, "?", 540, 800, 90), t("tu")); },   // dao cu rieng
  *     nhan: [["CHỮ", 430, "tu"], ["CHỮ 2", 540, 0, { nen: "#fff" }]],                 // tu = 0: hien tu dau canh
@@ -133,12 +134,42 @@ function h_om(ppl,a,b,s,d){ [a,b].forEach(k=>ppl[k].luc(s,c=>{ c.expr("happy"); 
 function h_duoi(ppl,truoc,sau,s,x){ const lui = x>ppl[truoc].x ? -240 : 240;
   const deu = c=>120/({elder:70,child:105}[c.spec.build]||120);   // cu gia, tre em chay cung toc do nguoi lon
   ppl[truoc].luc(s,c=>{ c.expr("surprised"); c.runTo(x,deu(c)); }); ppl[sau].luc(s+0.3,c=>{ c.expr("angry"); c.runTo(x+lui,deu(c)); }); }
+// ---- khong khi va ke chuyen (1.78: hoc cach lam tu video mau, khong lay nhan vat hay hinh cua mau) ----
+// nen "tiem" (trong tiem: ke hang, quay) va "mat_tien" (mat tien tiem, o.bien = chu tren bien).
+// o.the:"Tiem sach · 14:30" the noi va gio goc tren trai | o.tong:"dem"|"xua"|"am" phu mau ca canh
+// o.can:true lam mo phong (dung voi may zoom gan)
+// h_bang(fr,t,tieuDe,[["dong luat", M("tu")],...]) bang noi quy, moi dong hien va sang len dung luc doc
+// h_giai(fr,t,[["TIEU DE","noi dung ngan", M("tu")],...]) toi da 3 khung giai thich cu lat, hien lan luot
+//   (khung che giua man hinh: canh do khong dat bien, khong dat nhan vat)
+function nenTiem(bk,kind,chu){
+  if(kind==="mat_tien"){ let s=R(0,0,1080,1920,"#aee0f7",0)+R(110,560,860,G-560,"#f6d9a0")+PA("M70 560 H1010 L960 470 H120 Z","#d9603f")
+      +R(240,620,600,110,"#2f6b57",1,14)+R(180,800,440,430,"#bfe3f5",1,10)+PA("M180 1015 H620 M400 800 V1230")+R(700,860,200,G-860,"#8a5a3b",1,10)+C_(730,1140,10,"#ffd84a")
+      +R(0,G,1080,520,"#cbbfae",0)+PA(`M0 ${G} H1080`); full(bk,s);
+    if(chu) box(bk,240,638,600,null,{textAlign:"center",fontSize:Math.min(62,Math.floor(900/chu.length))+"px",fontWeight:800,color:"#ffe9a8",whiteSpace:"nowrap"},chu); return; }
+  let s=R(0,0,1080,1920,"#f2d9ae",0); const mau=["#e5484d","#2f86d6","#f0a020","#2f9e8f","#8e4ec6","#fff6e0"];
+  for(let h=0;h<4;h++){ const y=520+h*150; for(let i=0,x=80;x<960;i++){ const w=34+((i*37+h*11)%34), c=92+((i*53+h*29)%34); s+=R(x,y+130-c,w,c,mau[(i+h*2)%mau.length],1,5); x+=w+8; } s+=R(60,y+130,960,20,"#8a5a3b",1,6); }
+  s+=R(0,1150,1080,G-1150,"#a9744a")+R(0,1140,1080,34,"#8a5a3b",1,8)+R(0,G,1080,520,"#c98d5b",0)+PA(`M0 ${G} H1080`); full(bk,s);
+}
+const TONG = { dem:"rgba(16,24,70,.42)", xua:"rgba(150,105,50,.36)", am:"rgba(255,150,40,.16)" };
+function h_the(sec,chu){ return box(sec,36,118,null,null,{width:"auto",padding:"8px 24px",borderRadius:"40px",zIndex:20,background:"#2a241f",color:"#fff",fontSize:"34px",fontWeight:700,whiteSpace:"nowrap"},"● "+chu); }
+function h_bang(p,t,tieu,dong){
+  const e=box(p,90,440,900,null,{background:"#2f5d4a",border:"14px solid #8a5a3b",borderRadius:"20px",padding:"28px 36px 36px",color:"#fff",textAlign:"left"},
+    `<div data-giu="" style="font-size:54px;font-weight:800;color:#ffe14d;text-align:center;margin-bottom:12px">${tieu}</div>`);
+  dong.forEach((d,i)=>{ const r=box(e,0,0,null,null,{position:"relative",left:"0",top:"0",width:"auto",fontSize:"46px",fontWeight:700,lineHeight:1.3,marginTop:"18px",padding:"6px 14px",borderRadius:"12px",opacity:0},`${i+1}. ${d[0]}`);
+    di(r,t(d[1]),0.3,{opacity:0,x:-40},{opacity:1,x:0},"power2.out");
+    di(r,t(d[1]),0.3,{backgroundColor:"rgba(255,225,77,0)"},{backgroundColor:"rgba(255,225,77,.32)"});
+    if(dong[i+1]) di(r,t(dong[i+1][1]),0.3,{backgroundColor:"rgba(255,225,77,.32)"},{backgroundColor:"rgba(255,225,77,0)"}); });
+  return e; }
+function h_giai(p,t,khung){ return khung.slice(0,3).map((k,i)=>{ const e=box(p,100,420+i*260,880,226,{boxSizing:"border-box",background:"#232a4d",border:"7px solid #fff",borderRadius:"26px",padding:"24px 34px",color:"#fff"},
+    `<div data-giu="" style="font-size:44px;font-weight:800;color:#ffe14d">${k[0]}</div><div style="font-size:42px;font-weight:700;line-height:1.3;margin-top:8px">${k[1]}</div>`);
+  hien(e,t(k[2])); return e; }); }
 // ---- khai bao canh ----
 const AI = { "anh-tuan":[2.05,1620], "ong-bay":[2.05,1590], "ba-sau":[2.05,1570], "co-giao-hoa":[2.05,1620], "be-an":[2.1,1590], "be-mai":[2.1,1590],
   "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620] };
 function canh(id, o){
   const {bk,fr}=lop(id), ppl={}, M=(w)=>{ if(typeof w==="number") return w; const p=w.split("#"); return m(id,p[0],+(p[1]||1)); }, t=(w)=>at(id,M(w));
-  nen(bk,o.nen||"pho");
+  if(o.nen==="tiem"||o.nen==="mat_tien") nenTiem(bk,o.nen,o.bien); else nen(bk,o.nen||"pho");
+  if(o.can) bk.style.filter="blur(9px)";
   if(!o.tinh && ["pho","chieu","cho","ruong"].includes(o.nen||"pho")) h_nenDong(id);
   (o.nguoi||[]).forEach(a=>{ let [who,x,q={}]=a; const s=q.s||(AI[who]||AI["anh-duc"])[0]*((o.nguoi.length>2)?0.86:1), y=q.y||(AI[who]||AI["anh-duc"])[1];
     x=Math.max(250,Math.min(830,x)); if(who==="chi-nam") x=Math.max(300,Math.min(770,x)); const k=nv(id,who,q.tu!=null?q.tu:x,y,s,q.dir||(x<540?1:-1)); ppl[who]=k;
@@ -148,7 +179,9 @@ function canh(id, o){
     if(q.play) k.luc(q.luc||0.2,c=>c.play(q.play,Math.max(1,VIS[id]-(q.luc||0.2))));
     if(q.doi) k.luc(M(q.doi[0]), c=>c.expr(q.doi[1]));
   });
+  if(o.tong) box(fr,0,0,1080,1920,{background:TONG[o.tong]||o.tong});   // phu truoc ve(): nhan vat bi phu, bang va khung ve sau thi khong
   if(o.ve) o.ve({bk,fr,t,M,id,ppl,d:VIS[id]});
+  if(o.the) h_the(fr.parentElement,o.the);
   // canh co lia: nhan dat tren section (khong theo may) de dung yen cho doc duoc
   const cho=o.lia?fr.parentElement:fr;
   (o.nhan||[]).forEach(a=>{ const [txt,y,w,q={}]=a; const e=nhan(cho,q.x||540,y,txt,{co:Math.min(q.co||60,Math.floor(1350/txt.length)),rong:980,nen:q.nen||"#ffe14d",mau:q.mau});

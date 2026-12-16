@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.78.0] - 2026-12-16
+
+### Thêm
+- `canh-loat.js`: phông `tiem`, `mat_tien`; thẻ nơi và giờ `the`; phủ tông `tong` (đêm, hồi tưởng, ấm); mờ phông `can`; bảng nội quy `h_bang`; khung giải thích `h_giai`.
+- Hồ sơ kể chuyện: kiểu "luật có lý do", rút cách làm từ video mẫu người dùng gửi.
+
 ## [1.77.0] - 2026-12-16
 
 Động tác đợt 2.

@@ -82,6 +82,17 @@ Ba phương án cấu trúc (`agents/bien-kich.md`) giữ nguyên khung 8 nhịp
 - Soát luật ở bước kịch bản, trước khi lồng tiếng: đọc từng cảnh và đối chiếu mọi câu nói, hành động với chính quy luật đã đặt (ai còn được làm, ai đã hết, ai chưa thể biết hay chưa thức). Sửa trên giấy rẻ hơn nhiều so với sửa sau khi đã lồng tiếng và dựng hình.
 - Phụ đề cụm ngắn là mặc định (khổ dọc): chạy `inject.py timeline.json build/portrait/index.html --cum-ngan` thay cho `--tung-tu` (hai kiểu không dùng chung; chi tiết ở `references/chi-tiet-buoc.md` mục Bước 5, phụ đề cụm ngắn và từng từ). Mỗi cụm 1 đến 3 từ, một dòng, cắt cứng theo tiếng đọc. Từ khóa của cảnh (số tiền, con số của thang leo, tên phản diện, cụm then chốt của luật) ghi vào trường `tu_khoa` và hiện đỏ cả cụm; mỗi cảnh tối đa một hai cụm, tô đỏ nhiều thì mất tác dụng. `tu_khoa` phải khớp đúng chữ trong phụ đề (cảnh có `subtitle` thì theo `subtitle`). Chạy lại `kiem_bo_cuc.py` vì chữ nằm ở 74% chiều cao: đồ vật rơi hay trượt xuống đáy cảnh (tờ giấy nhét qua khe cửa) dễ đè phụ đề, nên dừng cao hơn. Brief ghi "phụ đề từng từ" thì dùng `--tung-tu` như trước (từ đang đọc giữ màu nhấn vàng).
 
+### Kiểu "luật có lý do" (rút từ 3 video chibi người dùng gửi ngày 2026-12-16)
+
+Một kiểu kể của biến thể này, nhẹ và ấm thay cho hài rượt đuổi; khung 8 nhịp và bảng kiểm giữ nguyên. Dùng khi brief muốn chuyện lắng, "chữa lành", hoặc xen kẽ sau vài video hài.
+- Một nơi nhỏ, cố định (tiệm, hẻm) treo 3 điều nội quy nghe vô lý. Câu đầu nêu nơi và tấm bảng.
+- Người mới đến thắc mắc hoặc lỡ phạm; hàng xóm đoán già đoán non (đoán sai).
+- Người kể tận mắt thấy một chi tiết nhỏ (tổ chim, người đang nghỉ) rồi hiểu: mỗi điều luật che chở một ai đó. Khung giải thích ghép từng điều với lý do.
+- Kết bằng người kể tự làm theo luật, hoặc bảng thêm một dòng mới.
+- Lý do phải được cài trước bằng tiếng động hay đồ vật đã lên hình. Không lấy tiền đề, nhân vật, câu chữ của video mẫu.
+
+Hình cho kiểu này (cũng dùng được cho kiểu khác): một đến hai địa điểm quay đi quay lại với phông giàu chi tiết, thẻ nơi và giờ, bảng nội quy sáng từng dòng, cận đồ vật then chốt trên phông mờ, hồi tưởng tông nâu. Cách viết ở mục "Khuôn cảnh" của `agents/dung-canh.md`.
+
 ### Đặt ở làng, người kể là đứa trẻ (rút từ 2 clip ngày 2026-12-10)
 
 Một kiểu bối cảnh của biến thể này, không phải khung mới; khung 8 nhịp và bảng kiểm giữ nguyên. Số đo và cách dựng ở `references/chuyen-lang-nhieu-tap.md` mục "Hai clip dọc cùng kênh".
