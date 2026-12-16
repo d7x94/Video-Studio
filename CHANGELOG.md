@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.80.1] - 2026-12-16
+
+### Sửa
+- `anh_bia.py`: chọn font đậm có đủ mọi ký tự của chữ trên bìa (ưu tiên Anton, rồi Be Vietnam Pro, Inter, Noto Sans, DejaVu Sans); trước đây không có Anton thì lấy bất kỳ font nào `fc-match` trả về, có thể thiếu dấu tiếng Việt. Không có font nào đủ dấu thì dừng.
+- `anh_bia.py`: vị trí chữ tính theo cỡ chữ thật, dòng dài bị thu nhỏ thì dòng sau dịch lên; khung nhãn đầu cao thêm khi có dấu dưới (Ị, Ạ). Bản sao `build/bia` luôn được xóa, kể cả khi chụp lỗi, để không lọt vào `du-an-nguon.zip`.
+- `lam_loat.py soat`: ước thời lượng theo giọng, `speed` và `rut_lang` của từng cảnh (mặc định lấy ở đầu file như `tts.py`); không ước được thì nói rõ lý do, và `--giay` báo là chưa kiểm được thay vì bỏ qua im lặng.
+- `package.py`: cảnh báo khi `bia_9x16.png` cũ hơn `build/portrait`.
+- Chạy thử: `setup.sh`; video mẫu 2 cảnh khổ dọc chibi (Hải Đăng, `rut_lang` 0,3, có con mèo): `lam_loat.py soat` ước 6 giây, `tts.py` ra 6,1 giây; `lam_loat.py dung` (`hyperframes check` 0 lỗi, `kiem_bo_cuc.py` ĐẠT, tiêu đề ẩn sau 2 giây, cảnh sau trùng tiêu đề không hiện lại); `lam_loat.py render` ĐẠT (`check_output.py`), 31 giây cho 6,1 giây video trên máy 4 nhân, một lần đo; chạy lại thì được bỏ qua; `anh_bia.py` (máy không có Anton, dùng Inter); `lam_loat.py goi --giao` (thumbnail đúng là bìa, zip nguồn không có `build/bia`); `tools/smoke_test.sh` đạt.
+
 ## [1.80.0] - 2026-12-16
 
 ### Thêm

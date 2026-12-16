@@ -20,18 +20,20 @@ from PIL import Image, ImageDraw, ImageFont
 
 ENV = Path(os.environ.get("STUDIO_HOME", Path.home() / "studio")) / "studio.env"
 MUC, VANG, DO, TRANG = (59, 38, 32), (255, 225, 77), (229, 50, 45), (255, 255, 255)
+UU_TIEN = "Anton,Be Vietnam Pro,Inter,Noto Sans,DejaVu Sans"   # fc-match: font du ky tu truoc, roi theo thu tu nay
 
 
-def tim_font():
-    f = Path("/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf")
-    if f.exists():
-        return str(f)
-    r = subprocess.run(["fc-match", "-f", "%{file}", "Anton:bold"], capture_output=True, text=True)
-    if not r.stdout:
-        sys.exit("[LOI] Khong tim thay font")
-    if "anton" not in r.stdout.lower():
-        print(f"[CANH BAO] Khong co Anton, dung {r.stdout}; xem lai dau tieng Viet tren anh", file=sys.stderr)
-    return r.stdout
+def tim_font(chu):
+    """Font dam co du moi ky tu cua chu (dau tieng Viet). Uu tien Anton; thieu thi lay font khac du dau, khong thi dung."""
+    cs = " ".join(f"{ord(c):x}" for c in sorted(set(chu)) if not c.isspace())
+    du = subprocess.run(["fc-list", "--format", "%{file}\n", f":charset={cs}"], capture_output=True, text=True).stdout.split()
+    r = subprocess.run(["fc-match", "-f", "%{file}|%{index}|%{family}", f"{UU_TIEN}:weight=bold:charset={cs}"],
+                       capture_output=True, text=True).stdout.split("|")
+    if len(r) < 3 or r[0] not in du:
+        sys.exit(f"[LOI] Khong co font nao du ky tu cua: {chu}")
+    if "anton" not in r[2].lower():
+        print(f"[CANH BAO] Khong co Anton, dung {r[2]} ({r[0]})", file=sys.stderr)
+    return r[0], int(r[1] or 0)
 
 
 def chup(p, canh, an):
@@ -41,6 +43,13 @@ def chup(p, canh, an):
     b, ra = p / "build" / "bia", p / "qa" / "bia"
     shutil.rmtree(b, ignore_errors=True)
     shutil.rmtree(ra, ignore_errors=True)
+    try:
+        return _chup(p, s, b, ra, an)
+    finally:
+        shutil.rmtree(b, ignore_errors=True)   # khong de ban sao lot vao du-an-nguon.zip
+
+
+def _chup(p, s, b, ra, an):
     shutil.copytree(p / "build" / "portrait", b)
     sel = ",".join([".cap", ".hd", "[data-nhan]"] + an)
     f = b / "index.html"
@@ -52,7 +61,6 @@ def chup(p, canh, an):
     anh = sorted(ra.glob("frame-*.png"))
     if r.returncode or not anh:
         sys.exit("[LOI] hyperframes snapshot: " + (r.stdout + r.stderr)[-500:])
-    shutil.rmtree(b)
     return Image.open(anh[0]).convert("RGB").resize((1080, 1920))
 
 
@@ -88,32 +96,38 @@ def main():
     dong = a.tieu_de.split("|")
     if len(dong) > 2 or not 0.5 <= a.co <= 1:
         sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1")
-    font = tim_font()
+    font, so = tim_font("".join(dong) + a.phu + a.dau)
     im = nen(chup(p, a.canh, a.an), a.co)
     d = ImageDraw.Draw(im)
 
     def vua(s, co):
-        f = ImageFont.truetype(font, co)
+        f = ImageFont.truetype(font, co, index=so)
         while d.textlength(s, font=f) > 960 and co > 30:
             co -= 4
-            f = ImageFont.truetype(font, co)
+            f = ImageFont.truetype(font, co, index=so)
         return f, d.textlength(s, font=f)
 
     def chu(y, s, co, mau, vien=14):
         f, _ = vua(s, co)
         d.text((540, y), s, font=f, fill=mau, stroke_width=vien, stroke_fill=MUC, anchor="ma")
+        return f.size
 
+    # vi tri chu tinh theo co chu that: dong dai bi thu nho thi dong sau dich len, khong de khoang trong
+    y = 372
     if a.dau:
         f, w = vua(a.dau, 54)
-        d.rounded_rectangle((540 - w / 2 - 40, 262, 540 + w / 2 + 40, 348), 40, fill=VANG, outline=MUC, width=7)
+        day = max(348, d.textbbox((540, 268), a.dau, font=f, anchor="ma")[3] + 16)   # chua cho dau duoi (Ị, Ạ)
+        d.rounded_rectangle((540 - w / 2 - 40, 262, 540 + w / 2 + 40, day), 40, fill=VANG, outline=MUC, width=7)
         d.text((540, 268), a.dau, font=f, fill=MUC, anchor="ma")
-    chu(372, dong[0], 150, TRANG)
+        y = max(y, day + 24)
+    y += round(chu(y, dong[0], 150, TRANG) * 1.2)
     if len(dong) > 1:
-        chu(552, dong[1], 170, VANG)
+        y += round(chu(y, dong[1], 170, VANG) * 1.28)
     if a.phu:
         f, w = vua(a.phu, 56)
-        d.rounded_rectangle((540 - w / 2 - 30, 770, 540 + w / 2 + 30, 865), 24, fill=DO, outline=TRANG, width=6)
-        d.text((540, 778), a.phu, font=f, fill=TRANG, anchor="ma")
+        day = max(y + 95, d.textbbox((540, y + 8), a.phu, font=f, anchor="ma")[3] + 16)
+        d.rounded_rectangle((540 - w / 2 - 30, y, 540 + w / 2 + 30, day), 24, fill=DO, outline=TRANG, width=6)
+        d.text((540, y + 8), a.phu, font=f, fill=TRANG, anchor="ma")
     im.save(p / "bia_9x16.png")
     (p / "qa").mkdir(exist_ok=True)
     im.crop((0, 240, 1080, 1680)).resize((540, 720)).save(p / "qa" / "bia_3x4.jpg")

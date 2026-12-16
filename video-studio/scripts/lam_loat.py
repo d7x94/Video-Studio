@@ -47,6 +47,7 @@ def soat(p, log, giay=None):
     """Soat truoc khi long tieng (vai giay, khong can timeline.json): loi nao o day thi khoi mat cong tts roi moi biet."""
     sys.path.insert(0, str(S))
     import khuon_canh as K
+    from tts import DEFAULT_VOICE
     d = json.loads((p / "scenes.json").read_text(encoding="utf-8"))
     js = (p / "tools" / "canh.js").read_text(encoding="utf-8")
     hinh = p / "tools" / "do-hoa.js"
@@ -60,10 +61,22 @@ def soat(p, log, giay=None):
     dung_thu = re.findall(r'\bh_thu\(\s*\w+\s*,\s*"(\w+)"', tat) + re.findall(r'\bV_THU\(\s*"(\w+)"', tat)
     loi += [f"khong co con vat '{x}' (co: {', '.join(sorted(loai))})" for x in sorted(set(dung_thu) - loai)]
     so_tu = sum(len(w) for w in W.values())
-    toc = TU_MOI_GIAY.get(d.get("voice"))
     uoc = f"{so_tu} tu"
-    if toc and d.get("rut_lang"):
-        t = so_tu / toc / float(d.get("speed", 1.0))
+    # moi canh theo giong, toc do, rut_lang cua chinh no (mac dinh lay o dau file, giong nhu tts.py)
+    giong = d.get("voice") or DEFAULT_VOICE
+    t, khong = 0.0, set()
+    for s in d["scenes"]:
+        g = s.get("voice") or giong
+        if g not in TU_MOI_GIAY or not s.get("rut_lang", d.get("rut_lang")):
+            khong.add(g if g not in TU_MOI_GIAY else "khong co rut_lang")
+            continue
+        t += len(K.nfc(s["narration"]).split()) / TU_MOI_GIAY[g] / float(s.get("speed", d.get("speed", 1.0)))
+    if khong:
+        uoc += f", khong uoc duoc thoi luong ({', '.join(sorted(khong))}; chi do cho {', '.join(TU_MOI_GIAY)} co rut_lang)"
+        if giay:
+            print(f"  [CHU Y] --giay {giay:.0f} khong kiem duoc, doi chieu thoi luong sau khi long tieng")
+    else:
+        toc = so_tu / t if t else 0
         uoc += f", uoc khoang {t:.0f} giay"
         if giay and abs(t - giay) > 0.08 * giay:
             loi.append(f"uoc {t:.0f} giay, muc tieu {giay:.0f}: {'them' if t < giay else 'bot'} khoang {abs(giay - t) * toc:.0f} tu")

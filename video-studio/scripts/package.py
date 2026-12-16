@@ -121,6 +121,9 @@ def main():
     if bia.exists():
         doc = out / "thumbnail_9x16.png"
         shutil.copy2(bia, doc)
+        moi = max((x.stat().st_mtime for x in (p / "build" / "portrait").glob("*.html")), default=0)
+        if bia.stat().st_mtime < moi:
+            print("[CANH BAO] bia_9x16.png cu hon build/portrait: canh da sua sau khi lam bia, chay lai anh_bia.py neu bia doi")
         if doc not in made:
             made.append(doc)
 
