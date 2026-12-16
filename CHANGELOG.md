@@ -7,7 +7,7 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thêm
 - `tao_du_an.py`: từ một file kịch bản gọn sinh `scenes.json`, `casting.json`, `casting.md`, `kich-ban.md` cho nhiều dự án. Thử với 6 clip ngày 16/12: lời, nhịp, chữ trên hình khớp dự án gốc.
 - `kiem_giong.py`: Whisper chép lại từng cảnh, chỉ báo cảnh lệch. Mặc định bản `medium` vì bản `small` báo 94/144 cảnh.
-- `do_chi_phi.py`: ghi và so số liệu token của các phiên.
+- `do_chi_phi.py`: ghi và so số liệu token của các phiên; `lam_loat.py goi|tron --so-lieu` ghi luôn khi đóng gói.
 
 ## [1.81.0] - 2026-12-16
 
