@@ -1,7 +1,7 @@
 /* canh-loat.js: khai bao canh cho loat clip chibi kho doc (rut tu 6 video "quy luat ky la" ngay 15/12/2026).
  * Nap bang: khuon_canh.py PROJECT --loat (chen truoc tools/do-hoa.js va canh.js). Chi dung cho kho 1080x1920.
  * Trong canh.js moi canh mot lenh:
- *   canh("s01", { nen: "pho",                      // pho | dem | hem | chieu | cho | ruong | nha | kham | tiem | mat_tien
+ *   canh("s01", { nen: "pho",                      // pho | dem | hem | chieu | cho | ruong | nha | nha_tre | kham | tiem | mat_tien
  *     the: "Tiem sach · 14:30", tong: "dem", can: true, bien: "SACH CU",
  *     nguoi: [["ong-bay", 330, { expr, act, play, luc, tu, dir, s, y, doi: ["tu", "bieu-cam"] }]],
  *     ve: ({ bk, fr, t, ppl, d }) => { hien(em(fr, "?", 540, 800, 90), t("tu")); },   // dao cu rieng
@@ -20,7 +20,15 @@ const PA = (d,f,w,s)=>`<path d="${d}" fill="${f||'none'}" stroke="${s||OL}" stro
 const full = (p,inner)=>svg(p,0,0,1080,1920,inner,"0 0 1080 1920");
 function nha(x,w,h,mau,mai,dem){ const y=G-h; let s=R(x,y,w,h,mau)+PA(`M${x-24} ${y} L${x+w/2} ${y-110} L${x+w+24} ${y} Z`,mai);
   s+=R(x+w*0.12,y+50,w*0.3,90,dem?"#ffd86b":"#bfe3f5",1,10)+R(x+w*0.58,y+h-190,w*0.28,190,"#8a5a3b",1,8); return s; }
+function nenNhaTre(bk){
+  let s=R(0,0,1080,1920,"#ffe9c7",0)+R(0,G,1080,520,"#9fd3c7",0)+PA(`M0 ${G} H1080`);
+  s+=R(90,620,260,280,"#bfe3f5",1,14)+PA("M220 620 V900 M90 760 H350");
+  [["#e5484d",620],["#ffd84a",760],["#7cc6ff",900]].forEach(a=>{ s+=R(a[1],680,110,110,a[0],1,18); });
+  s+=R(600,800,440,26,"#8a5a3b",1,6)+C_(150,1360,52,"#ff9fb2")+R(860,1290,100,110,"#8e4ec6",1,12)+R(885,1200,100,90,"#f0a020",1,12);
+  s+=`<ellipse cx="540" cy="1660" rx="430" ry="120" fill="#f7b2ad" stroke="${OL}" stroke-width="6"/>`; full(bk,s);
+}
 function nen(bk,kind){
+  if(kind==="nha_tre") return nenNhaTre(bk);
   const dem = kind==="dem"||kind==="hem";
   if(kind==="nha"||kind==="kham"){ let s=R(0,0,1080,1920,kind==="nha"?"#f6dcb4":"#d8efe9",0)+R(0,G,1080,520,kind==="nha"?"#c98d5b":"#a9cfc6",0)+PA(`M0 ${G} H1080`);
     s+=R(90,640,250,300,"#bfe3f5",1,14)+PA("M215 640 V940 M90 790 H340")+R(760,700,220,160,"#fff6e0",1,10)+PA("M785 830 L840 750 L885 810 L915 775 L955 830",null,5);
@@ -221,6 +229,14 @@ function thuKhac(k,mau){
     s:`<g data-duoi="">${PA("M86 70 C20 -10 -6 60 76 80 C10 96 40 168 88 96 Z",m)+PA("M94 70 C160 -10 186 60 104 80 C170 96 140 168 92 96 Z",m)}</g>`+`<ellipse cx="90" cy="82" rx="10" ry="40" fill="${OL}"/>`+PA("M86 44 Q76 20 66 18 M94 44 Q104 20 114 18",null,5)}; }
   return null; }
 const THU_CO = { chuot:0.8 };
+// V_THU(loai,[be ngang],[mau]) chuoi SVG con vat quanh goc 0,0 de nhan vat be: ppl[ma].luc(s, c => c.cradle(V_THU("meo")))
+function V_THU(loai,w,mau){ const d=THU[loai]?thuBon(loai,mau):thuKhac(loai,mau); if(!d) throw new Error("V_THU: khong co con vat "+loai);
+  const [x0,y0,W,H]=d.vb.split(" ").map(Number), k=(w||92)/W; return `<g transform="scale(${k}) translate(${-(x0+W/2)} ${-(y0+H/2)})">${d.s}</g>`; }
+// h_cong_ngo(p,x,y,w) cong nha co mai ngoi (x = tam, y = chan cong, w = be ngang): dat o bk de nhan vat dung truoc
+const h_cong_ngo = (p,x,y,w)=>gd(p,x-w/2,y-w,w,w,
+  R(30,110,60,290,"#d98a5f")+R(310,110,60,290,"#d98a5f")+PA("M30 170 H90 M30 240 H90 M30 310 H90 M310 170 H370 M310 240 H370 M310 310 H370",null,4)
+  +R(90,190,70,190,"#7a5236")+R(240,190,70,190,"#7a5236")+PA("M108 190 V380 M140 190 V380 M258 190 V380 M290 190 V380",null,4)
+  +PA("M0 112 Q200 40 400 112 L368 62 Q200 6 32 62 Z","#c8452f")+R(20,110,360,30,"#8a5a3b",1,6),"0 0 400 400");
 function h_thu(p,loai,x,y,w,o){ o=o||{}; const d=THU[loai]?thuBon(loai,o.mau):thuKhac(loai,o.mau);
   if(!d) throw new Error("h_thu: khong co con vat "+loai);
   const h=w*d.tile, e=gd(p,x-w/2,y-h,w,h,d.s,d.vb); e.__duoi=d.goc; e.__lat=o.lat?-1:1;

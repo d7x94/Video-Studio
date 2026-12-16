@@ -74,6 +74,7 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 - `c.hold("den-pin" | null)` (chỉ kiểu `que`): cầm đèn pin bằng tay trước, có luồng sáng hình nón theo hướng cẳng tay; tay nghỉ là rọi xuống đất phía trước. `c.act("sweep", giây)` rọi quét qua lại.
 - `c.act("reach", giây)` với tay ra trước, người chúi theo; `c.act("throw", giây)` kéo tay ra sau rồi vung, thả vật ở khoảng 0,4 giây (vật do cảnh vẽ, cho bay bằng `h_nem`).
 - `c.act("hug", giây)` ôm (hai người cùng gọi, quay mặt vào nhau); `c.act("giat", giây)` với tới rồi kéo về. `c.hold("<svg...>")` cầm một hình bất kỳ, đi theo tay.
+- `c.lie(giây)` nằm ngủ: hạ người xuống, nhắm mắt, hết giờ thì ngồi dậy. `c.cradle(V_THU("meo"))` bế con vật trước ngực bằng hai tay (chỉ kiểu `que`; `null` để đặt xuống).
 - `c.fall(giây)` té ngửa: chạm đất sau 0,35 giây, nằm, tự dậy ở 0,45 giây cuối. Người té chiếm bề ngang gần bằng chiều cao, chừa chỗ phía sau lưng.
 - `c.play(mã, giây?)` (chỉ kiểu `que`): diễn một clip chuyển động thật, xem mục Động tác mocap.
 - `c.face(1 | -1)`: quay sang phải hoặc trái (lật gương trong 0,16 giây).
@@ -230,3 +231,5 @@ Dàn 12 nhân vật (`roster.ts`) và màu da tóc (`LOOKS`) không đổi. Vide
 | `ong-chu-ria` | chủ xưởng, cao tuổi | áo khoác nâu, tóc bạc, ria, mày dày, cầm bìa kẹp giấy |
 
 Các nét vẽ mới (dùng được trong `Spec` của video qua `C.add(spec, ...)`): `top: "uniform"`, `hair: "curly"`, `extras: ["mustache"]` (ria theo màu `hairColor`), `extras: ["browdam"]` (lông mày dày gấp đôi), `extras: ["vestlime"]` (áo phản quang xanh chanh; `vest` cũ vẫn là màu cam). Muốn thêm một vai phụ, thêm `Spec` vào `DAN_PHU` rồi chạy `bash tools/build_chibi.sh`; không đưa vào `roster.ts` khi người dùng chưa yêu cầu rõ. Cảnh mẫu: `s31-dan-phu.js`, khối mã trong `references/canh-3d-ba-kieu.md` (mục "Hoạt hình người que 2D sống trong thế giới 3D"). Đã xem khung hình: bốn người đứng một hàng cách nhau 1,2 đơn vị, máy cách 12 đơn vị thì lọt đủ khung dọc (cách 1,8 hay máy cách 9,5 thì mất hai người ở mép).
+
+Phông `nha_tre` (phòng giữ trẻ) và `h_cong_ngo(p, x, y, w)` (cổng nhà có mái ngói, `y` là chân cổng) trong `canh-loat.js`.

@@ -7,6 +7,7 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thêm
 - 12 nhân vật chibi phụ từ em bé tới cụ già; dáng `baby`, `teen`; tóc hói, chỏm; râu dài. Dàn khóa không đổi.
 - 18 con vật `h_thu` cùng `h_thu_di`, `h_thu_nhay`, `h_vay`.
+- Nhân vật nằm ngủ `lie()`, bế con vật `cradle()` và `V_THU`; phông `nha_tre`; cổng `h_cong_ngo`.
 
 ## [1.78.0] - 2026-12-16
 
