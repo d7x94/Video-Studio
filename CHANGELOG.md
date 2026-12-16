@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.76.0] - 2026-12-16
+
+Động tác đợt 1 theo yêu cầu người dùng.
+
+- Chibi: `fall()` (té ngửa rồi dậy), cử chỉ `reach` (với lấy), `throw` (ném); build lại `chibi.js`.
+- `canh-loat.js`: `h_nem` (vật bay vòng cung), `lia` (máy lia theo người chạy, nhãn đứng yên).
+- `agents/dung-canh.md`: mỗi cảnh một hành động rõ, hành động lớn để dành cho điểm nhấn.
+- Chưa làm (đợt 2): ôm, giật, đuổi nhau tự động; vật dính theo tay khi cầm.
+
 ## [1.75.0] - 2026-12-16
 
 Người dùng thấy video đứng yên kém thú vị; bản thử 16 giây thêm chuyển động được khen "thú vị hơn".

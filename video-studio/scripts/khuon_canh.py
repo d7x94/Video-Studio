@@ -93,6 +93,7 @@ def kiem_loat(js, W, cast_ids):
             continue
         ws = [w for w in (_sach(x[0]) for x in W[sid]) if w]
         may = [u for d in re.findall(r'\bmay:\s*\[((?:\s*\[[^\]]*\]\s*,?)+)\s*\]', k) for u in re.findall(r'\[\s*"([^"]+)"', d)]
+        may += [u for d in re.findall(r'\blia:\s*\[([^\]]*)\]', k) for u in re.findall(r'"([^"]+)"', d)]
         tu = (may + re.findall(r'\b[tM]\("([^"]+)"\)', k) + re.findall(r'(?:doi:\s*\[|luc2:\s*)"([^"]+)"', k)
               + re.findall(r'\["(?:[^"\\]|\\.)*",\s*\d+,\s*"([^"]+)"', k))
         for u in tu:

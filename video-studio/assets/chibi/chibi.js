@@ -1054,6 +1054,12 @@ function gesturePose(gest, k) {
       return { u1: 18, u2: -112 + 12 * Math.sin(k * 7) };
     case "sweep":
       return { u1: 52 + 26 * Math.sin(k * 2.2), u2: 22 };
+    case "reach":
+      return { u1: 102, u2: 4 + 6 * Math.sin(k * 9) };
+    case "throw": {
+      const a = ease(clamp(k / 0.3)), b = ease(clamp((k - 0.3) / 0.15));
+      return { u1: lerp(lerp(10, 205, a), 70, b), u2: lerp(lerp(6, -60, a), 8, b) };
+    }
     default:
       return REST;
   }
@@ -1108,6 +1114,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
   let sitting = false, sitAt = -10;
   let gest = null;
   let item = null;
+  let te = null;
   let mo = null;
   let moPrev = null;
   const mv = new Array(20).fill(0), mvPrev = new Array(20).fill(0);
@@ -1171,6 +1178,11 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     act(name, seconds) {
       gest = { name, t0: now, t1: now + Math.max(0.6, seconds) };
     },
+    fall(seconds = 1.8) {
+      te = { t0: now, t1: now + Math.max(1.2, seconds) };
+      target = null;
+      running = false;
+    },
     hold(it) {
       item = que ? it : null;
     },
@@ -1212,6 +1224,13 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     update(t, dt, speech) {
       now = t;
       walking = false;
+      if (te && t >= te.t1) te = null;
+      let fall = 0;
+      if (te) {
+        const k2 = t - te.t0, up = clamp((t - (te.t1 - 0.45)) / 0.45);
+        fall = k2 < 0.35 ? (k2 / 0.35) ** 2 : 1 - (k2 < 0.55 ? Math.sin((k2 - 0.35) / 0.2 * Math.PI) * 0.09 : 0);
+        fall *= 1 - ease(up);
+      }
       if (target !== null) {
         const sitK0 = clamp((t - sitAt) / 0.35);
         const ready = sitting ? false : sitK0 >= 1;
@@ -1230,7 +1249,8 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       const fk = clamp((t - flipAt) / 0.16);
       const sx = fk >= 1 ? dir : lerp(flipFrom, dir, ease(fk));
       root.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${f(scale)})`);
-      flip.setAttribute("transform", `scale(${f(Math.abs(sx) < 0.04 ? 0.04 * Math.sign(sx || 1) : sx)} 1)`);
+      const ngax = fall > 0 ? `translate(0 ${f(-52 * bodyK * fall)}) ` : "";
+      flip.setAttribute("transform", `scale(${f(Math.abs(sx) < 0.04 ? 0.04 * Math.sign(sx || 1) : sx)} 1)` + (fall > 0 ? ` ${ngax}rotate(${f(-88 * fall)})` : ""));
       const bob = walking ? -Math.abs(Math.sin(walkPhase)) * (running ? 16 : 10) : Math.sin(t * 2.1 + blinkSeed * 6) * 1.2;
       const sk = ease(clamp((t - sitAt) / 0.35));
       const sitK = sitting ? sk : 1 - sk;
@@ -1246,13 +1266,14 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       const sw = walking ? Math.sin(walkPhase) * (running ? 30 : 16) : 0;
       const armGest = gname ? gesturePose(gname, k) : REST;
       const base = item ? { u1: 40, u2: 26 } : REST;
-      const fp = { u1: lerp(base.u1, armGest.u1, w), u2: lerp(base.u2, armGest.u2, w) };
+      const fp = { u1: lerp(lerp(base.u1, armGest.u1, w), 150, fall), u2: lerp(lerp(base.u2, armGest.u2, w), 10, fall) };
       let hy = stoop, hr = 0, by = 0;
       if (gname === "nod") hy += w * Math.max(0, Math.sin(k * 7)) * 6;
       if (gname === "bow") {
         hy += w * 12;
         by = w * 6;
       }
+      const nghieng = gname === "reach" ? 9 * w : gname === "throw" ? (k < 0.3 ? -8 : 10) * w : 0;
       const talking = t >= speakFrom && t < speakUntil;
       hr += talking ? Math.sin(t * 4.3) * 2.2 : Math.sin(t * 0.9 + blinkSeed * 9) * 1.2;
       const tr = `rotate(${f(walking ? Math.sin(walkPhase * 2) * 5 : Math.sin(t * 1.7) * 2)} 46 -116)`;
@@ -1274,13 +1295,13 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       if (wm > 0) hy += clamp(mv[19] / 60) * 14 * wm;
       const yaw = yawNow(), ya = Math.abs(yaw);
       const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
-      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
+      const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (nghieng ? ` rotate(${f(nghieng)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
       for (const p of parts) {
-        p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 ? ut : `translate(0 ${f(bob + by + raise)})`);
+        p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 || nghieng ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute("transform", l0);
         p.legs[1].setAttribute("transform", l1);
         setPose(p.armFront, fp, sw);
-        setPose(p.armBack, HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
+        setPose(p.armBack, fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
         if (que) {
           const stub = spec.top === "coat" || spec.top === "aodai" || spec.top === "dress" ? 0 : 12;
           for (const L of p.qLegs) {
@@ -1308,7 +1329,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
             return drawQueArmAt(a, q.E, q.H);
           };
           const hf = armAt(p.qFront, fp.u1 + (item ? sw * 0.3 : sw), fp.u2, 4);
-          armAt(p.qBack, hb.u1 + (HOLD[holds] ? 0 : -sw), hb.u2, 0);
+          armAt(p.qBack, lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, fall), hb.u2 * (1 - fall), 0);
           p.itemG.setAttribute("display", item ? "inline" : "none");
           if (item) p.itemG.setAttribute("transform", `translate(${f(hf.hand[0])} ${f(hf.hand[1])}) rotate(${f(hf.angle)})`);
         }

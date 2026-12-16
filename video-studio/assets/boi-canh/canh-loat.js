@@ -7,6 +7,7 @@
  *     nhan: [["CHỮ", 430, "tu"], ["CHỮ 2", 540, 0, { nen: "#fff" }]],                 // tu = 0: hien tu dau canh
  *     cam: [1.0, 1.05, 540, 1000], luc2: "tu",       // day may nhe mot lan
  *     may: [[0, 1.0, 540, 1000], ["tu", 1.28, 400, 1050]],  // thay cam: cat goc may theo tu [moc, zoom, tam x, tam y]
+ *     lia: ["tu1", "tu2", 1.3, 300, 800],          // lia theo nguoi chay: tu moc, den moc, zoom, tam x dau, tam x cuoi; thay cam va may
  *     tinh: true });                                 // tat may va chim nen
  * ve() co them M("tu") = giay trong canh, dung cho ppl[ai].luc(M("tu"), c => c.play("nhay", 1.5)).
  * Tu moc viet dang chuoi truc tiep trong khai bao de khuon_canh.py kiem duoc truoc khi dung.
@@ -107,6 +108,16 @@ function h_roi(el,t,cao){ cao=cao||700; h_tha(el); el.style.opacity="0";
 function h_dap(fr,x,y,t){ rung(document.getElementById("stage"),t); rung(fr,t); bui(fr,x,y,t,{n:16,r:220}); }
 function h_vang(el,t,dx){ h_tha(el); di(el,t,0.55,{x:0,y:0,rotation:0,opacity:1},{x:dx,y:-500,rotation:dx>0?540:-540,opacity:0},"power1.out"); return el; }
 function h_lac(el,t,n){ for(let i=0;i<(n||4);i++){ const g=i%2?9:-9; di(el,t+i*0.2,0.09,{rotation:0},{rotation:g}); di(el,t+i*0.2+0.1,0.09,{rotation:g},{rotation:0}); } return el; }
+// Vat nem: bay vong cung tu cho dang dat toi (x+dx, y+dy), cao them `cao` px o giua duong, vua bay vua xoay.
+function h_nem(el,t,dx,dy,cao,d){ d=d||0.6; cao=cao==null?220:cao; h_tha(el); const xoay=dx<0?-360:360;
+  di(el,t,d,{x:0},{x:dx},"none"); di(el,t,d,{rotation:0},{rotation:xoay},"none");
+  di(el,t,d/2,{y:0},{y:Math.min(0,dy)-cao},"power1.out"); di(el,t+d/2,d/2,{y:Math.min(0,dy)-cao},{y:dy},"power1.in"); return el; }
+// lia: canh() goi khi co o.lia; may zoom co dinh, truot tam ngang tu x0 sang x1 trong khoang giay a..b cua canh.
+function e_lia(id,a,b,z,x0,x1,y){ const L=lop(id), els=[L.bk,L.fr,document.getElementById("stage")];
+  const p=(cx)=>({scale:z, x:Math.min(0,Math.max(1080*(1-z),540-z*cx)), y:Math.min(0,Math.max(1920*(1-z),y*(1-z)))});
+  tl.fromTo(els,p(x0),Object.assign(p(x0),{duration:Math.max(0.01,a-0.002),immediateRender:false}),at(id,0));
+  di(els,at(id,a),Math.max(0.05,b-a),p(x0),p(x1),"sine.inOut");
+  tl.fromTo(els,p(x1),Object.assign(p(x1),{duration:Math.max(0.01,VIS[id]-b-0.002),immediateRender:false}),at(id,b)); }
 // ---- khai bao canh ----
 const AI = { "anh-tuan":[2.05,1620], "ong-bay":[2.05,1590], "ba-sau":[2.05,1570], "co-giao-hoa":[2.05,1620], "be-an":[2.1,1590], "be-mai":[2.1,1590],
   "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620] };
@@ -123,8 +134,11 @@ function canh(id, o){
     if(q.doi) k.luc(M(q.doi[0]), c=>c.expr(q.doi[1]));
   });
   if(o.ve) o.ve({bk,fr,t,M,id,ppl,d:VIS[id]});
-  (o.nhan||[]).forEach(a=>{ const [txt,y,w,q={}]=a; const e=nhan(fr,q.x||540,y,txt,{co:Math.min(q.co||60,Math.floor(1350/txt.length)),rong:980,nen:q.nen||"#ffe14d",mau:q.mau});
+  // canh co lia: nhan dat tren section (khong theo may) de dung yen cho doc duoc
+  const cho=o.lia?fr.parentElement:fr;
+  (o.nhan||[]).forEach(a=>{ const [txt,y,w,q={}]=a; const e=nhan(cho,q.x||540,y,txt,{co:Math.min(q.co||60,Math.floor(1350/txt.length)),rong:980,nen:q.nen||"#ffe14d",mau:q.mau});
     if(w!=null && w!==0) hien(e,t(w)); else nay(e,at(id,0.15),1.1); });
   const c=o.cam||[1.0,1.05,540,1000], w2=o.luc2!=null?M(o.luc2):VIS[id]*0.5;
+  if(o.lia){ const [a,b,z,x0,x1,y]=o.lia; e_lia(id,M(a),M(b),z,x0,x1,y==null?1100:y); return; }
   cam(id, o.may ? o.may.map(a=>[M(a[0]),a[1],a[2],a[3]]) : [[0,c[0]],[w2,c[1],c[2],c[3]]]);
 }

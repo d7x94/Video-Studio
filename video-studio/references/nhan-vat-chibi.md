@@ -72,6 +72,8 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 - `c.runTo(x)`: chạy tới `x` (nhanh khoảng 2,3 lần đi bộ, nhún và vung tay mạnh hơn).
 - `c.sit(true | false)`: ngồi xuống hoặc đứng lên trong 0,35 giây, tại chỗ. Vẽ ghế dưới người ngồi bằng `C.bench(x, y, scale, rộng, chiều cao mặt ghế)`: chiều cao mặt ghế theo đơn vị hình là 60 cho `que`, 30 cho `chibi`; trẻ em nhân 0,7. Gọi `walkTo` khi đang ngồi thì tự đứng lên rồi mới đi.
 - `c.hold("den-pin" | null)` (chỉ kiểu `que`): cầm đèn pin bằng tay trước, có luồng sáng hình nón theo hướng cẳng tay; tay nghỉ là rọi xuống đất phía trước. `c.act("sweep", giây)` rọi quét qua lại.
+- `c.act("reach", giây)` với tay ra trước, người chúi theo; `c.act("throw", giây)` kéo tay ra sau rồi vung, thả vật ở khoảng 0,4 giây (vật do cảnh vẽ, cho bay bằng `h_nem`).
+- `c.fall(giây)` té ngửa: chạm đất sau 0,35 giây, nằm, tự dậy ở 0,45 giây cuối. Người té chiếm bề ngang gần bằng chiều cao, chừa chỗ phía sau lưng.
 - `c.play(mã, giây?)` (chỉ kiểu `que`): diễn một clip chuyển động thật, xem mục Động tác mocap.
 - `c.face(1 | -1)`: quay sang phải hoặc trái (lật gương trong 0,16 giây).
 - `c.look(yaw, giây?)`: quay đầu và người 3/4 trong `giây` giây (mặc định 0,4). `yaw` từ -1 đến 1: 0 là chính diện, dương là mặt nhìn về phía nhân vật đang hướng tới, âm là mặt quay về phía sau lưng; giữ nguyên đến khi gọi lại. Độc lập với `face`, dùng cho cảnh nghe ai đó bên cạnh, liếc nhìn vật, quay sang đối thoại. Dùng `C.at(t, () => c.look(0.8, 0.3))`. Hiệu ứng là phép biến đổi phẳng nên `yaw` quanh 0,6 đến 1 là đẹp nhất.
