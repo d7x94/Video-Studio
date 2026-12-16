@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.81.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.82.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -309,6 +309,12 @@ Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "ch�
 5. **Gom lượt**: các lệnh, đọc file, ghi trạng thái không phụ thuộc nhau thì gọi cùng một lượt; lệnh dài (render, lồng tiếng cả bài) chạy nền rồi chờ theo vòng như bước 6, không `sleep` mù rồi đọc log; in ngắn (`| tail`), không in lại tài liệu đã đọc.
 6. **Nhiều clip một lượt**: chạy `setup.sh` và đọc tài liệu một lần; gửi phương án của mọi clip trong cùng một tin; mỗi clip một thư mục dự án. Loạt chibi khổ dọc: viết cảnh bằng thư viện khai báo (`assets/boi-canh/canh-loat.js`, đọc đầu file), viết `scenes.json` và `tools/canh.js` cho mọi clip, chạy `python3 SKILL/scripts/lam_loat.py soat DU_AN... --giay <mục tiêu>` (bắt từ mốc, nhân vật, con vật sai và ước thời lượng trước khi tốn công đọc), lồng tiếng, rồi `python3 SKILL/scripts/lam_loat.py dung DU_AN...` (dựng, kiểm, chụp khung, ghép cảnh đã đổi thành trang ảnh trong `_xem/`), chỉ mở các trang đó và sửa; viết sẵn `metadata.md` và `bia.json` mỗi dự án (`{"canh": "s01", "tieu_de": "DÒNG 1|DÒNG 2", "phu": "câu móc"}`), rồi `lam_loat.py tron DU_AN... --giao THU_MUC` chạy nền một lần (render, nhạc, chuẩn âm, `check_output.py`, bìa, gói, bảng tổng kết). Đọc bảng tổng kết thay cho từng log; không gọi lặp `sleep` ngắn để xem tiến độ. Không chạy kiểm hay chụp ảnh trong lúc đang render: trên máy 2 nhân cả hai cùng chậm hẳn. Gói giao: viết `metadata.md` vào thư mục dự án, ảnh bìa từng clip bằng `python3 SKILL/scripts/anh_bia.py DU_AN --canh <cảnh đẹp> --tieu-de "DÒNG 1|DÒNG 2"` (xem `references/anh-bia-tiktok.md`), rồi `lam_loat.py goi DU_AN...` (tạo `credits.md` nếu chưa có và chạy `package.py`; thêm `--giao THU_MUC` để chép video và ảnh bìa với tên theo tiêu đề). Đã khóa kịch bản mà người dùng duyệt lại cả bài thì `khoa_kich_ban.py khoa DU_AN --ghi-de`, không xóa file khóa. Chạy nền bằng `setsid nohup ... &`; nếu shell gọi lệnh thoát sớm thì render đầu loạt bị huỷ (`render_cancelled_parent_exited`), `lam_loat.py render` tự thử lại một lần. Máy khởi động lại giữa chừng thì chạy lại đúng lệnh render: clip đã ĐẠT và `build/` không đổi được bỏ qua. Trước khi chọn tiền đề, so với các clip đã làm (thư mục `~/studio/*/kich-ban.md` và những gì người dùng đã kể); trùng tiền đề với clip đã làm thì báo người dùng. Vị trí cú lật ước lượng từ `soat_canh.py` lệch vài phần trăm so với `timeline.json`; kiểm lại bằng timeline thật sau khi lồng tiếng.
 7. **Giao**: như bước 8 (có `du-an-nguon.zip`), tin nhắn cuối ghi những gì đã tự quyết thay cổng duyệt bị gộp.
+
+## Việc máy làm thay
+
+- Loạt clip: viết một file kịch bản gọn rồi `python3 SKILL/scripts/tao_du_an.py KICH_BAN.txt` (định dạng ở đầu script), không viết tay `scenes.json`, `casting.json` từng dự án.
+- Sau khi lồng tiếng: `python3 SKILL/scripts/kiem_giong.py <PROJECT>...` chạy nền (cần `setup.sh --dich` và `lay_whisper.py medium`, tải khoảng 1,5 GB); nghe lại các cảnh bị báo. Không thay việc người dùng nghe lại.
+- Đo chi phí: `do_chi_phi.py` ghi số liệu phiên vào sổ để so các đợt. Chi phí tăng theo số lượt gọi nhân với ngữ cảnh đọc lại: gộp lệnh, không xem tiến độ bằng nhiều lượt ngắn, mỗi đợt video một cuộc chat mới.
 
 ## Xem khung hình ít tốn
 
