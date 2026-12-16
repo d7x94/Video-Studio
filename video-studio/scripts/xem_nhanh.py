@@ -81,7 +81,10 @@ def main():
     ra.mkdir(parents=True, exist_ok=True)
     for cu in ra.glob("xem-*.jpg"):
         cu.unlink()
-    font = ImageFont.load_default(18)
+    try:
+        font = ImageFont.load_default(18)
+    except TypeError:       # Pillow < 10.1 khong nhan co chu: dung font bitmap mac dinh (nho hon)
+        font = ImageFont.load_default()
     trang, hang, da_ghi = [], [], []
 
     def dong_trang():

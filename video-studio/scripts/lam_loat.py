@@ -270,7 +270,9 @@ def main():
             dat.append(p)
         print(f"[{'LOI' if loi else 'DAT'}] {p.name}" + (f": {loi}, xem {f}" if loi else ""), flush=True)
     if a.viec == "dung" and dat:      # mot lan ghep cho ca loat, chi canh da doi so voi lan xem truoc
-        subprocess.run([py, str(S / "xem_nhanh.py"), *map(str, dat), "--doi", "-o", str(dat[0].parent / "_xem")])
+        if subprocess.run([py, str(S / "xem_nhanh.py"), *map(str, dat), "--doi", "-o", str(dat[0].parent / "_xem")]).returncode:
+            print("[LOI] xem_nhanh.py khong ghep duoc anh (xem dong [LOI] o tren)", flush=True)
+            hong += 1
     if a.viec == "tron":
         bao([Path(d).expanduser().resolve() for d in a.du_an])
     sys.exit(1 if hong else 0)

@@ -7,7 +7,8 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thêm
 - `xem_nhanh.py`: ghép khung hình của nhiều dự án, hoặc của một video bất kỳ, thành trang ảnh có nhãn; `--doi` chỉ ghép cảnh đã đổi; báo cặp cảnh liền nhau gần giống hệt.
 - `lam_loat.py soat`: bắt `ve()` dùng `bk`, `fr`, `ppl`, `t`, `M` mà quên khai báo, và tên khai báo trùng template hay `canh-loat.js` (hai lỗi gặp khi làm 6 clip ngày 16/12, trước đây phải dựng mới biết).
-- `lam_loat.py dung` tự ghép cảnh đã đổi vào `_xem/`; `tron` chạy render, bìa (`bia.json`), gói trong một lệnh; `bao` in bảng tổng kết cả loạt.
+- `lam_loat.py dung` tự ghép cảnh đã đổi vào `_xem/` (ghép lỗi thì `dung` thoát 1); `tron` chạy render, bìa (`bia.json`), gói trong một lệnh; `bao` in bảng tổng kết cả loạt.
+- `xem_nhanh.py` vẫn chạy với Pillow cũ hơn 10.1 (`setup.sh` không ghim Pillow): khi đó nhãn dùng font bitmap mặc định, nhỏ hơn.
 
 ## [1.80.2] - 2026-12-16
 
