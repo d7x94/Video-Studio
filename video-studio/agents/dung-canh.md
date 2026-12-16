@@ -117,7 +117,7 @@ Cần nhiều lứa tuổi hay con vật: xem mục "Dàn theo lứa tuổi và 
 
 ## Khuôn cảnh (biến thể "quy luật kỳ lạ", kiểu chibi)
 
-**"Quy luật kỳ lạ" khổ dọc (1080x1920), video lẻ hay loạt:** dùng thư viện khai báo `canh-loat.js`, không dùng cách viết ở các bước dưới đây. Mỗi cảnh một lệnh `canh(id, {...})`, rồi `lam_loat.py dung <PROJECT>`; danh sách động tác, tương tác, phông và lớp kể chuyện ở đoạn "Thư viện `canh-loat.js`" cuối mục này. Các bước dưới đây dành cho khổ ngang và "quy tắc quỷ dị".
+**"Quy luật kỳ lạ" khổ dọc (1080x1920), video lẻ hay loạt:** dùng thư viện khai báo `canh-loat.js`, không dùng cách viết ở các bước dưới đây. Mỗi cảnh một lệnh `canh(id, {...})`, rồi `lam_loat.py soat <PROJECT>` (ngay sau khi viết, chưa cần giọng đọc) và `lam_loat.py dung <PROJECT>`; danh sách động tác, tương tác, phông và lớp kể chuyện ở đoạn "Thư viện `canh-loat.js`" cuối mục này. Các bước dưới đây dành cho khổ ngang và "quy tắc quỷ dị".
 
 Với biến thể này, không viết `index.html` bằng tay và không tự viết lại tiện ích (tìm mốc từ, hiện, ẩn, máy quay). Video loại này có 30 đến 45 cảnh đổi khung liên tục; tự viết từng thứ làm tốn nhiều lượt và dễ lỗi bố cục (chữ đè tiêu đề, vật và người bị mép khung cắt khi zoom). Dùng khuôn có sẵn:
 

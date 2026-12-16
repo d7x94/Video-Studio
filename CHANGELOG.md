@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.80.0] - 2026-12-16
+
+### Thêm
+- `lam_loat.py soat`: soát từ mốc, nhân vật, con vật và ước thời lượng trước khi lồng tiếng.
+- `lam_loat.py goi --giao`: chép video và ảnh bìa với tên theo tiêu đề.
+
 ## [1.79.0] - 2026-12-16
 
 ### Thêm
