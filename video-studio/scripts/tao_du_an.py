@@ -9,7 +9,7 @@ Moi video bat dau bang "# Tieu de". Cac dong khai bao, roi moi dong mot canh:
     slug: bac-thang-tre-hen            (bo duoc: lay tu tieu de, bo dau)
     giong: Hải Đăng
     toc-do: 1.02
-    rut-lang: 0.3                      (co thi canh dau vao ngay giay 0)
+    rut-lang: 0.3                      (lon hon 0 thi canh dau vao ngay giay 0)
     bien-the: quy-luat-ky-la
     nhan: Quy luật kỳ lạ               (eyebrow cua canh dau)
     vai: chu-tam = chú Tám, người kể   (vai co "người kể" duoc gan giong)
@@ -20,7 +20,7 @@ Moi video bat dau bang "# Tieu de". Cac dong khai bao, roi moi dong mot canh:
       hinh: Mô tả hình
       claim: Một khẳng định cần kiểm chứng   (lap lai duoc)
 
-Du an da co scenes.json thi dung lai, khong ghi de, tru khi co --ghi-de (mat cac chinh sua tay trong bon file tren).
+Du an nao da co scenes.json thi dung ca lenh, khong ghi gi; them --ghi-de de viet lai (mat cac chinh sua tay trong bon file tren).
 """
 import argparse
 import json
@@ -92,13 +92,17 @@ def doc(van_ban):
 def dung_du_lieu(v):
     if not v["canh"]:
         sys.exit(f"[LOI] {v['ten']}: chua co canh nao")
+    try:
+        rut = float(v.get("rut-lang") or 0)
+    except ValueError:
+        sys.exit(f"[LOI] {v['ten']}: rut-lang phai la so: {v['rut-lang']}")
     canh = []
     for i, c in enumerate(v["canh"], 1):
         s = {"id": f"s{i:02d}", "narration": c.pop("narration"), "visual": c.pop("visual", f"canh {i}: theo tools/canh.js"),
              "on_screen": {}, **c}
         if i == 1:
             s["on_screen"] = {"title": v["ten"], **({"eyebrow": v["nhan"]} if v.get("nhan") else {})}
-            if v.get("rut-lang"):
+            if rut > 0:
                 s["pause_before"] = 0
         canh.append(s)
     d = {"title": v["ten"], "voice": v.get("giong", "Hải Đăng")}

@@ -313,8 +313,8 @@ Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "ch�
 ## Việc máy làm thay
 
 - Loạt clip: viết một file kịch bản gọn rồi `python3 SKILL/scripts/tao_du_an.py KICH_BAN.txt` (định dạng ở đầu script), không viết tay `scenes.json`, `casting.json` từng dự án.
-- Sau khi lồng tiếng: `python3 SKILL/scripts/kiem_giong.py <PROJECT>...` chạy nền (cần `setup.sh --dich` và `lay_whisper.py medium`, tải khoảng 1,5 GB); nghe lại các cảnh bị báo. Không thay việc người dùng nghe lại.
-- Đo chi phí: chỉ đo một lần ở cuối đợt. Người dùng hỏi "explain usage", lưu phần số liệu vào một file JSON rồi thêm `--so-lieu <file>` vào lệnh `lam_loat.py goi` hoặc `tron` (hoặc chạy lại `goi` sau khi có số). Chi phí tăng theo số lượt gọi nhân với ngữ cảnh đọc lại: gộp lệnh, không xem tiến độ bằng nhiều lượt ngắn, mỗi đợt video một cuộc chat mới.
+- Sau khi lồng tiếng: `python3 SKILL/scripts/kiem_giong.py <PROJECT>...` chạy nền (cần `setup.sh --dich` và `lay_whisper.py medium`, tải khoảng 1,5 GB); nghe lại các cảnh bị báo. Đây chỉ là chỉ báo, tỉ lệ báo đúng chưa đo: Whisper vẫn nghe sai tên riêng, từ địa phương, và cảnh không bị báo vẫn có thể sai thanh điệu hay ngắt nhịp. Không thay việc người dùng nghe lại.
+- Đo chi phí: chỉ đo một lần ở cuối đợt, khi người dùng đưa số token của phiên (họ tự xem ở chỗ tài khoản cho xem mức dùng; studio không tự đọc được). Lưu số đó vào một file JSON theo mẫu đầu `do_chi_phi.py` rồi thêm `--so-lieu <file>` vào lệnh `lam_loat.py goi` hoặc `tron` (hoặc chạy lại `goi` sau khi có số). Bảng chỉ cộng token thô để so đợt với đợt, không quy ra tiền. Chi phí tăng theo số lượt gọi nhân với ngữ cảnh đọc lại: gộp lệnh, không xem tiến độ bằng nhiều lượt ngắn, mỗi đợt video một cuộc chat mới.
 
 ## Xem khung hình ít tốn
 
