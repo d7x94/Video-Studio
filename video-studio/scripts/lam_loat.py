@@ -5,6 +5,8 @@ Dung:  python3 lam_loat.py soat PROJECT [PROJECT ...] [--giay 60]   # TRUOC tts.
        python3 lam_loat.py dung PROJECT [PROJECT ...]     # khuon_canh --loat, inject, hyperframes check, kiem bo cuc, anh khung hinh
        python3 lam_loat.py render PROJECT [PROJECT ...] [--nhac vui]   # render, nhac, chuan am, srt, check_output
 Can truoc: tts.py, casting.json, tools/canh.js. Moi du an in mot dong ket qua; chi tiet o PROJECT/qa/loat-*.log.
+       python3 lam_loat.py tron PROJECT [...] [--giao THU_MUC]   # render + bia (bia.json) + goi + bang tong ket, mot lenh
+       python3 lam_loat.py bao PROJECT [...]              # bang tong ket: thoi luong, render, bo cuc, bia
        python3 lam_loat.py goi PROJECT [PROJECT ...] [--giao THU_MUC]  # credits.md (neu chua co) + package.py; viet metadata.md vao PROJECT truoc khi goi
 render bi ngat (may khoi dong lai) thi chay lai dung lenh cu: du an da DAT va build khong doi duoc bo qua.
 Chay render SAU khi dung xong het: render chay cung luc voi kiem bo cuc hay chup anh cham han.
@@ -43,6 +45,28 @@ def chay(log, cwd, *lenh):
 TU_MOI_GIAY = {"Hải Đăng": 4.05}
 
 
+def soat_js(js, do_hoa, thu_vien):
+    """Hai loi JS hay gap ma khong soat thi phai dung ca composition moi biet: ve() dung bk, fr... ma quen khai bao trong
+    ({...}), va canh.js/do-hoa.js khai bao trung ten voi template hay canh-loat.js."""
+    loi = []
+    cam_ten = {"DUR", "T", "C", "K", "tl", "state"} | set(re.findall(r"^(?:const|let|function)\s+([A-Za-z_]\w*)", thu_vien, re.M))
+    for ten, ma in (("canh.js", js), ("do-hoa.js", do_hoa)):
+        for x in sorted(set(re.findall(r"^(?:const|let|class)\s+([A-Za-z_]\w*)", ma, re.M)) & cam_ten):
+            loi.append(f"{ten}: '{x}' trung ten da co trong template hoac canh-loat.js, doi ten")
+    dung_cach = {"bk": r"\(\s*bk\b", "fr": r"\(\s*fr\b", "ppl": r"\bppl\[", "M": r"\bM\(", "t": r"(?<![.\w])t\(\s*[\"']"}
+    for k in re.split(r'(?=\bcanh\(\s*")', js)[1:]:
+        sid = re.match(r'canh\(\s*"([^"]+)"', k).group(1)
+        m = re.search(r"\bve:\s*\(\s*\{([^}]*)\}\s*\)\s*=>", k)
+        if not m:
+            continue
+        co = {x.split(":")[0].strip() for x in m.group(1).split(",")}
+        than = k[m.end():]
+        for x, mau in dung_cach.items():
+            if x not in co and re.search(mau, than) and not re.search(r"\b(?:const|let)\s+" + x + r"\b", than):
+                loi.append(f"{sid}: ve() dung '{x}' nhung khong khai bao trong ({{...}})")
+    return loi
+
+
 def soat(p, log, giay=None):
     """Soat truoc khi long tieng (vai giay, khong can timeline.json): loi nao o day thi khoi mat cong tts roi moi biet."""
     sys.path.insert(0, str(S))
@@ -57,7 +81,9 @@ def soat(p, log, giay=None):
     thu_vien = (S.parent / "assets" / "boi-canh" / "canh-loat.js").read_text(encoding="utf-8")
     bon = thu_vien.split("const THU = {", 1)[1].split("\n};", 1)[0]
     loai = set(re.findall(r'(\w+):\{m:', bon)) | set(re.findall(r'k===?"(\w+)"', thu_vien.split("function thuKhac", 1)[1].split("const THU_CO")[0]))
-    tat = js + (hinh.read_text(encoding="utf-8") if hinh.exists() else "")
+    do_hoa = hinh.read_text(encoding="utf-8") if hinh.exists() else ""
+    loi += soat_js(js, do_hoa, thu_vien)
+    tat = js + do_hoa
     dung_thu = re.findall(r'\bh_thu\(\s*\w+\s*,\s*"(\w+)"', tat) + re.findall(r'\bV_THU\(\s*"(\w+)"', tat)
     loi += [f"khong co con vat '{x}' (co: {', '.join(sorted(loai))})" for x in sorted(set(dung_thu) - loai)]
     so_tu = sum(len(w) for w in W.values())
@@ -153,7 +179,13 @@ def render(p, log, nhac, lai=False):
                 "--srt", "phu-de.srt", "--chuan-am"):
         return "check_output.py"
     xong.write_text(dau)
+    (p / "qa" / "loat-render.nhac").write_text(nhac)
     return None
+
+
+def ok_nhac(p):
+    f = p / "qa" / "loat-render.nhac"
+    return f.read_text() if f.exists() else "vui"
 
 
 def goi(p, log):
@@ -178,26 +210,71 @@ def goi(p, log):
     return None
 
 
+def bia(p, log):
+    """Lam bia tu PROJECT/bia.json: {"canh": "s01", "tieu_de": "DONG 1|DONG 2", "phu": "...", "dau": "...", "co": 0.85}.
+    Khong co bia.json thi giu bia dang co."""
+    f = p / "bia.json"
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text(encoding="utf-8"))
+    lenh = [py, S / "anh_bia.py", p, "--canh", d.get("canh", "s01"), "--tieu-de", d["tieu_de"]]
+    for k in ("phu", "dau", "co", "an"):
+        if d.get(k):
+            lenh += [f"--{k}", str(d[k])]
+    return None if chay(log, p, *lenh) else "anh_bia.py"
+
+
+def tron(p, log, nhac, lai=False):
+    """render, bia, goi trong mot lan chay, khong can AI chen giua cac buoc."""
+    return render(p, log, nhac, lai) or bia(p, log) or goi(p, log)
+
+
+def bao(ds):
+    """Mot bang chu cho ca loat: thay cho viec mo tung log."""
+    print("du an | giay | render | loi bo cuc | canh bao bo cuc | bia")
+    for p in ds:
+        tl = p / "timeline.json"
+        giay = f"{json.loads(tl.read_text(encoding='utf-8'))['total']:.0f}" if tl.exists() else "-"
+        ok = p / "qa" / "loat-render.ok"
+        dat = ("DAT" if ok.read_text() == dau_van(p, ok_nhac(p)) else "CU") if ok.exists() else "CHUA"
+        bc = p / "qa" / "bo-cuc-portrait.json"
+        muc = [i.get("level") for i in json.loads(bc.read_text(encoding="utf-8")).get("items", [])] if bc.exists() else None
+        n_loi = "-" if muc is None else muc.count("LOI")
+        print(f"{p.name} | {giay} | {dat} | {n_loi} | {'-' if muc is None else len(muc) - n_loi} | "
+              f"{'co' if (p / 'bia_9x16.png').exists() else 'THIEU'}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["soat", "dung", "render", "goi"])
+    ap.add_argument("viec", choices=["soat", "dung", "render", "goi", "tron", "bao"])
     ap.add_argument("du_an", nargs="+")
     ap.add_argument("--nhac", default="vui", help="kieu nhac_nen.py, hoac 'khong'")
     ap.add_argument("--lai", action="store_true", help="render lai ca du an da dat")
     ap.add_argument("--giay", type=float, help="soat: thoi luong muc tieu")
     ap.add_argument("--giao", help="goi: chep video va anh bia sang thu muc nay")
     a = ap.parse_args()
-    hong = 0
+    if a.viec == "bao":
+        bao([Path(d).expanduser().resolve() for d in a.du_an])
+        return
+    hong, dat = 0, []
     for d in a.du_an:
         p = Path(d).expanduser().resolve()
         (p / "qa").mkdir(parents=True, exist_ok=True)
         f = p / "qa" / f"loat-{a.viec}.log"
         with f.open("w", encoding="utf-8") as log:
-            loi = {"soat": lambda: soat(p, log, a.giay), "dung": lambda: dung(p, log), "render": lambda: render(p, log, a.nhac, a.lai), "goi": lambda: goi(p, log)}[a.viec]()
-        if a.viec == "goi" and a.giao and not loi:
+            loi = {"soat": lambda: soat(p, log, a.giay), "dung": lambda: dung(p, log), "render": lambda: render(p, log, a.nhac, a.lai), "goi": lambda: goi(p, log), "tron": lambda: tron(p, log, a.nhac, a.lai)}[a.viec]()
+        if a.viec in ("goi", "tron") and a.giao and not loi:
             giao(p, Path(a.giao).expanduser().resolve())
         hong += bool(loi)
+        if not loi:
+            dat.append(p)
         print(f"[{'LOI' if loi else 'DAT'}] {p.name}" + (f": {loi}, xem {f}" if loi else ""), flush=True)
+    if a.viec == "dung" and dat:      # mot lan ghep cho ca loat, chi canh da doi so voi lan xem truoc
+        if subprocess.run([py, str(S / "xem_nhanh.py"), *map(str, dat), "--doi", "-o", str(dat[0].parent / "_xem")]).returncode:
+            print("[LOI] xem_nhanh.py khong ghep duoc anh (xem dong [LOI] o tren)", flush=True)
+            hong += 1
+    if a.viec == "tron":
+        bao([Path(d).expanduser().resolve() for d in a.du_an])
     sys.exit(1 if hong else 0)
 
 

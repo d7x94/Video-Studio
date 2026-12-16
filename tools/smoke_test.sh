@@ -229,6 +229,17 @@ grep -q '"skinTheoCanh": {"s01": "goc"' "$KC/build/portrait/index.html" || loi "
 python3 -I "$S/inject.py" "$KC/timeline.json" "$KC/build/portrait/index.html" --tung-tu >/dev/null || loi "inject.py tren composition khuon canh"
 pass "khuon_canh.py sinh composition chibi, inject.py chay duoc"
 
+# lam_loat soat_js: bat ve() quen khai bao bien va ten trung template
+python3 -I - "$S" <<'PY' || loi "lam_loat.soat_js"
+import sys; sys.path.insert(0, sys.argv[1]); import lam_loat as L
+tot = 'canh("s01", { ve:({bk,fr,t})=>{ hien(em(fr,"?",1,2,3), t("tu")); g(bk); } });'
+assert L.soat_js(tot, "", "const R = 1;") == []
+sai = 'const K=1;\ncanh("s01", { ve:({fr,t})=>{ g(bk); } });'
+r = L.soat_js(sai, "", "")
+assert len(r) == 2 and "'K'" in r[0] and "'bk'" in r[1], r
+PY
+pass "lam_loat.py soat_js (quen khai bao, trung ten)"
+
 # 3. Ma khang dinh va bang kiem chung
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null   # chay lai khong doi gi
