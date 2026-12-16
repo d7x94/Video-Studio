@@ -6,6 +6,7 @@ Dung:  python3 lam_loat.py soat PROJECT [PROJECT ...] [--giay 60]   # TRUOC tts.
        python3 lam_loat.py render PROJECT [PROJECT ...] [--nhac vui]   # render, nhac, chuan am, srt, check_output
 Can truoc: tts.py, casting.json, tools/canh.js. Moi du an in mot dong ket qua; chi tiet o PROJECT/qa/loat-*.log.
        python3 lam_loat.py tron PROJECT [...] [--giao THU_MUC]   # render + bia (bia.json) + goi + bang tong ket, mot lenh
+       (goi, tron them --so-lieu SO_LIEU.json [--ten X] de ghi chi phi dot nay, xem do_chi_phi.py)
        python3 lam_loat.py bao PROJECT [...]              # bang tong ket: thoi luong, render, bo cuc, bia
        python3 lam_loat.py goi PROJECT [PROJECT ...] [--giao THU_MUC]  # credits.md (neu chua co) + package.py; viet metadata.md vao PROJECT truoc khi goi
 render bi ngat (may khoi dong lai) thi chay lai dung lenh cu: du an da DAT va build khong doi duoc bo qua.
@@ -16,6 +17,7 @@ render() tu thu lai mot lan khi gap loi nay. Moi lenh con chay trong phien rieng
 lenh con dang chay: dung han thi `pkill -f "hyperframes render"`.
 """
 import argparse
+from datetime import date
 import hashlib
 import json
 import os
@@ -252,7 +254,14 @@ def main():
     ap.add_argument("--lai", action="store_true", help="render lai ca du an da dat")
     ap.add_argument("--giay", type=float, help="soat: thoi luong muc tieu")
     ap.add_argument("--giao", help="goi: chep video va anh bia sang thu muc nay")
+    ap.add_argument("--so-lieu", help="goi, tron: file so lieu token cua phien, ghi vao so chi phi (do_chi_phi.py)")
+    ap.add_argument("--ten", help="ten dot trong so chi phi, mac dinh <ngay>-<du an dau>")
     a = ap.parse_args()
+    if a.so_lieu:
+        if a.viec not in ("goi", "tron"):
+            ap.error("--so-lieu chi dung voi goi hoac tron")
+        if not Path(a.so_lieu).expanduser().is_file():     # bao truoc khi render lau
+            ap.error(f"khong thay file so lieu: {a.so_lieu}")
     if a.viec == "bao":
         bao([Path(d).expanduser().resolve() for d in a.du_an])
         return
@@ -275,6 +284,10 @@ def main():
             hong += 1
     if a.viec == "tron":
         bao([Path(d).expanduser().resolve() for d in a.du_an])
+    if a.so_lieu and dat:      # so video = so du an goi xong
+        ten = a.ten or f"{date.today().isoformat()}-{dat[0].name}"
+        hong += subprocess.run([py, str(S / "do_chi_phi.py"), str(Path(a.so_lieu).expanduser()),
+                                "--ten", ten, "--video", str(len(dat))]).returncode != 0
     sys.exit(1 if hong else 0)
 
 

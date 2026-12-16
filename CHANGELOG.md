@@ -2,6 +2,13 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.82.0] - 2026-12-16
+
+### Thêm
+- `tao_du_an.py`: từ một file kịch bản gọn sinh `scenes.json`, `casting.json`, `casting.md`, `kich-ban.md` cho nhiều dự án. Thử với 6 clip ngày 16/12: lời, nhịp, chữ trên hình khớp dự án gốc.
+- `kiem_giong.py`: Whisper chép lại từng cảnh, chỉ báo cảnh lệch. Mặc định bản `medium` vì bản `small` báo 94/144 cảnh. Số Whisper chép bằng chữ số (năm, số có dấu chấm nghìn, số thập phân, %, "24h") được đọc ra chữ trước khi so; "tư/bốn", "ngàn/nghìn", "linh/lẻ", "lăm/năm", "mốt/một" coi như nhau. Tỉ lệ báo đúng chưa đo bằng tai.
+- `do_chi_phi.py`: ghi và so số token thô (input, ghi cache, đọc cache, output) của các phiên, không quy ra tiền vì giá chưa kiểm chứng; `lam_loat.py goi|tron --so-lieu` ghi luôn khi đóng gói.
+
 ## [1.81.0] - 2026-12-16
 
 ### Thêm

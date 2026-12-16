@@ -240,6 +240,26 @@ assert len(r) == 2 and "'K'" in r[0] and "'bk'" in r[1], r
 PY
 pass "lam_loat.py soat_js (quen khai bao, trung ten)"
 
+# tao_du_an, kiem_giong.so_loi, do_chi_phi
+printf '# Thử Nhanh\nrut-lang: 0.3\nvai: ong-bay = ông Bảy, người kể\n1|Câu một.\n2*|Câu hai.\n  claim: điều cần kiểm\n' > "$P/kb.txt"
+python3 "$S/tao_du_an.py" "$P/kb.txt" --goc "$P/gen" >/dev/null || loi "tao_du_an.py that bai"
+python3 "$S/tao_du_an.py" "$P/kb.txt" --goc "$P/gen" >/dev/null 2>&1 && loi "tao_du_an.py ghi de khi chua --ghi-de"
+python3 -I - "$S" "$P" <<'PY' || loi "tao_du_an hoac kiem_giong"
+import json, sys
+sys.path.insert(0, sys.argv[1]); import kiem_giong as G
+d = json.load(open(sys.argv[2] + "/gen/thu-nhanh/scenes.json", encoding="utf-8"))
+s = d["scenes"]
+assert s[0]["pause_before"] == 0 and s[1]["chia_khoa"] and s[1]["claims"] == ["điều cần kiểm"], s
+assert G.doc_so(305) == "ba trăm lẻ năm" and G.doc_so(21) == "hai mươi mốt" and G.doc_so(15) == "mười lăm"
+assert G.so_loi("Ba trăm bậc.", "300 bậc", 0.85)[2] is False
+assert G.doc_so(2026) == "hai nghìn không trăm hai mươi sáu" and G.doc_so(2005) == "hai nghìn không trăm lẻ năm"
+assert G.so_loi("Năm hai nghìn không trăm hai mươi sáu, hai mươi tư giờ", "Năm 2026, 24h", 0.85) == (1.0, [], False)
+assert G.so_loi("Cô Út hẹn khách", "bậc mọc ngay chỗ đang đứng", 0.85)[2] is True
+PY
+echo '{"requests":2,"tokens":{"input":10,"cacheWrite":20,"cacheRead":30,"output":4}}' > "$P/u.json"
+python3 "$S/do_chi_phi.py" "$P/u.json" --ten thu --video 1 --so "$P/so.json" | grep -q "| 10 | 20 | 30 | 4 | 64 | 64 | 47% *$" || loi "do_chi_phi.py cong sai so token"
+pass "tao_du_an.py, kiem_giong.so_loi, do_chi_phi.py"
+
 # 3. Ma khang dinh va bang kiem chung
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null
 python3 "$S/ma_khang_dinh.py" gan "$P" >/dev/null   # chay lai khong doi gi
