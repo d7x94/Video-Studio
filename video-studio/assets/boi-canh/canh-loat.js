@@ -118,6 +118,21 @@ function e_lia(id,a,b,z,x0,x1,y){ const L=lop(id), els=[L.bk,L.fr,document.getEl
   tl.fromTo(els,p(x0),Object.assign(p(x0),{duration:Math.max(0.01,a-0.002),immediateRender:false}),at(id,0));
   di(els,at(id,a),Math.max(0.05,b-a),p(x0),p(x1),"sine.inOut");
   tl.fromTo(els,p(x1),Object.assign(p(x1),{duration:Math.max(0.01,VIS[id]-b-0.002),immediateRender:false}),at(id,b)); }
+// ---- tuong tac hai nguoi (ppl = o.ve nhan duoc; a, b la ma nhan vat; s = giay trong canh, lay bang M("tu")) ----
+// h_tay(ai) -> [x,y] uoc luong cho ban tay khi voi ra, de dat vat hay cho h_nem xuat phat.
+// h_cam_tay(ppl,a,s,hinh) a cam `hinh` (chuoi SVG quanh goc 0,0; vd V_GIAY, V_HOP) tu giay s; hinh=null la buong.
+// h_giat(ppl,a,b,s,hinh) a giat vat tu tay b. h_om(ppl,a,b,s,d) hai nguoi om nhau d giay.
+// h_duoi(ppl,truoc,sau,s,x) truoc chay toi x, sau bam theo cham 0,3 giay (x ngoai khung thi ca hai chay khoi khung).
+const V_GIAY = `<path d="M-30 4 V-22 C-30 -30 -20 -32 -12 -28 L6 -18 C20 -10 38 -12 48 -2 C54 2 52 10 46 10 H-28 Z" fill="#c8553d" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>`;
+const V_HOP = `<rect x="-26" y="-30" width="52" height="44" rx="6" fill="#ffd84a" stroke="${OL}" stroke-width="5"/><path d="M0 -30 V14 M-26 -8 H26" stroke="#e5484d" stroke-width="6"/>`;
+const h_tay = (r)=>[r.x + r.dir*95*r.s, r.y - 100*r.s];
+function h_cam_tay(ppl,a,s,hinh){ ppl[a].luc(s,c=>c.hold(hinh)); }
+function h_giat(ppl,a,b,s,hinh){ ppl[a].luc(s,c=>{ c.expr("angry"); c.act("giat",1.1); }); ppl[a].luc(s+0.25,c=>c.hold(hinh));
+  ppl[b].luc(s+0.25,c=>{ c.hold(null); c.expr("surprised"); }); }
+function h_om(ppl,a,b,s,d){ [a,b].forEach(k=>ppl[k].luc(s,c=>{ c.expr("happy"); c.act("hug",d||1.8); })); }
+function h_duoi(ppl,truoc,sau,s,x){ const lui = x>ppl[truoc].x ? -240 : 240;
+  const deu = c=>120/({elder:70,child:105}[c.spec.build]||120);   // cu gia, tre em chay cung toc do nguoi lon
+  ppl[truoc].luc(s,c=>{ c.expr("surprised"); c.runTo(x,deu(c)); }); ppl[sau].luc(s+0.3,c=>{ c.expr("angry"); c.runTo(x+lui,deu(c)); }); }
 // ---- khai bao canh ----
 const AI = { "anh-tuan":[2.05,1620], "ong-bay":[2.05,1590], "ba-sau":[2.05,1570], "co-giao-hoa":[2.05,1620], "be-an":[2.1,1590], "be-mai":[2.1,1590],
   "anh-duc":[2.05,1620], "chi-nam":[2.05,1620], "anh-khoa":[2.05,1620], "bac-si-minh":[2.05,1620], "can-bo-thu":[2.05,1620] };

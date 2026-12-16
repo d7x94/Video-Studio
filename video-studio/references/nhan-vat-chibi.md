@@ -73,6 +73,7 @@ C.at(T.s02, () => { khoa.say(2.67); khoa.expr("surprised", 1.2); thu.expr("neutr
 - `c.sit(true | false)`: ngồi xuống hoặc đứng lên trong 0,35 giây, tại chỗ. Vẽ ghế dưới người ngồi bằng `C.bench(x, y, scale, rộng, chiều cao mặt ghế)`: chiều cao mặt ghế theo đơn vị hình là 60 cho `que`, 30 cho `chibi`; trẻ em nhân 0,7. Gọi `walkTo` khi đang ngồi thì tự đứng lên rồi mới đi.
 - `c.hold("den-pin" | null)` (chỉ kiểu `que`): cầm đèn pin bằng tay trước, có luồng sáng hình nón theo hướng cẳng tay; tay nghỉ là rọi xuống đất phía trước. `c.act("sweep", giây)` rọi quét qua lại.
 - `c.act("reach", giây)` với tay ra trước, người chúi theo; `c.act("throw", giây)` kéo tay ra sau rồi vung, thả vật ở khoảng 0,4 giây (vật do cảnh vẽ, cho bay bằng `h_nem`).
+- `c.act("hug", giây)` ôm (hai người cùng gọi, quay mặt vào nhau); `c.act("giat", giây)` với tới rồi kéo về. `c.hold("<svg...>")` cầm một hình bất kỳ, đi theo tay.
 - `c.fall(giây)` té ngửa: chạm đất sau 0,35 giây, nằm, tự dậy ở 0,45 giây cuối. Người té chiếm bề ngang gần bằng chiều cao, chừa chỗ phía sau lưng.
 - `c.play(mã, giây?)` (chỉ kiểu `que`): diễn một clip chuyển động thật, xem mục Động tác mocap.
 - `c.face(1 | -1)`: quay sang phải hoặc trái (lật gương trong 0,16 giây).

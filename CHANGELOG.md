@@ -2,6 +2,13 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.77.0] - 2026-12-16
+
+Động tác đợt 2.
+
+- Chibi `que`: cử chỉ `hug` (ôm), `giat` (giật); `hold()` nhận hình SVG bất kỳ, đi theo tay. Build lại `chibi.js`.
+- `canh-loat.js`: `h_cam_tay`, `h_giat`, `h_om`, `h_duoi`, `h_tay`, hình cầm `V_GIAY`, `V_HOP`.
+
 ## [1.76.0] - 2026-12-16
 
 Động tác đợt 1 theo yêu cầu người dùng.

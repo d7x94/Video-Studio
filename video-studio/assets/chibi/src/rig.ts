@@ -34,7 +34,7 @@ export const LOOKS: Record<string, Look> = {
 };
 const DEFAULT_LOOK: Look = { skin: '#f5d6c0', hair: '#352420' };
 
-export type Move = Gesture | 'sweep' | 'reach' | 'throw';
+export type Move = Gesture | 'sweep' | 'reach' | 'throw' | 'hug' | 'giat';
 export type Item = 'den-pin';
 /** limbs: 'chibi' (tay ong, mac dinh) hoac 'que' (tay chan net que, dau mut cham tron). */
 export interface ChibiOptions { x: number; y: number; scale?: number; dir?: 1 | -1; limbs?: 'chibi' | 'que';
@@ -50,16 +50,17 @@ export interface Chibi {
   x: number; y: number; scale: number; dir: 1 | -1;
   /** Di toi hoanh do x (don vi san khau) roi dung; tu quay theo huong di. */
   walkTo(x: number): void;
-  /** Chay toi x (nhanh gap khoang 2,3 lan di bo). */
-  runTo(x: number): void;
+  /** Chay toi x (nhanh gap khoang 2,3 lan di bo). heSo: nhan them toc do (vd cu gia ruot kip nguoi tre). */
+  runTo(x: number, heSo?: number): void;
   /** Ngoi xuong (ghe ve san bang C.bench) hoac dung len; doi tu the trong 0,35 giay. */
   sit(on: boolean): void;
   /** Cu chi trong `seconds` giay: wave, point, present, talk, bow, nod, reach (voi lay), throw (nem: lay da roi vung, vat roi tay o 0,4 giay). */
   /** Te ngua trong `seconds` giay: nga 0,35 giay (cham dat o 0,35), nam yen, 0,45 giay cuoi day. Dang di thi dung lai. */
   fall(seconds?: number): void;
   act(gesture: Move, seconds: number): void;
-  /** Cam them do vat bang tay truoc (chi kieu que): 'den-pin' co luong sang; null de bo xuong. */
-  hold(item: Item | null): void;
+  /** Cam do vat bang tay truoc (chi kieu que): 'den-pin' co luong sang; chuoi SVG (bat dau bang '<', goc toa do o ban tay,
+   *  don vi nhan vat, khoang -40..40) thi ve dung hinh do va di theo tay; null de bo xuong. */
+  hold(item: Item | string | null): void;
   /** Dien mot clip chuyen dong that (chi kieu que; ma clip xem references/nhan-vat-chibi.md muc Dong tac mocap).
    *  seconds: thoi gian dien (mac dinh: het clip; clip lap thi bat buoc). Tra ve so giay se dien. Dang di thi tam dung. */
   play(clip: string, seconds?: number): number;
@@ -543,6 +544,11 @@ function gesturePose(gest: Move, k: number): Pose {
     case 'present': return { u1: 52, u2: 34 + 4 * Math.sin(k * 3) };
     case 'talk': return { u1: 18, u2: -112 + 12 * Math.sin(k * 7) };
     case 'sweep': return { u1: 52 + 26 * Math.sin(k * 2.2), u2: 22 };
+    case 'hug': return { u1: 78, u2: 38 + 3 * Math.sin(k * 4) };
+    case 'giat': {   // 0..0,25 voi toi, sau do co tay keo ve
+      const b = ease(clamp((k - 0.25) / 0.15));
+      return { u1: lerp(lerp(10, 104, ease(clamp(k / 0.2))), 38, b), u2: lerp(4, -105, b) };
+    }
     case 'reach': return { u1: 102, u2: 4 + 6 * Math.sin(k * 9) };
     case 'throw': {   // 0..0,3 keo tay ra sau dau, 0,3..0,45 vung ra truoc, sau do giu roi thoi
       const a = ease(clamp(k / 0.3)), b = ease(clamp((k - 0.3) / 0.15));
@@ -584,6 +590,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
     const qFront: QueArm | null = que ? drawQueArm(upper, spec, 1) : null;
     const armFront = que ? { root: g(upper), elbow: g(upper), side: 1 as const } : drawArm(upper, spec, look, 1);
     const itemG = g(upper, { display: 'none' });
+    const vatG = g(upper, { display: 'none' });
     if (que) drawFlashlight(itemG, id + 'den', r === 0);
     // tay om do truoc nguc hoac gac don ganh: ve len tren cung
     if (holds === 'clipboard' || holds === 'books' || holds === 'ganh') {
@@ -591,7 +598,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       if (qBack) for (const n of [qBack.stick, qBack.hand, qBack.sleeveO, qBack.sleeveI]) upper.appendChild(n);
     }
     setUnder(0);
-    return { legs, upper, hairBack, headWrap, armBack, armFront, face, tail, qLegs, qBack, qFront, itemG };
+    return { legs, upper, hairBack, headWrap, armBack, armFront, face, tail, qLegs, qBack, qFront, itemG, vatG };
   };
   // ban bong trang (vien sticker) o duoi, hinh that o tren
   const parts = sticker > 0 ? [build(sticker / bodyK, uid + 'u'), build(0, uid)] : [build(0, uid)];
@@ -601,10 +608,11 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
   let x = opt.x, y = opt.y, scale = opt.scale ?? 1, dir: 1 | -1 = opt.dir ?? 1;
   let flipFrom: 1 | -1 = dir, flipAt = -10;
   let yawFrom = 0, yawTo = 0, yawAt = -10, yawDur = 0.4;
-  let target: number | null = null, walkPhase = 0, walking = false, running = false;
+  let target: number | null = null, walkPhase = 0, walking = false, running = false, heSo = 1;
   let sitting = false, sitAt = -10;
   let gest: { name: Move; t0: number; t1: number } | null = null;
   let item: Item | null = null;
+  let vat: string | null = null, vatVe: string | null = null;
   let te: { t0: number; t1: number } | null = null;
   let mo: { id: string; t0: number; t1: number } | null = null;
   let moPrev: { id: string; t0: number; t1: number } | null = null;   // clip dang tron ra khi clip moi bat dau
@@ -631,12 +639,16 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
     get y() { return y; }, set y(v) { y = v; },
     get scale() { return scale; }, set scale(v) { scale = v; },
     get dir() { return dir; }, set dir(v) { dir = v; },
-    walkTo(tx) { target = tx; running = false; if (sitting) c.sit(false); if (Math.abs(tx - x) > 1) c.face(tx > x ? 1 : -1); },
-    runTo(tx) { c.walkTo(tx); running = true; },
+    walkTo(tx) { target = tx; running = false; heSo = 1; if (sitting) c.sit(false); if (Math.abs(tx - x) > 1) c.face(tx > x ? 1 : -1); },
+    runTo(tx, k = 1) { c.walkTo(tx); running = true; heSo = k; },
     sit(on) { if (on !== sitting) { sitting = on; sitAt = now; } },
     act(name, seconds) { gest = { name, t0: now, t1: now + Math.max(0.6, seconds) }; },
     fall(seconds = 1.8) { te = { t0: now, t1: now + Math.max(1.2, seconds) }; target = null; running = false; },
-    hold(it) { item = que ? it : null; },
+    hold(it) {
+      const rieng = typeof it === 'string' && it.startsWith('<');
+      vat = que && rieng ? (it as string) : null;
+      item = que && !rieng ? (it as Item | null) : null;
+    },
     play(id, seconds) {
       if (!que) { console.warn(`[chibi] play('${id}') chi dung voi limbs: 'que'`); return 0; }
       if (!hasClip(id)) throw new Error(`[chibi] khong co clip mocap '${id}'`);
@@ -664,7 +676,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       if (target !== null) {
         const sitK0 = clamp((t - sitAt) / 0.35);
         const ready = sitting ? false : sitK0 >= 1;
-        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 : 1);
+        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 * heSo : 1);
         if (!ready) { /* cho dung han roi moi di */ }
         else if (Math.abs(d) <= step) { x = target; target = null; running = false; }
         else { x += Math.sign(d) * step; walking = true; walkPhase += dt * (spec.build === 'elder' ? 6 : 9) * (running ? 1.6 : 1); }
@@ -700,7 +712,7 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       if (gname === 'nod') hy += w * Math.max(0, Math.sin(k * 7)) * 6;
       if (gname === 'bow') { hy += w * 12; by = w * 6; }
       // voi: chui nguoi toi truoc; nem: ngua ra khi lay da, chui toi khi vung
-      const nghieng = gname === 'reach' ? 9 * w : gname === 'throw' ? (k < 0.3 ? -8 : 10) * w : 0;
+      const nghieng = gname === 'reach' ? 13 * w : gname === 'hug' ? 11 * w : gname === 'giat' ? (k < 0.25 ? 14 : -13) * w : gname === 'throw' ? (k < 0.3 ? -8 : 10) * w : 0;
       const talking = t >= speakFrom && t < speakUntil;
       hr += talking ? Math.sin(t * 4.3) * 2.2 : Math.sin(t * 0.9 + blinkSeed * 9) * 1.2;
       const tr = `rotate(${f(walking ? Math.sin(walkPhase * 2) * 5 : Math.sin(t * 1.7) * 2)} 46 -116)`;
@@ -726,11 +738,13 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
       const yaw = yawNow(), ya = Math.abs(yaw);
       const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
       const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : '') + (nghieng ? ` rotate(${f(nghieng)} 0 -46)` : '') + (ya > 0.001 ? ` scale(${f(1 - 0.14 * ya)} 1)` : '');
+      if (vat !== vatVe) { for (const p of parts) p.vatG.innerHTML = vat ?? ''; vatVe = vat; }
       for (const p of parts) {
         p.upper.setAttribute('transform', wm > 0 || que || ya > 0.001 || nghieng ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute('transform', l0); p.legs[1].setAttribute('transform', l1);
         setPose(p.armFront, fp, sw);
-        setPose(p.armBack, fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
+        const om = gname === 'hug' ? w : 0;   // om: tay sau vong ra truoc
+        setPose(p.armBack, om ? { u1: lerp((HOLD[holds] ?? REST).u1, -72, om), u2: lerp((HOLD[holds] ?? REST).u2, -25, om) } : fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
         if (que) {
           const stub = spec.top === 'coat' || spec.top === 'aodai' || spec.top === 'dress' ? 0 : 12;
           for (const L of p.qLegs) {
@@ -754,9 +768,11 @@ export function createChibi(layer: Element, spec: Spec, opt: ChibiOptions, uid: 
             return drawQueArmAt(a, q.E, q.H);
           };
           const hf = armAt(p.qFront!, fp.u1 + (item ? sw * 0.3 : sw), fp.u2, 4);
-          armAt(p.qBack!, lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, fall), hb.u2 * (1 - fall), 0);
+          armAt(p.qBack!, lerp(lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, fall), -72, om), lerp(hb.u2 * (1 - fall), -25, om), 0);
           p.itemG.setAttribute('display', item ? 'inline' : 'none');
           if (item) p.itemG.setAttribute('transform', `translate(${f(hf.hand[0])} ${f(hf.hand[1])}) rotate(${f(hf.angle)})`);
+          p.vatG.setAttribute('display', vat ? 'inline' : 'none');
+          if (vat) p.vatG.setAttribute('transform', `translate(${f(hf.hand[0])} ${f(hf.hand[1])})`);
         }
         p.headWrap.setAttribute('transform', ht);
         p.hairBack.setAttribute('transform', ht);

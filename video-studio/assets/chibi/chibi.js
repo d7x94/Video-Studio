@@ -1054,6 +1054,12 @@ function gesturePose(gest, k) {
       return { u1: 18, u2: -112 + 12 * Math.sin(k * 7) };
     case "sweep":
       return { u1: 52 + 26 * Math.sin(k * 2.2), u2: 22 };
+    case "hug":
+      return { u1: 78, u2: 38 + 3 * Math.sin(k * 4) };
+    case "giat": {
+      const b = ease(clamp((k - 0.25) / 0.15));
+      return { u1: lerp(lerp(10, 104, ease(clamp(k / 0.2))), 38, b), u2: lerp(4, -105, b) };
+    }
     case "reach":
       return { u1: 102, u2: 4 + 6 * Math.sin(k * 9) };
     case "throw": {
@@ -1096,13 +1102,14 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     const qFront = que ? drawQueArm(upper, spec, 1) : null;
     const armFront = que ? { root: g(upper), elbow: g(upper), side: 1 } : drawArm(upper, spec, look, 1);
     const itemG = g(upper, { display: "none" });
+    const vatG = g(upper, { display: "none" });
     if (que) drawFlashlight(itemG, id + "den", r === 0);
     if (holds === "clipboard" || holds === "books" || holds === "ganh") {
       upper.appendChild(armBack.root);
       if (qBack) for (const n of [qBack.stick, qBack.hand, qBack.sleeveO, qBack.sleeveI]) upper.appendChild(n);
     }
     setUnder(0);
-    return { legs, upper, hairBack, headWrap, armBack, armFront, face: face2, tail, qLegs, qBack, qFront, itemG };
+    return { legs, upper, hairBack, headWrap, armBack, armFront, face: face2, tail, qLegs, qBack, qFront, itemG, vatG };
   };
   const parts = sticker > 0 ? [build(sticker / bodyK, uid + "u"), build(0, uid)] : [build(0, uid)];
   const face = parts[parts.length - 1].face;
@@ -1110,10 +1117,11 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
   let x = opt.x, y = opt.y, scale = opt.scale ?? 1, dir = opt.dir ?? 1;
   let flipFrom = dir, flipAt = -10;
   let yawFrom = 0, yawTo = 0, yawAt = -10, yawDur = 0.4;
-  let target = null, walkPhase = 0, walking = false, running = false;
+  let target = null, walkPhase = 0, walking = false, running = false, heSo = 1;
   let sitting = false, sitAt = -10;
   let gest = null;
   let item = null;
+  let vat = null, vatVe = null;
   let te = null;
   let mo = null;
   let moPrev = null;
@@ -1162,12 +1170,14 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
     walkTo(tx) {
       target = tx;
       running = false;
+      heSo = 1;
       if (sitting) c.sit(false);
       if (Math.abs(tx - x) > 1) c.face(tx > x ? 1 : -1);
     },
-    runTo(tx) {
+    runTo(tx, k = 1) {
       c.walkTo(tx);
       running = true;
+      heSo = k;
     },
     sit(on) {
       if (on !== sitting) {
@@ -1184,7 +1194,9 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       running = false;
     },
     hold(it) {
-      item = que ? it : null;
+      const rieng = typeof it === "string" && it.startsWith("<");
+      vat = que && rieng ? it : null;
+      item = que && !rieng ? it : null;
     },
     play(id, seconds) {
       if (!que) {
@@ -1234,7 +1246,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       if (target !== null) {
         const sitK0 = clamp((t - sitAt) / 0.35);
         const ready = sitting ? false : sitK0 >= 1;
-        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 : 1);
+        const d = target - x, step = B.speed * scale * dt * (running ? 2.3 * heSo : 1);
         if (!ready) {
         } else if (Math.abs(d) <= step) {
           x = target;
@@ -1273,7 +1285,7 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
         hy += w * 12;
         by = w * 6;
       }
-      const nghieng = gname === "reach" ? 9 * w : gname === "throw" ? (k < 0.3 ? -8 : 10) * w : 0;
+      const nghieng = gname === "reach" ? 13 * w : gname === "hug" ? 11 * w : gname === "giat" ? (k < 0.25 ? 14 : -13) * w : gname === "throw" ? (k < 0.3 ? -8 : 10) * w : 0;
       const talking = t >= speakFrom && t < speakUntil;
       hr += talking ? Math.sin(t * 4.3) * 2.2 : Math.sin(t * 0.9 + blinkSeed * 9) * 1.2;
       const tr = `rotate(${f(walking ? Math.sin(walkPhase * 2) * 5 : Math.sin(t * 1.7) * 2)} 46 -116)`;
@@ -1296,12 +1308,17 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
       const yaw = yawNow(), ya = Math.abs(yaw);
       const ht = `translate(0 ${f(NECK_Y + hy)}) rotate(${f(hr)}) scale(${f(headScale * (1 - 0.06 * ya))} ${f(headScale)})`;
       const ut = `translate(${f(mdx)} ${f(bob + by + raise + mdy)})` + (wm > 0 ? ` rotate(${f(mtilt)} 0 -46)` : "") + (nghieng ? ` rotate(${f(nghieng)} 0 -46)` : "") + (ya > 1e-3 ? ` scale(${f(1 - 0.14 * ya)} 1)` : "");
+      if (vat !== vatVe) {
+        for (const p of parts) p.vatG.innerHTML = vat ?? "";
+        vatVe = vat;
+      }
       for (const p of parts) {
         p.upper.setAttribute("transform", wm > 0 || que || ya > 1e-3 || nghieng ? ut : `translate(0 ${f(bob + by + raise)})`);
         p.legs[0].setAttribute("transform", l0);
         p.legs[1].setAttribute("transform", l1);
         setPose(p.armFront, fp, sw);
-        setPose(p.armBack, fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
+        const om = gname === "hug" ? w : 0;
+        setPose(p.armBack, om ? { u1: lerp((HOLD[holds] ?? REST).u1, -72, om), u2: lerp((HOLD[holds] ?? REST).u2, -25, om) } : fall ? { u1: lerp((HOLD[holds] ?? REST).u1, 140, fall), u2: (HOLD[holds] ?? REST).u2 * (1 - fall) } : HOLD[holds] ?? REST, HOLD[holds] ? 0 : -sw);
         if (que) {
           const stub = spec.top === "coat" || spec.top === "aodai" || spec.top === "dress" ? 0 : 12;
           for (const L of p.qLegs) {
@@ -1329,9 +1346,11 @@ function createChibi(layer, spec, opt, uid, sticker = 7) {
             return drawQueArmAt(a, q.E, q.H);
           };
           const hf = armAt(p.qFront, fp.u1 + (item ? sw * 0.3 : sw), fp.u2, 4);
-          armAt(p.qBack, lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, fall), hb.u2 * (1 - fall), 0);
+          armAt(p.qBack, lerp(lerp(hb.u1 + (HOLD[holds] ? 0 : -sw), 140, fall), -72, om), lerp(hb.u2 * (1 - fall), -25, om), 0);
           p.itemG.setAttribute("display", item ? "inline" : "none");
           if (item) p.itemG.setAttribute("transform", `translate(${f(hf.hand[0])} ${f(hf.hand[1])}) rotate(${f(hf.angle)})`);
+          p.vatG.setAttribute("display", vat ? "inline" : "none");
+          if (vat) p.vatG.setAttribute("transform", `translate(${f(hf.hand[0])} ${f(hf.hand[1])})`);
         }
         p.headWrap.setAttribute("transform", ht);
         p.hairBack.setAttribute("transform", ht);
