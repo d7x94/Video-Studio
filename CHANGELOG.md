@@ -8,6 +8,9 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 - `canh-loat.js`: phông `tiem`, `mat_tien`; thẻ nơi và giờ `the`; phủ tông `tong` (đêm, hồi tưởng, ấm); mờ phông `can`; bảng nội quy `h_bang`; khung giải thích `h_giai`.
 - Hồ sơ kể chuyện: kiểu "luật có lý do", rút cách làm từ video mẫu người dùng gửi.
 
+### Đổi
+- "Quy luật kỳ lạ" chibi khổ dọc, kể cả video lẻ, dựng bằng `canh-loat.js` và `lam_loat.py`.
+
 ## [1.77.0] - 2026-12-16
 
 Động tác đợt 2.
