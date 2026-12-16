@@ -2,6 +2,13 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.81.0] - 2026-12-16
+
+### Thêm
+- `xem_nhanh.py`: ghép khung hình của nhiều dự án, hoặc của một video bất kỳ, thành trang ảnh có nhãn; `--doi` chỉ ghép cảnh đã đổi; báo cặp cảnh liền nhau gần giống hệt.
+- `lam_loat.py soat`: bắt `ve()` dùng `bk`, `fr`, `ppl`, `t`, `M` mà quên khai báo, và tên khai báo trùng template hay `canh-loat.js` (hai lỗi gặp khi làm 6 clip ngày 16/12, trước đây phải dựng mới biết).
+- `lam_loat.py dung` tự ghép cảnh đã đổi vào `_xem/`; `tron` chạy render, bìa (`bia.json`), gói trong một lệnh; `bao` in bảng tổng kết cả loạt.
+
 ## [1.80.2] - 2026-12-16
 
 ### Sửa
