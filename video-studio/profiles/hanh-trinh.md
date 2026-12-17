@@ -11,7 +11,8 @@ Công cụ riêng `scripts/hanh_trinh.py`, quy trình ở `references/che-do-han
 | Khổ hình | 16:9; 9:16 khi người dùng yêu cầu (nền mờ) |
 | Thời lượng | theo cảnh quay; bản đầu 3 đến 8 phút, dài hơn khi người dùng muốn |
 | Giọng | Hải Đăng, 1.0 |
-| Tiếng gốc | -20 dB |
+| Tiếng gốc | có nhạc trong game thì `nhac_goc` (chạy liền, tốc độ thật, không thêm nhạc studio); không thì -20 dB |
+| Nhãn tua | không ghi |
 | Phụ đề | file `.srt`, không ghi cứng |
 | Kiểm chứng | mức thấp: việc đã xảy ra lấy từ cảnh quay và lời người dùng; số liệu, khuyến cáo bên ngoài vẫn kiểm theo quy tắc chung |
 

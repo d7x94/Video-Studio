@@ -33,16 +33,28 @@ Chỉ học cách làm. Không dùng lời, câu đùa, cốt truyện, hình ha
 6. **Giọng ngôi thứ nhất, tự giễu nhẹ**; câu ngắn nối bằng "hôm sau", "thế là", "nhưng mà". Đùa đặt ở chỗ thất bại.
 7. **Kết trả tuyến cảm xúc**, rồi mới đến lời cảm ơn, ngắn.
 
-Video mẫu có đoạn gắn nhãn tua nhanh, nhưng phần lớn là cắt nhảy. Ưu tiên chọn đoạn ngắn đúng việc; tua là để nén đoạn đi lại, lặp tay.
+Không ghi nhãn tua lên hình (người dùng yêu cầu ngày 17/12/2026). Video mẫu có đoạn gắn nhãn tua nhanh, nhưng phần lớn là cắt nhảy. Ưu tiên chọn đoạn ngắn đúng việc; tua là để nén đoạn đi lại, lặp tay.
 
 ## Đầu vào và quyền
 
 - Cảnh quay của chính người dùng. Video của người khác chỉ dùng để tham khảo cách làm.
 - Cảnh game: hình, nhạc trong game thuộc nhà phát hành. Mở trang chính sách nội dung của nhà phát hành, ghi vào `credits.md`; chưa mở được thì báo rõ.
 - Cảnh đời thật: che người khác, địa chỉ, biển số, thông tin cá nhân trước khi dựng (cách làm mờ ở `che-do-video-co-san.md`).
+- Chỉ đưa vào hình của chuyện: màn hình chính, thanh thông báo, vạch vuốt, chấm AssistiveTouch của điện thoại phải cắt hoặc gỡ.
+- Trước khi quay, nhắc người dùng tắt AssistiveTouch và bật Không làm phiền.
 - iPhone: quay màn hình hoặc camera đều được. Video dài nên chia file theo chặng, gửi qua Google Drive nếu quá lớn.
 
 ## Quy trình
+
+0. Bản quay màn hình điện thoại: làm bước này trước mọi bước khác.
+
+```bash
+python3 SKILL/scripts/hanh_trinh.py chuan-bi DU_AN CLIP --xoay trai --cham 0:340:55:252
+```
+
+   - `--xoay trai|phai|khong`: game khổ ngang quay trên máy cầm dọc thì xoay. Nhìn một khung hình để chọn chiều.
+   - `--cham TU:DEN:X:Y`: gỡ chấm AssistiveTouch, mỗi vị trí một lần khai. `X`, `Y` là tâm chấm (pixel sau khi xoay), `TU`, `DEN` là giây chấm nằm ở đó. Tìm vị trí trên một khung hình gốc; xem lại cả cột chứa chấm sau khi chạy. Lúc chấm bị chạm (trắng đặc) script dán ô sạch lấy trước đó, không có thì vá mờ.
+   - Mở `qa/chuan-bi-dau.jpg`, `qa/chuan-bi-cuoi.jpg` và chọn `vao`, `ra`, `nhac_goc` né màn hình điện thoại. Giữa clip có thể còn thông báo: xem trên trang khảo sát.
 
 1. `python3 SKILL/scripts/hanh_trinh.py khao-sat DU_AN CLIP... --moi 10`: trang ảnh có nhãn `mã clip, giây` ở `qa/khao-sat/`. Clip trên 30 phút dùng `--moi 30` cho lượt đầu, rồi xem kỹ đoạn cần.
 2. Hỏi người dùng (một lần): mốc tính theo gì, 2 đến 3 sự kiện họ thấy đáng nhất, chỗ không được đưa vào, thời lượng đích. Chuyện gì xảy ra ngoài hình thì phải do họ kể, không đoán.
@@ -62,6 +74,17 @@ Video mẫu có đoạn gắn nhãn tua nhanh, nhưng phần lớn là cắt nh�
 | `tuyen` | `<id>:cai`, `<id>:nhac`, `<id>:tra` |
 | `hoi_tuong` | `true` khi cố ý quay về mốc cũ |
 
+   Cảnh game có nhạc riêng: thêm `nhac_goc`, không thì tiếng bị tua theo hình và nghe méo.
+
+```json
+"nhac_goc": [{"nguon": "a", "tu": 6, "den": 46}, {"nguon": "a", "tu": 171.5, "den": 272},
+             {"nguon": "a", "tu": 616, "den": 681}]
+```
+
+   Các đoạn phát nối tiếp ở tốc độ thật, cross-fade 1,5 giây, mỗi đoạn đưa về -32 LUFS; đoạn cuối tự cắt, thiếu thì báo lỗi. Chọn đoạn dài có nhạc, ít tiếng thao tác (đoạn cắt cảnh, đối thoại), không lấy đoạn có màn hình điện thoại. Có `nhac_goc` thì tiếng riêng từng đoạn tắt. Dùng `nhac_goc` thì không chạy `nhac_nen.py`, trừ khi người dùng muốn thêm nhạc studio.
+
+   `"nhan_tua": true` chỉ khi người dùng muốn thấy nhãn tua.
+
    Mỗi cảnh một ý, lời khoảng 2 đến 8 giây (10 đến 30 tiếng). Ngân sách lời: giây đích x 3,5.
 4. `hanh_trinh.py kiem DU_AN` phải 0 lỗi. Cổng duyệt 1: bảng cảnh (mốc, đoạn nguồn, lời, tuyến). Duyệt xong khóa bằng `khoa_kich_ban.py khoa`.
 5. `tts.py scenes.json DU_AN`.
@@ -72,11 +95,14 @@ Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựn
 
 ## Script làm gì
 
-- Tốc độ mỗi cảnh = dài đoạn nguồn / dài lời. Từ 1,5 lần hiện nhãn `TUA xN` (dưới 10 lần lấy một số lẻ cắt xuống, ví dụ `TUA x1,5`); trên 8 lần cảnh báo; chậm dưới 0,75 lần là lỗi.
+- Tốc độ mỗi cảnh = dài đoạn nguồn / dài lời. Nhãn `TUA xN` mặc định tắt; bật thì hiện từ 1,5 lần (dưới 10 lần lấy một số lẻ cắt xuống, ví dụ `TUA x1,5`). Trên 8 lần cảnh báo; chậm dưới 0,75 lần là lỗi.
 - Tiếng clip gốc để nhỏ (`--tieng-goc -20` dB, `-60` là tắt); tua trên 4 lần thì tắt.
 - `phu-de.srt` chia từ lời đọc theo số tiếng (mốc ước lượng). Không ghi cứng phụ đề.
 
 ## Giới hạn
+
+- Gỡ chấm: thông số lớp phủ đo trên một bản quay iPhone (592x1280, xoay trái). Vẫn còn vệt tròn rất mờ; máy, phiên bản iOS hay độ mờ khác thì chưa thử. Không tự tìm vị trí chấm.
+- Không tự nhận ra màn hình điện thoại: người làm xem hai trang ảnh đầu, cuối và trang khảo sát.
 
 - Script không tự biết đoạn nào hay: người làm chọn trên trang ảnh, người dùng duyệt.
 - Trang ảnh cách nhau vài giây nên có thể bỏ sót khoảnh khắc ngắn; xem dày hơn quanh đoạn chọn.

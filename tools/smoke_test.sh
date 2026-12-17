@@ -1074,4 +1074,26 @@ pass "lam loat (kiem tu moc, nhan vat) va goi nguon"
 python3 -I -m py_compile "$S/lam_loat.py"
 node --check "$ROOT/video-studio/assets/boi-canh/canh-loat.js"
 
+# hanh_trinh: xoay + go cham, nhac goc lien mach (can ffmpeg; CI khong co font chu Viet thi bo nhan moc)
+if command -v ffmpeg >/dev/null; then
+  H="$P/ht"; mkdir -p "$H"
+  ffmpeg -v error -y -f lavfi -i testsrc=s=360x640:r=30:d=12 -f lavfi -i sine=f=330:d=12 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac "$H/quay.mp4"
+  python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --xoay trai --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi"
+  expect_fail python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --cham 1:5:2:2
+  python3 -I - "$H" <<'PY' || loi "hanh_trinh: viet du an thu"
+import json, sys, wave
+from pathlib import Path
+d = Path(sys.argv[1])
+(d / "scenes.json").write_text(json.dumps({"scenes": [{"id": "s01", "narration": "Xin chào bạn."}, {"id": "s02", "narration": "Tạm biệt nhé."}]}))
+(d / "nhat-ky.json").write_text(json.dumps({"nguon": {"a": "nguon/quay-cb.mp4"}, "nhac_goc": [{"nguon": "a", "tu": 0, "den": 4}, {"nguon": "a", "tu": 6, "den": 12}],
+    "muc": [{"canh": "s01", "nguon": "a", "vao": 0, "ra": 4}, {"canh": "s02", "nguon": "a", "vao": 4, "ra": 8}]}))
+(d / "timeline.json").write_text(json.dumps({"scenes": [{"id": f"s0{i + 1}", "start": 3 * i, "duration": 3, "visual_start": 3 * i, "visual_duration": 3} for i in range(2)]}))
+with wave.open(str(d / "voiceover.wav"), "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(48000 * 2 * 6))
+PY
+  python3 -I "$S/hanh_trinh.py" dung "$H" --preview >/dev/null || loi "hanh_trinh dung voi nhac_goc"
+  [ -s "$H/renders/preview_landscape.mp4" ] || loi "hanh_trinh khong ra video"
+  pass "hanh trinh: chuan-bi, nhac goc"
+fi
+
 echo "Tat ca dat."

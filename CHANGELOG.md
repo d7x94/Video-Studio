@@ -2,6 +2,16 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.85.0] - 2026-12-17
+
+### Thêm
+- `hanh_trinh.py chuan-bi`: xoay bản quay màn hình, gỡ chấm AssistiveTouch (`--cham`), xuất trang ảnh 8 giây đầu và cuối để né màn hình điện thoại.
+- `nhac_goc` trong `nhat-ky.json`: nhạc của game chạy liền ở tốc độ thật làm nền, thay cho tiếng bị tua theo hình.
+- `tools/smoke_test.sh`: thử `chuan-bi` và `nhac_goc` (cần ffmpeg).
+
+### Thay đổi
+- Nhãn `TUA xN` mặc định tắt (`"nhan_tua": true` để bật).
+
 ## [1.84.0] - 2026-12-17
 
 ### Thêm

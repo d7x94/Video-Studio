@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.84.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.85.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -301,7 +301,7 @@ Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble
 
 ## Chế độ "nhật ký hành trình"
 
-Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
+Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`chuan-bi`, `khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Bản quay màn hình điện thoại: chạy `chuan-bi` trước (xoay, gỡ chấm AssistiveTouch, soi đầu cuối). Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
 
 ## Chế độ nhanh (clip ngắn, ít lượt)
 

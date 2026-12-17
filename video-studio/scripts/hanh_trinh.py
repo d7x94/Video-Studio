@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Che do "nhat ky hanh trinh": tu canh quay dai cua nguoi dung dung thanh video ke lai theo moc.
 
+  python3 hanh_trinh.py chuan-bi DU_AN CLIP [--xoay trai|phai|khong] [--cham TU:DEN:X:Y ...]
   python3 hanh_trinh.py khao-sat DU_AN CLIP [CLIP ...] [--moi 10]
   python3 hanh_trinh.py kiem DU_AN
   python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20]
 
 Doc DU_AN/nhat-ky.json, scenes.json va (khi dung) timeline.json, voiceover.wav cua tts.py.
 Moi muc nhat ky ung mot canh: lay doan [vao, ra] cua clip nguon, tua cho vua loi doc,
-ghi nhan moc (vd "Ngay 3") va nhan "TUA xN" khi tua nhanh. Xem references/che-do-hanh-trinh.md.
+ghi nhan moc (vd "Ngay 3"); nhan "TUA xN" chi khi nhat ky co "nhan_tua": true. Co "nhac_goc" thi
+nhac nen lay tu clip goc o toc do that, chay suot video. Xem references/che-do-hanh-trinh.md.
 """
 import argparse
 import hashlib
@@ -24,6 +26,16 @@ CAT_DAI = 12.0     # mot canh dai hon muc nay (giay loi doc) thi nen tach
 AM_TIET = 4.1      # tieng/giay khi doc (uoc luong khi chua co timeline)
 KHO = {"ngang": (1920, 1080), "doc": (1080, 1920)}
 FPS = 30
+NEN_LUFS = -32.0   # do to nhac goc lam nen
+NOI = 1.5          # giay cross-fade giua cac doan nhac
+# Cham AssistiveTouch cua iPhone: la phu mo co dinh, obs = G*nen + C theo ban kinh (px o anh cao 592),
+# kenh BGR, G nhan 1000. Do tu mot ban quay man hinh that ngay 17/12/2026; may khac chua thu.
+CHAM_CAO = 592
+CHAM_G = ("404,404,424 " * 19 + "406,419,440 527,503,506 505,494,504 497,495,505 470,497,516 460,494,514 545,533,545 "
+          "548,539,553 525,539,556 505,536,558 490,537,559 580,562,578 611,581,604 553,573,602 560,571,605 549,571,608 "
+          "515,571,609 515,571,611 515,571,613 505,565,613 505,571,617 631,601,646 777,721,736 971,955,942").split()
+CHAM_C = [97] * 19 + [86, 54, 52, 53, 54, 52, 41, 36, 35, 36, 36, 24] + [14] * 7 + [15, 15, 14, 14, 1]
+CHAM_VIEN = (19.5, 30.5, 43.5)   # mep cac vong tron, va lai 2 px cho het vet
 # doi script (vi tri nhan, bo loc) thi dung lai het canh
 MA = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:8]
 
@@ -82,6 +94,129 @@ def doc_du_an(du):
 def duong(du, p):
     p = Path(p)
     return p if p.is_absolute() else du / p
+
+
+def xoa_cham(khung, ds, t, mau):
+    """Go cham tren mot khung BGR. ds: (tu, den, x, y). mau: {(x, y): o anh sach lay luc cham o cho khac}."""
+    import cv2
+    import numpy as np
+    cao, rong = khung.shape[:2]
+    k = cao / CHAM_CAO
+    r = int(round(50 * k))
+    yy, xx = np.mgrid[-r:r, -r:r]
+    d = np.hypot(xx, yy) / k
+    for tu, den, x, y in ds:
+        o_cu = (slice(y - r, y + r), slice(x - r, x + r))
+        if not tu <= t < den:
+            # giu o sach moi nhat truoc khi cham toi cho nay (khung dau co the la man hinh dien thoai)
+            if t < tu and all(not (a <= t < b) or np.hypot(x - c, y - e) > 2 * r for a, b, c, e in ds):
+                mau[(x, y)] = khung[o_cu].copy()
+            continue
+        o = khung[o_cu]
+        giua = o[r - r // 5:r + r // 5, r - r // 5:r + r // 5]
+        dia = (d <= 47).astype(np.uint8) * 255
+        if giua.mean() > 225:  # dang bi cham: cham trang dac, khong giai nguoc duoc
+            if (x, y) in mau:
+                m = cv2.GaussianBlur(dia, (5, 5), 1).astype(np.float32)[..., None] / 255
+                khung[o_cu] = (o * (1 - m) + mau[(x, y)] * m).astype(np.uint8)
+            else:
+                khung[o_cu] = cv2.inpaint(o, dia, 5, cv2.INPAINT_TELEA)
+            continue
+        ban_kinh = np.arange(len(CHAM_C) + 1)
+        g = np.array([[int(v) / 1000 for v in b.split(",")] for b in CHAM_G] + [[1, 1, 1]])
+        c = np.array(CHAM_C + [0], dtype=float)
+        G = np.dstack([np.interp(d, ban_kinh, g[:, i]) for i in range(3)])
+        C = np.interp(d, ban_kinh, c)[..., None]
+        v = np.clip((o - C) / G, 0, 255).astype(np.uint8)
+        vien = np.any([np.abs(d - b) < 1.7 for b in CHAM_VIEN], axis=0).astype(np.uint8) * 255
+        khung[o_cu] = cv2.inpaint(v, vien, 2, cv2.INPAINT_TELEA)
+
+
+def doc_cham(ds, rong, cao):
+    ra = []
+    r = int(round(50 * cao / CHAM_CAO))
+    for x in ds:
+        try:
+            tu, den, cx, cy = (float(v) for v in x.split(":"))
+        except ValueError:
+            sys.exit(f"[LOI] --cham '{x}': dang TU:DEN:X:Y (giay, giay, pixel tam cham sau khi xoay)")
+        if not (r <= cx <= rong - r and r <= cy <= cao - r and tu < den):
+            sys.exit(f"[LOI] --cham '{x}': tam phai cach mep it nhat {r} px (khung {rong}x{cao}) va TU < DEN")
+        ra.append((tu, den, int(cx), int(cy)))
+    return ra
+
+
+def chuan_bi(du, clip, xoay, cham):
+    """Xoay ban quay man hinh, go cham AssistiveTouch, xuat trang anh dau va cuoi de tim man hinh dien thoai."""
+    du.mkdir(parents=True, exist_ok=True)
+    (du / "nguon").mkdir(exist_ok=True)
+    (du / "qa").mkdir(exist_ok=True)
+    tt = thong_tin(clip)
+    loc = {"trai": "transpose=2,", "phai": "transpose=1,", "khong": ""}[xoay] + "scale=trunc(iw/2)*2:trunc(ih/2)*2,"
+    ra = du / "nguon" / f"{Path(clip).stem}-cb.mp4"
+    ma_hoa = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "60", "-pix_fmt", "yuv420p"]
+    tieng = ["-c:a", "aac", "-b:a", "160k"]
+    xoayd = xoay != "khong"
+    rong, cao = (tt["cao"], tt["rong"]) if xoayd else (tt["rong"], tt["cao"])
+    rong, cao = rong // 2 * 2, cao // 2 * 2
+    ds = doc_cham(cham, rong, cao)
+    if not ds:
+        run("ffmpeg", "-v", "error", "-y", "-i", clip, "-vf", f"{loc}fps={FPS}", *ma_hoa, *tieng, ra)
+    else:
+        import numpy as np
+        vao = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(clip), "-vf", f"{loc}fps={FPS}",
+                                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+        lenh = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{rong}x{cao}",
+                "-r", str(FPS), "-i", "-", "-i", str(clip), "-map", "0:v", "-map", "1:a?", *ma_hoa, *tieng, str(ra)]
+        ghi = subprocess.Popen(lenh, stdin=subprocess.PIPE)
+        mau, i = {}, 0
+        while True:
+            b = vao.stdout.read(rong * cao * 3)
+            if len(b) < rong * cao * 3:
+                break
+            khung = np.frombuffer(b, np.uint8).reshape(cao, rong, 3).copy()
+            xoa_cham(khung, ds, i / FPS, mau)
+            ghi.stdin.write(khung.tobytes())
+            i += 1
+        ghi.stdin.close()
+        if vao.wait() or ghi.wait() or not i:
+            sys.exit("[LOI] ffmpeg loi khi go cham")
+    dai = thong_tin(ra)["dai"]
+    for ten, tu in (("dau", 0.0), ("cuoi", max(0.0, dai - 8))):
+        run("ffmpeg", "-v", "error", "-y", "-ss", f"{tu:.2f}", "-t", "8", "-i", ra, "-vf",
+            "fps=4,scale=256:-2,tile=8x4", "-frames:v", "1", du / "qa" / f"chuan-bi-{ten}.jpg")
+    print(f"{ra} ({rong}x{cao}, {hms(dai)})")
+    print(f"Xem qa/chuan-bi-dau.jpg (tu 0 s) va qa/chuan-bi-cuoi.jpg (tu {max(0.0, dai - 8):.2f} s), moi o 0,25 s: "
+          "man hinh chinh, vach vuot o day, thong bao thi de ngoai \"vao\"/\"ra\" va \"nhac_goc\".")
+
+
+def dung_nen(du, nk, dai, ra):
+    """Ghep cac doan "nhac_goc" o toc do that thanh mot lop nen dai dung bang video."""
+    vao, fc, co = [], [], 0.0
+    ds = nk["nhac_goc"]
+    for k, x in enumerate(ds):
+        nguon = duong(du, nk["nguon"][x["nguon"]])
+        tu, den = float(x["tu"]), float(x["den"])
+        con = dai - co + (NOI if k else 0)
+        lay = min(den - tu, con + 0.1)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(tu), "-t", f"{lay:.3f}", "-i", str(nguon), "-vn",
+                            "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+        do = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+        if not do or float(do[-1]) < -65:
+            sys.exit(f"[LOI] nhac_goc {tu}-{den}: khong do duoc do to (doan im lang hoac clip khong co tieng)")
+        vao += ["-ss", str(tu), "-t", f"{lay:.3f}", "-i", nguon]
+        fc.append(f"[{k}:a]volume={NEN_LUFS - float(do[-1]):.1f}dB,aresample=48000,aformat=channel_layouts=stereo[a{k}]")
+        co += lay - (NOI if k else 0)
+        if co >= dai:
+            break
+    if co < dai - 0.05:
+        sys.exit(f"[LOI] \"nhac_goc\" moi duoc {co:.1f}s, video dai {dai:.1f}s: them doan")
+    cuoi = "a0"
+    for k in range(1, len(fc)):
+        fc.append(f"[{cuoi}][a{k}]acrossfade=d={NOI}[n{k}]")
+        cuoi = f"n{k}"
+    fc.append(f"[{cuoi}]afade=t=in:d=0.5,afade=t=out:st={max(0.0, dai - 2.5):.2f}:d=2.5,apad,atrim=0:{dai:.3f}[nen]")
+    run("ffmpeg", "-v", "error", "-y", *vao, "-filter_complex", ";".join(fc), "-map", "[nen]", ra)
 
 
 def khao_sat(du, clips, moi):
@@ -143,6 +278,13 @@ def kiem(du, in_ra=True):
             loi.append(f"{i}: muc nhat ky khong co canh trong scenes.json")
     ten_tuyen = {t["id"]: t.get("ten", t["id"]) for t in nk.get("tuyen", [])}
     buoc = {t: [] for t in ten_tuyen}
+    for x in nk.get("nhac_goc", []):
+        tt = nguon.get(x.get("nguon"))
+        tu, den = float(x.get("tu", -1)), float(x.get("den", -1))
+        if tt is None or not 0 <= tu < den <= tt["dai"] + 0.05 or den - tu <= 2 * NOI:
+            loi.append(f"nhac_goc {x}: can \"nguon\" da khai, \"tu\" < \"den\" trong clip, doan dai hon {2 * NOI:g}s")
+        elif not tt["co_tieng"]:
+            loi.append(f"nhac_goc {x}: clip khong co tieng")
     moc_truoc, tong_goc, tong_ra = None, 0.0, 0.0
     for s in sc:
         m = muc.get(s["id"])
@@ -222,6 +364,8 @@ def dung(du, kho, preview, db_goc):
     tam.mkdir(parents=True, exist_ok=True)
     nhan_moc = nk.get("nhan_moc", "Ngày")
     ds, moi = [], 0
+    if nk.get("nhac_goc"):
+        db_goc = -60.0  # da co nhac nen lien mach: tat tieng rieng tung doan (tua nhanh nghe meo)
     for s in sc:
         i, m, t = s["id"], muc[s["id"]], tl[s["id"]]
         nguon = duong(du, nk["nguon"][m["nguon"]])
@@ -234,7 +378,7 @@ def dung(du, kho, preview, db_goc):
         v = max(CHAM_NHAT, lay / dai)
         chu_moc = m.get("nhan") or (f"{nhan_moc} {m['moc']}" if m.get("moc") is not None else "")
         # mot so le duoi x10 (x1,5 khong lam tron thanh x2), tu x10 lay so nguyen lam tron xuong
-        chu_tua = (f"TUA x{int(v)}" if v >= 10 else f"TUA x{int(v * 10) / 10:g}".replace(".", ",")) if v >= TUA_NHAN else ""
+        chu_tua = (f"TUA x{int(v)}" if v >= 10 else f"TUA x{int(v * 10) / 10:g}".replace(".", ",")) if v >= TUA_NHAN and nk.get("nhan_tua") else ""
         st = nguon.stat()
         ky = hashlib.sha256(json.dumps([str(nguon), st.st_size, st.st_mtime, m["vao"], m["ra"], n, chu_moc,
                                         chu_tua, W, H, db_goc, MA]).encode()).hexdigest()[:16]
@@ -281,9 +425,15 @@ def dung(du, kho, preview, db_goc):
     renders.mkdir(exist_ok=True)
     ten = "landscape" if kho == "ngang" else "portrait"
     ra = renders / f"{'preview' if preview else 'final'}_{ten}.mp4"
+    them, tron = [], "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[l];[0:a][l]amix=inputs=2:duration=first:normalize=0[a]"
+    if nk.get("nhac_goc"):
+        nen = tam / "nen-goc.wav"
+        dung_nen(du, nk, sum(round((tl[s["id"]]["visual_start"] + tl[s["id"]]["visual_duration"]) * FPS)
+                             - round(tl[s["id"]]["visual_start"] * FPS) for s in sc) / FPS, nen)
+        them = ["-i", nen]
+        tron = "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[l];[0:a][l][2:a]amix=inputs=3:duration=first:normalize=0[a]"
     run("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", tam / "ds.txt",
-        "-i", du / "voiceover.wav", "-filter_complex",
-        "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[l];[0:a][l]amix=inputs=2:duration=first:normalize=0[a]",
+        "-i", du / "voiceover.wav", *them, "-filter_complex", tron,
         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", ra)
     ghi_srt(du, sc, tl)
     print(f"Dung lai {moi}/{len(ds)} canh -> {ra} va phu-de.srt")
@@ -314,6 +464,12 @@ def ghi_srt(du, sc, tl):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="lenh", required=True)
+    a0 = sub.add_parser("chuan-bi")
+    a0.add_argument("du_an", type=Path)
+    a0.add_argument("clip", type=Path)
+    a0.add_argument("--xoay", choices=["trai", "phai", "khong"], default="khong",
+                    help="trai: xoay nguoc chieu kim dong ho 90 do")
+    a0.add_argument("--cham", action="append", default=[], help="TU:DEN:X:Y, lap lai cho moi vi tri")
     a1 = sub.add_parser("khao-sat")
     a1.add_argument("du_an", type=Path)
     a1.add_argument("clip", nargs="+")
@@ -326,7 +482,9 @@ def main():
     a3.add_argument("--preview", action="store_true")
     a3.add_argument("--tieng-goc", type=float, default=-20, help="dB cua tieng clip goc; -60 la tat")
     a = ap.parse_args()
-    if a.lenh == "khao-sat":
+    if a.lenh == "chuan-bi":
+        chuan_bi(a.du_an, a.clip, a.xoay, a.cham)
+    elif a.lenh == "khao-sat":
         khao_sat(a.du_an, a.clip, a.moi)
     elif a.lenh == "kiem":
         sys.exit(1 if kiem(a.du_an) else 0)
