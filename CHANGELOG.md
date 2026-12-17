@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.83.0] - 2026-12-17
+
+### Thêm
+- Chế độ "nhật ký hành trình": `scripts/hanh_trinh.py`, `profiles/hanh-trinh.md`, `references/che-do-hanh-trinh.md`. Kể lại một quá trình dài từ cảnh quay thật: trang ảnh khảo sát, `nhat-ky.json` (đoạn nguồn, mốc, tuyến cài và trả), tua cho vừa lời, nhãn mốc và `TUA xN`, hai khổ.
+- Rút từ phân tích một video 70 phút người dùng gửi. Thử: 5 cảnh, 22,5 giây, hai khổ đạt `check_output.py`.
+
 ## [1.82.0] - 2026-12-16
 
 ### Thêm
