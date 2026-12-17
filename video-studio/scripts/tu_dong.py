@@ -8,8 +8,9 @@ Dung:  python3 tu_dong.py KICH_BAN.txt|PROJECT [--goc ~/studio] [--ghi-de]      
 KICH_BAN.txt theo dinh dang cua tao_du_an.py (mot video). Chang 1: tao du an, soat, kiem chung, khoa kich ban,
 long tieng, dung, kiem bo cuc, anh khung hinh. Chang 2: render, nhac, chuan am, check_output, bia, goi (lam_loat.py tron).
 
+Chi chay sau khi nguoi dung da duyet kich ban va casting (cong duyet cua che do nhanh): chang 1 tu khoa kich ban.
 Script KHONG thay viec kiem chung: du an co claim thi kiem-chung.md phai dat (ma_khang_dinh.py kiem) moi long tieng.
-Chay lai dung lenh cu sau khi sua: buoc nao khong doi thi nhanh (tts.py, render chi lam lai phan doi).
+Chay lai dung lenh cu sau khi sua du an: buoc nao khong doi thi nhanh (tts.py, render chi lam lai phan doi).
 Kich ban da khoa ma da doi thi dung lai; duyet lai roi dung khoa_kich_ban.py cap-nhat hoac khoa --ghi-de.
 """
 import argparse
@@ -48,7 +49,11 @@ def main():
         if len(ds) != 1:
             sys.exit("[LOI] moi lan mot video; nhieu video thi dung tao_du_an.py va lam_loat.py")
         p = Path(a.goc).expanduser().resolve() / (ds[0].get("slug") or T.slug(ds[0]["ten"]))
-        if a.ghi_de or not (p / "scenes.json").exists():
+        sj = p / "scenes.json"
+        if sj.exists() and not a.ghi_de and vao.stat().st_mtime > sj.stat().st_mtime:
+            sys.exit(f"[DUNG] {vao.name} moi hon {sj}: them --ghi-de de viet lai du an tu file kich ban "
+                     "(mat chinh sua tay), hoac sua thang trong du an")
+        if a.ghi_de or not sj.exists():
             chay("tao du an", py, S / "tao_du_an.py", vao, "--goc", a.goc, *(["--ghi-de"] if a.ghi_de else []))
     else:
         p = vao

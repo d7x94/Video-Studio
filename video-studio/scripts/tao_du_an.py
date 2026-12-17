@@ -195,6 +195,8 @@ def dung_du_lieu(v):
 def ds_nguoi(v, sid, khai, ai):
     """[(ma, bieu cam, cu chi)] cua mot canh; khong khai thi lay nguoi noi, roi den vai dau tien."""
     co = [m for m, _, _ in v["vai"]]
+    if not co:
+        sys.exit(f"[LOI] {v['ten']} {sid}: co nen:/bang:/nguoi: nhung chua khai dong vai: nao")
     if not khai:
         return [(m, "", "talk") for m in ([ai] if ai else co[:1])]
     out = []
