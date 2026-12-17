@@ -12,6 +12,10 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thay đổi
 - Nhãn `TUA xN` mặc định tắt (`"nhan_tua": true` để bật).
 
+### Sửa
+- `hanh_trinh.py`: clip có thẻ xoay không còn ra hình nhiễu khi gỡ chấm (đọc kích thước sau khi xoay).
+- `hanh_trinh.py kiem`: báo lỗi khi `tu`, `den`, `vao`, `ra` không phải số, và khi `nhac_goc` ngắn hơn video (trước đây chỉ báo sau khi dựng hết cảnh).
+
 ## [1.84.0] - 2026-12-17
 
 ### Thêm

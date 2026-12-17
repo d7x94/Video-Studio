@@ -1080,6 +1080,11 @@ if command -v ffmpeg >/dev/null; then
   ffmpeg -v error -y -f lavfi -i testsrc=s=360x640:r=30:d=12 -f lavfi -i sine=f=330:d=12 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac "$H/quay.mp4"
   python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --xoay trai --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi"
   expect_fail python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --cham 1:5:2:2
+  # clip co the xoay: ffmpeg tu xoay, kich thuoc khung phai theo chieu da xoay (truoc day ra hinh nhieu)
+  ffmpeg -v error -y -display_rotation 90 -i "$H/quay.mp4" -c copy "$H/the.mp4"
+  python3 -I "$S/hanh_trinh.py" chuan-bi "$P/ht2" "$H/the.mp4" --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi clip co the xoay"
+  [ "$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$P/ht2/nguon/the-cb.mp4")" = "640,360" ] \
+    || loi "hanh_trinh chuan-bi: kich thuoc sai voi clip co the xoay"
   python3 -I - "$H" <<'PY' || loi "hanh_trinh: viet du an thu"
 import json, sys, wave
 from pathlib import Path
@@ -1091,6 +1096,14 @@ d = Path(sys.argv[1])
 with wave.open(str(d / "voiceover.wav"), "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(48000 * 2 * 6))
 PY
+  # nhac_goc ngan hon video: kiem phai bao loi truoc khi dung
+  cp "$H/nhat-ky.json" "$H/nk-du.json"
+  python3 -I - "$H/nhat-ky.json" <<'PY'
+import json, sys
+nk = json.load(open(sys.argv[1])); nk["nhac_goc"] = nk["nhac_goc"][:1]; json.dump(nk, open(sys.argv[1], "w"))
+PY
+  expect_fail python3 -I "$S/hanh_trinh.py" kiem "$H"
+  mv "$H/nk-du.json" "$H/nhat-ky.json"
   python3 -I "$S/hanh_trinh.py" dung "$H" --preview >/dev/null || loi "hanh_trinh dung voi nhac_goc"
   [ -s "$H/renders/preview_landscape.mp4" ] || loi "hanh_trinh khong ra video"
   pass "hanh trinh: chuan-bi, nhac goc"

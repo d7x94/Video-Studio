@@ -49,11 +49,16 @@ def run(*cmd):
 
 def thong_tin(p):
     d = json.loads(run("ffprobe", "-v", "error", "-show_entries",
-                       "format=duration:stream=codec_type,width,height", "-of", "json", p).stdout)
+                       "format=duration:stream=codec_type,width,height:stream_side_data=rotation:stream_tags=rotate",
+                       "-of", "json", p).stdout)
     v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
     if not v:
         sys.exit(f"[LOI] {p}: khong co luong hinh")
-    return {"dai": float(d["format"]["duration"]), "rong": v["width"], "cao": v["height"],
+    # ffmpeg tu xoay theo the (display matrix) truoc moi bo loc: tra ve kich thuoc da xoay
+    goc = next((x["rotation"] for x in v.get("side_data_list", []) if "rotation" in x), None)
+    goc = goc if goc is not None else v.get("tags", {}).get("rotate", 0)
+    rong, cao = (v["height"], v["width"]) if round(float(goc)) % 180 == 90 else (v["width"], v["height"])
+    return {"dai": float(d["format"]["duration"]), "rong": rong, "cao": cao,
             "co_tieng": any(s["codec_type"] == "audio" for s in d["streams"])}
 
 
@@ -176,9 +181,16 @@ def chuan_bi(du, clip, xoay, cham):
                 break
             khung = np.frombuffer(b, np.uint8).reshape(cao, rong, 3).copy()
             xoa_cham(khung, ds, i / FPS, mau)
-            ghi.stdin.write(khung.tobytes())
+            try:
+                ghi.stdin.write(khung.tobytes())
+            except BrokenPipeError:
+                vao.kill()
+                break
             i += 1
-        ghi.stdin.close()
+        try:
+            ghi.stdin.close()
+        except BrokenPipeError:
+            pass
         if vao.wait() or ghi.wait() or not i:
             sys.exit("[LOI] ffmpeg loi khi go cham")
     dai = thong_tin(ra)["dai"]
@@ -278,9 +290,15 @@ def kiem(du, in_ra=True):
             loi.append(f"{i}: muc nhat ky khong co canh trong scenes.json")
     ten_tuyen = {t["id"]: t.get("ten", t["id"]) for t in nk.get("tuyen", [])}
     buoc = {t: [] for t in ten_tuyen}
-    for x in nk.get("nhac_goc", []):
+    tong_nen = 0.0
+    for k, x in enumerate(nk.get("nhac_goc", [])):
         tt = nguon.get(x.get("nguon"))
-        tu, den = float(x.get("tu", -1)), float(x.get("den", -1))
+        try:
+            tu, den = float(x.get("tu", -1)), float(x.get("den", -1))
+        except (TypeError, ValueError):
+            loi.append(f"nhac_goc {x}: \"tu\", \"den\" phai la so giay")
+            continue
+        tong_nen += den - tu - (NOI if k else 0)
         if tt is None or not 0 <= tu < den <= tt["dai"] + 0.05 or den - tu <= 2 * NOI:
             loi.append(f"nhac_goc {x}: can \"nguon\" da khai, \"tu\" < \"den\" trong clip, doan dai hon {2 * NOI:g}s")
         elif not tt["co_tieng"]:
@@ -291,7 +309,11 @@ def kiem(du, in_ra=True):
         if not m:
             continue
         i = s["id"]
-        vao, ra = float(m.get("vao", -1)), float(m.get("ra", -1))
+        try:
+            vao, ra = float(m.get("vao", -1)), float(m.get("ra", -1))
+        except (TypeError, ValueError):
+            loi.append(f"{i}: \"vao\", \"ra\" phai la so giay")
+            continue
         tt = nguon.get(m.get("nguon"))
         if tt is None:
             loi.append(f"{i}: nguon '{m.get('nguon')}' khong co")
@@ -327,6 +349,10 @@ def kiem(du, in_ra=True):
             cb.append(f"tuyen '{ten_tuyen[t]}': thieu " + ("phan cai" if "cai" not in cac else "phan tra"))
         elif cac.index("cai") > cac.index("tra"):
             loi.append(f"tuyen '{ten_tuyen[t]}': tra truoc khi cai")
+    if nk.get("nhac_goc") and tong_ra and tong_nen < tong_ra - 0.05:
+        # dung_nen cung bao loi nay, nhung chi sau khi da dung het canh
+        (loi if tl else cb).append(f"\"nhac_goc\" ghep duoc {tong_nen:.1f}s (tru {NOI:g}s noi moi doan), video "
+                                   f"{'dai' if tl else 'uoc'} {tong_ra:.1f}s: them doan")
     if in_ra:
         for x in loi:
             print("[LOI]", x)

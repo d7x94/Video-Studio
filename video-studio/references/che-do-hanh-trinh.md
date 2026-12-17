@@ -102,8 +102,8 @@ Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựn
 ## Giới hạn
 
 - Gỡ chấm: thông số lớp phủ đo trên một bản quay iPhone (592x1280, xoay trái). Vẫn còn vệt tròn rất mờ; máy, phiên bản iOS hay độ mờ khác thì chưa thử. Không tự tìm vị trí chấm.
+- Gỡ chấm nhận lúc chấm bị chạm khi giữa chấm trắng đặc; game có nền trắng ở chỗ chấm thì bị coi là đang chạm và vá mờ cả vùng. Đặt chấm vào chỗ nền tối hoặc gỡ bằng tay đoạn đó.
 - Không tự nhận ra màn hình điện thoại: người làm xem hai trang ảnh đầu, cuối và trang khảo sát.
-
 - Script không tự biết đoạn nào hay: người làm chọn trên trang ảnh, người dùng duyệt.
 - Trang ảnh cách nhau vài giây nên có thể bỏ sót khoảnh khắc ngắn; xem dày hơn quanh đoạn chọn.
-- Đã thử: 5 cảnh, 22,5 giây, từ hai clip dài 35 phút, khổ ngang và dọc đều ĐẠT `check_output.py`, mỗi khổ dựng khoảng 18 giây trên máy 2 nhân. Chưa thử video dài nhiều phút và chưa thử clip quay dọc.
+- Đã thử: 5 cảnh, 22,5 giây, từ hai clip dài 35 phút, khổ ngang và dọc đều ĐẠT `check_output.py`, mỗi khổ dựng khoảng 18 giây trên máy 2 nhân. Bản 1.85.0: 48 cảnh khổ ngang 1080p từ bản quay màn hình iPhone (có `chuan-bi` và `nhac_goc`) ĐẠT `check_output.py --chuan-am`; chưa đo thời gian dựng. Chưa thử khổ dọc với `nhac_goc`.
