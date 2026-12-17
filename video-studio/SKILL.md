@@ -1,11 +1,11 @@
 ---
 name: "video-studio"
-description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chung thong tin, long tieng VieNeu, dung hinh HyperFrames (2D, nhan vat net muc line-art nguoi Viet, chibi dau to nhep mieng, ve tay hien dan theo vet co, but ve tung net kieu bang trang, nhan vat 3D kieu The Sims), QA va giao goi thanh pham (MP4 16:9 va 9:16, phu de .srt, metadata, thumbnail) de nguoi dung tu dang YouTube va TikTok. Dung khi nguoi dung goi /video-studio, giao mot \"job video\", nho tim y tuong video, hoac muon lam video tuyen truyen suc khoe, huong dan thu tuc, giai thich kien thuc, review, mo hop san pham, ke chuyen, bi nhac (marble music) cho YouTube/TikTok, ke ca khi ho khong noi chu \"studio\". Cung dung de doc van ban hoac truyen nguoi dung gui thanh am thanh MP3 (che do doc van ban). Khong dung de cat ghep hay chinh sua hinh video nguoi dung gui; rieng viet loi, long tieng va lam mo vung nhay cam cho video co san thi dung che do video co san."
+description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chung thong tin, long tieng VieNeu, dung hinh HyperFrames (2D, nhan vat net muc line-art nguoi Viet, chibi dau to nhep mieng, ve tay hien dan theo vet co, but ve tung net kieu bang trang, nhan vat 3D kieu The Sims), QA va giao goi thanh pham (MP4 16:9 va 9:16, phu de .srt, metadata, thumbnail) de nguoi dung tu dang. Dung khi nguoi dung goi /video-studio, giao mot \"job video\", nho tim y tuong video, hoac muon lam video tuyen truyen suc khoe, huong dan thu tuc, giai thich kien thuc, review, mo hop san pham, ke chuyen, bi nhac (marble music) cho YouTube/TikTok ke ca khi khong noi \"studio\". Cung dung de doc van ban hoac truyen nguoi dung gui thanh am thanh MP3 (che do doc van ban). Dung ca khi ho muon ke lai canh quay dai cua mot hanh trinh (100 ngay choi game, sua nha). Ngoai viec do, khong dung de cat ghep hay chinh sua hinh video nguoi dung gui; viet loi, long tieng, lam mo cho video co san thi van dung."
 ---
 
 # Video Studio
 
-Phiên bản skill: 1.83.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.84.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -58,6 +58,7 @@ Chủ đề video thì vô hạn, nhưng **thể loại** quyết định cách 
 | `dich.md` | Dịch video tiếng nước ngoài sang tiếng Việt (phụ đề), trên video người dùng gửi |
 | `doc-van-ban.md` | Đọc văn bản (truyện, tài liệu) người dùng gửi thành tiếng, mỗi chương một MP3 |
 | `chi-tieu.md` | Video "tiền bay" theo hóa đơn thật (đi chợ, mua sắm): thẻ giá bay vào ô tiền, biên lai ở cuối, không lời đọc |
+| `hanh-trinh.md` | Kể lại một quá trình dài từ cảnh quay thật của người dùng: chọn đoạn, tua, mốc ngày ("100 ngày...") |
 | `bi-nhac.md` | Video "bi nhạc" không lời: viên bi nảy, mỗi lần chạm ống hay thanh gỗ là một nốt (marble music) |
 
 Khung nhịp, thời lượng, giọng, phụ đề của từng biến thể: trong hồ sơ, và bảng đầy đủ ở `references/chi-tiet-buoc.md` mục Thể loại.
@@ -298,6 +299,10 @@ Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, 
 
 Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble music") hoặc gửi clip kiểu đó nhờ làm tương tự. Hồ sơ `profiles/bi-nhac.md`. Không lời đọc, không HyperFrames; `scripts/bi_nhac.py` (`kiem`, `khung`, `dung`) đọc `bi-nhac.json`, dựng đường bi theo mốc nốt, tự tổng hợp tiếng gõ và vẽ hình. Giai điệu mặc định do studio soạn; không chép giai điệu của clip tham khảo hay bài còn bản quyền. Giữ cổng duyệt bản xem trước. **Đọc `references/che-do-bi-nhac.md` trước khi làm.**
 
+## Chế độ "nhật ký hành trình"
+
+Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
+
 ## Chế độ nhanh (clip ngắn, ít lượt)
 
 Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "chạy gọn", hoặc đặt nhiều clip TikTok ngắn (khoảng 90 giây trở xuống) một lượt. Rút từ quy trình Claude Duet và Grok Bot người dùng gửi (2026-12-14): nhật ký chi phí của Claude Duet ghi đợt giao việc cho subagent tốn hơn đợt tự làm trong phiên chính, vì mỗi subagent khởi động phải đọc lại tài liệu và bộ nhớ đệm của nó hết hạn khi chờ lệnh dài (họ đo, studio chưa đo lại). Khác quy trình 8 bước ở các điểm sau; mọi quy tắc ở mục "Quy tắc chung" vẫn giữ nguyên.
@@ -335,6 +340,6 @@ Mô tả đầy đủ từng tài liệu: `references/chi-tiet-buoc.md` mục Da
 - Quy trình: `chi-tiet-buoc.md` (chi tiết các bước), `casting.md` (cổng casting), `moi-truong.md` (mạng, trình duyệt, lỗi đã biết), `phu-de-tieng-dong-bo-cuc.md` (phụ đề từng từ, tiếng động, kiểm bố cục, nhịp hình), `dung-tung-canh.md` (dựng, sửa từng cảnh riêng), `anh-bia-tiktok.md` (vùng an toàn ảnh bìa), `nen-tang.md` (thông số YouTube, TikTok)
 - Âm thanh: `giong-doc.md` (giọng VieNeu), `nhac-nen.md` (nhạc nền bằng code), `am-thanh-kinh-di.md` (âm thanh kinh dị)
 - Kiểu hình: `gsap.md` (tween GSAP), `nhan-vat-line-art.md`, `nhan-vat-chibi.md`, `ve-tay.md`, `ve-net.md`, `nhan-vat-3d.md` (3D kiểu The Sims), `canh-3d-ba-kieu.md` (diorama `dio`, người que trong thế giới 3D), `dien-xuat-3d.md` (truyện kể bằng cảnh 3D), `chuyen-lang-nhieu-tap.md` (truyện nhiều tập), `mot-boi-canh-mot-ngay.md` (mẹo chăm sóc một bối cảnh 3D)
-- Chế độ: `che-do-video-co-san.md`, `che-do-dich.md`, `che-do-doc.md`, `che-do-tien-bay.md`, `che-do-bi-nhac.md`
+- Chế độ: `che-do-video-co-san.md`, `che-do-dich.md`, `che-do-doc.md`, `che-do-tien-bay.md`, `che-do-bi-nhac.md`, `che-do-hanh-trinh.md`
 
 Mọi file trên nằm trong `SKILL/references/`.

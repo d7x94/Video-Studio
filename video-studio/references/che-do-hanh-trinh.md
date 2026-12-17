@@ -1,0 +1,83 @@
+# Chế độ "nhật ký hành trình"
+
+Dùng khi người dùng có nhiều cảnh quay thật của một quá trình dài (chơi game theo ngày, sửa nhà, trồng vườn, học một kỹ năng, chuyến đi) và muốn một video kể lại: chọn đoạn đáng kể, tua cho vừa lời, gắn mốc ngày hoặc chặng.
+
+Khác "video có sẵn": chế độ đó giữ nguyên hình và chỉ thêm lời. Chế độ này cắt, chọn và tua.
+
+## Rút từ đâu
+
+Phân tích một video kể lại một năm chơi game mô phỏng nông trại (hai phần, 70 phút, khổ ngang 854x480) người dùng gửi ngày 17/12/2026. Số đo:
+
+| Mục | Số đo |
+|---|---|
+| Lời | khoảng 14.900 tiếng; 4,1 đến 4,2 tiếng/giây khi đang nói, khoảng 3,55 tính cả video (Whisper small, ước lượng) |
+| Khoảng lặng trên 3 giây giữa hai câu | 2 chỗ trong 70 phút |
+| Hình đổi (ffmpeg scene > 0,3, gồm cả chuyển màn trong game) | trung vị 3,2 giây, 90% dưới 8,8 giây |
+| Mốc | ngày 1 đến hơn 100; phần một (35 phút) đi hết khoảng 50 ngày đầu, tức khoảng 40 giây một ngày |
+| Âm lượng | khoảng -16 LUFS |
+
+Chưa đánh giá được: nhạc nền dưới lời, hiệu quả giữ người xem.
+
+Chỉ học cách làm. Không dùng lời, câu đùa, cốt truyện, hình hay chữ ký kênh của video mẫu.
+
+## Cách kể (làm theo)
+
+1. **Mở bằng hoàn cảnh trước mốc 1** (khoảng 20 đến 40 giây): đời cũ, biến cố, lý do bắt đầu. Người xem có lý do theo đến cuối.
+2. **Mốc luôn trên hình**: nhãn "Ngày N" (hoặc "Tuần", "Chặng") góc trên trái suốt video.
+3. **Xương sống là việc lặp, thịt là thứ thay đổi**: không kể lại việc lặp mỗi ngày; chỉ nói khi nó đổi (công cụ mới, cách mới, hỏng).
+4. **Ba loại tuyến chạy song song**, mỗi tuyến cài sớm, nhắc lại, trả muộn:
+   - mục tiêu có số đo tăng dần (tiền, diện tích, cấp);
+   - việc lớn mở khóa từng phần (công trình, bộ sưu tập);
+   - quan hệ hoặc đối thủ (người thương, kẻ phá).
+5. **Mỗi đoạn là nguyên nhân rồi hệ quả**: cần gì, thử gì, được hay hỏng, vì thế làm gì tiếp.
+6. **Giọng ngôi thứ nhất, tự giễu nhẹ**; câu ngắn nối bằng "hôm sau", "thế là", "nhưng mà". Đùa đặt ở chỗ thất bại.
+7. **Kết trả tuyến cảm xúc**, rồi mới đến lời cảm ơn, ngắn.
+
+Video mẫu có đoạn gắn nhãn tua nhanh, nhưng phần lớn là cắt nhảy. Ưu tiên chọn đoạn ngắn đúng việc; tua là để nén đoạn đi lại, lặp tay.
+
+## Đầu vào và quyền
+
+- Cảnh quay của chính người dùng. Video của người khác chỉ dùng để tham khảo cách làm.
+- Cảnh game: hình, nhạc trong game thuộc nhà phát hành. Mở trang chính sách nội dung của nhà phát hành, ghi vào `credits.md`; chưa mở được thì báo rõ.
+- Cảnh đời thật: che người khác, địa chỉ, biển số, thông tin cá nhân trước khi dựng (cách làm mờ ở `che-do-video-co-san.md`).
+- iPhone: quay màn hình hoặc camera đều được. Video dài nên chia file theo chặng, gửi qua Google Drive nếu quá lớn.
+
+## Quy trình
+
+1. `python3 SKILL/scripts/hanh_trinh.py khao-sat DU_AN CLIP... --moi 10`: trang ảnh có nhãn `mã clip, giây` ở `qa/khao-sat/`. Clip trên 30 phút dùng `--moi 30` cho lượt đầu, rồi xem kỹ đoạn cần.
+2. Hỏi người dùng (một lần): mốc tính theo gì, 2 đến 3 sự kiện họ thấy đáng nhất, chỗ không được đưa vào, thời lượng đích. Chuyện gì xảy ra ngoài hình thì phải do họ kể, không đoán.
+3. Lập `nhat-ky.json` và viết `scenes.json` cùng mã cảnh:
+
+```json
+{"nhan_moc": "Ngày",
+ "nguon": {"a": "/mnt/user-data/uploads/phan1.mp4"},
+ "tuyen": [{"id": "vuon", "ten": "mảnh vườn hoang"}],
+ "muc": [{"canh": "s01", "moc": 1, "nguon": "a", "vao": 24, "ra": 45, "tuyen": ["vuon:cai"]}]}
+```
+
+| Trường | Nghĩa |
+|---|---|
+| `vao`, `ra` | giây trong clip nguồn |
+| `moc` | số mốc, hiện thành `nhan_moc` + số; `nhan` thay cả chuỗi; bỏ cả hai thì không hiện |
+| `tuyen` | `<id>:cai`, `<id>:nhac`, `<id>:tra` |
+| `hoi_tuong` | `true` khi cố ý quay về mốc cũ |
+
+   Mỗi cảnh một ý, lời khoảng 2 đến 8 giây (10 đến 30 tiếng). Ngân sách lời: giây đích x 3,5.
+4. `hanh_trinh.py kiem DU_AN` phải 0 lỗi. Cổng duyệt 1: bảng cảnh (mốc, đoạn nguồn, lời, tuyến). Duyệt xong khóa bằng `khoa_kich_ban.py khoa`.
+5. `tts.py scenes.json DU_AN`.
+6. `hanh_trinh.py dung DU_AN --kho ngang --preview`, gửi duyệt (cổng 2); duyệt xong bỏ `--preview`. TikTok dùng `--kho doc` (nền mờ, hình giữa).
+7. Như bước 7, 8 của `SKILL.md`: `nhac_nen.py` (tùy chọn), `chuan_am.sh`, `check_output.py ... --chuan-am`, `package.py`. Bản `--preview` nhỏ một nửa nên `check_output.py` sẽ báo sai độ phân giải.
+
+Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựng lại.
+
+## Script làm gì
+
+- Tốc độ mỗi cảnh = dài đoạn nguồn / dài lời. Từ 1,5 lần hiện nhãn `TUA xN` (dưới 10 lần lấy một số lẻ cắt xuống, ví dụ `TUA x1,5`); trên 8 lần cảnh báo; chậm dưới 0,75 lần là lỗi.
+- Tiếng clip gốc để nhỏ (`--tieng-goc -20` dB, `-60` là tắt); tua trên 4 lần thì tắt.
+- `phu-de.srt` chia từ lời đọc theo số tiếng (mốc ước lượng). Không ghi cứng phụ đề.
+
+## Giới hạn
+
+- Script không tự biết đoạn nào hay: người làm chọn trên trang ảnh, người dùng duyệt.
+- Trang ảnh cách nhau vài giây nên có thể bỏ sót khoảnh khắc ngắn; xem dày hơn quanh đoạn chọn.
+- Đã thử: 5 cảnh, 22,5 giây, từ hai clip dài 35 phút, khổ ngang và dọc đều ĐẠT `check_output.py`, mỗi khổ dựng khoảng 18 giây trên máy 2 nhân. Chưa thử video dài nhiều phút và chưa thử clip quay dọc.
