@@ -129,7 +129,11 @@ def kiem(du, in_ra=True):
             loi.append(f"nguon '{k}': khong thay file {p}")
         else:
             nguon[k] = thong_tin(duong(du, p))
-    muc = {m.get("canh"): m for m in nk.get("muc", [])}
+    muc = {}
+    for m in nk.get("muc", []):
+        if m.get("canh") in muc:
+            loi.append(f"{m.get('canh')}: hai muc nhat ky cung mot canh")
+        muc[m.get("canh")] = m
     ids = [s["id"] for s in sc]
     for i in ids:
         if i not in muc:
@@ -229,7 +233,8 @@ def dung(du, kho, preview, db_goc):
         lay = float(m["ra"]) - float(m["vao"])
         v = max(CHAM_NHAT, lay / dai)
         chu_moc = m.get("nhan") or (f"{nhan_moc} {m['moc']}" if m.get("moc") is not None else "")
-        chu_tua = f"TUA x{v:.0f}" if v >= TUA_NHAN else ""
+        # mot so le duoi x10 (x1,5 khong lam tron thanh x2), tu x10 lay so nguyen lam tron xuong
+        chu_tua = (f"TUA x{int(v)}" if v >= 10 else f"TUA x{int(v * 10) / 10:g}".replace(".", ",")) if v >= TUA_NHAN else ""
         st = nguon.stat()
         ky = hashlib.sha256(json.dumps([str(nguon), st.st_size, st.st_mtime, m["vao"], m["ra"], n, chu_moc,
                                         chu_tua, W, H, db_goc, MA]).encode()).hexdigest()[:16]

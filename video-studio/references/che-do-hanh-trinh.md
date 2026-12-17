@@ -72,7 +72,7 @@ Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựn
 
 ## Script làm gì
 
-- Tốc độ mỗi cảnh = dài đoạn nguồn / dài lời. Từ 1,5 lần hiện nhãn `TUA xN`; trên 8 lần cảnh báo; chậm dưới 0,75 lần là lỗi.
+- Tốc độ mỗi cảnh = dài đoạn nguồn / dài lời. Từ 1,5 lần hiện nhãn `TUA xN` (dưới 10 lần lấy một số lẻ cắt xuống, ví dụ `TUA x1,5`); trên 8 lần cảnh báo; chậm dưới 0,75 lần là lỗi.
 - Tiếng clip gốc để nhỏ (`--tieng-goc -20` dB, `-60` là tắt); tua trên 4 lần thì tắt.
 - `phu-de.srt` chia từ lời đọc theo số tiếng (mốc ước lượng). Không ghi cứng phụ đề.
 
