@@ -57,7 +57,7 @@ def font(co):
             return ImageFont.truetype(ten, co)
         except OSError:
             pass
-    sys.exit(f"[LOI] khong co font du dau tieng Viet (da thu BeVietnamPro, NotoSans, DejaVuSans)")
+    sys.exit("[LOI] khong co font du dau tieng Viet (da thu BeVietnamPro, NotoSans, DejaVuSans)")
 
 
 def the_chu(chu, co, ra):
