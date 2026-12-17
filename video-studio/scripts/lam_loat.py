@@ -77,7 +77,8 @@ def soat(p, log, giay=None):
     d = json.loads((p / "scenes.json").read_text(encoding="utf-8"))
     js = (p / "tools" / "canh.js").read_text(encoding="utf-8")
     hinh = p / "tools" / "do-hoa.js"
-    W = {s["id"]: [[w] for w in K.nfc(s["narration"]).split()] for s in d["scenes"]}
+    # moc t("...") khop voi chu phu de (so viet dang chuan) sau khi long tieng, nen soat theo phu-de neu co
+    W = {s["id"]: [[w] for w in K.nfc(s.get("subtitle") or s["narration"]).split()] for s in d["scenes"]}
     loi = K.kiem_loat(K.nfc(js), W, set(K.casting_js(p)))
     loi += [f"{i}: chua co canh() trong tools/canh.js" for i in W if not re.search(r'\bcanh\(\s*"' + i + '"', js)]
     thu_vien = (S.parent / "assets" / "boi-canh" / "canh-loat.js").read_text(encoding="utf-8")
@@ -88,7 +89,7 @@ def soat(p, log, giay=None):
     tat = js + do_hoa
     dung_thu = re.findall(r'\bh_thu\(\s*\w+\s*,\s*"(\w+)"', tat) + re.findall(r'\bV_THU\(\s*"(\w+)"', tat)
     loi += [f"khong co con vat '{x}' (co: {', '.join(sorted(loai))})" for x in sorted(set(dung_thu) - loai)]
-    so_tu = sum(len(w) for w in W.values())
+    so_tu = sum(len(K.nfc(s["narration"]).split()) for s in d["scenes"])
     uoc = f"{so_tu} tu"
     # moi canh theo giong, toc do, rut_lang cua chinh no (mac dinh lay o dau file, giong nhu tts.py)
     giong = d.get("voice") or DEFAULT_VOICE
@@ -134,7 +135,7 @@ def dung(p, log):
         return "new_project.sh"
     for ten, cwd, lenh in (
             ("khuon_canh.py", p, (py, S / "khuon_canh.py", p, "--que", "--loat")),
-            ("inject.py", p, (py, S / "inject.py", "timeline.json", "build/portrait/index.html", "--cum-ngan")),
+            ("inject.py", p, (py, S / "inject.py", "timeline.json", "build/portrait/index.html", "--cum-ngan", "--cum-y", "0.78")),
             ("hyperframes check", b, ("hyperframes", "check")),
             ("kiem_bo_cuc.py", p, (py, S / "kiem_bo_cuc.py", "build/portrait", "--json", "qa/bo-cuc-portrait.json"))):
         if not chay(log, cwd, *lenh):
