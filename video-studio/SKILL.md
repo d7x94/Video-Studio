@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.83.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.84.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -317,6 +317,7 @@ Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "ch�
 
 ## Việc máy làm thay
 
+- Một video chibi khổ dọc, sau khi người dùng đã duyệt kịch bản và casting (script tự khóa kịch bản): viết một file kịch bản gọn (dòng `ai:`, `nen:`, `bang:`, `bia:`, định dạng ở đầu `tao_du_an.py`) rồi `python3 SKILL/scripts/tu_dong.py KICH_BAN.txt`. Script tạo dự án, sinh `tools/canh.js` (bảng chữ tự xếp trên đầu nhân vật), lồng tiếng, dựng, chụp ảnh; xem ảnh xong chạy `tu_dong.py <PROJECT> --xuat`. Sửa file kịch bản sau khi đã tạo dự án thì thêm `--ghi-de` (mất chỉnh sửa tay), không thì script dừng và báo. Kịch bản có claim thì script dừng đến khi `kiem-chung.md` đạt. Phụ đề là cụm ngắn. Khổ ngang và kiểu hình khác vẫn theo quy trình 8 bước.
 - Loạt clip: viết một file kịch bản gọn rồi `python3 SKILL/scripts/tao_du_an.py KICH_BAN.txt` (định dạng ở đầu script), không viết tay `scenes.json`, `casting.json` từng dự án.
 - Sau khi lồng tiếng: `python3 SKILL/scripts/kiem_giong.py <PROJECT>...` chạy nền (cần `setup.sh --dich` và `lay_whisper.py medium`, tải khoảng 1,5 GB); nghe lại các cảnh bị báo. Đây chỉ là chỉ báo, tỉ lệ báo đúng chưa đo: Whisper vẫn nghe sai tên riêng, từ địa phương, và cảnh không bị báo vẫn có thể sai thanh điệu hay ngắt nhịp. Không thay việc người dùng nghe lại.
 - Đo chi phí: chỉ đo một lần ở cuối đợt, khi người dùng đưa số token của phiên (họ tự xem ở chỗ tài khoản cho xem mức dùng; studio không tự đọc được). Lưu số đó vào một file JSON theo mẫu đầu `do_chi_phi.py` rồi thêm `--so-lieu <file>` vào lệnh `lam_loat.py goi` hoặc `tron` (hoặc chạy lại `goi` sau khi có số). Bảng chỉ cộng token thô để so đợt với đợt, không quy ra tiền. Chi phí tăng theo số lượt gọi nhân với ngữ cảnh đọc lại: gộp lệnh, không xem tiến độ bằng nhiều lượt ngắn, mỗi đợt video một cuộc chat mới.

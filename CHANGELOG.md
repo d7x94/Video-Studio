@@ -2,11 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
-## [1.83.0] - 2026-12-17
+## [1.84.0] - 2026-12-17
 
 ### Thêm
 - Chế độ "nhật ký hành trình": `scripts/hanh_trinh.py`, `profiles/hanh-trinh.md`, `references/che-do-hanh-trinh.md`. Kể lại một quá trình dài từ cảnh quay thật: trang ảnh khảo sát, `nhat-ky.json` (đoạn nguồn, mốc, tuyến cài và trả), tua cho vừa lời, nhãn mốc và `TUA xN`, hai khổ.
 - Rút từ phân tích một video 70 phút người dùng gửi. Thử: 5 cảnh, 22,5 giây, hai khổ đạt `check_output.py`.
+- `hanh_trinh.py`: nhãn tua ghi một số lẻ dưới 10 lần (`TUA x1,5`, trước làm tròn thành x2); `kiem` báo hai mục nhật ký cùng một cảnh.
+
+## [1.83.0] - 2026-12-17
+
+### Thêm
+- `tu_dong.py`: một lệnh từ file kịch bản đến ảnh xem trước, lệnh thứ hai (`--xuat`) ra video, bìa, gói. Không bỏ cổng kiểm chứng và khóa kịch bản.
+- `tao_du_an.py`: khai báo `ai`, `nen`, `nguoi`, `bang`, `chu`, `khoa`, `nghi`, `toc-do`, `bia` trong file kịch bản; sinh `tools/canh.js` và `bia.json`, không phải viết tay JS. File kịch bản kiểu cũ cho kết quả như trước.
+- `tu_dong.py` dừng và báo khi file kịch bản sửa sau khi đã tạo dự án mà không có `--ghi-de`; chỉ chạy sau khi người dùng đã duyệt kịch bản và casting.
 
 ## [1.82.0] - 2026-12-16
 
