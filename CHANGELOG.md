@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.83.0] - 2026-12-17
+
+### Thêm
+- `tu_dong.py`: một lệnh từ file kịch bản đến ảnh xem trước, lệnh thứ hai (`--xuat`) ra video, bìa, gói. Không bỏ cổng kiểm chứng và khóa kịch bản.
+- `tao_du_an.py`: khai báo `ai`, `nen`, `nguoi`, `bang`, `chu`, `khoa`, `nghi`, `toc-do`, `bia` trong file kịch bản; sinh `tools/canh.js` và `bia.json`, không phải viết tay JS. File kịch bản kiểu cũ cho kết quả như trước.
+
 ## [1.82.0] - 2026-12-16
 
 ### Thêm
