@@ -37,17 +37,25 @@ const GESTURES = new Set(["wave", "point", "present", "talk", "bow", "nod"]);
 
 class Actor {
   constructor(layer, id, o, idx, stage) {
-    const A = ART.chars[id];
-    if (!A) throw new Error(`chibipy: chua ve nhan vat "${id}" (co: ${CAST.join(", ")})`);
+    const A = ART.chars[id] || (window.CHIBIPY_BIEN_THE || {})[id];   // bien the: scripts/chibipy_bien_the.py ghi bien-the.js
+    if (!A) throw new Error(`chibipy: chua ve nhan vat "${id}" (co: ${CAST.concat(Object.keys(window.CHIBIPY_BIEN_THE || {})).join(", ")})`);
     this.id = id; this.meta = A.meta; this.stage = stage;
     this.x = o.x; this.y = o.y; this.scale = o.scale ?? 2.4; this.dir = o.dir ?? 1; this.fx = this.dir;
     this.from = o.from ?? -Infinity; this.until = o.until ?? Infinity;
     this.tx = null; this.run = false; this.dist = 0; this.w = 0;
+    this.ch = { sit: 0, lie: 0 }; this.tw = null; this.side = 1; this.stoolOn = true;   // tu the: ngoi, nam, te
     this.sayA = 0; this.sayB = 0; this.ex = "neutral"; this.exUntil = Infinity; this.gest = null; this.phase = idx * 1.1;
     this.root = el("g", { "data-chibipy": id }, layer);
+    this.gs = el("ellipse", { cx: 0, cy: 2, rx: 10, ry: 12, fill: "#000", opacity: 0 }, this.root);   // bong tren mat dat khi nam
     this.pos = el("g", {}, this.root);
+    this.stool = el("g", { style: "display:none" }, this.pos);   // ghe nho ve duoi nguoi khi ngoi (sit)
+    const k = A.meta.k, wd = (c) => `stroke="#4a2c22" stroke-width="3.4" stroke-linejoin="round" fill="${c}"`;
+    this.stool.innerHTML = `<rect x="${f2(-33 * k)}" y="${f2(-12 * k)}" width="${f2(10 * k)}" height="${f2(12 * k)}" ${wd("#a77a50")}/>`
+      + `<rect x="${f2(23 * k)}" y="${f2(-12 * k)}" width="${f2(10 * k)}" height="${f2(12 * k)}" ${wd("#a77a50")}/>`
+      + `<rect x="${f2(-50 * k)}" y="${f2(-24 * k)}" width="${f2(100 * k)}" height="${f2(13 * k)}" rx="${f2(5 * k)}" ${wd("#c79a68")}/>`;
     this.body = el("g", {}, this.pos);
     this.body.innerHTML = A.svg;
+    this.shadow = this.body.querySelector("[data-nhan-vat] > ellipse");   // bong dung: ha theo than khi ngoi, tat khi nam
     this.P = {};
     this.body.querySelectorAll("[data-p]").forEach((e) => { this.P[e.dataset.p] = e; });
     this.eyes = [...this.body.querySelectorAll("[data-e]")];
@@ -65,11 +73,33 @@ class Actor {
   walkTo(x) { this.tx = x; this.run = false; }
   runTo(x) { this.tx = x; this.run = true; }
   face(d) { this.dir = d; }
+  // --- tu the: ngoi (co ghe), nam, te, dung day. side = +1 nga sang phai man hinh, -1 sang trai
+  _to(sit, lie, d, o = {}) {
+    const t = this.stage.time; this._eval(t);
+    if (o.side !== undefined) this.side = o.side;
+    if (sit) this.stoolOn = o.stool !== false;
+    this.tw = { t0: t, d: Math.max(d, 0.05), from: { ...this.ch }, to: { sit, lie }, fall: !!o.fall };
+  }
+  sit(d = 0.4, o = {}) { this.tx = null; this._to(1, 0, d, { stool: o.ghe !== false }); }               // o.ghe=false: ngoi len do vat co san trong nen
+  stand(d) { this._to(0, 0, d ?? (this.ch.lie > 0.3 ? 0.7 : 0.4)); }
+  getUp(d) { this.stand(d); }
+  lie(side = 1, d = 0.9) { this.tx = null; this._to(0, 1, d, { side }); }      // nam xuong tu tu
+  fall(side = 1, d = 0.55) { this.tx = null; this._to(0, 1, d, { side, fall: true }); }   // te: tay vung, cham dat, nay nhe
+  _eval(now) {
+    const w = this.tw; if (!w) return;
+    const u = clamp((now - w.t0) / w.d, 0, 1), k = sm(u);
+    let lk = k;
+    if (w.fall) lk = u < 0.6 ? (u / 0.6) ** 2 : 1 - 0.07 * Math.sin((u - 0.6) / 0.4 * Math.PI);
+    this.ch.sit = w.from.sit + (w.to.sit - w.from.sit) * k;
+    this.ch.lie = w.from.lie + (w.to.lie - w.from.lie) * lk;
+  }
   // --- cap nhat theo thoi gian
   update(now, dt, speech) {
     const m = this.meta, S = this.scale;
     let moving = false;
-    if (this.tx !== null) {
+    this._eval(now);
+    const sitK = clamp(this.ch.sit, 0, 1), lieK = this.ch.lie, down = Math.max(sitK, clamp(lieK, 0, 1));
+    if (this.tx !== null && down < 0.02) {
       const d = this.tx - this.x;
       const step = Math.min(Math.abs(d), (this.run ? 2.3 : 1) * m.speed * S * dt);
       if (Math.abs(d) > 1e-6) { this.dir = Math.sign(d); this.x += Math.sign(d) * step; this.dist += step; moving = step > 1e-9; }
@@ -77,13 +107,22 @@ class Actor {
     }
     this.w += ((moving ? 1 : 0) - this.w) * Math.min(1, dt * 14);
     this.fx += clamp(this.dir - this.fx, -dt / 0.16 * 2, dt / 0.16 * 2);
-    const standing = 1 - clamp(this.w * 2, 0, 1);
+    const standing = (1 - clamp(this.w * 2, 0, 1)) * (1 - clamp(lieK, 0, 1));
     const ph = this.dist / (m.stride * S) * Math.PI * (this.run ? 0.8 : 1);
     const sw = Math.sin(ph) * this.w * (this.run ? 1.3 : 1);
     const bob = Math.abs(Math.sin(ph)) * (this.run ? 11 : 6) * this.w;
     const breath = 1 + 0.012 * Math.sin(now * 2.6 + this.phase);
-    this.pos.setAttribute("transform", `translate(${f2(this.x)},${f2(this.y)}) scale(${f2(this.fx * S)},${f2(S)})`);
-    this.body.setAttribute("transform", `translate(0,${f2(-bob)}) scale(1,${breath.toFixed(4)})`);
+    // nam: xoay quanh chan roi nang len de nguoi nam tren mat dat; ngoi: ha than, chan co lai
+    const lift = 60 * m.k * clamp(lieK, 0, 1), ang = this.side * 90 * lieK;
+    this.pos.setAttribute("transform", `translate(${f2(this.x)},${f2(this.y - lift * S)}) rotate(${f2(ang)}) scale(${f2(this.fx * S)},${f2(S)})`);
+    this.body.setAttribute("transform", `translate(0,${f2(-bob + 32 * m.k * sitK)}) scale(1,${breath.toFixed(4)})`);
+    const lk1 = clamp(lieK, 0, 1);
+    if (this.shadow) { this.shadow.setAttribute("transform", `translate(0,${f2(-32 * m.k * sitK)})`); this.shadow.setAttribute("opacity", (0.16 * (1 - lk1)).toFixed(3)); }
+    this.gs.setAttribute("transform", `translate(${f2(this.x + this.side * 118 * m.k * S * lk1)},${f2(this.y)}) scale(${f2(S)},${f2(S)})`);
+    this.gs.setAttribute("rx", f2(150 * m.k)); this.gs.setAttribute("opacity", (0.16 * lk1).toFixed(3));
+    this.gs.style.display = this.root.style.display;
+    this.stool.style.display = sitK > 0.02 && this.stoolOn ? "" : "none";
+    this.stool.setAttribute("opacity", sitK.toFixed(3));
     // cu chi
     let aF = m.restF, hd = 0, lean = m.stoop;
     let g = this.gest;
@@ -101,6 +140,8 @@ class Actor {
     // vung tay khi di (tay cam do thi giu nguyen)
     if (!g || g.n === "bow" || g.n === "nod") aF += -sw * 20;
     let aB = m.restB + (m.holdsLow || m.restB < 0 ? 0 : sw * 20);
+    const w2 = this.tw, fl = w2 && w2.fall ? Math.sin(Math.PI * clamp((now - w2.t0) / w2.d, 0, 1)) : 0;   // te: hai tay vung len
+    if (fl > 0) { aF += (-150 - aF) * fl; aB += (150 - aB) * fl; }
     // bieu cam, mat, mieng
     if (now >= this.exUntil) { this.ex = "neutral"; this.exUntil = Infinity; }
     const ex = this.ex;
@@ -122,8 +163,9 @@ class Actor {
     if (this.P.brR) this.P.brR.setAttribute("transform", `translate(31,-214) rotate(${br[2]}) translate(-31,214) translate(0,${br[0]})`);
     if (this.P.mask) this.P.mask.setAttribute("transform", `translate(0,-140) scale(1,${(1 + 0.07 * o).toFixed(3)}) translate(0,140)`);
     hd += saying ? Math.sin(now * 5.1) * 2.2 : Math.sin(now * 1.3 + this.phase) * 0.8;
-    const rot = (nm, deg, extra) => { if (this.R[nm]) this.R[nm].setAttribute("transform", `${extra || ""}rotate(${deg.toFixed(2)})`); };
-    rot("legL", sw * 26); rot("legR", -sw * 26);
+    const rot = (nm, deg, extra, sc) => { if (this.R[nm]) this.R[nm].setAttribute("transform", `${extra || ""}rotate(${deg.toFixed(2)})${sc !== undefined ? ` scale(1,${sc.toFixed(3)})` : ""}`); };
+    const legK = 1 - 0.55 * sitK;
+    rot("legL", sw * 26, "", legK); rot("legR", -sw * 26, "", legK);
     rot("armF", aF); rot("armB", aB); rot("head", hd); rot("lean", lean);
     if (this.R.case) rot("case", sw * 1.5, `translate(0,${f2(-Math.abs(Math.sin(ph * 2)) * 3 * this.w)}) `);
     this.root.style.display = now >= this.from - 1e-9 && now < this.until - 1e-9 ? "" : "none";

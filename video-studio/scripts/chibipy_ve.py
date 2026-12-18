@@ -1,11 +1,13 @@
-"""pyart.py: ve nhan vat chibi 2D (12 nhan vat khoa cua dan roster) va boi canh bang Python, ra chuoi SVG.
+"""chibipy_ve.py: ve nhan vat chibi 2D (12 nhan vat khoa cua dan roster) va boi canh bang Python, ra chuoi SVG.
 
-Dung boi tools/build_chibipy.py de ghi video-studio/assets/chibipy/chibipy.js. Khong sua tay file build.
+Dung boi tools/build_chibipy.py de ghi video-studio/assets/chibipy/chibipy.js (khong sua tay file build) va boi
+chibipy_ve.py (chay truc tiep: python3 chibipy_ve.py DU_AN) de ve them bien the luc lam video (cung nhan vat, doi tuoi va trang phuc).
 Toa do cuc bo: chan o (0,0), huong len la y am, nguoi lon cao khoang 260 don vi, dau o (0,-190).
 Bo phan quay duoc (data-p) co nhom ngoai dat tai khop va nhom trong ".r" ma player.js xoay.
 Mat (data-e) va mieng (data-m) la cac bien the hien/an. Dan nhan vat va mau da toc theo roster.ts va LOOKS cua rig.ts.
 """
-import math
+import json, math, sys
+from pathlib import Path
 
 OUT = "#4a2c22"
 SW = 4.6
@@ -225,6 +227,8 @@ def torso_svg(spec, skin, extras):
         out += (f'<path d="M 0 -122 V -48" stroke="{OUT}" stroke-width="3.4"/>'
                 f'<path d="M -17 -127 L -2 -108 M 17 -127 L 2 -108" stroke="{OUT}" stroke-width="3.4" stroke-linecap="round"/>'
                 f'<rect x="12" y="-84" width="20" height="14" rx="3" fill="none" stroke="{OUT}" stroke-width="2.6"/>')
+    elif top == "tee":   # ao thun co tron, khong co ve ao
+        out += (f'<path d="M -17 -127 Q 0 -108 17 -127" fill="{shade(tc, .2)}" stroke="{OUT}" stroke-width="3.4" stroke-linejoin="round"/>')
     else:   # shirt
         out += (f'<path d="M -16 -127 L 0 -106 L 16 -127" fill="{collar}" stroke="{OUT}" stroke-width="3.4" stroke-linejoin="round"/>'
                 f'<path d="M 0 -106 V -50" stroke="{OUT}" stroke-width="2.6" opacity=".6"/>')
@@ -265,6 +269,63 @@ def arm_svg(spec, skin, side, holds):
     return f'<g transform="translate({sx},-112)">{arm}{hand}{prop}</g>'
 
 
+# ------------------------------------------------------------------ lop tuoi (trang diem tuoi tac len khuon mat goc)
+TUOI = {
+    "tre": {},
+    "trung-nien": dict(toc=("#9a948a", .35), blush=.5, nep=("mui",)),
+    "gia": dict(toc=("#d3cec4", .85), blush=.42, nep=("tran", "duoi-mat", "mui", "bong"), khom=6, than="elder", cao=.97),
+}
+
+
+def mix(c1, c2, t):
+    a, b = c1.lstrip("#"), c2.lstrip("#")
+    return "#" + "".join("%02x" % round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (0, 2, 4))
+
+
+def tuoi_svg(nep):
+    """net nhan, quang mat: ve duoi mat, duoi toc mai; mo (opacity) de khong lam doi khuon mat."""
+    st = f'fill="none" stroke="{OUT}" stroke-width="2.6" stroke-linecap="round" opacity="{{o}}"'
+    out = ""
+    for sg in (-1, 1):
+        if "tran" in nep:
+            out += f'<path d="M {sg*36} -228 Q {sg*23} -233 {sg*10} -228" {st.format(o=.32)}/>'
+        if "duoi-mat" in nep:
+            out += (f'<path d="M {sg*47} -192 L {sg*61} -197 M {sg*48} -185 L {sg*63} -185 M {sg*47} -178 L {sg*61} -173" {st.format(o=.4)}/>'
+                    f'<path d="M {sg*42} -165 Q {sg*31} -159 {sg*20} -165" {st.format(o=.3)}/>')
+        if "mui" in nep:
+            out += f'<path d="M {sg*21} -166 Q {sg*33} -155 {sg*29} -139" {st.format(o=.38)}/>'
+        if "bong" in nep:
+            out += f'<path d="M {sg*62} -174 Q {sg*60} -150 {sg*50} -136" {st.format(o=.18)}/>'
+    return out
+
+
+def ap_bien_the(spec, look, trang_phuc=None, tuoi=None, ma=None):
+    """Tra ve (spec, look) moi: cung khuon mat, doi trang phuc va/hoac tuoi. Khong sua spec goc."""
+    s = dict(spec); lk = dict(look)
+    if trang_phuc:
+        keep = [e for e in spec.get("extras", []) if e in ("glasses",)]   # kinh la nhan dang, khong phai quan ao
+        for k in ("top", "topColor", "sleeve", "bottom", "bottomColor", "shoeColor", "hat", "hatColor", "prop", "propColor"):
+            if k in trang_phuc:
+                s[k] = trang_phuc[k]
+        s["extras"] = keep + [e for e in trang_phuc.get("extras", []) if e not in keep]
+    if tuoi and tuoi != "tre":
+        t = TUOI.get(tuoi)
+        if t is None:
+            raise ValueError(f"tuoi '{tuoi}' khong co ({', '.join(TUOI)})")
+        if spec["build"] == "child":
+            raise ValueError("nhan vat tre em khong co lop tuoi trung-nien, gia")
+        c, k = t["toc"]
+        s["hairColor"] = mix(spec.get("hairColor") or look["hair"], c, k)
+        lk["blush"] = t["blush"]
+        s["stoop"] = max(spec.get("stoop", 0), t.get("khom", 0))
+        if t.get("than") and spec["build"] == "adult":
+            s["build"] = t["than"]; s["height"] = spec.get("height", 1.0) * t.get("cao", 1)
+        s["tuoi"] = tuoi
+    if ma:
+        s["id"] = ma
+    return s, lk
+
+
 def character(spec, look):
     skin, hair_c = look["skin"], spec.get("hairColor") or look["hair"]
     blush = look.get("blush", 0.55)
@@ -300,6 +361,7 @@ def character(spec, look):
         '<path d="M 52 -150 C 64 -166 70 -180 70 -196" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="14" stroke-linecap="round"/>'
         f'<ellipse cx="-52" cy="-158" rx="14" ry="8.5" fill="#ff8f8f" opacity="{blush}"/><ellipse cx="52" cy="-158" rx="14" ry="8.5" fill="#ff8f8f" opacity="{blush}"/>'
         f'<path d="M -2 -166 Q 0 -163 2 -166" fill="none" stroke="{OUT}" stroke-width="3" stroke-linecap="round"/>'
+        + tuoi_svg(TUOI.get(spec.get("tuoi"), {}).get("nep", ()))
         + "".join(f'<g data-e="{k}" style="display:none">{v}</g>' for k, v in eyes.items())
         + f'<path data-p="brL" d="M -44 -214 Q -31 -220 -18 -214" fill="none" stroke="{OUT}" stroke-width="5" stroke-linecap="round"/>'
           f'<path data-p="brR" d="M 18 -214 Q 31 -220 44 -214" fill="none" stroke="{OUT}" stroke-width="5" stroke-linecap="round"/>'
@@ -426,3 +488,106 @@ def all_art():
     chars = {s["id"]: character(s, LOOKS[s["id"]]) for s in ROSTER}
     bgs = {k: {"portrait": f(1080, 1920), "landscape": f(1920, 1080)} for k, f in BACKGROUNDS.items()}
     return chars, bgs
+
+
+# ------------------------------------------------------------------ bien the (dong lenh)
+# chibipy_ve.py: ve them nhan vat bien the (cung nhan vat khoa, doi tuoi va trang phuc) cho video chibipy.
+# 
+# Dung:  python3 chibipy_ve.py DU_AN            (doc DU_AN/casting.json va DU_AN/bien-the.json, ghi build/<kho>/bien-the.js)
+#        python3 chibipy_ve.py --danh-sach      (in trang phuc, bien the, muc tuoi trong thu vien)
+# 
+# DU_AN/bien-the.json:
+# {
+#   "trang_phuc": { "<ma>": { top, topColor, sleeve, bottom, bottomColor, shoeColor, hat, hatColor, extras, prop, propColor } },
+#   "bien_the":   [ { "ma": "ong-tuan-gia", "goc": "anh-tuan", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den" } ]
+# }
+# Vai trong casting.json co truong "bien_the": {"ma", "tuoi", "trang_phuc"} (character la nhan vat goc) cung duoc ve:
+# casting.json la nguon chot, bien-the.json chi can khi khai trang phuc rieng cua du an hoac bien the ngoai casting.
+# Ma trang_phuc tim trong bien-the.json truoc, roi trong assets/chibipy/thu-vien.json. Bien the da co ten trong thu vien
+# (muc "bien_the") dung lai chi can liet ke {"ma": "..."}. Trong canh dung C.add("<ma>", ...) nhu nhan vat thuong.
+# Giu bien-the.json trong du an (du-an-nguon.zip) de video sau tai su dung; muon dung ben vung thi dua vao thu-vien.json qua PR.
+SKILL = Path(__file__).resolve().parent.parent
+LIB = SKILL / "assets" / "chibipy" / "thu-vien.json"
+TOP = {"shirt", "jacket", "coat", "scrubs", "aodai", "baba", "dress", "tee"}
+BOTTOM = {"trousers", "shorts", "wide", "plain"}
+KHOA = {"ten", "top", "topColor", "sleeve", "bottom", "bottomColor", "shoeColor", "hat", "hatColor", "extras", "prop", "propColor"}
+
+
+def kiem_trang_phuc(ma, t):
+    sai = set(t) - KHOA
+    if sai:
+        raise SystemExit(f"[LOI] trang phuc '{ma}': truong la {sorted(sai)}")
+    if "top" in t and t["top"] not in TOP:
+        raise SystemExit(f"[LOI] trang phuc '{ma}': top '{t['top']}' khong co ({sorted(TOP)})")
+    if "bottom" in t and t["bottom"] not in BOTTOM:
+        raise SystemExit(f"[LOI] trang phuc '{ma}': bottom '{t['bottom']}' khong co ({sorted(BOTTOM)})")
+
+
+def ve_bien_the(b, lib, tp_du_an, goc_ids):
+    ma = b["ma"]
+    if "goc" not in b and ma in lib["bien_the"]:
+        b = {**lib["bien_the"][ma], **b}
+    goc = b.get("goc")
+    if goc not in goc_ids:
+        raise SystemExit(f"[LOI] bien the '{ma}': nhan vat goc '{goc}' khong co trong dan ({', '.join(goc_ids)})")
+    if ma in goc_ids:
+        raise SystemExit(f"[LOI] bien the '{ma}': ma trung voi nhan vat khoa, dat ma khac")
+    tpm = b.get("trang_phuc")
+    tp = None
+    if tpm:
+        tp = tp_du_an.get(tpm) or lib["trang_phuc"].get(tpm)
+        if tp is None:
+            raise SystemExit(f"[LOI] bien the '{ma}': trang phuc '{tpm}' khong co (bien-the.json hoac thu-vien.json)")
+        kiem_trang_phuc(tpm, tp)
+    tuoi = b.get("tuoi")
+    if not tp and not tuoi:
+        raise SystemExit(f"[LOI] bien the '{ma}': can it nhat tuoi hoac trang_phuc")
+    spec = next(s for s in ROSTER if s["id"] == goc)
+    try:
+        s2, lk2 = ap_bien_the(spec, LOOKS[goc], tp, tuoi, ma)
+    except ValueError as e:
+        raise SystemExit(f"[LOI] bien the '{ma}': {e}")
+    return character(s2, lk2)
+
+
+def bien_the_main(argv):
+    lib = json.loads(LIB.read_text(encoding="utf-8"))
+    lib.setdefault("trang_phuc", {}); lib.setdefault("bien_the", {})
+    if "--danh-sach" in argv:
+        print("Trang phuc:", ", ".join(f"{k} ({v.get('ten', '')})" for k, v in lib["trang_phuc"].items()) or "(chua co)")
+        print("Bien the:", ", ".join(lib["bien_the"]) or "(chua co)")
+        print("Muc tuoi:", ", ".join(TUOI))
+        return
+    args = [a for a in argv if not a.startswith("-")]
+    if not args:
+        raise SystemExit("Dung: python3 chibipy_ve.py DU_AN | --danh-sach (xem mo ta o muc bien the trong file)")
+    du_an = Path(args[0]).expanduser()
+    cfg_p, cast_p = du_an / "bien-the.json", du_an / "casting.json"
+    cfg = json.loads(cfg_p.read_text(encoding="utf-8")) if cfg_p.exists() else {}
+    ds = list(cfg.get("bien_the", []))
+    if cast_p.exists():
+        data = json.loads(cast_p.read_text(encoding="utf-8"))
+        roles = data if isinstance(data, list) else data.get("roles") or data.get("vai") or []
+        for r in roles:
+            bt = r.get("bien_the")
+            if bt and r.get("character"):
+                ds.append({"goc": r["character"], **bt})
+    if not ds:
+        raise SystemExit(f"[LOI] khong co bien the: them vai co `bien_the` vao {cast_p.name} hoac khai trong {cfg_p.name}")
+    goc_ids = [s["id"] for s in ROSTER]
+    out = {}
+    for b in ds:
+        out[b["ma"]] = ve_bien_the(b, lib, cfg.get("trang_phuc", {}), goc_ids)
+    js = "window.CHIBIPY_BIEN_THE = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    dich = [p for p in sorted((du_an / "build").glob("*")) if (p / "chibipy.js").exists()]
+    if not dich:
+        raise SystemExit("[LOI] chua co build/<kho>/chibipy.js: chay new_project.sh ... chibipy truoc")
+    for p in dich:
+        (p / "bien-the.js").write_text(js, encoding="utf-8")
+        print(f"[OK] {p.name}: {len(out)} bien the ({', '.join(out) or '-'})")
+
+
+
+
+if __name__ == "__main__":
+    bien_the_main(sys.argv[1:])

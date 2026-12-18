@@ -2,10 +2,37 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.89.0] - 2026-12-18
+
+### Thêm
+- chibipy có tư thế `sit` (ngồi, có ghế đẩu hoặc ngồi lên đồ trong nền), `lie` (nằm), `fall` (té: tay vung, chạm đất, nảy nhẹ), `stand`/`getUp` (đứng dậy). Bóng dưới đất hạ theo người khi ngồi và chuyển thành bóng nằm ngang khi nằm. Chạy được với cả nhân vật biến thể.
+
+### Đổi
+- `chibipy_bien_the.py` gộp vào `chibipy_ve.py` (chạy `python3 chibipy_ve.py <DU_AN>`) để zip skill còn 199/200 file thay vì đúng trần.
+
+### Giới hạn
+- Chưa có leo, cầm đồ ngoài đồ của roster, mocap, skin, tính cách. Nằm và té chỉ nằm nghiêng sang trái hoặc phải màn hình.
+- Đã thử: khung hình ngồi, té, nằm, đứng dậy ở khổ dọc với 4 nhân vật (cán bộ, công nhân, bà Sáu, bé An), `hyperframes check` 0 lỗi.
+
+## [1.88.0] - 2026-12-18
+
+### Thêm
+- Biến thể chibipy: cùng nhân vật khóa ở tuổi khác (`tre`, `trung-nien`, `gia`: tóc bạc, nếp nhăn, quầng mắt, dáng còng, đi chậm) và trang phục khác (áo thun `tee` mới, quần ngắn, bộ đồ có mã). Khuôn mặt, mắt, miệng, màu da giữ nguyên.
+- `scripts/chibipy_bien_the.py`: đọc `<DU_AN>/bien-the.json`, vẽ thêm bằng Python, ghi `build/<khổ>/bien-the.js`; `--danh-sach` liệt kê thư viện. Template và `new_project.sh` nạp `bien-the.js`; `player.js` tìm nhân vật trong `ART` rồi trong biến thể (cần build lại `chibipy.js`).
+- `casting.json` có thêm `bien_the` cho vai chibipy; `vai.py kiem-casting` kiểm, `chibipy_bien_the.py` đọc thẳng casting.
+- Thư viện dùng lại `assets/chibipy/thu-vien.json` (`trang_phuc`, `bien_the`), hiện có hai bộ đồ mẫu.
+
+### Đổi
+- Nguồn vẽ chuyển từ `tools/chibipy/pyart.py` sang `video-studio/scripts/chibipy_ve.py` (cần có trong skill để sinh biến thể lúc làm video). `tools/build_chibipy.py` và `CLAUDE.md` cập nhật theo.
+
+### Giới hạn
+- Lớp tuổi chỉ đổi mặt, tóc, dáng. Nhân vật già đi chậm hơn nên cần vào khung sớm hơn.
+- Đã thử: một nhân vật ở ba mức tuổi cùng bộ áo thun đỏ quần ngắn đen, và một nhân vật nữ già bỏ mũ y tá (chụp khung nhận ra đúng người); video mẫu 8,3 giây giọng VieNeu thật có nhân vật già từ `casting.json`: `kiem-casting` đạt, `hyperframes check` 0 lỗi, render khổ dọc 54 giây và khổ ngang 40 giây, `check_output.py` ĐẠT cả hai, `kiem_bo_cuc.py` KẾT QUẢ ĐẠT (cảnh báo ở đoạn nhân vật đang bước vào khung).
+
 ## [1.87.0] - 2026-12-18
 
 ### Thêm
-- Kiểu hình `chibipy`: nhân vật chibi, đồ vật, bối cảnh vẽ bằng Python. Nguồn `tools/chibipy/pyart.py` (12 nhân vật khóa theo `roster.ts` và `LOOKS`, đồ cầm tay, hai nền `phong-kiem-dich` và `pho`) và `tools/chibipy/player.js` (đi, chạy, 6 cử chỉ, 9 biểu cảm, nhép miệng theo `speech.js`, máy quay, rung, làm tối); `python3 tools/build_chibipy.py` ghi `video-studio/assets/chibipy/chibipy.js` (`--check` kiểm khớp, `package_skill.sh` gọi kiểm này). Cách gọi `C.add`, `say`, `expr`, `act`, `walkTo`, `C.at`, `C.cam` giống `chibi.js`; thêm `C.bg("<nền>")`.
+- Kiểu hình `chibipy`: nhân vật chibi, đồ vật, bối cảnh vẽ bằng Python. Nguồn `video-studio/scripts/chibipy_ve.py` (12 nhân vật khóa theo `roster.ts` và `LOOKS`, đồ cầm tay, hai nền `phong-kiem-dich` và `pho`) và `tools/chibipy/player.js` (đi, chạy, 6 cử chỉ, 9 biểu cảm, nhép miệng theo `speech.js`, máy quay, rung, làm tối); `python3 tools/build_chibipy.py` ghi `video-studio/assets/chibipy/chibipy.js` (`--check` kiểm khớp, `package_skill.sh` gọi kiểm này). Cách gọi `C.add`, `say`, `expr`, `act`, `walkTo`, `C.at`, `C.cam` giống `chibi.js`; thêm `C.bg("<nền>")`.
 - `new_project.sh ... chibipy`, template `portrait-chibipy.html` và `landscape-chibipy.html`, tài liệu `references/nhan-vat-chibi-py.md`, mục trong `SKILL.md`, `agents/dung-canh.md`, `references/chi-tiet-buoc.md`.
 - `tools/smoke_test.sh`: kiểm `chibipy.js` khớp nguồn, đủ 12 nhân vật, cú pháp.
 
