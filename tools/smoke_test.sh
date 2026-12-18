@@ -1173,8 +1173,13 @@ PY
   python3 -I "$HT" kiem "$D/n2" --so "$D/so.json" >/dev/null || loi "hanh_trinh kiem --so ngay hai"
   # ngay hai chi gan nhan tuyen khai o ngay truoc: dung phai co --so moi dat
   expect_fail python3 -I "$HT" dung "$D/n2" --kho doc --preview
-  python3 -I "$HT" dung "$D/n2" --kho doc --preview --so "$D/so.json" >/dev/null || loi "hanh_trinh dung --so ngay hai"
-  [ -s "$D/n2/renders/preview_portrait.mp4" ] || loi "hanh_trinh dung --so khong ra video"
+  # nhan moc can Pillow va font du dau tieng Viet; CI khong co thi bo qua phan dung that
+  if python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import hanh_trinh; hanh_trinh.font(10)' "$S" 2>/dev/null; then
+    python3 -I "$HT" dung "$D/n2" --kho doc --preview --so "$D/so.json" >/dev/null || loi "hanh_trinh dung --so ngay hai"
+    [ -s "$D/n2/renders/preview_portrait.mp4" ] || loi "hanh_trinh dung --so khong ra video"
+  else
+    echo "[BO QUA] hanh_trinh dung --so: may thieu Pillow hoac font tieng Viet"
+  fi
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
   python3 -I "$HT" so-ghi "$D/so.json" "$D/n2" --tom-tat "ngay hai thu hoach xong vuon" >/dev/null || loi "hanh_trinh so-ghi ngay hai"
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
