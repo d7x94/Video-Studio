@@ -501,6 +501,7 @@ def all_art():
 #   "trang_phuc": { "<ma>": { top, topColor, sleeve, bottom, bottomColor, shoeColor, hat, hatColor, extras, prop, propColor } },
 #   "bien_the":   [ { "ma": "ong-tuan-gia", "goc": "anh-tuan", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den" } ]
 # }
+# Doi do giua video: vai co "scenes" va "bien_the_theo_canh": {"s01": {ma, tuoi, trang_phuc}, "s03": {...}} (canh khac chi ghi ma).
 # Vai trong casting.json co truong "bien_the": {"ma", "tuoi", "trang_phuc"} (character la nhan vat goc) cung duoc ve:
 # casting.json la nguon chot, bien-the.json chi can khi khai trang phuc rieng cua du an hoac bien the ngoai casting.
 # Ma trang_phuc tim trong bien-the.json truoc, roi trong assets/chibipy/thu-vien.json. Bien the da co ten trong thu vien
@@ -550,6 +551,24 @@ def ve_bien_the(b, lib, tp_du_an, goc_ids):
     return character(s2, lk2)
 
 
+def bien_the_theo_canh(m):
+    """casting.json bien_the_theo_canh {canh: {ma, tuoi?, trang_phuc?} | ma} -> ({canh: ma}, {ma: khai bao})."""
+    defs, per = {}, {}
+    for sc, v in m.items():
+        if isinstance(v, dict):
+            if not v.get("ma"):
+                raise ValueError(f"bien_the_theo_canh.{sc}: thieu `ma`")
+            if v["ma"] in defs and defs[v["ma"]] != v:
+                raise ValueError(f"bien the `{v['ma']}` khai hai lan khac nhau")
+            defs[v["ma"]] = v
+    for sc, v in m.items():
+        ma = v["ma"] if isinstance(v, dict) else v
+        if ma not in defs:
+            raise ValueError(f"bien_the_theo_canh.{sc}: `{ma}` chua duoc khai (ghi day du {{ma, tuoi, trang_phuc}} o mot canh)")
+        per[sc] = ma
+    return per, defs
+
+
 def bien_the_main(argv):
     lib = json.loads(LIB.read_text(encoding="utf-8"))
     lib.setdefault("trang_phuc", {}); lib.setdefault("bien_the", {})
@@ -573,6 +592,15 @@ def bien_the_main(argv):
             bt = r.get("bien_the")
             if bt and r.get("character"):
                 ds.append({"goc": r["character"], **bt})
+            if r.get("bien_the_theo_canh") and r.get("character"):
+                try:
+                    _, defs = bien_the_theo_canh(r["bien_the_theo_canh"])
+                except ValueError as e:
+                    raise SystemExit(f"[LOI] {r.get('role') or r['character']}: {e}")
+                for ma, d in defs.items():
+                    ds.append({"goc": r["character"], **d})
+                    if r.get("tinh_cach"):
+                        tc_vai[ma] = r["tinh_cach"]
             if r.get("tinh_cach") and r.get("character"):
                 tc_vai[(bt or {}).get("ma") or r["character"]] = r["tinh_cach"]
     if not ds and not tc_vai:
@@ -580,7 +608,8 @@ def bien_the_main(argv):
     goc_ids = [s["id"] for s in ROSTER]
     out = {}
     for b in ds:
-        out[b["ma"]] = ve_bien_the(b, lib, cfg.get("trang_phuc", {}), goc_ids)
+        if b["ma"] not in out:
+            out[b["ma"]] = ve_bien_the(b, lib, cfg.get("trang_phuc", {}), goc_ids)
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.CHIBIPY_TINH_CACH = " + json.dumps(tc_vai, ensure_ascii=False, separators=(",", ":")) + ";\n"
     dich = [p for p in sorted((du_an / "build").glob("*")) if (p / "chibipy.js").exists()]

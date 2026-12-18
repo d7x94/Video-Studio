@@ -8,7 +8,7 @@ Như casting diễn viên trước khi quay: chốt ai đóng vai nào, trông t
 
 **Đổi skin theo cảnh** (line-art, chibi): nhân vật không bao giờ đổi, nhưng một vai được mặc nhiều bộ đồ khác nhau ở các cảnh khác nhau nếu kịch bản có lý do (sáng đi làm, tối về nhà). Mọi bộ đồ phải chốt ở cổng này, ghi trong `casting.json` bằng `skin_theo_canh` (mã cảnh -> mã skin, ghi đủ mọi cảnh của vai; `goc` là bộ đồ khóa của nhân vật). Chỉ đổi ở ranh giới hai cảnh, không đổi giữa một cảnh. Ảnh thử vai đặt mỗi bộ đồ của vai một người đứng cạnh nhau. Nhân vật 3D chưa đổi skin theo cảnh được.
 
-**Biến thể chibipy** (cùng nhân vật, tuổi hoặc trang phục khác): vai có thêm `bien_the` trong `casting.json`; khuôn mặt vẫn của nhân vật khóa. Xem `references/nhan-vat-chibi-py.md` mục Biến thể.
+**Biến thể chibipy** (cùng nhân vật, tuổi hoặc trang phục khác): vai có thêm `bien_the` trong `casting.json`; khuôn mặt vẫn của nhân vật khóa. Xem `references/nhan-vat-chibi-py.md` mục Biến thể. Đổi đồ giữa video: `scenes` và `bien_the_theo_canh` của vai (cùng mục).
 
 **Tính cách** (line-art, chibi): mỗi vai chốt một tính cách cho cả video (không đổi theo cảnh), cùng lúc với nhân vật và skin. Bảng casting có thêm cột tính cách; tính cách mới thiết kế cho video này thì gửi kèm bảng `cu_chi`, `bieu_cam` để người dùng duyệt. Ảnh thử vai chibi đặt mỗi người nét mặt `binh-thuong` của tính cách. Tính cách dùng với 3D chỉ có tác dụng ở lời thoại và nhịp đọc.
 

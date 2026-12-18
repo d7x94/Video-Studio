@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.91.0] - 2026-12-18
+
+### Thêm
+- chibipy đổi đồ hoặc tuổi giữa video: vai có `scenes` và `bien_the_theo_canh` trong `casting.json`. `vai.py kiem-casting` kiểm đủ cảnh, biến thể hợp lệ, cảnh báo quá 3 biến thể và in dòng `C.add(..., from, until)` gợi ý; `chibipy_ve.py` vẽ mọi biến thể (khử trùng theo `ma`) và áp `tinh_cach` của vai cho từng biến thể.
+
+### Đã thử
+- Video mẫu 12,2 giây giọng VieNeu thật, bác Tuấn già đổi từ áo thun đỏ quần ngắn đen sang áo xanh quần dài xám giữa cảnh 2 và 3, cùng vị trí: `kiem-casting` đạt, `hyperframes check` 0 lỗi, render nháp khổ dọc 56 giây, `check_output.py` ĐẠT, `kiem_bo_cuc.py` ĐẠT (cảnh báo chỉ ở đoạn bước vào khung).
+
 ## [1.90.0] - 2026-12-18
 
 ### Thêm
