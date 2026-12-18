@@ -59,7 +59,7 @@ Chỉ dùng nhân vật có trong `casting.md` của dự án, đúng mã. Vai c
 
 ## Cảnh có nhân vật chibi-py
 
-Khi brief ghi "kiểu hình: chibipy" (`new_project.sh ... chibipy`), đọc `<SKILL>/references/nhan-vat-chibi-py.md` và làm như mục chibi bên dưới, trừ các khác biệt ghi trong tài liệu đó: `C.bg("<nền>")` cho nền rõ nét, chỉ cử chỉ `wave point present talk bow nod`, không `skin`, `tinhCach`, `limbs`, `play`, `sit`.
+Khi brief ghi "kiểu hình: chibipy" (`new_project.sh ... chibipy`), đọc `<SKILL>/references/nhan-vat-chibi-py.md` và làm như mục chibi bên dưới, trừ các khác biệt ghi trong tài liệu đó: `C.bg("<nền>")` cho nền rõ nét, chỉ cử chỉ `wave point present talk bow nod`, có `tinhCach` (`noi`, `nghe`) và tư thế `sit`, `lie`, `fall`, `stand`; không `skin`, `limbs`, `play`.
 
 ## Cảnh có nhân vật chibi
 

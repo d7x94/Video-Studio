@@ -15,9 +15,17 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thêm
 - chibipy có tính cách (cách diễn): `tinhCach` trong `C.add` hoặc `tinh_cach` ở vai trong `casting.json` (`chibipy_ve.py <DU_AN>` ghi `CHIBIPY_TINH_CACH` vào `bien-the.js`); đổi tên tình huống thành cử chỉ và nét mặt, nét mặt mặc định `binh-thuong`, `noi()` và `nghe()`. Template nạp `tinh-cach.js`, `new_project.sh` tạo file rỗng, `inject.py` điền thư viện.
 
+### Đổi
+- `SKILL.md`, `agents/dung-canh.md`, `references/casting.md` và bảng so sánh trong `nhan-vat-chibi-py.md` ghi chibipy đã có tính cách và tư thế ngồi, nằm, té.
+
 ### Giới hạn
 - Chưa có mocap, skin kiểu cũ (đổi đồ theo cảnh dùng hai biến thể với `from`, `until`), `limbs`.
 - Đã thử: video mẫu 16,4 giây giọng VieNeu thật, hai tính cách (`tan-tam`, `hien-hau`) lấy từ `casting.json`: `kiem-casting` đạt, `hyperframes check` 0 lỗi, render nháp khổ dọc 71 giây, `check_output.py` ĐẠT, `kiem_bo_cuc.py` ĐẠT (cảnh báo chỉ ở đoạn nhân vật bước vào khung).
+
+## [1.89.1] - 2026-12-18
+
+### Đổi
+- Ghi số đo render video thử chibipy đầy đủ (biến thể, ngồi, té) và gợi ý `--cum-y 0.57` cho khổ dọc có nhân vật đứng thấp, trong `references/nhan-vat-chibi-py.md`.
 
 ## [1.89.0] - 2026-12-18
 
