@@ -254,6 +254,14 @@ python3 "$S/chibipy_bien_the.py" "$P/bt" >/dev/null || loi "chibipy_bien_the.py 
 grep -q 'data-nhan-vat=\\"tuan-gia\\"' "$P/bt/build/portrait/bien-the.js" || loi "bien-the.js thieu tuan-gia"
 echo '{"bien_the":[{"ma":"anh-tuan","goc":"anh-tuan","tuoi":"gia"}]}' > "$P/bt/bien-the.json"
 python3 "$S/chibipy_bien_the.py" "$P/bt" >/dev/null 2>&1 && loi "chibipy_bien_the.py phai tu choi ma trung nhan vat khoa"
+echo '[{"role":"ong","character":"anh-tuan","bien_the":{"ma":"tuan-gia","tuoi":"gia","trang_phuc":"ao-thun-do-quan-ngan-den"},"voice":"Hải Đăng","tinh_cach":null}]' > "$P/bt/casting.json"
+rm "$P/bt/bien-the.json"
+python3 "$S/chibipy_bien_the.py" "$P/bt" >/dev/null || loi "chibipy_bien_the.py khong doc bien_the tu casting.json"
+KC=$(python3 "$S/vai.py" kiem-casting "$P/bt/casting.json" 2>&1 || true)
+case "$KC" in *"[LOI]"*) loi "kiem-casting bao loi bien_the hop le: $KC";; esac
+echo '[{"role":"ong","character":"anh-tuan","bien_the":{"ma":"be-an","tuoi":"gia"}}]' > "$P/bt/casting.json"
+KC=$(python3 "$S/vai.py" kiem-casting "$P/bt/casting.json" 2>&1 || true)
+case "$KC" in *"trung ma nhan vat khoa"*) ;; *) loi "kiem-casting phai bat bien_the trung ma nhan vat khoa";; esac
 pass "chibipy bien the (tuoi, trang phuc)"
 
 # lam_loat soat_js: bat ve() quen khai bao bien va ten trung template

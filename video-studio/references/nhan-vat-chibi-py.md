@@ -6,7 +6,7 @@ Kiểu hình `chibipy`: cùng dàn 12 nhân vật khóa và cùng nét chibi (đ
 
 Khi brief ghi "kiểu hình: chibipy", hoặc người dùng muốn nhân vật chibi nét sạch hơn, có bối cảnh vẽ rõ nét (không mờ) và muốn tự thêm nhân vật, đồ vật, bối cảnh bằng mã Python. Dự án tạo bằng `new_project.sh <thư mục> portrait|landscape chibipy`.
 
-Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ dọc, 2 nhân vật, nền `phong-kiem-dich`, máy zoom, lời đọc thật: render nháp 51 giây, khoảng 6,1 giây máy cho 1 giây video. Mới đo một video, chưa đo video dài hay hai khổ.
+Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ dọc, 2 nhân vật, nền `phong-kiem-dich`, máy zoom, lời đọc thật: render nháp 51 giây, khoảng 6,1 giây máy cho 1 giây video. Video mẫu có biến thể (nhân vật già, áo thun đỏ quần ngắn đen, cùng 8,3 giây): khổ dọc 54 giây (khoảng 6,5 giây máy cho 1 giây video), khổ ngang 40 giây (khoảng 4,8). Biến thể không làm render chậm hơn đáng kể. Chưa đo video dài.
 
 ## Khác kiểu `chibi` cũ
 
@@ -68,7 +68,8 @@ Cùng một nhân vật khóa có thể xuất hiện ở video sau với tuổi
 
 - Chạy `python3 SKILL/scripts/chibipy_bien_the.py <DU_AN>` sau `new_project.sh` (và sau mỗi lần sửa `bien-the.json`): ghi `build/<khổ>/bien-the.js`. Trong cảnh gọi `C.add("tuan-gia", {...})` như nhân vật thường. `python3 SKILL/scripts/chibipy_bien_the.py --danh-sach` liệt kê thư viện.
 - Tái sử dụng: giữ `bien-the.json` trong dự án (nằm trong `du-an-nguon.zip`) để video sau chép lại; muốn dùng lâu dài thì thêm trang phục vào `trang_phuc` hoặc biến thể vào `bien_the` của `thu-vien.json` qua PR, rồi video sau chỉ cần `{"ma": "tuan-gia"}`. Mã biến thể không được trùng mã nhân vật khóa. Dàn khóa vẫn nguyên: biến thể là lớp phủ, không sửa `ROSTER`.
-- Casting: ghi biến thể vào `casting.md` (nhân vật gốc, tuổi, trang phục) để người dùng duyệt; `vai.py` chưa biết biến thể nên casting `casting.json` vẫn dùng mã nhân vật gốc.
+- Casting: ghi biến thể ngay trong `casting.json`, vai có thêm `"bien_the": {"ma": "tuan-gia", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den"}` (`character` vẫn là mã nhân vật gốc). `vai.py kiem-casting` kiểm mã, mức tuổi, trang phục có trong thư viện hoặc `bien-the.json`, mã không trùng nhân vật khóa; `chibipy_bien_the.py` đọc thẳng `casting.json` nên không phải khai hai lần. Ghi thêm biến thể vào `casting.md` để người dùng duyệt.
+- Nhân vật già đi chậm hơn (tốc độ nhân 0,62): kịch bản cần đi vào khung thì cho vào sớm hơn hoặc đặt vị trí xuất phát gần hơn; `kiem_bo_cuc.py` báo cảnh báo "đầu/người bị cắt mép" ở những mốc còn đang bước vào, bình thường nếu có chủ ý.
 
 ## Giới hạn
 

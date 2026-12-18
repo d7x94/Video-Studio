@@ -7,14 +7,15 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ### Thêm
 - Biến thể chibipy: cùng nhân vật khóa ở tuổi khác (`tre`, `trung-nien`, `gia`: tóc bạc, nếp nhăn, quầng mắt, dáng còng, đi chậm) và trang phục khác (áo thun `tee` mới, quần ngắn, bộ đồ có mã). Khuôn mặt, mắt, miệng, màu da giữ nguyên.
 - `scripts/chibipy_bien_the.py`: đọc `<DU_AN>/bien-the.json`, vẽ thêm bằng Python, ghi `build/<khổ>/bien-the.js`; `--danh-sach` liệt kê thư viện. Template và `new_project.sh` nạp `bien-the.js`; `player.js` tìm nhân vật trong `ART` rồi trong biến thể (cần build lại `chibipy.js`).
+- `casting.json` có thêm `bien_the` cho vai chibipy; `vai.py kiem-casting` kiểm, `chibipy_bien_the.py` đọc thẳng casting.
 - Thư viện dùng lại `assets/chibipy/thu-vien.json` (`trang_phuc`, `bien_the`), hiện có hai bộ đồ mẫu.
 
 ### Đổi
 - Nguồn vẽ chuyển từ `tools/chibipy/pyart.py` sang `video-studio/scripts/chibipy_ve.py` (cần có trong skill để sinh biến thể lúc làm video). `tools/build_chibipy.py` và `CLAUDE.md` cập nhật theo.
 
 ### Giới hạn
-- `vai.py` chưa biết biến thể; casting ghi mã nhân vật gốc. Lớp tuổi chỉ đổi mặt, tóc, dáng.
-- Đã thử: một nhân vật ở ba mức tuổi cùng bộ áo thun đỏ quần ngắn đen, và một nhân vật nữ già bỏ mũ y tá, chụp khung khổ dọc nhận ra đúng người. Chưa render video đầy đủ có biến thể.
+- Lớp tuổi chỉ đổi mặt, tóc, dáng. Nhân vật già đi chậm hơn nên cần vào khung sớm hơn.
+- Đã thử: một nhân vật ở ba mức tuổi cùng bộ áo thun đỏ quần ngắn đen, và một nhân vật nữ già bỏ mũ y tá (chụp khung nhận ra đúng người); video mẫu 8,3 giây giọng VieNeu thật có nhân vật già từ `casting.json`: `kiem-casting` đạt, `hyperframes check` 0 lỗi, render khổ dọc 54 giây và khổ ngang 40 giây, `check_output.py` ĐẠT cả hai, `kiem_bo_cuc.py` KẾT QUẢ ĐẠT (cảnh báo ở đoạn nhân vật đang bước vào khung).
 
 ## [1.87.0] - 2026-12-18
 

@@ -12,7 +12,8 @@ Dung:
   python3 vai.py danh-sach [--kieu line-art|chibi|3d]   # in bang ho so vai
   python3 vai.py tinh-cach [PROJECT]                      # in bang tinh cach (thu vien + cua du an)
   python3 vai.py kiem [FILE ...]                          # kiem ho so vai va tinh cach (mac dinh: ca thu vien)
-  python3 vai.py kiem-casting PROJECT/casting.json        # kiem casting.json, in khung hien khi doi skin theo canh
+  python3 vai.py kiem-casting PROJECT/casting.json        # kiem casting.json, in khung hien khi doi skin theo canh;
+                                                          # vai chibipy co the co `bien_the` (tuoi, trang phuc), xem references/nhan-vat-chibi-py.md
   python3 vai.py ap-giong PROJECT/casting.json PROJECT/scenes.json
                                                           # dat speed theo tinh cach cho canh cua tung vai (canh chua co speed)
   python3 vai.py tinh-cach-js PROJECT OUT.js              # gom tinh cach thanh tinh-cach.js (inject.py goi)
@@ -283,6 +284,32 @@ def scene_key(s):
     return int(m.group(1)) if m else 10 ** 6
 
 
+def check_bien_the(ten, char, bt, project, cast):
+    """Vai chibipy dung bien the (cung nhan vat khoa, doi tuoi/trang phuc): bien_the = {ma, tuoi?, trang_phuc?}."""
+    err = []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import chibipy_ve as ve
+    lib = json.loads((SKILL / "assets/chibipy/thu-vien.json").read_text(encoding="utf-8"))
+    pj = project / "bien-the.json"
+    tp_du_an = (json.loads(pj.read_text(encoding="utf-8")).get("trang_phuc") or {}) if pj.exists() else {}
+    if not isinstance(bt, dict) or not MA.match(str(bt.get("ma", ""))):
+        return [f"{ten}: bien_the can `ma` (chu thuong khong dau, gach noi)"]
+    if bt["ma"] in cast["roster"]:
+        err.append(f"{ten}: bien_the.ma `{bt['ma']}` trung ma nhan vat khoa")
+    if "tuoi" not in bt and "trang_phuc" not in bt:
+        if bt["ma"] not in lib.get("bien_the", {}):
+            err.append(f"{ten}: bien_the `{bt['ma']}` can tuoi hoac trang_phuc (hoac la ma co trong assets/chibipy/thu-vien.json)")
+        return err
+    if bt.get("tuoi") and bt["tuoi"] not in ve.TUOI:
+        err.append(f"{ten}: bien_the.tuoi `{bt['tuoi']}` khong co ({', '.join(ve.TUOI)})")
+    if bt.get("tuoi") not in (None, "tre") and cast["roster"].get(char, {}).get("build") == "child":
+        err.append(f"{ten}: {char} la tre em, khong co lop tuoi {bt['tuoi']}")
+    tpm = bt.get("trang_phuc")
+    if tpm and tpm not in tp_du_an and tpm not in lib.get("trang_phuc", {}):
+        err.append(f"{ten}: bien_the.trang_phuc `{tpm}` khong co (bien-the.json cua du an hoac assets/chibipy/thu-vien.json)")
+    return err
+
+
 def cmd_kiem_casting(a):
     cast = load_cast()
     data = json.loads(Path(a.casting).read_text(encoding="utf-8"))
@@ -304,6 +331,8 @@ def cmd_kiem_casting(a):
             err.append(f"{ten}: tinh_cach `{tc}` khong co (thu vien SKILL/tinh-cach/ hoac {project}/tinh-cach/)")
         if char and not tc:
             warn.append(f"{ten}: chua chot tinh_cach (nhan vat se dien kieu mac dinh)")
+        if r.get("bien_the"):
+            err += check_bien_the(ten, char, r["bien_the"], project, cast)
         if char:
             if char not in cast["roster"]:
                 err.append(f"{ten}: character `{char}` khong co trong dan")

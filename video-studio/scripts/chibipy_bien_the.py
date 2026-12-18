@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """chibipy_bien_the.py: ve them nhan vat bien the (cung nhan vat khoa, doi tuoi va trang phuc) cho video chibipy.
 
-Dung:  python3 chibipy_bien_the.py DU_AN            (doc DU_AN/bien-the.json, ghi build/<kho>/bien-the.js)
+Dung:  python3 chibipy_bien_the.py DU_AN            (doc DU_AN/casting.json va DU_AN/bien-the.json, ghi build/<kho>/bien-the.js)
        python3 chibipy_bien_the.py --danh-sach      (in trang phuc, bien the, muc tuoi trong thu vien)
 
 DU_AN/bien-the.json:
@@ -9,6 +9,8 @@ DU_AN/bien-the.json:
   "trang_phuc": { "<ma>": { top, topColor, sleeve, bottom, bottomColor, shoeColor, hat, hatColor, extras, prop, propColor } },
   "bien_the":   [ { "ma": "ong-tuan-gia", "goc": "anh-tuan", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den" } ]
 }
+Vai trong casting.json co truong "bien_the": {"ma", "tuoi", "trang_phuc"} (character la nhan vat goc) cung duoc ve:
+casting.json la nguon chot, bien-the.json chi can khi khai trang phuc rieng cua du an hoac bien the ngoai casting.
 Ma trang_phuc tim trong bien-the.json truoc, roi trong assets/chibipy/thu-vien.json. Bien the da co ten trong thu vien
 (muc "bien_the") dung lai chi can liet ke {"ma": "..."}. Trong canh dung C.add("<ma>", ...) nhu nhan vat thuong.
 Giu bien-the.json trong du an (du-an-nguon.zip) de video sau tai su dung; muon dung ben vung thi dua vao thu-vien.json qua PR.
@@ -75,13 +77,21 @@ def main():
     if not args:
         raise SystemExit(__doc__)
     du_an = Path(args[0]).expanduser()
-    cfg_p = du_an / "bien-the.json"
-    if not cfg_p.exists():
-        raise SystemExit(f"[LOI] khong thay {cfg_p}")
-    cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+    cfg_p, cast_p = du_an / "bien-the.json", du_an / "casting.json"
+    cfg = json.loads(cfg_p.read_text(encoding="utf-8")) if cfg_p.exists() else {}
+    ds = list(cfg.get("bien_the", []))
+    if cast_p.exists():
+        data = json.loads(cast_p.read_text(encoding="utf-8"))
+        roles = data if isinstance(data, list) else data.get("roles") or data.get("vai") or []
+        for r in roles:
+            bt = r.get("bien_the")
+            if bt and r.get("character"):
+                ds.append({"goc": r["character"], **bt})
+    if not ds:
+        raise SystemExit(f"[LOI] khong co bien the: them vai co `bien_the` vao {cast_p.name} hoac khai trong {cfg_p.name}")
     goc_ids = [s["id"] for s in ve.ROSTER]
     out = {}
-    for b in cfg.get("bien_the", []):
+    for b in ds:
         out[b["ma"]] = ve_bien_the(b, lib, cfg.get("trang_phuc", {}), goc_ids)
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
     dich = [p for p in sorted((du_an / "build").glob("*")) if (p / "chibipy.js").exists()]
