@@ -24,6 +24,7 @@ print(f"[{'CANH BAO' if n > 960 else 'OK'}] description {n}/1024 ky tu")
 PY
 bash "$ROOT/tools/build_lineart.sh" --check
 bash "$ROOT/tools/build_chibi.sh" --check
+python3 "$ROOT/tools/build_chibipy.py" --check
 python3 "$ROOT/video-studio/scripts/vai.py" kiem   # ho so vai phai hop le truoc khi dong goi
 # Nguon build (assets/lineart/src, assets/chibi/src) chi dung khi sua repo, khong dung luc chay skill: bo khoi zip
 # de khong vuot gioi han 200 file cua claude.ai. Khong tao muc thu muc (-D) vi chung cung co the bi dem.

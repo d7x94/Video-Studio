@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Tao mot composition HyperFrames tu template cua skill.
-# Dung:  bash new_project.sh PROJECT_DIR portrait|landscape [3d|lineart|chibi|vetay|venet]
+# Dung:  bash new_project.sh PROJECT_DIR portrait|landscape [3d|lineart|chibi|chibipy|vetay|venet]
 #   them "3d" de dung canh co nhan vat 3D (Three.js + thu vien sim3d.js)
 #   them "lineart" de dung canh co nhan vat net muc (SVG + thu vien lineart.js, dan nhan vat da khoa)
 #   them "chibi" de dung canh co nhan vat chibi nhin chinh dien (SVG + thu vien chibi.js, cung dan nhan vat)
+#   them "chibipy" de dung canh chibi ve bang Python (SVG ve san + chibipy.js, cung dan 12 nhan vat, nen ve ro net; xem references/nhan-vat-chibi-py.md)
 #   them "vetay" de dung canh ve tay: tranh hien dan theo vet co, co ban tay cam but (thu vien vetay.js)
 #   them "dio" de dung canh 3D diorama tron voi chibi va ve net, dung tung canh (xem references/canh-3d-ba-kieu.md): chi kho doc; chep three, thu vien diorama3d, chibi.js, venet.js; index.html chep tu template chi de giu cho, assets/diorama3d/build_mau.py ghi index.html rieng tung canh
 #   them "venet" de dung canh ve net: but ve tung net that (vong tron, tia sang, gach cheo, chu viet ra), khong can anh (thu vien venet.js)
@@ -13,7 +14,7 @@ source "${STUDIO_HOME:-$HOME/studio}/studio.env"
 
 PROJECT="$1"; FORMAT="$2"; MODE="${3:-2d}"
 case "$FORMAT" in portrait|landscape) ;; *) echo "FORMAT phai la portrait hoac landscape"; exit 1;; esac
-case "$MODE" in 2d|3d|lineart|chibi|vetay|venet|dio) ;; *) echo "Tham so thu ba chi nhan 3d, lineart, chibi, vetay, venet hoac dio"; exit 1;; esac
+case "$MODE" in 2d|3d|lineart|chibi|chibipy|vetay|venet|dio) ;; *) echo "Tham so thu ba chi nhan 3d, lineart, chibi, chibipy, vetay, venet hoac dio"; exit 1;; esac
 [ "$MODE" != dio ] || [ "$FORMAT" = portrait ] || { echo "[LOI] Kieu dio hien chi co kho doc (portrait): build_mau.py dung trang 1080x1920"; exit 1; }
 
 OUT="$PROJECT/build/$FORMAT"
@@ -44,6 +45,10 @@ elif [ "$MODE" = chibi ]; then
   cp "$STUDIO_SKILL/assets/chibi/chibi.js" "$OUT/"
   echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"
   echo "window.TINH_CACH = {};" > "$OUT/tinh-cach.js"   # inject.py ghi lai tu thu vien tinh cach
+elif [ "$MODE" = chibipy ]; then
+  cp "$STUDIO_SKILL/templates/$FORMAT-chibipy.html" "$OUT/index.html"
+  cp "$STUDIO_SKILL/assets/chibipy/chibipy.js" "$OUT/"
+  echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"
 elif [ "$MODE" = vetay ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-vetay.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/vetay/vetay.js" "$OUT/"

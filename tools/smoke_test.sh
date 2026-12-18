@@ -229,6 +229,24 @@ grep -q '"skinTheoCanh": {"s01": "goc"' "$KC/build/portrait/index.html" || loi "
 python3 -I "$S/inject.py" "$KC/timeline.json" "$KC/build/portrait/index.html" --tung-tu >/dev/null || loi "inject.py tren composition khuon canh"
 pass "khuon_canh.py sinh composition chibi, inject.py chay duoc"
 
+# 2c. Kieu hinh chibipy (nhan vat ve bang Python): chibipy.js phai khop nguon, du 12 nhan vat, cu phap hop le
+python3 "$ROOT/tools/build_chibipy.py" --check >/dev/null || loi "chibipy.js khong khop nguon (python3 tools/build_chibipy.py)"
+cp "$ROOT/video-studio/assets/chibipy/chibipy.js" "$P/chibipy.mjs"
+node --check "$P/chibipy.mjs" || loi "chibipy.js loi cu phap"
+python3 -I - "$ROOT/video-studio/assets/chibipy/chibipy.js" <<'PY' || loi "chibipy.js thieu nhan vat hoac boi canh"
+import json, re, sys
+t = open(sys.argv[1], encoding="utf-8").read()
+art = json.loads(re.search(r"const ART = (\{.*\});\n", t).group(1))
+assert len(art["chars"]) == 12, len(art["chars"])
+assert {"phong-kiem-dich", "pho"} <= set(art["bgs"]), list(art["bgs"])
+for k, v in art["chars"].items():
+    assert 'data-nhan-vat="%s"' % k in v["svg"] and 'data-dau' in v["svg"], k
+PY
+for F in portrait landscape; do
+  grep -q 'import \* as CB from "./chibipy.js"' "$T/$F-chibipy.html" || loi "$F-chibipy.html khong nap chibipy.js"
+done
+pass "chibipy (build khop nguon, 12 nhan vat, template)"
+
 # lam_loat soat_js: bat ve() quen khai bao bien va ten trung template
 python3 -I - "$S" <<'PY' || loi "lam_loat.soat_js"
 import sys; sys.path.insert(0, sys.argv[1]); import lam_loat as L
