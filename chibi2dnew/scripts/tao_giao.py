@@ -2,9 +2,10 @@
 """tao_giao.py DU_AN: sinh metadata.md va credits.md tu khoi "meta" trong scenes.json (khong ghi de file da co, tru khi --ghi-de).
 
 meta (tat ca tuy chon, thieu thi dung mac dinh): {
-  "tieu_de_dang": "tieu de dang TikTok", "mo_ta": "2-3 cau", "hashtag": ["8sau", "..."],
-  "kenh": "8Sau (@8.sau)", "hu_cau": true (mac dinh true: truyen hu cau, khong co so lieu can nguon), "nguon": ["link da doi chieu", ...] }
-Chu tren anh bia lay tu chay.json "bia". Khong co meta.mo_ta thi de dong nhac dien (script khong tu bia mo ta).
+  "tieu_de_dang": "tieu de dang TikTok", "mo_ta": "2-3 cau", "hashtag": ["tag1", "..."],
+  "kenh": "Ten kenh (@ten.kenh)", "hu_cau": true (mac dinh: true khi moi canh co claims rong), "nguon": ["link da doi chieu", ...] }
+Chu tren anh bia lay tu chay.json "bia". Khong co meta.mo_ta hay meta.hashtag thi de dong nhac dien (script khong tu bia), chay.py dung o buoc goi.
+Khong ghi san ten kenh hay hashtag rieng trong script (repo cong khai): dien trong meta cua tung du an.
 Credits: ban mau chibi2dnew (kich ban studio viet, do hoa tu ve bang Python, giong VieNeu, nhac tu tao bang code).
 Khong dang tai; nhac chon nhan AI khi dang luon duoc ghi.
 """
@@ -26,14 +27,14 @@ def main():
     bia = cfg.get("bia", {})
     tieu = m.get("tieu_de_dang") or sc.get("title", P.name)
     tg = f"khoảng {round(tl['total'])} giây" if tl.get("total") else "khoảng 60 giây"
-    tags = " ".join("#" + h.lstrip("#") for h in (m.get("hashtag") or ["8sau"]))
+    tags = " ".join("#" + h.lstrip("#") for h in m.get("hashtag") or []) or "... (điền hashtag)"
     chu_bia = " / ".join(x for x in (bia.get("tieu_de", "").replace("|", " "), bia.get("phu", "")) if x)
-    md = (f"# {sc.get('title', P.name)} (TikTok {m.get('kenh', '8Sáu')}, 9:16, {tg})\n\n"
+    md = (f"# {sc.get('title', P.name)} (TikTok{' ' + m['kenh'] if m.get('kenh') else ''}, 9:16, {tg})\n\n"
           f"**Tiêu đề:** {tieu}\n\n**Mô tả:** {m.get('mo_ta') or '... (điền 2-3 câu)'}\n\n**Hashtag:** {tags}\n\n"
           f"**Chữ trên ảnh bìa:** {chu_bia or '...'}\n\n"
           "**Nhắc khi đăng:** chọn nhãn \"nội dung do AI tạo\" (giọng đọc, hình vẽ và nhạc đều do máy tạo). Studio không tự đăng.\n")
     claims = m.get("nguon") or []
-    ks = ("truyện hư cấu (nhân vật, địa điểm và sự việc đều không có thật), không có số liệu hay khuyến cáo cần nguồn." if m.get("hu_cau", True)
+    ks = ("truyện hư cấu (nhân vật, địa điểm và sự việc đều không có thật), không có số liệu hay khuyến cáo cần nguồn." if m.get("hu_cau", not any(s.get("claims") for s in sc["scenes"]))
           else "nguồn đã đối chiếu: " + "; ".join(claims))
     cr = ("# Ghi công\n\n"
           f"- Kịch bản: do studio viết, {ks}\n"

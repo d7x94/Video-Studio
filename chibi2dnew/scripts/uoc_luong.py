@@ -45,8 +45,9 @@ def main():
         tong += t
         if re.search(r"\d", s["narration"]):
             print(f"[CANH BAO] {s['id']}: co chu so trong narration, viet ra chu de uoc luong dung")
-    uoc = tong + tong_pause + GAP * len(sc["scenes"])
-    print(f"Uoc luong: {tong_at} am tiet, {tong:.1f} giay loi doc + {tong_pause:.1f} giay pause + {GAP * len(sc["scenes"]):.1f} giay khoang lang giua canh = {uoc:.1f} giay")
+    lang = GAP * len(sc["scenes"])
+    uoc = tong + tong_pause + lang
+    print(f"Uoc luong: {tong_at} am tiet, {tong:.1f} giay loi doc + {tong_pause:.1f} giay pause + {lang:.1f} giay khoang lang giua canh = {uoc:.1f} giay")
     tl = (P / "timeline.json") if P.is_dir() else None
     if tl and tl.exists():
         t = json.loads(tl.read_text(encoding="utf-8"))

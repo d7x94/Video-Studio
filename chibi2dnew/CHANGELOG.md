@@ -13,6 +13,9 @@
 - `SKILL.md`: mục "Sản xuất hàng loạt" gồm quy trình lô và phân vai model (haiku, sonnet, script).
 
 ### Sửa
+- `uoc_luong.py` chạy được trên Python 3.11 (f-string lồng cùng loại nháy chỉ hợp lệ từ 3.12).
+- `tao_giao.py` không ghi sẵn tên kênh hay hashtag riêng: thiếu `meta.hashtag` thì để dòng nhắc điền (bước `goi` dừng); `hu_cau` mặc định theo `claims` của các cảnh.
+- `chay.py` báo cảnh báo khi `so_video` trỏ tới file không có (trước đó bỏ qua im lặng).
 - `SKILL.md` ghi tốc độ đọc 0,91 là 2,3 đến 2,5 từ mỗi giây, sai; đo trên 3 video thật là khoảng 3,9 âm tiết mỗi giây.
 
 ### Đã thử

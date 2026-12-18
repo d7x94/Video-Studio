@@ -74,6 +74,8 @@ def main():
             so = Path(cfg["so_video"]).expanduser() if cfg.get("so_video") else None
             if so and so.exists():
                 sh(py("kiem_trung.py", P, so, *sum([["--cam-mo-dau", c] for c in cfg.get("cam_mo_dau", [])], [])))
+            elif so:
+                print(f"[CANH BAO] chay.json so_video tro toi {so} nhung khong co file: bo qua kiem_trung.py")
             sh(py("ma_khang_dinh.py", "kiem", P))
             if (P / "khoa-kich-ban.json").exists():
                 sh(py("khoa_kich_ban.py", "kiem", P))
