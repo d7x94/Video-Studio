@@ -2,6 +2,11 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.89.1] - 2026-12-18
+
+### Đổi
+- Ghi số đo render video thử chibipy đầy đủ (biến thể, ngồi, té) và gợi ý `--cum-y 0.57` cho khổ dọc có nhân vật đứng thấp, trong `references/nhan-vat-chibi-py.md`.
+
 ## [1.89.0] - 2026-12-18
 
 ### Thêm
