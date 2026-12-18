@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.87.0] - 2026-12-18
+
+### Thêm
+- Kiểu hình `chibipy`: nhân vật chibi, đồ vật, bối cảnh vẽ bằng Python. Nguồn `tools/chibipy/pyart.py` (12 nhân vật khóa theo `roster.ts` và `LOOKS`, đồ cầm tay, hai nền `phong-kiem-dich` và `pho`) và `tools/chibipy/player.js` (đi, chạy, 6 cử chỉ, 9 biểu cảm, nhép miệng theo `speech.js`, máy quay, rung, làm tối); `python3 tools/build_chibipy.py` ghi `video-studio/assets/chibipy/chibipy.js` (`--check` kiểm khớp, `package_skill.sh` gọi kiểm này). Cách gọi `C.add`, `say`, `expr`, `act`, `walkTo`, `C.at`, `C.cam` giống `chibi.js`; thêm `C.bg("<nền>")`.
+- `new_project.sh ... chibipy`, template `portrait-chibipy.html` và `landscape-chibipy.html`, tài liệu `references/nhan-vat-chibi-py.md`, mục trong `SKILL.md`, `agents/dung-canh.md`, `references/chi-tiet-buoc.md`.
+- `tools/smoke_test.sh`: kiểm `chibipy.js` khớp nguồn, đủ 12 nhân vật, cú pháp.
+
+### Chưa có (ghi trong tài liệu)
+- Ngồi, nằm, té, mocap, skin, tính cách; `vai.py` chưa nhận kiểu `chibipy` (casting dùng kiểu `chibi`, cùng dàn).
+- Chạy thử: video mẫu khổ dọc 3 cảnh, 8,3 giây, hai giọng VieNeu thật (Mai Anh, Hải Đăng): `tts.py`, `new_project.sh ... chibipy`, `inject.py --cum-ngan`, `hyperframes check` 0 lỗi, `render.sh` preview 51 giây (khoảng 6,1 giây máy cho 1 giây video), `check_output.py` ĐẠT, `kiem_bo_cuc.py` chạy và nhận được hai nhân vật.
+
 ## [1.86.0] - 2026-12-18
 
 ### Thêm

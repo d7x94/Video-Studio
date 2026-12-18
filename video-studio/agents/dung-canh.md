@@ -57,6 +57,10 @@ Bạn sửa bốn chỗ: khối `SCENES` (lớp chữ; mỗi cảnh vẫn cần 
 
 Chỉ dùng nhân vật có trong `casting.md` của dự án, đúng mã. Vai có `skin_theo_canh` (đổi đồ theo cảnh): thêm nhân vật đó một lần cho mỗi bộ đồ, đúng các dòng "Khung hiện" trong lời giao việc (`skin`, `from`, `until`), đặt chỗ đứng và hẹn giờ cử chỉ cho bản đang hiện ở cảnh đó; không tự thêm, bớt hay đổi bộ đồ (cách viết ở mục Skin theo vai của tài liệu nhân vật). Cách này dùng chung cho line-art và chibi. Vai có `tinh_cach` trong `casting.json`: thêm `tinhCach: "<mã>"` vào mọi bản của nhân vật đó; người nói dùng `noi(giây)` (chibi: nhép miệng kèm cử chỉ của tính cách, thay cho `say`; line-art: cử chỉ nói), người nghe dùng `nghe(giây)`, và gọi `act`/`expr` bằng tên tình huống của tính cách khi kịch bản ghi (bảng ở mục Tính cách của tài liệu nhân vật). Không tự đổi tính cách hay gán cử chỉ trái với tính cách đã chốt. Video line-art render nhanh (khoảng 3,5 giây cho mỗi giây video), nên được render bản nháp như video 2D.
 
+## Cảnh có nhân vật chibi-py
+
+Khi brief ghi "kiểu hình: chibipy" (`new_project.sh ... chibipy`), đọc `<SKILL>/references/nhan-vat-chibi-py.md` và làm như mục chibi bên dưới, trừ các khác biệt ghi trong tài liệu đó: `C.bg("<nền>")` cho nền rõ nét, chỉ cử chỉ `wave point present talk bow nod`, không `skin`, `tinhCach`, `limbs`, `play`, `sit`.
+
 ## Cảnh có nhân vật chibi
 
 Khi brief ghi "kiểu hình: chibi", dự án được tạo bằng `new_project.sh ... chibi`. Đọc `<SKILL>/references/nhan-vat-chibi.md` trước khi viết: API `chibi.js`, bố cục gợi ý cho từng khổ, cách thay nền bằng ảnh người dùng.
