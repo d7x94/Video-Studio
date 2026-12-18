@@ -3,8 +3,11 @@
 
   python3 hanh_trinh.py chuan-bi DU_AN CLIP [--xoay trai|phai|khong] [--cham TU:DEN:X:Y ...]
   python3 hanh_trinh.py khao-sat DU_AN CLIP [CLIP ...] [--moi 10]
-  python3 hanh_trinh.py kiem DU_AN
-  python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20]
+  python3 hanh_trinh.py kiem DU_AN [--so SO.json]
+  python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20] [--so SO.json]
+  python3 hanh_trinh.py so-moi SO.json --ten TEN [--nhan-moc Ngay]     # che do ngay: tao so hanh trinh
+  python3 hanh_trinh.py so-xem SO.json                                 # trang thai de viet ngay tiep theo
+  python3 hanh_trinh.py so-ghi SO.json DU_AN --tom-tat "..." [--ghi-de]  # sau khi duyet, them ngay nay vao so
 
 Doc DU_AN/nhat-ky.json, scenes.json va (khi dung) timeline.json, voiceover.wav cua tts.py.
 Moi muc nhat ky ung mot canh: lay doan [vao, ra] cua clip nguon, tua cho vua loi doc,
@@ -267,8 +270,92 @@ def khao_sat(du, clips, moi):
     (du / "khao-sat.json").write_text(json.dumps(kq, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def kiem(du, in_ra=True):
+def tach_cau(loi):
+    return [c.strip() for c in re.split(r"(?<=[.!?\u2026])\s+", (loi or "").strip()) if c.strip()]
+
+
+def doc_so(p, tru=None):
+    """So hanh trinh (che do ngay). tru: ma du an cua chinh video dang kiem, bo muc cu cua no."""
+    p = Path(p)
+    if not p.exists():
+        sys.exit(f"[LOI] Khong thay so hanh trinh: {p} (tao bang: hanh_trinh.py so-moi)")
+    try:
+        so = json.loads(p.read_text(encoding="utf-8"))
+        assert so.get("ver") == 1 and isinstance(so.get("ngay"), list)
+    except (ValueError, AssertionError):
+        sys.exit(f"[LOI] {p}: khong phai so hanh trinh (ver 1)")
+    tt, moc_cuoi = {}, None
+    for e in so["ngay"]:
+        if tru and e.get("id") == tru:
+            continue
+        if isinstance(e.get("moc_den"), (int, float)):
+            moc_cuoi = e["moc_den"] if moc_cuoi is None else max(moc_cuoi, e["moc_den"])
+        for x in e.get("tuyen", []):
+            r = tt.setdefault(x["id"], {"cai": False, "tra": False, "nhac": 0})
+            if x["buoc"] == "nhac":
+                r["nhac"] += 1
+            elif x["buoc"] in ("cai", "tra"):
+                r[x["buoc"]] = True
+    return {"so": so, "ten": so.get("tuyen", {}), "tt": tt, "moc_cuoi": moc_cuoi, "duong": p}
+
+
+def so_moi(p, ten, nhan_moc):
+    p = Path(p)
+    if p.exists():
+        sys.exit(f"[LOI] {p} da co; khong ghi de so cu")
+    p.write_text(json.dumps({"ver": 1, "ten": ten, "nhan_moc": nhan_moc, "tuyen": {}, "ngay": []},
+                            ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Da tao {p}. Giu file nay, gui kem clip moi moi ngay.")
+
+
+def so_xem(p):
+    d = doc_so(p)
+    so = d["so"]
+    print(f"{so.get('ten')}: {len(so['ngay'])} video, {so.get('nhan_moc', 'Ngay')} cuoi: "
+          f"{d['moc_cuoi'] if d['moc_cuoi'] is not None else '-'}")
+    for t, ten in d["ten"].items():
+        r = d["tt"].get(t, {"cai": False, "tra": False, "nhac": 0})
+        print(f"  tuyen {t} ({ten}): " + ("da tra" if r["tra"] else "dang chay" if r["cai"] else "chua cai")
+              + f", nhac {r['nhac']} lan")
+    for e in so["ngay"][-3:]:
+        print(f"  [{e.get('moc_tu')}-{e.get('moc_den')}] {e.get('tom_tat')}")
+    if so["ngay"]:
+        print(f"Cau treo gan nhat: {so['ngay'][-1].get('cau_treo')}")
+
+
+def so_ghi(p, du, tom_tat, ghi_de):
+    if len((tom_tat or "").strip()) < 5:
+        sys.exit("[LOI] Can --tom-tat (mot hai cau: ngay nay xay ra gi), de ngay sau noi tiep")
+    if kiem(du, in_ra=False, so=p):
+        kiem(du, so=p)
+        sys.exit("[LOI] Kiem chua dat; sua truoc khi ghi so")
+    nk, sc, _ = doc_du_an(du)
+    ma = du.resolve().name
+    d = doc_so(p)
+    so = d["so"]
+    if any(e.get("id") == ma for e in so["ngay"]) and not ghi_de:
+        sys.exit(f"[LOI] Du an '{ma}' da co trong so; --ghi-de chi khi ghi lai chinh video nay")
+    vt = next((k for k, e in enumerate(so["ngay"]) if e.get("id") == ma), None)  # ghi de: giu dung cho cu
+    so["ngay"] = [e for e in so["ngay"] if e.get("id") != ma]
+    mocs = [m["moc"] for m in nk.get("muc", []) if isinstance(m.get("moc"), (int, float))]
+    sk = []
+    for m in nk.get("muc", []):
+        for nhan in m.get("tuyen", []):
+            t, _, b = nhan.partition(":")
+            sk.append({"id": t, "buoc": b, "canh": m.get("canh")})
+    for t in nk.get("tuyen", []):
+        so.setdefault("tuyen", {}).setdefault(t["id"], t.get("ten", t["id"]))
+    cau = tach_cau(sc[-1].get("narration", "")) if sc else []
+    so["ngay"].insert(len(so["ngay"]) if vt is None else vt,
+                      {"id": ma, "moc_tu": min(mocs) if mocs else None, "moc_den": max(mocs) if mocs else None,
+                       "tom_tat": tom_tat.strip(), "cau_treo": cau[-1] if cau else "", "tuyen": sk})
+    Path(p).write_text(json.dumps(so, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Da ghi '{ma}' vao {p} ({len(so['ngay'])} video). Gui file so cho nguoi dung giu cho ngay sau.")
+
+
+def kiem(du, in_ra=True, so=None):
     nk, sc, tl = doc_du_an(du)
+    ds = doc_so(so, du.resolve().name) if so else None
     loi, cb = [], []
     nguon = {}
     for k, p in nk.get("nguon", {}).items():
@@ -289,6 +376,9 @@ def kiem(du, in_ra=True):
         if i not in ids:
             loi.append(f"{i}: muc nhat ky khong co canh trong scenes.json")
     ten_tuyen = {t["id"]: t.get("ten", t["id"]) for t in nk.get("tuyen", [])}
+    if ds:
+        for t, ten in ds["ten"].items():
+            ten_tuyen.setdefault(t, ten)
     buoc = {t: [] for t in ten_tuyen}
     tong_nen = 0.0
     for k, x in enumerate(nk.get("nhac_goc", [])):
@@ -333,6 +423,9 @@ def kiem(du, in_ra=True):
         if dai > CAT_DAI:
             cb.append(f"{i}: {dai:.0f}s cho mot doan, nen tach de hinh doi theo loi")
         moc = m.get("moc")
+        if (isinstance(moc, (int, float)) and moc_truoc is None and ds and ds["moc_cuoi"] is not None
+                and moc < ds["moc_cuoi"] and not m.get("hoi_tuong")):
+            cb.append(f"{i}: moc {moc} lui so voi {ds['moc_cuoi']} trong so (co y thi them \"hoi_tuong\": true)")
         if isinstance(moc, (int, float)) and moc_truoc is not None and moc < moc_truoc and not m.get("hoi_tuong"):
             cb.append(f"{i}: moc {moc} lui so voi {moc_truoc} (co y thi them \"hoi_tuong\": true)")
         if isinstance(moc, (int, float)):
@@ -340,11 +433,32 @@ def kiem(du, in_ra=True):
         for nhan in m.get("tuyen", []):
             t, _, b = nhan.partition(":")
             if t not in buoc or b not in ("cai", "nhac", "tra"):
-                loi.append(f"{i}: the tuyen '{nhan}' sai (dang <id>:cai|nhac|tra, id khai o \"tuyen\")")
+                loi.append(f"{i}: the tuyen '{nhan}' sai (dang <id>:cai|nhac|tra, id khai o \"tuyen\""
+                           + (")" if so else "; che do ngay thi them --so SO.json)"))
             else:
                 buoc[t].append((b, i))
-    for t, ds in buoc.items():
-        cac = [b for b, _ in ds]
+    for t, dsb in buoc.items():
+        cac = [b for b, _ in dsb]
+        if ds and t in ds["tt"]:
+            # che do ngay: tuyen da co trong so; chi cai, nhac, tra mot lan moi phan
+            cu = ds["tt"][t]
+            if "cai" in cac and cu["cai"]:
+                loi.append(f"tuyen '{ten_tuyen[t]}': da cai o ngay truoc trong so, khong cai lai (dung \"nhac\")")
+            if "tra" in cac and cu["tra"]:
+                loi.append(f"tuyen '{ten_tuyen[t]}': da tra o ngay truoc trong so")
+            if "tra" in cac and not cu["cai"] and "cai" not in cac:
+                loi.append(f"tuyen '{ten_tuyen[t]}': tra khi chua cai (so khong co phan cai)")
+            if "cai" in cac and "tra" in cac and cac.index("cai") > cac.index("tra"):
+                loi.append(f"tuyen '{ten_tuyen[t]}': tra truoc khi cai")
+            continue
+        if ds and "cai" not in cac and "tra" in cac:
+            loi.append(f"tuyen '{ten_tuyen[t]}': tra khi chua cai (so khong co phan cai)")
+            continue
+        if ds:
+            # che do ngay: mot video khong can du cai va tra
+            if "cai" in cac and "tra" in cac and cac.index("cai") > cac.index("tra"):
+                loi.append(f"tuyen '{ten_tuyen[t]}': tra truoc khi cai")
+            continue
         if "cai" not in cac or "tra" not in cac:
             cb.append(f"tuyen '{ten_tuyen[t]}': thieu " + ("phan cai" if "cai" not in cac else "phan tra"))
         elif cac.index("cai") > cac.index("tra"):
@@ -375,9 +489,9 @@ def atempo(v):
     return ",".join(f"atempo={x:.5f}" for x in ds + [v])
 
 
-def dung(du, kho, preview, db_goc):
-    if kiem(du, in_ra=False):
-        kiem(du)
+def dung(du, kho, preview, db_goc, so=None):
+    if kiem(du, in_ra=False, so=so):
+        kiem(du, so=so)
         sys.exit("[LOI] sua nhat ky truoc khi dung")
     nk, sc, tl = doc_du_an(du)
     if not tl or not (du / "voiceover.wav").exists():
@@ -502,20 +616,39 @@ def main():
     a1.add_argument("--moi", type=float, default=10)
     a2 = sub.add_parser("kiem")
     a2.add_argument("du_an", type=Path)
+    a2.add_argument("--so", type=Path, help="so hanh trinh (che do ngay): doi chieu moc va tuyen voi cac ngay truoc")
+    b1 = sub.add_parser("so-moi")
+    b1.add_argument("so", type=Path)
+    b1.add_argument("--ten", required=True)
+    b1.add_argument("--nhan-moc", default="Ngay")
+    b2 = sub.add_parser("so-xem")
+    b2.add_argument("so", type=Path)
+    b3 = sub.add_parser("so-ghi")
+    b3.add_argument("so", type=Path)
+    b3.add_argument("du_an", type=Path)
+    b3.add_argument("--tom-tat", default="")
+    b3.add_argument("--ghi-de", action="store_true")
     a3 = sub.add_parser("dung")
     a3.add_argument("du_an", type=Path)
     a3.add_argument("--kho", choices=list(KHO), default="ngang")
     a3.add_argument("--preview", action="store_true")
     a3.add_argument("--tieng-goc", type=float, default=-20, help="dB cua tieng clip goc; -60 la tat")
+    a3.add_argument("--so", type=Path, help="so hanh trinh (che do ngay): tuyen khai o ngay truoc dung duoc")
     a = ap.parse_args()
     if a.lenh == "chuan-bi":
         chuan_bi(a.du_an, a.clip, a.xoay, a.cham)
     elif a.lenh == "khao-sat":
         khao_sat(a.du_an, a.clip, a.moi)
     elif a.lenh == "kiem":
-        sys.exit(1 if kiem(a.du_an) else 0)
+        sys.exit(1 if kiem(a.du_an, so=a.so) else 0)
+    elif a.lenh == "so-moi":
+        so_moi(a.so, a.ten, a.nhan_moc)
+    elif a.lenh == "so-xem":
+        so_xem(a.so)
+    elif a.lenh == "so-ghi":
+        so_ghi(a.so, a.du_an, a.tom_tat, a.ghi_de)
     else:
-        dung(a.du_an, a.kho, a.preview, a.tieng_goc)
+        dung(a.du_an, a.kho, a.preview, a.tieng_goc, a.so)
 
 
 if __name__ == "__main__":

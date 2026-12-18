@@ -16,6 +16,20 @@ Công cụ riêng `scripts/hanh_trinh.py`, quy trình ở `references/che-do-han
 | Phụ đề | file `.srt`, không ghi cứng |
 | Kiểm chứng | mức thấp: việc đã xảy ra lấy từ cảnh quay và lời người dùng; số liệu, khuyến cáo bên ngoài vẫn kiểm theo quy tắc chung |
 
+## Chế độ ngày
+
+Dùng khi người dùng gửi clip từng ngày ("hôm nay chơi xong, làm video"): mỗi ngày một video, các ngày nối nhau. Quy trình ở `references/che-do-hanh-trinh.md` mục "Chế độ ngày".
+
+| Mục | Giá trị |
+|---|---|
+| Thời lượng | 45 đến 90 giây |
+| Khổ hình | 9:16 (TikTok), thêm 16:9 khi người dùng muốn |
+| Sổ | `so-hanh-trinh.json` do người dùng giữ, gửi lại mỗi ngày |
+| Khung kể | một câu nối hôm qua (từ `cau_treo` trong sổ), việc của ngày, một khoảnh khắc đáng kể, một câu treo cho ngày mai |
+| Hỏi người dùng | một câu mỗi ngày: hôm nay điều gì đáng nhớ nhất, có gì không được đưa vào |
+
+Không ép ngày nào cũng có biến cố: ngày êm thì kể êm. Luật không lặp cú lật (`soat_canh.py loat`) không áp dụng cho hồ sơ này.
+
 ## Kịch bản
 
 - Khung: hoàn cảnh, mốc 1, các chặng, điểm rơi (một thất bại thật), trả tuyến, kết.

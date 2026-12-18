@@ -1,0 +1,231 @@
+[
+  {
+    "id": "nghiem-khac",
+    "ten": "Nghiêm khắc",
+    "mo_ta": "Người có chức vụ, nói ngắn, dứt khoát, ít cười; vui thì chỉ dịu nét mặt.",
+    "loi_thoai": {
+      "cau": "Ngắn, dứt khoát, câu mệnh lệnh hoặc khẳng định",
+      "giong_dieu": "Trang trọng, ít từ cảm thán",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 0.95
+    },
+    "bieu_cam": {
+      "binh-thuong": "deadpan",
+      "vui": "neutral",
+      "nghe": "deadpan",
+      "lo": "worried",
+      "ngac-nhien": "surprised"
+    },
+    "cu_chi": {
+      "khi-noi": "talk",
+      "khi-nghe": "nod",
+      "ra-lenh": "point",
+      "thuyet-phuc": "present",
+      "tra-loi": "talk",
+      "dong-y": "nod",
+      "chao": "nod"
+    }
+  },
+  {
+    "id": "than-thien",
+    "ten": "Thân thiện",
+    "mo_ta": "Cởi mở, hay cười, nói nhẹ nhàng, lắng nghe và gật đầu.",
+    "loi_thoai": {
+      "cau": "Vừa phải, có lời hỏi han",
+      "giong_dieu": "Ấm, gần gũi",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 1.0
+    },
+    "bieu_cam": {
+      "binh-thuong": "neutral",
+      "vui": "happy",
+      "nghe": "happy",
+      "lo": "worried",
+      "ngac-nhien": "surprised",
+      "dua": "wink"
+    },
+    "cu_chi": {
+      "khi-noi": "present",
+      "khi-nghe": "nod",
+      "chao": "wave",
+      "dong-y": "nod",
+      "giai-thich": "present",
+      "moi": "present"
+    }
+  },
+  {
+    "id": "soi-noi",
+    "ten": "Sôi nổi",
+    "mo_ta": "Năng động, nói nhanh, biểu cảm mạnh, hay vẫy tay.",
+    "loi_thoai": {
+      "cau": "Ngắn, nhiều câu cảm thán",
+      "giong_dieu": "Vui, nhanh",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 1.05
+    },
+    "bieu_cam": {
+      "binh-thuong": "happy",
+      "vui": "happy",
+      "nghe": "happy",
+      "lo": "worried",
+      "ngac-nhien": "surprised",
+      "dua": "wink"
+    },
+    "cu_chi": {
+      "khi-noi": "present",
+      "khi-nghe": "nod",
+      "chao": "wave",
+      "dong-y": "nod",
+      "goi": "wave",
+      "chi": "point"
+    }
+  },
+  {
+    "id": "tan-tam",
+    "ten": "Tận tâm (nhân viên y tế, cán bộ)",
+    "mo_ta": "Điềm tĩnh, giải thích rõ ràng, hướng dẫn từng bước; dùng cho bác sĩ, điều dưỡng, cán bộ kiểm dịch.",
+    "loi_thoai": {
+      "cau": "Rõ ràng, từng bước, có lời trấn an",
+      "giong_dieu": "Điềm tĩnh, lịch sự",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 0.95
+    },
+    "bieu_cam": {
+      "binh-thuong": "neutral",
+      "vui": "happy",
+      "nghe": "neutral",
+      "lo": "worried",
+      "ngac-nhien": "surprised"
+    },
+    "cu_chi": {
+      "khi-noi": "present",
+      "khi-nghe": "nod",
+      "kham": "point",
+      "giai-thich": "present",
+      "huong-dan": "present",
+      "kiem-tra": "point",
+      "chao": "bow",
+      "dong-y": "nod"
+    }
+  },
+  {
+    "id": "chuyen-nghiep",
+    "ten": "Chuyên nghiệp (luật sư, văn phòng)",
+    "mo_ta": "Chỉn chu, lập luận theo ý, trình hồ sơ, chỉ vào điều khoản.",
+    "loi_thoai": {
+      "cau": "Có cấu trúc: thứ nhất, thứ hai; dùng từ chuyên môn vừa phải",
+      "giong_dieu": "Trang trọng, rành mạch",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 1.0
+    },
+    "bieu_cam": {
+      "binh-thuong": "neutral",
+      "vui": "happy",
+      "nghe": "neutral",
+      "lo": "worried",
+      "ngac-nhien": "surprised"
+    },
+    "cu_chi": {
+      "khi-noi": "talk",
+      "khi-nghe": "nod",
+      "trinh-ho-so": "present",
+      "phan-tich": "talk",
+      "chi-dieu-khoan": "point",
+      "chao": "bow",
+      "dong-y": "nod"
+    }
+  },
+  {
+    "id": "hien-hau",
+    "ten": "Hiền hậu (người cao tuổi)",
+    "mo_ta": "Chậm rãi, hiền, hay cười, cúi chào; dùng cho ông bà.",
+    "loi_thoai": {
+      "cau": "Chậm, có lời dặn dò",
+      "giong_dieu": "Ân cần",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 0.92
+    },
+    "bieu_cam": {
+      "binh-thuong": "neutral",
+      "vui": "happy",
+      "nghe": "happy",
+      "lo": "worried",
+      "ngac-nhien": "surprised"
+    },
+    "cu_chi": {
+      "khi-noi": "talk",
+      "khi-nghe": "nod",
+      "chao": "bow",
+      "dong-y": "nod",
+      "dan-do": "present"
+    }
+  },
+  {
+    "id": "hon-nhien",
+    "ten": "Hồn nhiên (trẻ em)",
+    "mo_ta": "Vui tươi, tò mò, hay ngạc nhiên, vẫy tay chào.",
+    "loi_thoai": {
+      "cau": "Rất ngắn, câu hỏi tò mò",
+      "giong_dieu": "Trong trẻo, vui",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 1.05
+    },
+    "bieu_cam": {
+      "binh-thuong": "happy",
+      "vui": "happy",
+      "nghe": "surprised",
+      "lo": "worried",
+      "ngac-nhien": "surprised",
+      "dua": "wink"
+    },
+    "cu_chi": {
+      "khi-noi": "present",
+      "khi-nghe": "nod",
+      "chao": "wave",
+      "dong-y": "nod",
+      "hoi": "point"
+    }
+  },
+  {
+    "id": "lo-lang",
+    "ten": "Hay lo lắng",
+    "mo_ta": "Người dân, hành khách gặp chuyện chưa biết xử lý: hay lo, hỏi lại, yên tâm dần khi được hướng dẫn.",
+    "loi_thoai": {
+      "cau": "Câu hỏi, ngập ngừng",
+      "giong_dieu": "Lo, hơi vội",
+      "cau_cua_mieng": []
+    },
+    "giong": {
+      "speed": 1.0
+    },
+    "bieu_cam": {
+      "binh-thuong": "worried",
+      "vui": "happy",
+      "nghe": "worried",
+      "lo": "worried",
+      "ngac-nhien": "surprised",
+      "yen-tam": "neutral"
+    },
+    "cu_chi": {
+      "khi-noi": "talk",
+      "khi-nghe": "nod",
+      "hoi": "present",
+      "cam-on": "bow",
+      "dong-y": "nod"
+    }
+  }
+]

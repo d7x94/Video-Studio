@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.85.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.86.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -84,6 +84,8 @@ renders/          preview_*.mp4, final_*.mp4 (có nhạc nền thì thêm *.khon
 tham-khao/        phân tích clip tham khảo (nếu người dùng gửi clip)
 qa/               ảnh khung hình, qa.md
 phu-de.srt metadata.md credits.md
+so-loat.json      sổ loạt (cú lật, câu mở, câu chốt đã dùng; người dùng giữ và gửi lại, xem "Sổ loạt")
+so-hanh-trinh.json  sổ hành trình (chế độ ngày; người dùng giữ và gửi lại)
 output/           gói giao người dùng (có du-an-nguon.zip để sửa tiếp ở cuộc chat khác)
 ```
 
@@ -148,6 +150,8 @@ Kiểu `ve-net`: yêu cầu `visual` mô tả bố cục một tờ giấy bằn
 4. Nếu hồ sơ yêu cầu dòng nguồn trên hình: chép dòng ở mục "Nguồn hiển thị trên video" của `kiem-chung.md` vào `on_screen.source` của cảnh mà hồ sơ chỉ định (thường là cảnh cuối) trong `scenes.json`, và ghi vào cột Chữ trên hình của `kich-ban.md`. Đây là đường duy nhất để dòng nguồn đến tay agent dựng cảnh; không có nguồn đã đối chiếu thì để trống.
 5. **Phụ đề tách khỏi lời đọc**: `narration` viết theo cách đọc cho TTS ("i-ô-ét hai mươi bảy chấm hai chấm một", "iPhone mười một"), nhưng phụ đề phải viết dạng chuẩn. Với mọi cảnh có số, phiên bản, ngày, tên riêng được viết phiên âm trong `narration`, thêm trường `subtitle` cùng câu viết dạng chuẩn ("iOS 27.2.1", "iPhone 11", "9/11", "9 lỗ hổng"), giữ nguyên ý và thứ tự từ. Nói rõ yêu cầu này trong lời giao việc cho biên kịch. `inject.py` tự lấy `subtitle` từ `scenes.json` của dự án cho phụ đề in trên hình và file `.srt` (không có thì dùng `narration`), nên đọc lại bằng `tts.py --only` cũng không mất.
 6. Soát lặp cảnh: `python3 SKILL/scripts/soat_canh.py <PROJECT>/scenes.json --kieu <kiểu hình> --muc-tieu <giây trong brief>`. Mục `[NEN SUA]` thì sửa trường `visual` trước cổng duyệt 1, tự sửa hoặc giao lại biên kịch; mục `[GOI Y]` thì cân nhắc. Script chỉ đọc chữ trong `scenes.json`, là cảnh báo chứ không phải phán quyết. Các ngưỡng kiểm, ước thời lượng theo giọng và khung 8 nhịp của biến thể "quy luật kỳ lạ": `references/chi-tiet-buoc.md` mục soát lặp cảnh.
+
+**Sổ loạt (chống lặp cú lật)**: khi người dùng gửi kèm `so-loat.json` (hoặc nói đây là một tập của loạt), chép vào thư mục dự án và áp dụng cho mọi hồ sơ có cú lật do biên kịch dựng (các biến thể của `ke-chuyen`, hiểu lầm rồi lật, chuyện làng nhiều tập...). Hồ sơ `hanh-trinh` không áp dụng: sự việc lấy từ cảnh quay thật. Lời giao việc cho biên kịch phải kèm kết quả `python3 SKILL/scripts/soat_canh.py loat xem so-loat.json` và luật: cú lật đã dùng thì không dùng lại; câu mở, câu chốt không trùng tập trước; thứ muốn lặp có chủ ý phải khai là `mo_tip`. Biên kịch viết thêm `cu-lat.json` cạnh `scenes.json` (cấu trúc ở đầu `scripts/soat_canh.py`, mục "So loat"). Trước cổng duyệt 1 chạy `python3 SKILL/scripts/soat_canh.py loat kiem so-loat.json <PROJECT>`: LỖI thì sửa kịch bản hoặc khai `mo_tip`, CẢNH BÁO (cùng loại cú lật) thì nêu ở cổng duyệt để người dùng quyết. Sau khi người dùng duyệt thì `soat_canh.py loat ghi so-loat.json <PROJECT>`, và gửi lại file sổ ở bước 8 để người dùng giữ cho tập sau (workspace không giữ sang chat khác). Chưa có sổ thì tập đầu tạo sổ mới bằng `ghi`. Script chỉ so chữ (theo từ nguyên, "áo" không trùng "báo"); cùng một kiểu lật viết bằng từ khác thì biên kịch và người duyệt tự đối chiếu qua trường `loai`.
 
 ### Bước 3. Cổng duyệt 1: kịch bản
 
@@ -266,7 +270,7 @@ python3 SKILL/scripts/package.py ~/studio/<slug> --thumb-at <giây của khung h
 
 Ảnh bìa TikTok khổ dọc tự làm (có hình, tóm tắt nội dung) phải nằm trong vùng an toàn; lưu thành `bia_9x16.png` trong thư mục dự án trước khi chạy `package.py` (khổ dọc có sẵn `anh_bia.py`): xem `references/anh-bia-tiktok.md`.
 
-Gửi từng file trong `output/` bằng công cụ gửi file (không gửi thư mục). Video có nhân vật: lưu vai vào thư viện hồ sơ vai bằng `python3 SKILL/scripts/vai.py xuat ~/studio/<slug>/casting.json ~/studio/<slug>/output/vai --video <slug> --kieu <kiểu hình>` (vai mới thành hồ sơ mới, vai dùng lại được thêm video vào `da_dong`; tính cách mới của video được chép vào `output/vai/tinh-cach/`), gửi các file đó, và nói ngắn với người dùng: muốn video sau dùng lại các vai và tính cách này thì thêm các file vào `video-studio/vai/` và `video-studio/tinh-cach/` của repo rồi cài lại skill (workspace không giữ sang chat khác). Video có nhân vật (line-art, chibi hoặc 3D): nếu casting có vai không có trong dàn và phải dùng người gần nhất, hoặc tạo nhân vật mới chưa có trong dàn diễn viên, hỏi người dùng có muốn thêm vào dàn diễn viên của skill để tập sau dùng lại không (thêm bằng cách cập nhật skill, vì workspace không giữ lại sang cuộc chat khác). Tin nhắn cuối ngắn: gói gồm gì, thời lượng, điểm cần người dùng tự làm khi đăng (chọn nhãn nội dung AI nếu nền tảng yêu cầu, tải phụ đề .srt lên YouTube, ghim bình luận nguồn nếu hồ sơ yêu cầu).
+Gửi từng file trong `output/` bằng công cụ gửi file (không gửi thư mục). Video có nhân vật: lưu vai vào thư viện hồ sơ vai bằng `python3 SKILL/scripts/vai.py xuat ~/studio/<slug>/casting.json ~/studio/<slug>/output/vai --video <slug> --kieu <kiểu hình>` (vai mới thành hồ sơ mới, vai dùng lại được thêm video vào `da_dong`; tính cách mới của video được chép vào `output/vai/tinh-cach/`), gửi các file đó, và nói ngắn với người dùng: muốn video sau dùng lại các vai và tính cách này thì thêm hồ sơ vai vào `video-studio/vai/` và chép tính cách vào mảng `video-studio/tinh-cach/thu-vien.json` của repo rồi cài lại skill (workspace không giữ sang chat khác). Video có nhân vật (line-art, chibi hoặc 3D): nếu casting có vai không có trong dàn và phải dùng người gần nhất, hoặc tạo nhân vật mới chưa có trong dàn diễn viên, hỏi người dùng có muốn thêm vào dàn diễn viên của skill để tập sau dùng lại không (thêm bằng cách cập nhật skill, vì workspace không giữ lại sang cuộc chat khác). Tin nhắn cuối ngắn: gói gồm gì, thời lượng, điểm cần người dùng tự làm khi đăng (chọn nhãn nội dung AI nếu nền tảng yêu cầu, tải phụ đề .srt lên YouTube, ghim bình luận nguồn nếu hồ sơ yêu cầu).
 
 ## Quy tắc chung
 
@@ -301,7 +305,7 @@ Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble
 
 ## Chế độ "nhật ký hành trình"
 
-Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`chuan-bi`, `khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Bản quay màn hình điện thoại: chạy `chuan-bi` trước (xoay, gỡ chấm AssistiveTouch, soi đầu cuối). Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
+Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Có **chế độ ngày**: mỗi ngày một clip, mỗi ngày một video, các ngày nối nhau qua `so-hanh-trinh.json` người dùng giữ và gửi lại (`hanh_trinh.py so-moi`, `so-xem`, `kiem --so`, `dung --so`, `so-ghi`). Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`chuan-bi`, `khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Bản quay màn hình điện thoại: chạy `chuan-bi` trước (xoay, gỡ chấm AssistiveTouch, soi đầu cuối). Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
 
 ## Chế độ nhanh (clip ngắn, ít lượt)
 

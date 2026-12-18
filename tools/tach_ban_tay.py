@@ -32,8 +32,8 @@ tip = ((tipx - cx) * K, (tipy - cy) * K)
 sh = Image.new("RGBA", A.size, (40, 30, 25, 0))
 sh.putalpha(A.getchannel("A"))
 os.makedirs(out, exist_ok=True)
-A.save(os.path.join(out, "hand.png"))
-sh.save(os.path.join(out, "hand-shadow.png"))
+A.save(os.path.join(out, "hand.png"), optimize=True)   # nen khong mat du lieu, zip skill nho hon
+sh.save(os.path.join(out, "hand-shadow.png"), optimize=True)
 arr = np.asarray(A)
 op = arr[..., 3] > 200
 def edge(y):
