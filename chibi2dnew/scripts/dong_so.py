@@ -6,5 +6,6 @@ d = os.path.abspath(sys.argv[1]); L = lambda f: json.load(open(os.path.join(d, f
 s, t = L("scenes.json"), L("timeline.json")
 try: c = L("chay.json")
 except Exception: c = {}
+# giong va toc do lay tu timeline.json (tts.py luon ghi; scenes.json co the bo trong)
 print("| {} | {} (...) | chua dang | ... | khong ap dung | ... | ... | ... | ... | chibi2dnew, {} {}, {:.1f} giay, 9:16, nhac {} | chua co |".format(
-    datetime.date.today().strftime("%d/%m/%Y"), s["title"], s["voice"], s["speed"], t["total"], c.get("kieu_nhac", "tu tao")))
+    datetime.date.today().strftime("%d/%m/%Y"), s.get("title", os.path.basename(d)), t["voice"], t["speed"], t["total"], c.get("kieu_nhac", "tu tao")))
