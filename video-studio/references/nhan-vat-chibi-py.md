@@ -6,7 +6,9 @@ Kiểu hình `chibipy`: cùng dàn 12 nhân vật khóa và cùng nét chibi (đ
 
 Khi brief ghi "kiểu hình: chibipy", hoặc người dùng muốn nhân vật chibi nét sạch hơn, có bối cảnh vẽ rõ nét (không mờ) và muốn tự thêm nhân vật, đồ vật, bối cảnh bằng mã Python. Dự án tạo bằng `new_project.sh <thư mục> portrait|landscape chibipy`.
 
-Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ dọc, 2 nhân vật, nền `phong-kiem-dich`, máy zoom, lời đọc thật: render nháp 51 giây, khoảng 6,1 giây máy cho 1 giây video. Video mẫu có biến thể (nhân vật già, áo thun đỏ quần ngắn đen, cùng 8,3 giây): khổ dọc 54 giây (khoảng 6,5 giây máy cho 1 giây video), khổ ngang 40 giây (khoảng 4,8). Biến thể không làm render chậm hơn đáng kể. Chưa đo video dài.
+Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ dọc, 2 nhân vật, nền `phong-kiem-dich`, máy zoom, lời đọc thật: render nháp 51 giây, khoảng 6,1 giây máy cho 1 giây video. Video mẫu có biến thể (nhân vật già, áo thun đỏ quần ngắn đen, cùng 8,3 giây): khổ dọc 54 giây (khoảng 6,5 giây máy cho 1 giây video), khổ ngang 40 giây (khoảng 4,8). Biến thể không làm render chậm hơn đáng kể. Video thử đầy đủ trên bản `main` 1.89.0 (16,4 giây, 5 cảnh, 2 giọng VieNeu, nhân vật biến thể già có ngồi, té, đứng dậy, nhạc nền, chuẩn âm): render bản cuối khổ dọc 77 giây (khoảng 4,7 giây máy cho 1 giây video), `check_output.py` ĐẠT (-14,0 LUFS), `kiem_bo_cuc.py` ĐẠT (cảnh báo chỉ ở đoạn nhân vật bước vào khung). Chưa đo video dài hơn 20 giây.
+
+Khổ dọc có nhân vật đứng ở `y` khoảng 1690 và `scale` 2: phụ đề mặc định đè lên mặt nhân vật; dùng `inject.py ... --cum-ngan --cum-y 0.57` để đưa phụ đề lên trên đầu.
 
 ## Khác kiểu `chibi` cũ
 
