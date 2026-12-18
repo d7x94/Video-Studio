@@ -565,6 +565,7 @@ def bien_the_main(argv):
     cfg_p, cast_p = du_an / "bien-the.json", du_an / "casting.json"
     cfg = json.loads(cfg_p.read_text(encoding="utf-8")) if cfg_p.exists() else {}
     ds = list(cfg.get("bien_the", []))
+    tc_vai = {}   # ma nhan vat hoac bien the -> tinh cach mac dinh cua vai (casting.json), C.add khong can ghi tinhCach
     if cast_p.exists():
         data = json.loads(cast_p.read_text(encoding="utf-8"))
         roles = data if isinstance(data, list) else data.get("roles") or data.get("vai") or []
@@ -572,19 +573,22 @@ def bien_the_main(argv):
             bt = r.get("bien_the")
             if bt and r.get("character"):
                 ds.append({"goc": r["character"], **bt})
-    if not ds:
-        raise SystemExit(f"[LOI] khong co bien the: them vai co `bien_the` vao {cast_p.name} hoac khai trong {cfg_p.name}")
+            if r.get("tinh_cach") and r.get("character"):
+                tc_vai[(bt or {}).get("ma") or r["character"]] = r["tinh_cach"]
+    if not ds and not tc_vai:
+        raise SystemExit(f"[LOI] khong co bien the hay tinh cach: them vai co `bien_the` hoac `tinh_cach` vao {cast_p.name} (hoac khai bien the trong {cfg_p.name})")
     goc_ids = [s["id"] for s in ROSTER]
     out = {}
     for b in ds:
         out[b["ma"]] = ve_bien_the(b, lib, cfg.get("trang_phuc", {}), goc_ids)
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    js += "window.CHIBIPY_TINH_CACH = " + json.dumps(tc_vai, ensure_ascii=False, separators=(",", ":")) + ";\n"
     dich = [p for p in sorted((du_an / "build").glob("*")) if (p / "chibipy.js").exists()]
     if not dich:
         raise SystemExit("[LOI] chua co build/<kho>/chibipy.js: chay new_project.sh ... chibipy truoc")
     for p in dich:
         (p / "bien-the.js").write_text(js, encoding="utf-8")
-        print(f"[OK] {p.name}: {len(out)} bien the ({', '.join(out) or '-'})")
+        print(f"[OK] {p.name}: {len(out)} bien the ({', '.join(out) or '-'}), {len(tc_vai)} tinh cach mac dinh")
 
 
 
