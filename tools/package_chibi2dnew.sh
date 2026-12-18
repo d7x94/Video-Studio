@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Dong goi skill chibi2dnew thanh zip de tai len claude.ai (Settings > Skills).
+# Dung:  bash tools/package_chibi2dnew.sh [OUT.zip]   (mac dinh: dist/chibi2dnew.zip)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$(realpath -m "${1:-$ROOT/dist/chibi2dnew.zip}")"
+mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
+VER="$(tr -d '[:space:]' < "$ROOT/chibi2dnew/VERSION")"
+[[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION khong dung dinh dang X.Y.Z: $VER"; exit 1; }
+grep -qF "Phiên bản skill: $VER " "$ROOT/chibi2dnew/SKILL.md" || { echo "SKILL.md khong co dong 'Phiên bản skill: $VER'"; exit 1; }
+grep -qF "## [$VER]" "$ROOT/chibi2dnew/CHANGELOG.md" || { echo "chibi2dnew/CHANGELOG.md thieu muc [$VER]"; exit 1; }
+for f in "$ROOT"/chibi2dnew/scripts/*.sh; do bash -n "$f"; done
+python3 -m py_compile "$ROOT"/chibi2dnew/scripts/*.py
+python3 -I - "$ROOT/chibi2dnew/SKILL.md" <<'PY'
+import re, sys
+t = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r'^description:\s*"((?:[^"\\]|\\.)*)"\s*$', t, re.M)
+if not m:
+    sys.exit("SKILL.md: khong doc duoc dong description")
+n = len(m.group(1))
+if n > 1024:
+    sys.exit(f"SKILL.md: description dai {n} ky tu, vuot gioi han 1024")
+print(f"[OK] description {n}/1024 ky tu")
+PY
+( cd "$ROOT" && zip -9 -qrD "$OUT" chibi2dnew -x '*/__pycache__/*' '*.pyc' '*/.DS_Store' )
+N="$(unzip -Z1 "$OUT" | wc -l)"
+[ "$N" -le 200 ] || { echo "Zip co $N file, vuot gioi han 200 cua claude.ai"; exit 1; }
+unzip -Z1 "$OUT" | grep -v '^chibi2dnew/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
+echo "So file trong zip: $N/200"
+echo "Da dong goi: $OUT ($(du -h "$OUT" | cut -f1))"
