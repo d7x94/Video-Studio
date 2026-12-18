@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2D, nhan vat
 
 # chibi2dnew
 
-Phiên bản skill: 0.1.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.1.1 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Quy trình **độc lập** với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`. Sửa `video-studio` không làm đổi chibi2dnew; muốn lấy bản sửa mới thì chạy `bash tools/dong_bo_chibi2dnew.sh` trong repo rồi đóng gói lại.
 
@@ -31,9 +31,9 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 4. **Nhân vật mới**: `DU_AN/vai-moi.json` (mẫu có sẵn). Mỗi vai là `spec` và `look` truyền cho `chibipy_ve.character()` (id, build, top, topColor, hair, hat, prop, gait... xem `references/nhan-vat-chibi-py.md` và `chibipy_ve.py`), `toc_do` tùy chọn. Đồ vật, gian hàng, xe, bến, cổng, đèn đường, con chó: có sẵn trong `scripts/kho_ve.py`; thêm đồ mới thì thêm hàm vẽ SVG và đưa vào `main()`. `python3 SKILL/scripts/kho_ve.py DU_AN` ghi `bien-the.js` và bản xem nhanh `qa/art/*.svg` (`rsvg-convert` ra PNG để xem). Xem ảnh các phần trước khi dựng cảnh.
 5. **Mốc theo lời**: `DU_AN/cue.json` (mẫu có sẵn) đặt tên cho các mốc: `"ong_ca": {"cum": "ông bán cá", "canh": "s02"}`, `"tua_lai": "@s07"` (đầu cảnh), `"cum$"` (giây kết thúc), `"cum#2"`, `"cum +0.3"`. `tts.py` xong mới chạy được; đổi lời thì chạy lại `cue.py`. Trong canh dùng `CUE.ong_ca`. Không gõ tay giây từ ảnh chụp.
 6. **Cảnh của video**: `DU_AN/tools/canh.js` (mẫu `vi-du/con-cho-cap-vi/canh.js`). `lap.py` dán `cue.js`, `assets/canh2d.js` rồi file này vào khối SETUP, không cần import. Dùng `K = CANH2D`: `K.camera` (máy quay tự viết, bám nhân vật, rung), `K.tiles`/`K.placeTiles` (nền cuộn vô hạn), `K.ball` (vật bay có nảy), `K.pop` (chữ bật), `K.dust`/`K.dustVe` (bụi, khói), `K.ui` (sepia hồi tưởng, vạch "tua lại"), `K.dog` (con vật bốn chân). Quy tắc: mọi thứ là hàm thuần của `t` (không `Math.random`, không `Date.now`), hành động nhân vật đặt bằng `C.at(giây, ...)`, máy quay và hiệu ứng đặt trong `window.__POST = (t) => {...}`. Dùng `querySelector` với chuỗi cố định, không dùng template literal có `${}` (`hyperframes check` chặn).
-7. **Xem trước khi render**: `chay.py DU_AN --tu lap --den chup`, rồi mở `qa/snap/contact-sheet*.jpg` và sửa `canh.js` đến khi đạt, chạy lại `--tu lap --den chup`. Cảnh có hiệu ứng muộn thì thêm mốc trong `chay.json` (`chup_them`). Đọc cảnh báo `kiem_bo_cuc.py`: `PHU-DE-CHE-MAT` thì hạ nhân vật, hoặc đổi `cum_y` trong `chay.json` và kiểm lại cả video.
+7. **Xem trước khi render** (rẻ trước, đắt sau): vòng sửa chỉ chạy `python3 SKILL/scripts/kiem_nhanh.py DU_AN` (lắp cảnh và kiểm bố cục, in số LỖI, cảnh báo nặng, gợi ý hạ nhân vật; thoát 1 nếu còn LỖI) cho tới khi 0 LỖI. Khi đó mới `chay.py DU_AN --tu lap --den chup`, rồi `python3 SKILL/scripts/anh_nho.py DU_AN` gộp các khung thành `qa/snap/nho.jpg` để xem một lần; chỉ mở khung lớn `qa/snap/frame-*.png` ở thời điểm nghi ngờ (các `contact-sheet*.jpg` vẫn có). Sửa `canh.js`, gom nhiều chỗ sửa mỗi lượt. Cảnh có hiệu ứng muộn thì thêm mốc trong `chay.json` (`chup_them`). Đọc cảnh báo `kiem_bo_cuc.py`: `PHU-DE-CHE-MAT` thì hạ nhân vật, hoặc đổi `cum_y` trong `chay.json` và kiểm lại cả video.
 8. **Render và giao**: `chay.py DU_AN --tu render --den goi`. Render chạy trực tiếp, không chạy nền (shell thoát sớm thì render bị huỷ); khoảng 8 giây máy cho 1 giây video (máy 2 nhân, không GPU, đo 2026-12-18). Gom mọi sửa trước khi render, vì mỗi lần render bản cuối mất vài phút. Trước `goi` phải có `metadata.md` và `credits.md`.
-9. **Sau khi giao**: gửi từng file trong `output/` và `bia_9x16.png`; ghi một dòng vào sổ video của dự án; tin nhắn cuối nói rõ những gì đã tự quyết thay cho cổng duyệt (nếu chạy thẳng) và những chỗ lệch mục tiêu (thời lượng...).
+9. **Sau khi giao**: gửi từng file trong `output/` và `bia_9x16.png`; ghi một dòng vào sổ video của dự án (`python3 SKILL/scripts/dong_so.py DU_AN` in sẵn dòng từ `scenes.json`, `chay.json`, `timeline.json`; điền các cột tiền đề, cú lật, thông điệp rồi chép vào sổ bằng công cụ Projects); tin nhắn cuối nói rõ những gì đã tự quyết thay cho cổng duyệt (nếu chạy thẳng) và những chỗ lệch mục tiêu (thời lượng...).
 
 ## Mẫu `metadata.md` và `credits.md`
 
@@ -45,6 +45,7 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 
 ## Lỗi đã gặp
 
+- Bố cục báo `NGUOI-BI-CAT` khi nhân vật đứng yên: mép trái khung = `x` máy quay trừ `540/z`, mép phải cộng `540/z` (`z` là độ phóng). Để nhân vật ngoài cùng cách mép ít nhất 150 đơn vị thế giới, hoặc hạ `z`. `PHU-DE-CHE-MAT` ở khổ dọc: `cum_y` 0.74 (vùng đường) và hạ `y` máy quay khoảng 130 thì hết che mặt.
 - Dấu gạch ngược bị nhân đôi khi dán mã vào HTML: `lap.py` đã dùng hàm thay thế, đừng tự dán bằng `re.sub` với chuỗi thay thế.
 - Phần tử tắt `display:none` ở thẻ gốc con chó khiến nó biến mất khi ngồi: `K.dog` đã bỏ ẩn gốc `sitroot`; làm con vật khác thì giữ đúng cấu trúc `data-d` (tail, legFF, legFN, legBF, legBN, body, head, ear, mc, mo, wl; tư thế ngồi: stail, shead, sear, smc, smo).
 - Máy quay cuối cảnh ngã phải trừ chỗ cho nhân vật ngã sang trái, không thì nhân vật lệch khỏi khung.

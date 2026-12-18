@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""dong_so.py DU_AN: in san dong de dan vao claude/so-video-da-lam.md tu scenes.json, chay.json, timeline.json.
+Cac cot can nguoi viet (tien de, cu lat, thong diep) de trong dau ... de dien nhanh."""
+import json, os, sys, datetime
+d = os.path.abspath(sys.argv[1]); L = lambda f: json.load(open(os.path.join(d, f), encoding="utf-8"))
+s, t = L("scenes.json"), L("timeline.json")
+try: c = L("chay.json")
+except Exception: c = {}
+print("| {} | {} (...) | chua dang | ... | khong ap dung | ... | ... | ... | ... | chibi2dnew, {} {}, {:.1f} giay, 9:16, nhac {} | chua co |".format(
+    datetime.date.today().strftime("%d/%m/%Y"), s["title"], s["voice"], s["speed"], t["total"], c.get("kieu_nhac", "tu tao")))
