@@ -1,6 +1,6 @@
 # Cảnh có nhân vật chibi-py (nhân vật, đồ vật, bối cảnh vẽ bằng Python)
 
-Kiểu hình `chibipy`: cùng dàn 12 nhân vật khóa và cùng nét chibi (đầu to, viền nâu đậm, màu phẳng một lớp bóng, má hồng, nhép miệng theo lời đọc), nhưng hình được vẽ bằng Python (`tools/chibipy/pyart.py`) ra SVG, rồi `tools/build_chibipy.py` gói thành một file `assets/chibipy/chibipy.js` cùng bộ chạy chuyển động. HyperFrames render như các kiểu SVG khác. Thêm hay sửa nhân vật, đồ vật, bối cảnh chỉ cần sửa Python, không phải build TypeScript.
+Kiểu hình `chibipy`: cùng dàn 12 nhân vật khóa và cùng nét chibi (đầu to, viền nâu đậm, màu phẳng một lớp bóng, má hồng, nhép miệng theo lời đọc), nhưng hình được vẽ bằng Python (`scripts/chibipy_ve.py`) ra SVG, rồi `tools/build_chibipy.py` gói thành một file `assets/chibipy/chibipy.js` cùng bộ chạy chuyển động. HyperFrames render như các kiểu SVG khác. Thêm hay sửa nhân vật, đồ vật, bối cảnh chỉ cần sửa Python, không phải build TypeScript.
 
 ## Khi nào dùng
 
@@ -12,7 +12,7 @@ Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ d�
 
 | | `chibi` | `chibipy` |
 |---|---|---|
-| Nguồn vẽ | TypeScript (`assets/chibi/src`), build bằng esbuild | Python (`tools/chibipy/pyart.py`), build bằng `tools/build_chibipy.py` |
+| Nguồn vẽ | TypeScript (`assets/chibi/src`), build bằng esbuild | Python (`scripts/chibipy_ve.py`), build bằng `tools/build_chibipy.py` |
 | Nền | mờ mặc định hoặc ảnh người dùng | nền mờ mặc định như `chibi`; thêm `C.bg("<tên>")` để vẽ nền rõ nét |
 | Tay chân | `chibi` hoặc `que` | tay ống tròn, chân ngắn |
 | Cử chỉ | `wave point present talk bow nod` + cử chỉ khác, mocap, ngồi, nằm, té, ôm... | chỉ `wave point present talk bow nod`, đi, chạy, quay mặt |
@@ -43,19 +43,37 @@ C.at(T.s01 + 0.2, () => C.cam(540, 1100, 1.12, 2.5));
 
 ## Dàn nhân vật
 
-Đúng 12 nhân vật khóa trong `assets/lineart/src/cast/roster.ts` (cùng mã, trang phục, màu, đạo cụ), màu da tóc theo `LOOKS` của `assets/chibi/src/rig.ts`. Đồ cầm tay ở tay sau: chị Thu ôm bìa hồ sơ, cô Hoa ôm sách, anh Khoa kéo vali, anh Đức xách cặp, bà Sáu xách giỏ, ông Bảy chống gậy, chị Năm gánh đòn gánh, bé An đeo ba lô. Dàn khóa chỉ đổi khi người dùng yêu cầu rõ: nếu đổi `roster.ts` thì sửa thêm `ROSTER` và `LOOKS` trong `tools/chibipy/pyart.py` cho khớp, rồi build lại.
+Đúng 12 nhân vật khóa trong `assets/lineart/src/cast/roster.ts` (cùng mã, trang phục, màu, đạo cụ), màu da tóc theo `LOOKS` của `assets/chibi/src/rig.ts`. Đồ cầm tay ở tay sau: chị Thu ôm bìa hồ sơ, cô Hoa ôm sách, anh Khoa kéo vali, anh Đức xách cặp, bà Sáu xách giỏ, ông Bảy chống gậy, chị Năm gánh đòn gánh, bé An đeo ba lô. Dàn khóa chỉ đổi khi người dùng yêu cầu rõ: nếu đổi `roster.ts` thì sửa thêm `ROSTER` và `LOOKS` trong `scripts/chibipy_ve.py` cho khớp, rồi build lại.
 
 Casting: dùng `vai.py` với kiểu `chibi` (cùng dàn, cùng mã nhân vật); `vai.py` chưa nhận kiểu `chibipy`.
 
 ## Thêm nhân vật, đồ vật, bối cảnh
 
-1. Sửa `tools/chibipy/pyart.py`: `ROSTER` và `LOOKS` cho nhân vật; `prop_hand`, `prop_behind`, `prop_front_body` cho đồ vật; `BACKGROUNDS` cho bối cảnh (hàm nhận `W`, `H`, trả chuỗi SVG; vẽ rộng hơn khung 110 px mỗi bên).
+1. Sửa `video-studio/scripts/chibipy_ve.py`: `ROSTER` và `LOOKS` cho nhân vật; `prop_hand`, `prop_behind`, `prop_front_body` cho đồ vật; `BACKGROUNDS` cho bối cảnh (hàm nhận `W`, `H`, trả chuỗi SVG; vẽ rộng hơn khung 110 px mỗi bên).
 2. Chạy `python3 tools/build_chibipy.py` (ghi `video-studio/assets/chibipy/chibipy.js`), commit cả nguồn và file build. `--check` chỉ kiểm khớp. Không sửa tay `chibipy.js`.
 3. Chạy thử một video mẫu trọn quy trình theo `CLAUDE.md`.
+
+## Biến thể: đổi tuổi và trang phục (tái sử dụng giữa các video)
+
+Cùng một nhân vật khóa có thể xuất hiện ở video sau với tuổi khác và bộ đồ khác mà không đổi khuôn mặt, kiểu mắt miệng hay màu da. Mỗi biến thể = nhân vật gốc + mức tuổi + trang phục, vẽ thêm bằng Python lúc làm video (không phải build lại `chibipy.js`).
+
+- Mức tuổi (`TUOI` trong `chibipy_ve.py`): `tre` (không đổi), `trung-nien` (tóc ngả xám nhẹ, nếp mũi má), `gia` (tóc bạc, nếp trán, đuôi mắt, quầng mắt, nếp mũi má, dáng thấp và hơi còng, đi chậm). Nhân vật trẻ em không có lớp `trung-nien`, `gia`.
+- Trang phục: bộ đồ có mã, lắp lên bất kỳ nhân vật nào. Thư viện ở `assets/chibipy/thu-vien.json` (mục `trang_phuc`; hiện có `ao-thun-do-quan-ngan-den`, `ao-thun-xanh-quan-dai-xam`). Trường được dùng: `top` (có thêm `tee`, áo thun cổ tròn), `topColor`, `sleeve`, `bottom`, `bottomColor`, `shoeColor`, `hat` (`null` để bỏ mũ), `hatColor`, `extras`, `prop`, `propColor`. Kính được giữ vì là nhận dạng; mũ, khẩu trang, vest, cà vạt do trang phục quyết định.
+- Khai báo trong `<DU_AN>/bien-the.json`:
+
+```json
+{"trang_phuc": {"ao-moi": {"top": "tee", "topColor": "#2f7d5b", "sleeve": "short", "bottom": "shorts", "bottomColor": "#25272b"}},
+ "bien_the": [{"ma": "tuan-gia", "goc": "anh-tuan", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den"}]}
+```
+
+- Chạy `python3 SKILL/scripts/chibipy_bien_the.py <DU_AN>` sau `new_project.sh` (và sau mỗi lần sửa `bien-the.json`): ghi `build/<khổ>/bien-the.js`. Trong cảnh gọi `C.add("tuan-gia", {...})` như nhân vật thường. `python3 SKILL/scripts/chibipy_bien_the.py --danh-sach` liệt kê thư viện.
+- Tái sử dụng: giữ `bien-the.json` trong dự án (nằm trong `du-an-nguon.zip`) để video sau chép lại; muốn dùng lâu dài thì thêm trang phục vào `trang_phuc` hoặc biến thể vào `bien_the` của `thu-vien.json` qua PR, rồi video sau chỉ cần `{"ma": "tuan-gia"}`. Mã biến thể không được trùng mã nhân vật khóa. Dàn khóa vẫn nguyên: biến thể là lớp phủ, không sửa `ROSTER`.
+- Casting: ghi biến thể vào `casting.md` (nhân vật gốc, tuổi, trang phục) để người dùng duyệt; `vai.py` chưa biết biến thể nên casting `casting.json` vẫn dùng mã nhân vật gốc.
 
 ## Giới hạn
 
 - Nhìn chính diện (quay trái phải bằng lật gương), chưa có ngồi, nằm, té, leo, cầm đồ ngoài đồ của roster, mocap.
+- Lớp tuổi chỉ tác động lên mặt, tóc, dáng; tóc không thưa hay hói, không đổi tỷ lệ cơ thể ngoài mức nhỏ. Trang phục mới thuộc các kiểu `top`, `bottom` đã có; kiểu quần áo hoàn toàn mới thì thêm vào `chibipy_ve.py` rồi build lại.
 - Mới có hai nền (`phong-kiem-dich`, `pho`). Cần nền khác thì dùng ảnh nền như `chibi` hoặc thêm hàm nền.
 - Không thêm `filter` SVG hay CSS lên nhân vật (render chậm gấp nhiều lần).
 - Phụ đề, tiêu đề, `kiem_bo_cuc.py` (có nhận nhân vật `chibipy`), `inject.py`, `check_output.py` dùng như kiểu `chibi`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build video-studio/assets/chibipy/chibipy.js tu tools/chibipy (pyart.py ve nhan vat va boi canh, player.js chay chuyen dong).
+"""Build video-studio/assets/chibipy/chibipy.js tu tools/chibipy (player.js chay chuyen dong) va video-studio/scripts/chibipy_ve.py (ve nhan vat va boi canh).
 Dung:  python3 tools/build_chibipy.py          (ghi de chibipy.js)
        python3 tools/build_chibipy.py --check  (chi kiem chibipy.js khop nguon, khong ghi)
 Khong can npm: chi Python thuan, dau ra tat dinh.
@@ -10,11 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "chibipy"
 OUT = ROOT / "video-studio" / "assets" / "chibipy" / "chibipy.js"
-sys.path.insert(0, str(SRC))
-import pyart  # noqa: E402
+sys.path.insert(0, str(ROOT / "video-studio" / "scripts"))
+import chibipy_ve as pyart  # noqa: E402
 
-BANNER = ("// chibipy.js: nhan vat chibi 2D ve bang Python (tools/chibipy/pyart.py), dan 12 nhan vat khoa cua roster, "
-          "chay chuyen dong bang player.js. Khong sua tay: sua nguon trong tools/chibipy roi chay python3 tools/build_chibipy.py.\n")
+BANNER = ("// chibipy.js: nhan vat chibi 2D ve bang Python (video-studio/scripts/chibipy_ve.py), dan 12 nhan vat khoa cua roster, "
+          "chay chuyen dong bang player.js. Khong sua tay: sua video-studio/scripts/chibipy_ve.py hoac tools/chibipy/player.js roi chay python3 tools/build_chibipy.py.\n")
 
 
 def build():

@@ -247,6 +247,15 @@ for F in portrait landscape; do
 done
 pass "chibipy (build khop nguon, 12 nhan vat, template)"
 
+# 2d. Bien the chibipy (doi tuoi, trang phuc): script ve duoc, ghi bien-the.js, tu choi ma trung nhan vat khoa
+mkdir -p "$P/bt/build/portrait"; : > "$P/bt/build/portrait/chibipy.js"
+echo '{"bien_the":[{"ma":"tuan-gia","goc":"anh-tuan","tuoi":"gia","trang_phuc":"ao-thun-do-quan-ngan-den"}]}' > "$P/bt/bien-the.json"
+python3 "$S/chibipy_bien_the.py" "$P/bt" >/dev/null || loi "chibipy_bien_the.py khong ve duoc bien the"
+grep -q 'data-nhan-vat=\\"tuan-gia\\"' "$P/bt/build/portrait/bien-the.js" || loi "bien-the.js thieu tuan-gia"
+echo '{"bien_the":[{"ma":"anh-tuan","goc":"anh-tuan","tuoi":"gia"}]}' > "$P/bt/bien-the.json"
+python3 "$S/chibipy_bien_the.py" "$P/bt" >/dev/null 2>&1 && loi "chibipy_bien_the.py phai tu choi ma trung nhan vat khoa"
+pass "chibipy bien the (tuoi, trang phuc)"
+
 # lam_loat soat_js: bat ve() quen khai bao bien va ten trung template
 python3 -I - "$S" <<'PY' || loi "lam_loat.soat_js"
 import sys; sys.path.insert(0, sys.argv[1]); import lam_loat as L

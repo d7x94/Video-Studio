@@ -2,10 +2,24 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.88.0] - 2026-12-18
+
+### Thêm
+- Biến thể chibipy: cùng nhân vật khóa ở tuổi khác (`tre`, `trung-nien`, `gia`: tóc bạc, nếp nhăn, quầng mắt, dáng còng, đi chậm) và trang phục khác (áo thun `tee` mới, quần ngắn, bộ đồ có mã). Khuôn mặt, mắt, miệng, màu da giữ nguyên.
+- `scripts/chibipy_bien_the.py`: đọc `<DU_AN>/bien-the.json`, vẽ thêm bằng Python, ghi `build/<khổ>/bien-the.js`; `--danh-sach` liệt kê thư viện. Template và `new_project.sh` nạp `bien-the.js`; `player.js` tìm nhân vật trong `ART` rồi trong biến thể (cần build lại `chibipy.js`).
+- Thư viện dùng lại `assets/chibipy/thu-vien.json` (`trang_phuc`, `bien_the`), hiện có hai bộ đồ mẫu.
+
+### Đổi
+- Nguồn vẽ chuyển từ `tools/chibipy/pyart.py` sang `video-studio/scripts/chibipy_ve.py` (cần có trong skill để sinh biến thể lúc làm video). `tools/build_chibipy.py` và `CLAUDE.md` cập nhật theo.
+
+### Giới hạn
+- `vai.py` chưa biết biến thể; casting ghi mã nhân vật gốc. Lớp tuổi chỉ đổi mặt, tóc, dáng.
+- Đã thử: một nhân vật ở ba mức tuổi cùng bộ áo thun đỏ quần ngắn đen, và một nhân vật nữ già bỏ mũ y tá, chụp khung khổ dọc nhận ra đúng người. Chưa render video đầy đủ có biến thể.
+
 ## [1.87.0] - 2026-12-18
 
 ### Thêm
-- Kiểu hình `chibipy`: nhân vật chibi, đồ vật, bối cảnh vẽ bằng Python. Nguồn `tools/chibipy/pyart.py` (12 nhân vật khóa theo `roster.ts` và `LOOKS`, đồ cầm tay, hai nền `phong-kiem-dich` và `pho`) và `tools/chibipy/player.js` (đi, chạy, 6 cử chỉ, 9 biểu cảm, nhép miệng theo `speech.js`, máy quay, rung, làm tối); `python3 tools/build_chibipy.py` ghi `video-studio/assets/chibipy/chibipy.js` (`--check` kiểm khớp, `package_skill.sh` gọi kiểm này). Cách gọi `C.add`, `say`, `expr`, `act`, `walkTo`, `C.at`, `C.cam` giống `chibi.js`; thêm `C.bg("<nền>")`.
+- Kiểu hình `chibipy`: nhân vật chibi, đồ vật, bối cảnh vẽ bằng Python. Nguồn `video-studio/scripts/chibipy_ve.py` (12 nhân vật khóa theo `roster.ts` và `LOOKS`, đồ cầm tay, hai nền `phong-kiem-dich` và `pho`) và `tools/chibipy/player.js` (đi, chạy, 6 cử chỉ, 9 biểu cảm, nhép miệng theo `speech.js`, máy quay, rung, làm tối); `python3 tools/build_chibipy.py` ghi `video-studio/assets/chibipy/chibipy.js` (`--check` kiểm khớp, `package_skill.sh` gọi kiểm này). Cách gọi `C.add`, `say`, `expr`, `act`, `walkTo`, `C.at`, `C.cam` giống `chibi.js`; thêm `C.bg("<nền>")`.
 - `new_project.sh ... chibipy`, template `portrait-chibipy.html` và `landscape-chibipy.html`, tài liệu `references/nhan-vat-chibi-py.md`, mục trong `SKILL.md`, `agents/dung-canh.md`, `references/chi-tiet-buoc.md`.
 - `tools/smoke_test.sh`: kiểm `chibipy.js` khớp nguồn, đủ 12 nhân vật, cú pháp.
 

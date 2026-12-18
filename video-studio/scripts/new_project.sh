@@ -49,6 +49,7 @@ elif [ "$MODE" = chibipy ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-chibipy.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/chibipy/chibipy.js" "$OUT/"
   echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"
+  echo "window.CHIBIPY_BIEN_THE = {};" > "$OUT/bien-the.js"   # chibipy_bien_the.py ghi lai khi co bien the (doi tuoi, trang phuc)
 elif [ "$MODE" = vetay ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-vetay.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/vetay/vetay.js" "$OUT/"

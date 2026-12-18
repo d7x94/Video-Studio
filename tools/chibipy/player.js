@@ -37,8 +37,8 @@ const GESTURES = new Set(["wave", "point", "present", "talk", "bow", "nod"]);
 
 class Actor {
   constructor(layer, id, o, idx, stage) {
-    const A = ART.chars[id];
-    if (!A) throw new Error(`chibipy: chua ve nhan vat "${id}" (co: ${CAST.join(", ")})`);
+    const A = ART.chars[id] || (window.CHIBIPY_BIEN_THE || {})[id];   // bien the: scripts/chibipy_bien_the.py ghi bien-the.js
+    if (!A) throw new Error(`chibipy: chua ve nhan vat "${id}" (co: ${CAST.concat(Object.keys(window.CHIBIPY_BIEN_THE || {})).join(", ")})`);
     this.id = id; this.meta = A.meta; this.stage = stage;
     this.x = o.x; this.y = o.y; this.scale = o.scale ?? 2.4; this.dir = o.dir ?? 1; this.fx = this.dir;
     this.from = o.from ?? -Infinity; this.until = o.until ?? Infinity;
