@@ -1,5 +1,16 @@
 # Nhật ký thay đổi chibi2dnew
 
+## [0.1.1] - 2026-12-18
+
+### Thêm
+- `scripts/kiem_nhanh.py`: lắp cảnh và kiểm bố cục (bỏ qua `ve`), in gọn số LỖI, cảnh báo nặng và gợi ý; thoát 1 nếu còn LỖI. Để vòng sửa chạy rẻ, chụp và render chỉ sau khi 0 LỖI.
+- `scripts/anh_nho.py`: gộp các khung `qa/snap/frame-*.png` thành một ảnh nhỏ `qa/snap/nho.jpg` có ghi thời điểm.
+- `scripts/dong_so.py`: in sẵn dòng cho sổ video từ `scenes.json`, `chay.json`, `timeline.json`.
+- `SKILL.md`: bước 7 và 9 dùng ba script trên; thêm ghi chú bố cục (`NGUOI-BI-CAT`, `PHU-DE-CHE-MAT`) rút từ video "Gà Gáy Lúc Ba Giờ".
+
+### Đã thử
+- Chạy cả ba script trên dự án thật "Gà Gáy Lúc Ba Giờ" (kiem_nhanh: 0 LỖI; anh_nho: 21 khung; dong_so: in đúng dòng). Quy trình `chay.py` không đổi. Chưa chạy lại `setup.sh` trên máy mới và chưa cài `chibi2dnew.zip` lên claude.ai.
+
 ## [0.1.0] - 2026-12-18
 
 ### Thêm
