@@ -1,6 +1,6 @@
 // canh2d.js: thu vien dung canh cho chibi2dnew (kieu chibipy). lap.py dan file nay vao dau khoi SETUP cua index.html,
 // truoc canh.js cua video. Moi ham o day la ham THUAN cua t (khong Math.random, khong Date.now): stage chibipy dung lai tu dau khi tua.
-// Dung:  const K = CANH2D;  K.keysL(...), K.ball.pos(...), K.camera(C, {...}), K.tiles(...), K.pop(...), K.dust(...), K.ui(C), K.dog(...)
+// Dung:  const K = CANH2D;  K.keysL(...), K.ball.pos(...), K.camera(C, {...}), K.autoCam(tracks, opts) (may quay tu canh khung), K.tiles(...), K.pop(...), K.dust(...), K.ui(C), K.dog(...)
 var CANH2D = (function () {
   const NSV = "http://www.w3.org/2000/svg";
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -77,6 +77,32 @@ var CANH2D = (function () {
       return { x: c.x, y: c.y, z: c.z, cxb: W / 2 + (c.x - W / 2) * 0.5 };
     };
   }
+
+
+  // ---- may quay tu canh khung (thay cho tinh tay x, z): keo moi nguoi dang hien vao khung, cach mep >= margin (don vi the gioi)
+  // F = K.autoCam(tracks, {y, zmin, zmax, margin, w, smooth, T, zfix, bias}); dung: K.camera(C, { F, segs: [[0, 99]], shakes })
+  //   tracks = [{ x: (t) => toa do x, on?: (t) => co dang trong canh khong (mac dinh luon), w?: nua be rong than (mac dinh o.w = 110) }]
+  //   zfix(t) -> z hoac null: ep do phong (vd can canh); bias(t) -> lech x them. Ham thuan cua t: lay mau 0.1 giay roi lam muot.
+  const autoCam = (tracks, o) => {
+    o = o || {};
+    const dt = 0.1, T = o.T || 99, n = Math.ceil(T / dt) + 1, zmin = o.zmin || 0.6, zmax = o.zmax || 1.0, mg = o.margin === undefined ? 150 : o.margin;
+    const sm0 = Math.max(1, Math.round((o.smooth || 0.8) / dt)), X = [], Z = [];
+    for (let i = 0; i < n; i++) {
+      const t = i * dt; let lo = 1e9, hi = -1e9;
+      for (const k of tracks) { if (k.on && !k.on(t)) continue; const x = k.x(t), w = k.w || o.w || 110; lo = Math.min(lo, x - w); hi = Math.max(hi, x + w); }
+      if (lo > hi) { lo = hi = (X.length ? X[X.length - 1] : 540); }
+      const half = (hi - lo) / 2 + mg;
+      X.push((lo + hi) / 2 + (o.bias ? o.bias(t) : 0)); Z.push(clamp(540 / half, zmin, zmax));
+    }
+    const minZ = Z.map((_, i) => { let m = 9; for (let j = Math.max(0, i - sm0); j <= Math.min(n - 1, i + sm0); j++) m = Math.min(m, Z[j]); return m; });
+    const box = (A) => A.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - sm0); j <= Math.min(n - 1, i + sm0); j++) { s += A[j]; c++; } return s / c; });
+    const XS = box(X), ZS = box(minZ);
+    return (u) => {
+      const f = clamp(u / dt, 0, n - 1.001), i = Math.floor(f), a = f - i;
+      const z = o.zfix && o.zfix(u) != null ? o.zfix(u) : lerp(ZS[i], ZS[i + 1], a);
+      return { x: lerp(XS[i], XS[i + 1], a), y: o.y || 1125, z };
+    };
+  };
 
   // ---- nen cuon vo han: n gach rong w trai quanh toa do may quay (x), moi gach = chuoi svg
   const tiles = (parent, svg, n) => Array.from({ length: n }, () => grp(svg, parent));
@@ -173,5 +199,5 @@ var CANH2D = (function () {
     };
   }
 
-  return { NSV, clamp, sm, lerp, f2, keysL, mk, grp, ball, camera, tiles, placeTiles, pop, popVe, dust, dustVe, ui, dog };
+  return { NSV, clamp, sm, lerp, f2, keysL, mk, grp, ball, camera, tiles, placeTiles, autoCam, pop, popVe, dust, dustVe, ui, dog };
 })();

@@ -11,6 +11,7 @@ canh2d.js neu can hieu ung cho no.
 """
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -379,6 +380,65 @@ def dog():
 
 
 # ======================================================================= XUAT
+# ---- do vat bo sung (dua hau, bong, rao, bui, cong truong, sap dua, to giay, buom, sao)
+def dua():
+    return ("<g>" + S("ellipse", 'rx="46" ry="38"', "#4f9a4a", sw=4) +
+            '<path d="M -10 -37 Q -20 0 -10 37 M 14 -36 Q 24 0 14 36 M -34 -22 Q -40 0 -34 22 M 36 -20 Q 42 0 36 20" fill="none" stroke="#2f6d35" stroke-width="6" stroke-linecap="round"/>'
+            '<ellipse cx="-16" cy="-16" rx="12" ry="7" fill="#8fd08a" opacity=".7"/></g>')
+
+def dua_cat():
+    return ("<g>" + S("path", 'd="M -46 0 A 46 46 0 0 0 46 0 Z"', "#e8503a", sw=4) +
+            '<path d="M -46 0 H 46" stroke="#4f9a4a" stroke-width="8"/>' +
+            "".join(f'<ellipse cx="{x}" cy="{y}" rx="3.4" ry="6" fill="#2a1b17"/>' for x, y in ((-24, 14), (0, 22), (24, 14), (-10, 8), (12, 8))) + "</g>")
+
+def bong():
+    return ("<g>" + S("circle", 'r="30"', "#fdfdfc", sw=4) +
+            '<path d="M 0 -12 L 12 -4 L 8 10 L -8 10 L -12 -4 Z" fill="#2b2b2b"/>'
+            '<path d="M 0 -12 V -30 M 12 -4 L 28 -10 M 8 10 L 18 24 M -8 10 L -18 24 M -12 -4 L -28 -10" stroke="#2b2b2b" stroke-width="3.4" fill="none"/></g>')
+
+def rao():
+    d = ['<ellipse cx="0" cy="4" rx="360" ry="10" fill="#000" opacity=".14"/>']
+    for i in range(-6, 7):
+        x = i * 52
+        d.append(S("path", f'd="M {x-18} 0 V -250 L {x} -280 L {x+18} -250 V 0 Z"', "#e9d9b0" if i % 2 else "#f4e8c8", sw=3.6))
+    d.append(f'<path d="M -340 -90 H 340 M -340 -190 H 340" stroke="{OUT}" stroke-width="12" stroke-linecap="round"/><path d="M -340 -90 H 340 M -340 -190 H 340" stroke="#b5833d" stroke-width="6" stroke-linecap="round"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+def bui():
+    d = ['<ellipse cx="0" cy="4" rx="190" ry="12" fill="#000" opacity=".15"/>']
+    d.append(S("path", 'd="M -180 0 Q -200 -150 -120 -230 Q -90 -330 0 -310 Q 90 -340 130 -240 Q 210 -160 180 0 Z"', "#3f9a55", sw=5))
+    for x, y, r in ((-90, -150, 26), (20, -230, 30), (100, -120, 24), (-30, -90, 22), (70, -250, 20)):
+        d.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#5fba70" opacity=".8"/>')
+    for x, y in ((-60, -200), (60, -170), (-120, -90), (120, -60)):
+        d.append(f'<circle cx="{x}" cy="{y}" r="9" fill="#ff7a8a" stroke="{OUT}" stroke-width="2.4"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+def truong():
+    return gate().replace("CHỢ SÁNG", "TRƯỜNG VUI")
+
+def buom():
+    return ("<g>" + S("ellipse", 'cx="-16" cy="-8" rx="18" ry="12"', "#ff9ec4", sw=3) + S("ellipse", 'cx="16" cy="-8" rx="18" ry="12"', "#ff9ec4", sw=3) +
+            S("ellipse", 'cx="-12" cy="10" rx="11" ry="8"', "#ffc6dd", sw=3) + S("ellipse", 'cx="12" cy="10" rx="11" ry="8"', "#ffc6dd", sw=3) +
+            S("rect", 'x="-3" y="-16" width="6" height="34" rx="3"', "#4a2c22", sw=2) + "</g>")
+
+def sap_dua():
+    d = []
+    d.append(S("rect", 'x="-214" y="-470" width="14" height="470" rx="5"', "#8a6a46", sw=3.6))
+    d.append(S("rect", 'x="200" y="-470" width="14" height="470" rx="5"', "#8a6a46", sw=3.6))
+    d.append(stripe_awning(-236, -520, 472, 92, "#2f9a4f", "#fff6e6", n=8))
+    d.append(S("rect", 'x="-190" y="-236" width="380" height="236" rx="6"', "#b9824f", sw=4))
+    d.append(f'<path d="M -190 -176 H 190" stroke="{OUT}" stroke-width="3" opacity=".5"/>')
+    d.append(S("rect", 'x="-204" y="-250" width="408" height="26" rx="8"', "#d9b27a", sw=4))
+    return "<g>" + "".join(d) + "</g>"
+
+def to_giay():
+    return ("<g>" + S("rect", 'x="-34" y="-44" width="68" height="88" rx="5"', "#fffdf4", sw=3.4) +
+            f'<path d="M -20 -26 H 20 M -20 -10 H 20 M -20 6 H 12 M -20 22 H 16" stroke="{OUT}" stroke-width="3" stroke-linecap="round"/></g>')
+
+def sao():
+    return "<g>" + S("path", 'd="M 0 -26 L 8 -8 L 28 -8 L 12 4 L 18 24 L 0 12 L -18 24 L -12 4 L -28 -8 L -8 -8 Z"', "#ffd23a", sw=3.2) + "</g>"
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
@@ -399,6 +459,10 @@ def main():
         "wallet": wallet(), "orange": orange(), "peel": peel(), "fish": fish(), "veg": veg(), "heart": heart(), "sweat": sweat(), "puff": puff(),
         "bus": bus(), "busstop": busstop(), "gate": gate(), "lamp": lamp(), "dog": dg,
     }
+    # chu tren bien hieu cua nen (vd "CA PHE") bi hyperframes bao text_box_overflow khi bi mep khung cat: bo chu khoi nen
+    moi["bg"] = re.sub(r"<text[^>]*>[^<]*</text>", "", moi["bg"])
+    moi.update({"dua": dua(), "dua_cat": dua_cat(), "bong": bong(), "rao": rao(), "bui": bui(), "truong": truong(), "sao": sao(),
+                "sap_dua": sap_dua(), "to_giay": to_giay(), "buom": buom()})
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(chars, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.CHIBIPY_TINH_CACH = {};\n"
     js += "window.MOI = " + json.dumps(moi, ensure_ascii=False, separators=(",", ":")) + ";\n"
@@ -417,6 +481,8 @@ def main():
     pv("busstop", 800, 700, f'<g transform="translate(400,660)">{moi["busstop"]}</g>')
     pv("gate", 700, 700, f'<g transform="translate(350,660)">{moi["gate"]}</g>')
     pv("dog", 700, 330, f'<g transform="translate(150,300)">{dg["run"]}</g><g transform="translate(480,300)">{dg["sit"].replace(chr(34)+"display:none"+chr(34), chr(34)+chr(34))}</g>')
+    pv("them", 1900, 760, "".join(f'<g transform="translate({90+i*170},180)">{moi[k]}</g>' for i, k in enumerate(("dua", "dua_cat", "bong", "sao", "buom")))
+       + f'<g transform="translate(300,650) scale(.8)">{moi["rao"]}</g><g transform="translate(900,650)">{moi["bui"]}</g><g transform="translate(1500,700) scale(.7)">{moi["truong"]}</g>')
     pv("nhan-vat", 1500, 700, "".join(f'<g transform="translate({140+i*340},640) scale(1.1)">{c["svg"]}</g>' for i, c in enumerate(chars.values())))
     print(f"[OK] {dest.name}: {len(chars)} nhan vat moi ({', '.join(chars)}), {len(js)//1024} KB")
 
