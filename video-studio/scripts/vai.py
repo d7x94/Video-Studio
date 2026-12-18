@@ -310,6 +310,48 @@ def check_bien_the(ten, char, bt, project, cast):
     return err
 
 
+def check_theo_canh(ten, char, r, project, cast, plan, warn):
+    """Vai chibipy doi trang phuc/tuoi theo canh: bien_the_theo_canh {canh: bien the | ma}; moi canh cua vai phai co bien the."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import chibipy_ve as ve
+    try:
+        per, defs = ve.bien_the_theo_canh(r["bien_the_theo_canh"])
+    except ValueError as e:
+        return [f"{ten}: {e}"]
+    err = []
+    if r.get("bien_the"):
+        err.append(f"{ten}: chon mot trong bien_the va bien_the_theo_canh")
+    scenes = sorted(r.get("scenes") or [], key=scene_key)
+    if not scenes:
+        return err + [f"{ten}: bien_the_theo_canh can danh sach `scenes`"]
+    for sc in per:
+        if sc not in scenes:
+            err.append(f"{ten}: bien_the_theo_canh co canh `{sc}` khong nam trong scenes cua vai")
+    for sc in scenes:
+        if sc not in per:
+            err.append(f"{ten}: canh {sc} chua chot bien the (bien_the_theo_canh phai ghi du moi canh cua vai)")
+    for d in defs.values():
+        err += check_bien_the(ten, char, d, project, cast)
+    if len(defs) > 3:
+        warn.append(f"{ten}: hon 3 bien the trong mot video, nguoi xem de nham nguoi")
+    runs, cur = [], None
+    for sc in scenes:
+        ma = per.get(sc)
+        if ma is None:
+            continue
+        if cur and cur[0] == ma:
+            cur[1].append(sc)
+        else:
+            cur = [ma, [sc]]; runs.append(cur)
+    if len(runs) > 1 and not err:
+        for i, (ma, ss) in enumerate(runs):
+            frm = "" if i == 0 else f"from: T.{ss[0]}"
+            unt = "" if i == len(runs) - 1 else f"until: T.{runs[i + 1][1][0]}"
+            opt = ", ".join(x for x in (frm, unt) if x)
+            plan.append(f'{char} [{ss[0]}..{ss[-1]}]: C.add("{ma}", {{ x, y, scale, dir{", " + opt if opt else ""} }})  (cung x, y, dir o hai ban; doi o ranh gioi hai canh luc dung yen)')
+    return err
+
+
 def cmd_kiem_casting(a):
     cast = load_cast()
     data = json.loads(Path(a.casting).read_text(encoding="utf-8"))
@@ -333,6 +375,8 @@ def cmd_kiem_casting(a):
             warn.append(f"{ten}: chua chot tinh_cach (nhan vat se dien kieu mac dinh)")
         if r.get("bien_the"):
             err += check_bien_the(ten, char, r["bien_the"], project, cast)
+        if r.get("bien_the_theo_canh"):
+            err += check_theo_canh(ten, char, r, project, cast, plan, warn)
         if char:
             if char not in cast["roster"]:
                 err.append(f"{ten}: character `{char}` khong co trong dan")

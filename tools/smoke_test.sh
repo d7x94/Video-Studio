@@ -267,7 +267,22 @@ echo '[{"role":"ong","character":"anh-tuan","tinh_cach":"hien-hau"}]' > "$P/bt/c
 python3 "$S/chibipy_ve.py" "$P/bt" >/dev/null || loi "chibipy_ve.py khong ghi tinh cach mac dinh tu casting.json"
 grep -q 'CHIBIPY_TINH_CACH = {"anh-tuan":"hien-hau"}' "$P/bt/build/portrait/bien-the.js" || loi "bien-the.js thieu CHIBIPY_TINH_CACH"
 grep -q 'nghe(d)' "$ROOT/video-studio/assets/chibipy/chibipy.js" || loi "chibipy.js thieu tinh cach noi/nghe"
-pass "chibipy bien the (tuoi, trang phuc)"
+cat > "$P/bt/casting.json" <<'JSON'
+[{"role":"bac","character":"anh-tuan","scenes":["s01","s02","s03"],"tinh_cach":"hien-hau",
+  "bien_the_theo_canh":{"s01":{"ma":"bac-sang","tuoi":"gia","trang_phuc":"ao-thun-do-quan-ngan-den"},"s02":"bac-sang",
+                        "s03":{"ma":"bac-chieu","tuoi":"gia","trang_phuc":"ao-thun-xanh-quan-dai-xam"}}}]
+JSON
+python3 "$S/chibipy_ve.py" "$P/bt" >/dev/null || loi "chibipy_ve.py khong doc bien_the_theo_canh"
+grep -q 'data-nhan-vat=\\"bac-chieu\\"' "$P/bt/build/portrait/bien-the.js" || loi "bien-the.js thieu bac-chieu"
+KC=$(python3 "$S/vai.py" kiem-casting "$P/bt/casting.json" 2>&1 || true)
+case "$KC" in *"[LOI]"*) loi "kiem-casting bao loi bien_the_theo_canh hop le: $KC";; esac
+case "$KC" in *'C.add("bac-chieu"'*) ;; *) loi "kiem-casting thieu dong goi y doi do theo canh";; esac
+python3 - "$P/bt/casting.json" <<'PY'
+import json,sys; p=sys.argv[1]; d=json.load(open(p)); d[0]["scenes"].append("s04"); json.dump(d,open(p,"w"))
+PY
+KC=$(python3 "$S/vai.py" kiem-casting "$P/bt/casting.json" 2>&1 || true)
+case "$KC" in *"s04 chua chot bien the"*) ;; *) loi "kiem-casting phai bat canh thieu bien the";; esac
+pass "chibipy bien the (tuoi, trang phuc, doi do theo canh)"
 
 # lam_loat soat_js: bat ve() quen khai bao bien va ten trung template
 python3 -I - "$S" <<'PY' || loi "lam_loat.soat_js"
