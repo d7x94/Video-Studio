@@ -48,4 +48,5 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 - Dấu gạch ngược bị nhân đôi khi dán mã vào HTML: `lap.py` đã dùng hàm thay thế, đừng tự dán bằng `re.sub` với chuỗi thay thế.
 - Phần tử tắt `display:none` ở thẻ gốc con chó khiến nó biến mất khi ngồi: `K.dog` đã bỏ ẩn gốc `sitroot`; làm con vật khác thì giữ đúng cấu trúc `data-d` (tail, legFF, legFN, legBF, legBN, body, head, ear, mc, mo, wl; tư thế ngồi: stail, shead, sear, smc, smo).
 - Máy quay cuối cảnh ngã phải trừ chỗ cho nhân vật ngã sang trái, không thì nhân vật lệch khỏi khung.
+- `vai/` và `tinh-cach/` là bản chụp của `video-studio`, chỉ để `inject.py` sinh `tinh-cach.js`. Các lệnh `vai.py kiem`, `kiem-casting`, `danh-sach`, `xuat` cần dàn line-art, chibi, 3D nên không chạy trong chibi2dnew (báo lỗi `node`): nhân vật mới khai ở `vai-moi.json`, không qua casting. `vai.py tinh-cach` và `ap-giong` vẫn dùng được.
 - Nếu `hyperframes check` báo `page_error` thì chạy `node --check` trên khối script module (`lap.py` đã làm).

@@ -10,4 +10,5 @@
 
 ### Đã thử
 - Video mẫu 56,6 giây giọng VieNeu Hải Đăng, chạy `chay.py` từ `kiem` đến `goi`: `hyperframes check` không còn lỗi nghiêm trọng, `kiem_bo_cuc.py` đạt (8 cảnh báo, không lỗi), render 452 giây (khoảng 8 giây máy cho 1 giây video, máy 2 nhân, không GPU), `check_output.py` ĐẠT, -14,2 LUFS.
-- Chưa thử: `setup.sh` trên máy mới (skill dùng lại bản chụp của `video-studio`), cài `chibi2dnew.zip` lên claude.ai.
+- Ghi chú trong `SKILL.md`: lệnh kiểm casting của `vai.py` không chạy trong chibi2dnew (thiếu dàn line-art, chibi, 3D).
+- Chưa thử: `setup.sh` trên máy mới (đã thử trên máy có sẵn `~/studio/.tools`: ghi `chibi2dnew.env`, không đổi `studio.env`), cài `chibi2dnew.zip` lên claude.ai.
