@@ -4,7 +4,7 @@
   python3 hanh_trinh.py chuan-bi DU_AN CLIP [--xoay trai|phai|khong] [--cham TU:DEN:X:Y ...]
   python3 hanh_trinh.py khao-sat DU_AN CLIP [CLIP ...] [--moi 10]
   python3 hanh_trinh.py kiem DU_AN [--so SO.json]
-  python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20]
+  python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20] [--so SO.json]
   python3 hanh_trinh.py so-moi SO.json --ten TEN [--nhan-moc Ngay]     # che do ngay: tao so hanh trinh
   python3 hanh_trinh.py so-xem SO.json                                 # trang thai de viet ngay tiep theo
   python3 hanh_trinh.py so-ghi SO.json DU_AN --tom-tat "..." [--ghi-de]  # sau khi duyet, them ngay nay vao so
@@ -335,6 +335,7 @@ def so_ghi(p, du, tom_tat, ghi_de):
     so = d["so"]
     if any(e.get("id") == ma for e in so["ngay"]) and not ghi_de:
         sys.exit(f"[LOI] Du an '{ma}' da co trong so; --ghi-de chi khi ghi lai chinh video nay")
+    vt = next((k for k, e in enumerate(so["ngay"]) if e.get("id") == ma), None)  # ghi de: giu dung cho cu
     so["ngay"] = [e for e in so["ngay"] if e.get("id") != ma]
     mocs = [m["moc"] for m in nk.get("muc", []) if isinstance(m.get("moc"), (int, float))]
     sk = []
@@ -345,7 +346,8 @@ def so_ghi(p, du, tom_tat, ghi_de):
     for t in nk.get("tuyen", []):
         so.setdefault("tuyen", {}).setdefault(t["id"], t.get("ten", t["id"]))
     cau = tach_cau(sc[-1].get("narration", "")) if sc else []
-    so["ngay"].append({"id": ma, "moc_tu": min(mocs) if mocs else None, "moc_den": max(mocs) if mocs else None,
+    so["ngay"].insert(len(so["ngay"]) if vt is None else vt,
+                      {"id": ma, "moc_tu": min(mocs) if mocs else None, "moc_den": max(mocs) if mocs else None,
                        "tom_tat": tom_tat.strip(), "cau_treo": cau[-1] if cau else "", "tuyen": sk})
     Path(p).write_text(json.dumps(so, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Da ghi '{ma}' vao {p} ({len(so['ngay'])} video). Gui file so cho nguoi dung giu cho ngay sau.")
@@ -431,7 +433,8 @@ def kiem(du, in_ra=True, so=None):
         for nhan in m.get("tuyen", []):
             t, _, b = nhan.partition(":")
             if t not in buoc or b not in ("cai", "nhac", "tra"):
-                loi.append(f"{i}: the tuyen '{nhan}' sai (dang <id>:cai|nhac|tra, id khai o \"tuyen\")")
+                loi.append(f"{i}: the tuyen '{nhan}' sai (dang <id>:cai|nhac|tra, id khai o \"tuyen\""
+                           + (")" if so else "; che do ngay thi them --so SO.json)"))
             else:
                 buoc[t].append((b, i))
     for t, dsb in buoc.items():
@@ -486,9 +489,9 @@ def atempo(v):
     return ",".join(f"atempo={x:.5f}" for x in ds + [v])
 
 
-def dung(du, kho, preview, db_goc):
-    if kiem(du, in_ra=False):
-        kiem(du)
+def dung(du, kho, preview, db_goc, so=None):
+    if kiem(du, in_ra=False, so=so):
+        kiem(du, so=so)
         sys.exit("[LOI] sua nhat ky truoc khi dung")
     nk, sc, tl = doc_du_an(du)
     if not tl or not (du / "voiceover.wav").exists():
@@ -630,6 +633,7 @@ def main():
     a3.add_argument("--kho", choices=list(KHO), default="ngang")
     a3.add_argument("--preview", action="store_true")
     a3.add_argument("--tieng-goc", type=float, default=-20, help="dB cua tieng clip goc; -60 la tat")
+    a3.add_argument("--so", type=Path, help="so hanh trinh (che do ngay): tuyen khai o ngay truoc dung duoc")
     a = ap.parse_args()
     if a.lenh == "chuan-bi":
         chuan_bi(a.du_an, a.clip, a.xoay, a.cham)
@@ -644,7 +648,7 @@ def main():
     elif a.lenh == "so-ghi":
         so_ghi(a.so, a.du_an, a.tom_tat, a.ghi_de)
     else:
-        dung(a.du_an, a.kho, a.preview, a.tieng_goc)
+        dung(a.du_an, a.kho, a.preview, a.tieng_goc, a.so)
 
 
 if __name__ == "__main__":

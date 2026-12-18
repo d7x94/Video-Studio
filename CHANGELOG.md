@@ -5,10 +5,10 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 ## [1.86.0] - 2026-12-18
 
 ### Thêm
-- `scripts/so_loat.py` (`kiem`, `ghi`, `xem`): sổ loạt chống lặp cú lật giữa các video của một loạt (truyện nhiều tập, series). Cú lật đã ghi thì không dùng lại (trùng vật chứng hoặc cụm câu lật là LỖI), câu mở và câu chốt không trùng tập trước trừ khi khai `mo_tip`, cùng loại cú lật là CẢNH BÁO. Hồ sơ `hanh-trinh` được bỏ qua. Đối chiếu bằng chữ, không bắt được cùng kiểu lật viết bằng từ khác.
-- Chế độ ngày của nhật ký hành trình: `hanh_trinh.py so-moi`, `so-xem`, `so-ghi` và `kiem --so`. Sổ `so-hanh-trinh.json` do người dùng giữ, nối các ngày qua mốc, tuyến và câu treo.
+- `scripts/soat_canh.py loat` (`kiem`, `ghi`, `xem`): sổ loạt chống lặp cú lật giữa các video của một loạt (truyện nhiều tập, series). Cú lật đã ghi thì không dùng lại (trùng vật chứng hoặc cụm câu lật là LỖI), câu mở và câu chốt không trùng tập trước trừ khi khai `mo_tip`, cùng loại cú lật là CẢNH BÁO. Hồ sơ `hanh-trinh` được bỏ qua. Đối chiếu bằng chữ theo từ nguyên, không bắt được cùng kiểu lật viết bằng từ khác.
+- Chế độ ngày của nhật ký hành trình: `hanh_trinh.py so-moi`, `so-xem`, `so-ghi`, `kiem --so` và `dung --so`. Sổ `so-hanh-trinh.json` do người dùng giữ, nối các ngày qua mốc, tuyến và câu treo.
 - `package.py` chép `so-loat.json` và `so-hanh-trinh.json` vào `output/` nếu có.
-- `tools/smoke_test.sh`: thử `so_loat.py` và chế độ ngày.
+- `tools/smoke_test.sh`: thử sổ loạt và chế độ ngày (gồm dựng ngày 2 dùng tuyến của ngày trước).
 
 ## [1.85.0] - 2026-12-17
 

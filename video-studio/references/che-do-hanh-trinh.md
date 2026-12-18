@@ -107,15 +107,16 @@ Dùng khi người dùng gửi clip từng ngày và muốn mỗi ngày một vi
 python3 SKILL/scripts/hanh_trinh.py so-moi so-hanh-trinh.json --ten "Tên hành trình" --nhan-moc Ngày   # ngày đầu
 python3 SKILL/scripts/hanh_trinh.py so-xem so-hanh-trinh.json      # các ngày sau: đọc trước khi viết
 python3 SKILL/scripts/hanh_trinh.py kiem DU_AN --so so-hanh-trinh.json
+python3 SKILL/scripts/hanh_trinh.py dung DU_AN --kho doc --so so-hanh-trinh.json
 python3 SKILL/scripts/hanh_trinh.py so-ghi so-hanh-trinh.json DU_AN --tom-tat "Ngày này xảy ra gì, một hai câu"
 ```
 
 - `so-xem` in mốc cuối, trạng thái từng tuyến (chưa cài, đang chạy, đã trả; số lần nhắc), ba video gần nhất và câu treo của video trước. Câu mở của video mới nối từ câu treo đó; không tóm tắt lại cả hành trình.
-- `kiem --so` thêm: tuyến khai ở các ngày trước dùng được trong `nhat-ky.json` mà không phải khai lại; `cai` một tuyến đã cài là LỖI (dùng `nhac`); `tra` một tuyến đã trả hoặc chưa từng cài là LỖI; mốc lùi so với mốc cuối trong sổ là CẢNH BÁO (cố ý thì `hoi_tuong`). Một video không cần đủ cài và trả, nên không báo thiếu phần cài hay trả.
-- `so-ghi` chạy sau khi người dùng duyệt (cổng 2): kiểm lại, rồi ghi mốc từ đến, tóm tắt, câu treo (câu cuối lời đọc của cảnh cuối) và các bước tuyến của video này. Cùng một dự án ghi hai lần thì từ chối, trừ `--ghi-de`. Một ngày có nhiều video thì mỗi video là một dự án riêng, cùng mốc.
+- `kiem --so` thêm: tuyến khai ở các ngày trước dùng được trong `nhat-ky.json` mà không phải khai lại; `cai` một tuyến đã cài là LỖI (dùng `nhac`); `tra` một tuyến đã trả hoặc chưa từng cài là LỖI; mốc lùi so với mốc cuối trong sổ là CẢNH BÁO (cố ý thì `hoi_tuong`). Một video không cần đủ cài và trả, nên không báo thiếu phần cài hay trả. `dung` cũng phải kèm `--so`, không thì tuyến chỉ khai ở ngày trước bị báo sai.
+- `so-ghi` chạy sau khi người dùng duyệt (cổng 2): kiểm lại, rồi ghi mốc từ đến, tóm tắt, câu treo (câu cuối lời đọc của cảnh cuối) và các bước tuyến của video này. Cùng một dự án ghi hai lần thì từ chối, trừ `--ghi-de` (giữ nguyên vị trí của ngày đó trong sổ). Mã dự án là tên thư mục: mỗi ngày một thư mục khác tên. Một ngày có nhiều video thì mỗi video là một dự án riêng, cùng mốc.
 - Gửi lại file sổ ở bước 8 (`package.py` chép vào `output/` nếu sổ nằm trong thư mục dự án).
 - Mỗi ngày chỉ hỏi người dùng một câu (điều đáng nhớ nhất hôm nay, chỗ không được đưa vào). Chuyện xảy ra ngoài hình do họ kể, không đoán.
-- Không ép ngày nào cũng có cú lật hay biến cố. Luật không lặp cú lật (`so_loat.py`) không áp dụng cho chế độ này vì sự việc lấy từ cảnh quay thật. Tránh lặp bằng cách đọc `so-xem`: không dùng lại câu mở, câu chốt, câu đùa của các ngày trước.
+- Không ép ngày nào cũng có cú lật hay biến cố. Luật không lặp cú lật (`soat_canh.py loat`) không áp dụng cho chế độ này vì sự việc lấy từ cảnh quay thật. Tránh lặp bằng cách đọc `so-xem`: không dùng lại câu mở, câu chốt, câu đùa của các ngày trước.
 - Tổng kết tuần hoặc tháng: gom các clip còn giữ như chế độ mẻ ở trên; dùng tóm tắt trong sổ để biết ngày nào đáng kể.
 
 ## Giới hạn

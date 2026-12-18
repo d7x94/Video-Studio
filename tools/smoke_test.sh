@@ -1109,27 +1109,34 @@ PY
   pass "hanh trinh: chuan-bi, nhac goc"
 fi
 
-# so_loat: chong lap cu lat giua cac video cua loat; ho so hanh-trinh duoc bo qua
-python3 -I - "$P" <<'PY' || loi "so_loat: viet du an thu"
+# so loat (soat_canh.py loat): chong lap cu lat giua cac video cua loat; ho so hanh-trinh duoc bo qua
+python3 -I - "$P" <<'PY' || loi "so loat: viet du an thu"
 import json, sys
 from pathlib import Path
 P = Path(sys.argv[1])
-def mk(ten, tap, loai, vat, cum, mo, chot, hs="ke-chuyen"):
+def mk(ten, tap, loai, vat, cum, mo, chot, hs="ke-chuyen", loat="lang"):
     d = P / ten; d.mkdir()
     (d / "scenes.json").write_text(json.dumps({"scenes": [{"id": "s01", "narration": mo + " Tiep."}, {"id": "s02", "narration": "Giua " + cum + " roi. " + chot}]}))
-    (d / "cu-lat.json").write_text(json.dumps({"loat": "lang", "tap": tap, "ho_so": hs, "cu_lat": {"loai": loai, "vat_chung": vat, "cum_cau": cum}}))
+    (d / "cu-lat.json").write_text(json.dumps({"loat": loat, "tap": tap, "ho_so": hs, "cu_lat": {"loai": loai, "vat_chung": vat, "cum_cau": cum}}))
 mk("sl1", "t01", "hieu-lam", "to giay bao tu", "khong phai cua no", "O cai lang nay co mot le.", "Du roi.")
 mk("sl2", "t02", "hieu-lam", "chiec ao cu", "ai cung tuong vay", "O cai lang kia co mot luat.", "Xong chuyen.")
 mk("sl3", "t03", "bat-ngo", "to giay bao tu cu", "khong phai cua no dau", "O cai lang nay co mot le.", "Du roi.")
 mk("sl4", "t04", "hieu-lam", "to giay bao tu", "khong phai cua no", "x.", "y.", "hanh-trinh")
+# chi trung mot phan tu ("ao" nam trong "bao", "no" trong "noi") thi khong phai trung cu lat
+mk("sl5", "t05", "doi-vai", "ao", "khong noi", "Sang som o cho.", "Het chuyen.")
+mk("sl6", "t06", "doi-vai", "chiec non", "ai ngo", "Chieu muon.", "Thoi.", loat="pho")
 PY
-SL="$S/so_loat.py"
-python3 -I "$SL" ghi "$P/so-loat.json" "$P/sl1" >/dev/null || loi "so_loat ghi tap dau"
-python3 -I "$SL" kiem "$P/so-loat.json" "$P/sl2" >/dev/null || loi "so_loat: tap khac cu lat phai dat"
-expect_fail python3 -I "$SL" kiem "$P/so-loat.json" "$P/sl3"
-expect_fail python3 -I "$SL" ghi "$P/so-loat.json" "$P/sl1"
-python3 -I "$SL" kiem "$P/so-loat.json" "$P/sl4" >/dev/null || loi "so_loat: ho so hanh-trinh phai duoc bo qua"
-pass "so loat: bat trung cu lat, cau mo, cau chot; bo qua hanh-trinh"
+SL=(python3 -I "$S/soat_canh.py" loat)
+"${SL[@]}" ghi "$P/so-loat.json" "$P/sl1" >/dev/null || loi "so loat ghi tap dau"
+"${SL[@]}" kiem "$P/so-loat.json" "$P/sl2" >/dev/null || loi "so loat: tap khac cu lat phai dat"
+expect_fail "${SL[@]}" kiem "$P/so-loat.json" "$P/sl3"
+expect_fail "${SL[@]}" ghi "$P/so-loat.json" "$P/sl1"
+"${SL[@]}" kiem "$P/so-loat.json" "$P/sl4" >/dev/null || loi "so loat: ho so hanh-trinh phai duoc bo qua"
+"${SL[@]}" kiem "$P/so-loat.json" "$P/sl5" >/dev/null || loi "so loat: trung mot phan tu khong phai trung"
+expect_fail "${SL[@]}" kiem "$P/so-loat.json" "$P/sl6"
+"${SL[@]}" kiem "$P/so-loat.json" "$P/sl1" | grep -q "da co trong so" || loi "so loat: kiem tap da ghi phai canh bao"
+"${SL[@]}" xem "$P/so-loat.json" | grep -q "t01" || loi "so loat xem"
+pass "so loat: bat trung cu lat, cau mo, cau chot theo tu nguyen, nham so; bo qua hanh-trinh"
 
 # hanh_trinh che do ngay: so hanh trinh noi cac ngay (can ffmpeg de tao clip thu)
 if command -v ffmpeg >/dev/null; then
@@ -1144,6 +1151,8 @@ def mk(ten, scenes, tuyen, muc):
     (d / "scenes.json").write_text(json.dumps({"scenes": scenes}))
     (d / "nhat-ky.json").write_text(json.dumps({"nguon": {"a": "../clip.mp4"}, "tuyen": tuyen, "muc": muc}))
     (d / "timeline.json").write_text(json.dumps({"scenes": [{"id": s["id"], "start": 3 * i, "duration": 3, "visual_start": 3 * i, "visual_duration": 3} for i, s in enumerate(scenes)]}))
+    with wave.open(str(d / "voiceover.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(bytes(48000 * 2 * 3 * len(scenes)))
 def m(c, moc, vao, ra, t):
     return {"canh": c, "moc": moc, "nguon": "a", "vao": vao, "ra": ra, "tuyen": t}
 sc2 = [{"id": "s01", "narration": "Ngay mot tui trong cay."}, {"id": "s02", "narration": "Mai tui se do tien mua hat."}]
@@ -1162,11 +1171,19 @@ PY
   python3 -I "$HT" so-ghi "$D/so.json" "$D/n1" --tom-tat "ngay dau don vuon" >/dev/null || loi "hanh_trinh so-ghi ngay dau"
   expect_fail python3 -I "$HT" so-ghi "$D/so.json" "$D/n1" --tom-tat "ngay dau don vuon"
   python3 -I "$HT" kiem "$D/n2" --so "$D/so.json" >/dev/null || loi "hanh_trinh kiem --so ngay hai"
+  # ngay hai chi gan nhan tuyen khai o ngay truoc: dung phai co --so moi dat
+  expect_fail python3 -I "$HT" dung "$D/n2" --kho doc --preview
+  python3 -I "$HT" dung "$D/n2" --kho doc --preview --so "$D/so.json" >/dev/null || loi "hanh_trinh dung --so ngay hai"
+  [ -s "$D/n2/renders/preview_portrait.mp4" ] || loi "hanh_trinh dung --so khong ra video"
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
   python3 -I "$HT" so-ghi "$D/so.json" "$D/n2" --tom-tat "ngay hai thu hoach xong vuon" >/dev/null || loi "hanh_trinh so-ghi ngay hai"
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
   python3 -I "$HT" so-xem "$D/so.json" | grep -q "da tra" || loi "hanh_trinh so-xem khong bao tuyen da tra"
-  pass "hanh trinh che do ngay: so, cai/nhac/tra qua cac ngay"
+  # ghi de ngay mot: giu vi tri dau so, cau treo gan nhat van la cua ngay hai
+  python3 -I "$HT" so-ghi "$D/so.json" "$D/n1" --tom-tat "ngay dau don vuon, ghi lai" --ghi-de >/dev/null || loi "hanh_trinh so-ghi --ghi-de"
+  python3 -I -c 'import json,sys; n=json.load(open(sys.argv[1]))["ngay"]; assert [e["id"] for e in n] == ["n1", "n2"], n' "$D/so.json" \
+    || loi "hanh_trinh so-ghi --ghi-de doi thu tu ngay"
+  pass "hanh trinh che do ngay: so, cai/nhac/tra qua cac ngay, dung --so, ghi de giu thu tu"
 fi
 
 echo "Tat ca dat."

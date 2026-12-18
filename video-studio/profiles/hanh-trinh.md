@@ -28,7 +28,7 @@ Dùng khi người dùng gửi clip từng ngày ("hôm nay chơi xong, làm vid
 | Khung kể | một câu nối hôm qua (từ `cau_treo` trong sổ), việc của ngày, một khoảnh khắc đáng kể, một câu treo cho ngày mai |
 | Hỏi người dùng | một câu mỗi ngày: hôm nay điều gì đáng nhớ nhất, có gì không được đưa vào |
 
-Không ép ngày nào cũng có biến cố: ngày êm thì kể êm. Luật không lặp cú lật (`so_loat.py`) không áp dụng cho hồ sơ này.
+Không ép ngày nào cũng có biến cố: ngày êm thì kể êm. Luật không lặp cú lật (`soat_canh.py loat`) không áp dụng cho hồ sơ này.
 
 ## Kịch bản
 
