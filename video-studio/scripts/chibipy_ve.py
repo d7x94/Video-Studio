@@ -133,7 +133,7 @@ def glasses():
 def mask_svg():
     return (f'<path d="M -60 -176 Q 0 -150 60 -176" fill="none" stroke="{OUT}" stroke-width="3"/>'
             + sh("path", 'd="M -56 -170 Q 0 -148 56 -170 L 54 -134 Q 0 -108 -54 -134 Z"', "#eef7fa") +
-            f'<path d="M -40 -156 Q 0 -142 40 -156 M -42 -142 Q 0 -128 42 -142" fill="none" stroke="#bfd6dd" stroke-width="3"/>')
+            '<path d="M -40 -156 Q 0 -142 40 -156 M -42 -142 Q 0 -128 42 -142" fill="none" stroke="#bfd6dd" stroke-width="3"/>')
 
 
 # ------------------------------------------------------------------ do cam tay / do vat (ve theo truc tay: huong xuong +y, tay cam o (0,0))
@@ -203,7 +203,7 @@ def torso_svg(spec, skin, extras):
     d = torso_paths(top)
     out = f'<path d="{d}" fill="{tc}" stroke="{OUT}" stroke-width="{SW}" stroke-linejoin="round"/>'
     # mang toi ben phai (khong dung clipPath): hinh chu nhat cat bang duong cong
-    out += f'<path d="M 10 -124 Q 40 -122 42 -90 L 40 -44 Q 20 -40 8 -42 Q 16 -80 10 -124 Z" fill="#000" opacity=".1"/>'
+    out += '<path d="M 10 -124 Q 40 -122 42 -90 L 40 -44 Q 20 -40 8 -42 Q 16 -80 10 -124 Z" fill="#000" opacity=".1"/>'
     collar = "#ffffff" if top in ("shirt", "jacket", "coat") else shade(tc, .18)
     if top == "scrubs":
         out += f'<path d="M -16 -127 L 0 -102 L 16 -127" fill="{shade(tc, .15)}" stroke="{OUT}" stroke-width="3.4" stroke-linejoin="round"/>' \
@@ -241,7 +241,7 @@ def torso_svg(spec, skin, extras):
     if "tie" in extras:
         out += sh("path", 'd="M -6 -108 L 6 -108 L 9 -66 L 0 -58 L -9 -66 Z"', "#c0392b", sw=3.2)
     if "stethoscope" in extras:
-        out += (f'<path d="M -18 -126 C -26 -96 -10 -84 0 -82 C 10 -84 26 -96 18 -126" fill="none" stroke="#3a3f47" stroke-width="5" stroke-linecap="round"/>'
+        out += ('<path d="M -18 -126 C -26 -96 -10 -84 0 -82 C 10 -84 26 -96 18 -126" fill="none" stroke="#3a3f47" stroke-width="5" stroke-linecap="round"/>'
                 + sh("circle", 'cx="0" cy="-78" r="8" ', "#aab4bd", sw=3.4))
     if "lanyard" in extras:
         out += ('<path d="M -12 -126 L -6 -98 M 12 -126 L 6 -98" stroke="#e1534a" stroke-width="3.4"/>'
