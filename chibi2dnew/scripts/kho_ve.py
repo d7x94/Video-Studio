@@ -267,12 +267,11 @@ def puff():
 
 # ---- xe buyt (huong ve +x), goc = giua than xe, duoi banh = 0
 def bus():
-    L, H = 640, 330
     d = []
     # bong
     d.append('<ellipse cx="0" cy="4" rx="300" ry="14" fill="#000" opacity=".18"/>')
     body = "#f7efe0"
-    d.append(S("path", f'd="M -310 -28 V -270 Q -310 -330 -250 -330 H 250 Q 312 -330 316 -262 L 320 -60 Q 320 -28 290 -28 Z"', body, sw=5))
+    d.append(S("path", 'd="M -310 -28 V -270 Q -310 -330 -250 -330 H 250 Q 312 -330 316 -262 L 320 -60 Q 320 -28 290 -28 Z"', body, sw=5))
     d.append(f'<path d="M -310 -96 H 318 V -64 H -310 Z" fill="#2f8f6b" stroke="{OUT}" stroke-width="3.6"/>')
     # cua so + hanh khach
     for i in range(5):
@@ -367,7 +366,7 @@ def dog():
            f'<g data-d="legFF" transform="translate(-34,-52)"><g class="r"><g transform="translate(34,52)">{leg(-34, BR)}</g></g></g>'
            f'<g data-d="legFN" transform="translate(40,-52)"><g class="r"><g transform="translate(-40,52)">{leg(40, BR)}</g></g></g>')
     # tu the ngoi (rieng): than dung, dau cao, duoi quet dat
-    sit = (f'<g data-d="stail" transform="translate(-52,-12)"><g class="r">' + S("path", 'd="M 0 0 C -30 -4 -50 -20 -44 -40 C -40 -50 -30 -44 -32 -36 C -34 -22 -20 -12 6 -8 Z"', BR2, sw=4) + '</g></g>' +
+    sit = ('<g data-d="stail" transform="translate(-52,-12)"><g class="r">' + S("path", 'd="M 0 0 C -30 -4 -50 -20 -44 -40 C -40 -50 -30 -44 -32 -36 C -34 -22 -20 -12 6 -8 Z"', BR2, sw=4) + '</g></g>' +
            S("ellipse", 'cx="-34" cy="-34" rx="40" ry="34"', BR, sw=4.6) +                       # dui sau
            S("path", 'd="M -50 -60 Q -30 -140 20 -150 Q 54 -146 58 -100 Q 62 -50 40 -22 Z"', BR, sw=4.6) +   # than dung
            '<path d="M 6 -70 Q 34 -90 46 -60 Q 40 -30 18 -22 Z" fill="#ecc994"/>' +
