@@ -263,6 +263,10 @@ case "$KC" in *"[LOI]"*) loi "kiem-casting bao loi bien_the hop le: $KC";; esac
 echo '[{"role":"ong","character":"anh-tuan","bien_the":{"ma":"be-an","tuoi":"gia"}}]' > "$P/bt/casting.json"
 KC=$(python3 "$S/vai.py" kiem-casting "$P/bt/casting.json" 2>&1 || true)
 case "$KC" in *"trung ma nhan vat khoa"*) ;; *) loi "kiem-casting phai bat bien_the trung ma nhan vat khoa";; esac
+echo '[{"role":"ong","character":"anh-tuan","tinh_cach":"hien-hau"}]' > "$P/bt/casting.json"
+python3 "$S/chibipy_ve.py" "$P/bt" >/dev/null || loi "chibipy_ve.py khong ghi tinh cach mac dinh tu casting.json"
+grep -q 'CHIBIPY_TINH_CACH = {"anh-tuan":"hien-hau"}' "$P/bt/build/portrait/bien-the.js" || loi "bien-the.js thieu CHIBIPY_TINH_CACH"
+grep -q 'nghe(d)' "$ROOT/video-studio/assets/chibipy/chibipy.js" || loi "chibipy.js thieu tinh cach noi/nghe"
 pass "chibipy bien the (tuoi, trang phuc)"
 
 # lam_loat soat_js: bat ve() quen khai bao bien va ten trung template

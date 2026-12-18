@@ -49,7 +49,9 @@ elif [ "$MODE" = chibipy ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-chibipy.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/chibipy/chibipy.js" "$OUT/"
   echo "window.SPEECH = { fps: 30, env: [] };" > "$OUT/speech.js"
-  echo "window.CHIBIPY_BIEN_THE = {};" > "$OUT/bien-the.js"   # chibipy_ve.py ghi lai khi co bien the (doi tuoi, trang phuc)
+  echo "window.CHIBIPY_BIEN_THE = {}; window.CHIBIPY_TINH_CACH = {};" > "$OUT/bien-the.js"
+  echo "window.TINH_CACH = {};" > "$OUT/tinh-cach.js"   # inject.py ghi lai tu thu vien tinh cach
+  # chibipy_ve.py ghi lai bien-the.js khi co bien the (doi tuoi, trang phuc) hoac tinh cach mac dinh theo vai
 elif [ "$MODE" = vetay ]; then
   cp "$STUDIO_SKILL/templates/$FORMAT-vetay.html" "$OUT/index.html"
   cp "$STUDIO_SKILL/assets/vetay/vetay.js" "$OUT/"

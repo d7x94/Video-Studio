@@ -37,14 +37,24 @@ const GESTURES = new Set(["wave", "point", "present", "talk", "bow", "nod"]);
 
 class Actor {
   constructor(layer, id, o, idx, stage) {
-    const A = ART.chars[id] || (window.CHIBIPY_BIEN_THE || {})[id];   // bien the: scripts/chibipy_bien_the.py ghi bien-the.js
+    const A = ART.chars[id] || (window.CHIBIPY_BIEN_THE || {})[id];   // bien the: chibipy_ve.py ghi bien-the.js
     if (!A) throw new Error(`chibipy: chua ve nhan vat "${id}" (co: ${CAST.concat(Object.keys(window.CHIBIPY_BIEN_THE || {})).join(", ")})`);
     this.id = id; this.meta = A.meta; this.stage = stage;
     this.x = o.x; this.y = o.y; this.scale = o.scale ?? 2.4; this.dir = o.dir ?? 1; this.fx = this.dir;
     this.from = o.from ?? -Infinity; this.until = o.until ?? Infinity;
     this.tx = null; this.run = false; this.dist = 0; this.w = 0;
     this.ch = { sit: 0, lie: 0 }; this.tw = null; this.side = 1; this.stoolOn = true;   // tu the: ngoi, nam, te
-    this.sayA = 0; this.sayB = 0; this.ex = "neutral"; this.exUntil = Infinity; this.gest = null; this.phase = idx * 1.1;
+    // tinh cach (cach dien): tinhCach trong C.add, hoac mac dinh theo vai trong casting.json (bien-the.js: CHIBIPY_TINH_CACH)
+    const tid = o.tinhCach ?? (window.CHIBIPY_TINH_CACH || {})[id];
+    this.tc = null;
+    if (tid) {
+      const all = window.TINH_CACH || {};
+      this.tc = all[tid];
+      if (!this.tc) throw new Error(`chibipy: khong co tinh cach "${tid}" (tinh-cach.js co: ${Object.keys(all).join(", ") || "khong co"}; chay lai inject.py)`);
+    }
+    this.cc = (this.tc && this.tc.cu_chi) || {}; this.bc = (this.tc && this.tc.bieu_cam) || {};
+    this.base = this.bc["binh-thuong"] || "neutral";
+    this.sayA = 0; this.sayB = 0; this.ex = this.base; this.exUntil = Infinity; this.gest = null; this.phase = idx * 1.1;
     this.root = el("g", { "data-chibipy": id }, layer);
     this.gs = el("ellipse", { cx: 0, cy: 2, rx: 10, ry: 12, fill: "#000", opacity: 0 }, this.root);   // bong tren mat dat khi nam
     this.pos = el("g", {}, this.root);
@@ -67,9 +77,14 @@ class Actor {
   }
   // --- lenh cho kich ban
   say(d) { this.sayA = this.stage.time; this.sayB = this.stage.time + d; }
-  noi(d) { this.say(d); }
-  expr(name, d) { if (!BROW[name]) throw new Error(`chibipy: bieu cam "${name}" khong co (${Object.keys(BROW).join(", ")})`); this.ex = name; this.exUntil = d ? this.stage.time + d : Infinity; }
-  act(name, d) { if (!GESTURES.has(name)) throw new Error(`chibipy: cu chi "${name}" khong co (${[...GESTURES].join(", ")})`); this.gest = { n: name, t0: this.stage.time, d }; }
+  noi(d) { this.say(d); if (this.cc["khi-noi"]) this._act(this.cc["khi-noi"], d); }   // nhep mieng + cu chi khi-noi cua tinh cach
+  nghe(d) {                                                                          // nghe: net mat nghe + cu chi khi-nghe cua tinh cach
+    if (this.bc["nghe"]) this.expr(this.bc["nghe"], d);
+    if (this.cc["khi-nghe"]) this._act(this.cc["khi-nghe"], Math.min(d, 1.6));
+  }
+  expr(name, d) { name = this.bc[name] ?? name; if (!BROW[name]) throw new Error(`chibipy: bieu cam "${name}" khong co (${Object.keys(BROW).join(", ")})`); this.ex = name; this.exUntil = d ? this.stage.time + d : Infinity; }
+  act(name, d) { this._act(this.cc[name] ?? name, d); }
+  _act(name, d) { if (!GESTURES.has(name)) throw new Error(`chibipy: cu chi "${name}" khong co (${[...GESTURES].join(", ")})`); this.gest = { n: name, t0: this.stage.time, d }; }
   walkTo(x) { this.tx = x; this.run = false; }
   runTo(x) { this.tx = x; this.run = true; }
   face(d) { this.dir = d; }
@@ -143,7 +158,7 @@ class Actor {
     const w2 = this.tw, fl = w2 && w2.fall ? Math.sin(Math.PI * clamp((now - w2.t0) / w2.d, 0, 1)) : 0;   // te: hai tay vung len
     if (fl > 0) { aF += (-150 - aF) * fl; aB += (150 - aB) * fl; }
     // bieu cam, mat, mieng
-    if (now >= this.exUntil) { this.ex = "neutral"; this.exUntil = Infinity; }
+    if (now >= this.exUntil) { this.ex = this.base; this.exUntil = Infinity; }
     const ex = this.ex;
     const sp = speech(now);
     const saying = now >= this.sayA && now < this.sayB;

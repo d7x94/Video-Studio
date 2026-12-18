@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.89.1 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.90.0 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi, chibipy hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -113,7 +113,7 @@ Từ yêu cầu, xác định: chủ đề, thể loại (hồ sơ), đối tư�
 Kiểu hình (mô tả đầy đủ và tài liệu từng kiểu: `references/chi-tiet-buoc.md` mục Bước 0, chọn kiểu hình):
 - `2d` (mặc định): chữ và biểu tượng.
 - `line-art`: nhân vật nét mực người Việt từ dàn đã khóa; khi người dùng muốn có nhân vật mà không nói 3D, hoặc nói "nét vẽ", "line art".
-- `chibipy`: cùng dàn và nét chibi nhưng nhân vật, đồ vật, bối cảnh vẽ bằng Python (nền rõ nét, thêm được nhân vật hay bối cảnh bằng mã); khi người dùng nói "chibi vẽ bằng Python", "kiểu hình mới", "nền rõ nét"; chỉ có cử chỉ cơ bản, chưa có ngồi, mocap, skin, tính cách (`references/nhan-vat-chibi-py.md`).
+- `chibipy`: cùng dàn và nét chibi nhưng nhân vật, đồ vật, bối cảnh vẽ bằng Python (nền rõ nét, thêm được nhân vật hay bối cảnh bằng mã); khi người dùng nói "chibi vẽ bằng Python", "kiểu hình mới", "nền rõ nét"; có cử chỉ cơ bản, ngồi, nằm, té, tính cách, chưa có mocap, skin (`references/nhan-vat-chibi-py.md`).
 - `chibi`: cùng dàn đó, đầu to, biểu cảm, nhép miệng; khi nói "chibi", "hoạt hình dễ thương", "kiểu sticker", hoặc clip hội thoại ngắn kiểu TikTok. Tùy chọn tay chân que ("tay chân que", "người que", hoặc kịch bản cần ngồi, chạy): ghi vào brief.
 - `ve-tay`: mỗi cảnh một tranh do người dùng tạo bằng công cụ ảnh AI theo câu lệnh studio viết, hiện dần theo vệt cọ; khi nói "vẽ tay", "whiteboard", "bàn tay vẽ".
 - `ve-net`: bút vẽ từng nét bằng code, không cần ảnh; khi nói "vẽ từng nét", "bút vẽ ra", "viết tay lên bảng", hoặc nội dung là giải thích, quy trình, so sánh.

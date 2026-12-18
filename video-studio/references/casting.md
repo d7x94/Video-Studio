@@ -10,7 +10,7 @@ Như casting diễn viên trước khi quay: chốt ai đóng vai nào, trông t
 
 **Biến thể chibipy** (cùng nhân vật, tuổi hoặc trang phục khác): vai có thêm `bien_the` trong `casting.json`; khuôn mặt vẫn của nhân vật khóa. Xem `references/nhan-vat-chibi-py.md` mục Biến thể.
 
-**Tính cách** (line-art, chibi): mỗi vai chốt một tính cách cho cả video (không đổi theo cảnh), cùng lúc với nhân vật và skin. Bảng casting có thêm cột tính cách; tính cách mới thiết kế cho video này thì gửi kèm bảng `cu_chi`, `bieu_cam` để người dùng duyệt. Ảnh thử vai chibi đặt mỗi người nét mặt `binh-thuong` của tính cách. Tính cách dùng với 3D chỉ có tác dụng ở lời thoại và nhịp đọc.
+**Tính cách** (line-art, chibi, chibipy): mỗi vai chốt một tính cách cho cả video (không đổi theo cảnh), cùng lúc với nhân vật và skin. Bảng casting có thêm cột tính cách; tính cách mới thiết kế cho video này thì gửi kèm bảng `cu_chi`, `bieu_cam` để người dùng duyệt. Ảnh thử vai chibi đặt mỗi người nét mặt `binh-thuong` của tính cách. Tính cách dùng với 3D chỉ có tác dụng ở lời thoại và nhịp đọc.
 
 **Line-art** (dàn nhân vật đã khóa trong `references/nhan-vat-line-art.md`, không tải gì):
 1. Mỗi vai trong "Danh sách vai" chọn 1 đến 2 nhân vật trong dàn hợp tuổi, giới, nghề, và một skin hợp vai (sếp, luật sư, bác sĩ...; xem mục "Skin theo vai" cuối `references/nhan-vat-line-art.md`; ghi `skin` trong `casting.json`); vai có thoại chọn giọng VieNeu như mục 2 bên dưới. Không có nhân vật hợp vai thì dùng người gần nhất và báo người dùng.

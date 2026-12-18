@@ -18,10 +18,10 @@ Khổ dọc có nhân vật đứng ở `y` khoảng 1690 và `scale` 2: phụ �
 | Nền | mờ mặc định hoặc ảnh người dùng | nền mờ mặc định như `chibi`; thêm `C.bg("<tên>")` để vẽ nền rõ nét |
 | Tay chân | `chibi` hoặc `que` | tay ống tròn, chân ngắn |
 | Cử chỉ | `wave point present talk bow nod` + cử chỉ khác, mocap, ngồi, nằm, té, ôm... | `wave point present talk bow nod`, đi, chạy, quay mặt, ngồi, nằm, té, đứng dậy |
-| Skin, tính cách | có | chưa có (mặc bộ đồ khóa trong roster) |
+| Skin, tính cách | có | tính cách có (`tinhCach`); chưa có skin (đổi đồ bằng biến thể) |
 | Biểu cảm | 9 | 9: `neutral happy wink deadpan surprised worried smug angry sad` |
 
-Thấy cần ôm, mocap, skin hay tính cách thì dùng kiểu `chibi`.
+Thấy cần ôm, mocap hay skin của kiểu cũ thì dùng kiểu `chibi` (đổi bộ đồ ở chibipy làm bằng biến thể).
 
 ## API (cùng cách gọi với `chibi.js`)
 
@@ -39,6 +39,7 @@ C.at(T.s01 + 0.2, () => C.cam(540, 1100, 1.12, 2.5));
 - `C.add(mã, { x, y, scale, dir, from, until })`: `y` là mặt đất dưới chân; `scale` 1 ứng với người lớn cao khoảng 260 px. Khổ dọc, hai người đứng đối diện: `scale` 2,2 đến 2,4, `y` khoảng 1650 đến 1700, cách nhau khoảng 480 px; để chị cán bộ với tay tới được, đừng đứng cách quá 520 px.
 - `say(giây)` (hoặc `noi`): nhép miệng theo âm lượng lời đọc từ `speech.js` do `inject.py` sinh; không có `speech.js` thì miệng nhép giả theo nhịp. Nhân vật có khẩu trang thì khẩu trang co giãn theo lời.
 - `expr(tên, giây?)`, `act(tên, giây)`, `walkTo(x)`, `runTo(x)`, `face(1 | -1)`: như `chibi.js`. Cử chỉ chỉ chạy khi đứng yên.
+- Tính cách (cách diễn): `C.add("can-bo-thu", { ..., tinhCach: "tan-tam" })`, hoặc ghi `"tinh_cach"` ở vai trong `casting.json` rồi chạy `python3 SKILL/scripts/chibipy_ve.py <DU_AN>` thì `C.add` tự lấy, không cần ghi lại. Dùng thư viện `tinh-cach/` như kiểu `chibi` (`tinh-cach.js` do `inject.py` sinh). Tính cách đổi tên tình huống thành cử chỉ và nét mặt có sẵn: `act("chao")` thành `bow`, `expr("vui")` thành `happy`; `binh-thuong` là nét mặt mặc định thay cho `neutral`. `noi(giây)` là nhép miệng cộng cử chỉ `khi-noi`, `nghe(giây)` là nét mặt `nghe` cộng cử chỉ `khi-nghe` (tối đa 1,6 giây). Ghi mã sai thì báo lỗi ngay. Nhịp đọc của tính cách vẫn do `vai.py ap-giong` đặt vào `scenes.json`.
 - Tư thế: `sit(giây?, {ghe: false}?)` ngồi (mặc định vẽ ghế đẩu dưới người; `ghe: false` khi ngồi lên đồ có sẵn trong nền), `lie(bên?, giây?)` nằm xuống từ từ, `fall(bên?, giây?)` té (tay vung, chạm đất, nảy nhẹ), `stand(giây?)` hoặc `getUp(giây?)` đứng dậy. `bên` = +1 ngã sang phải màn hình, -1 sang trái (mặc định +1). Đang ngồi hay nằm thì `walkTo`, `runTo` bị bỏ qua: gọi `stand()` trước. Cử chỉ vẫy tay khi ngồi vẫn chạy, khi nằm thì không. Phải đứng dậy xong mới đi tiếp (lệnh `C.at` cách nhau ít nhất 0,7 giây sau `fall` hay `lie`). Đặt `x` cách mép khung ít nhất khoảng 130 px nhân `scale` ở phía ngã để người nằm không bị cắt.
 - `C.cam(x, y, zoom, giây)`, `C.shake(biên độ, giây)`, `C.shade(độ tối, màu)`, `C.at(t, fn)`: như `chibi.js`. Nền `C.bg` trượt chậm hơn nhân vật (thị sai); máy đẩy sát thì chừa mép, vì nền chỉ vẽ rộng hơn khung 110 px mỗi bên.
 - Tên nhân vật sai hoặc cử chỉ, biểu cảm, nền không có thì thư viện báo lỗi kèm danh sách hợp lệ.
