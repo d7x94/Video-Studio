@@ -4,7 +4,8 @@
 Dung:  python3 lap.py DU_AN
 Viec lam:
   1. cue.py --lap (neu co cue.json): ghi build/portrait/cue.js
-  2. dan vao khoi SETUP: cue.js + assets/canh2d.js + DU_AN/tools/canh.js (canh cua video, dung K = CANH2D va CUE)
+  2. dan vao khoi SETUP: cue.js + assets/canh2d.js + assets/chung.js (neu canh.js khong tu khai bao K) + DU_AN/tools/canh.js
+     (canh cua video, dung K = CANH2D, CUE, Plan, META, M = window.MOI; chay.json "debug": true bat lop do lech vi tri)
   3. sua ham render: sau C.render(t) goi window.__POST(t) (canh.js dat may quay va hieu ung o do)
   4. tao <section id="sc-sNN"> cho moi canh; canh co on_screen.title thi tieu de hien 2 giay dau roi mo (quy tac du an)
   5. chay inject.py (T, tieng, phu de) voi tuy chon trong DU_AN/chay.json: cum_ngan (mac dinh true), cum_y (mac dinh 0.5)
@@ -43,10 +44,15 @@ def main():
     canh = du_an / "tools" / "canh.js"
     if not canh.exists():
         sys.exit(f"[LOI] Thieu {canh}")
+    canh_txt = canh.read_text(encoding="utf-8")
+    # assets/chung.js (K, M, META, Plan, DBG): tu dan neu canh.js khong tu khai bao K (canh.js cu van chay nhu truoc)
+    dung_chung = not re.search(r"^\s*(const|let|var)\s+K\b", canh_txt, re.M)
+    chung = [("// --- chung.js (Plan, META, DBG; debug bang chay.json \"debug\": true)"), ("window.DBG_ON = true;\n" if cfg.get("debug") else "") + (SKILL / "assets" / "chung.js").read_text(encoding="utf-8")] if dung_chung else []
     setup = "\n".join([
         "// --- cue.js (sinh tu cue.json bang cue.py)", cue_js.read_text(encoding="utf-8") if cue_js.exists() else "window.CUE = {};",
         "// --- canh2d.js (thu vien cua chibi2dnew)", (SKILL / "assets" / "canh2d.js").read_text(encoding="utf-8"),
-        "// --- canh.js (canh cua video)", canh.read_text(encoding="utf-8"),
+        *chung,
+        "// --- canh.js (canh cua video)", canh_txt,
     ])
     s = index.read_text(encoding="utf-8")
     s = thay_khoi(s, "// SETUP:BEGIN\n", "\n        // SETUP:END", setup)

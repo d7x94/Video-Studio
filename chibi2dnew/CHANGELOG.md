@@ -1,5 +1,31 @@
 # Nhật ký thay đổi chibi2dnew
 
+## [0.2.0] - 2026-12-18
+
+### Thêm
+- `assets/chung.js`: `K`, `M`, `META`, `Plan` (quỹ đạo theo tốc độ thật của nhân vật) và lớp debug lệch vị trí; `lap.py` tự dán khi `canh.js` không tự khai `const K` (video cũ chạy như trước), `chay.json` `"debug": true` bật lớp debug.
+- `K.autoCam(tracks, opts)` trong `canh2d.js`: máy quay tự canh khung, giữ mọi nhân vật đang trong cảnh cách mép khung từ `margin` (mặc định 150), làm mượt theo thời gian, `on`, `zfix`, `bias` cho ngoại lệ.
+- `kho_ve.py` vẽ sẵn dưa hấu, quả bóng, rào, bụi cây, cổng trường, sạp dưa, tờ giấy, bướm, sao, bỏ chữ trên biển hiệu nền (tránh `text_box_overflow`); `--tu ve` không còn làm mất đồ vật bổ sung.
+- `scripts/uoc_luong.py`: đếm âm tiết, ước thời lượng lời đọc trước `tts.py`; `chay.json` `muc_tieu` làm bước `kiem` dừng nếu lệch quá 10%.
+- `scripts/tao_giao.py` (tạo `metadata.md`, `credits.md` từ khối `meta` trong `scenes.json`, không ghi đè), `scripts/kiem_trung.py` (so tiền đề, cú lật, thông điệp với bản sao sổ video, cấm cụm mở đầu), `dong_so.py` dùng `meta` điền sẵn các cột.
+- `scripts/hang_doi.py`: chạy nhiều dự án không giám sát, giai đoạn rẻ cho cả lô trước, giai đoạn đắt (render) nối tiếp, log từng dự án, bảng tóm tắt.
+- `chay.py --mo-khoa` (chủ động xóa khóa kịch bản để khóa lại sau khi sửa lời; không tự mở khóa), `chay.json` `so_video`, `cam_mo_dau`.
+- `SKILL.md`: mục "Sản xuất hàng loạt" gồm quy trình lô và phân vai model (haiku, sonnet, script).
+
+### Sửa
+- `uoc_luong.py` chạy được trên Python 3.11 (f-string lồng cùng loại nháy chỉ hợp lệ từ 3.12).
+- `tao_giao.py` không ghi sẵn tên kênh hay hashtag riêng: thiếu `meta.hashtag` thì để dòng nhắc điền (bước `goi` dừng); `hu_cau` mặc định theo `claims` của các cảnh.
+- `chay.py` báo cảnh báo khi `so_video` trỏ tới file không có (trước đó bỏ qua im lặng).
+- `SKILL.md` ghi tốc độ đọc 0,91 là 2,3 đến 2,5 từ mỗi giây, sai; đo trên 3 video thật là khoảng 3,9 âm tiết mỗi giây.
+
+### Đã thử
+- Số đo tốc độ đọc và ước lượng thời lượng trên 3 video đã dựng (Mẹ Lén Theo Con, Ba Trông Sạp Dưa, Bà Tám Giữ Bóng): lệch từ -1,0 đến +1,4% (hằng số hiệu chỉnh trên chính 3 video này, chưa kiểm trên video thứ tư).
+- Bản sao video "Bà Tám Giữ Bóng" thay máy quay tay bằng `K.autoCam`, `kiem_nhanh`: 0 LỖI ngay lần đầu sau khi đặt `on` cho nhân vật chưa vào cảnh.
+- `hang_doi.py` một dự án (bản sao video 3, `canh.js` không khai `K`, dùng `K.autoCam`): giai đoạn 1 (`kiem` đến `chup`, gồm `kho_ve.py` mới và `lap.py` tự dán `chung.js`) đạt trong 71 giây; giai đoạn 2 (`render` đến `goi`) đạt trong 365 giây cho video 59,2 giây, `check_output.py` ĐẠT, -14,2 LUFS. Render chạy nền bằng `nohup` không `setsid` từ `hang_doi.py` bị hủy khi lệnh shell kết thúc; có `setsid` thì sống (đã ghi vào tài liệu).
+- Chưa thử: `kiem_trung.py` với sổ video thật (chỉ thử trên sổ giả hai dòng), `hang_doi.py` với hai dự án trở lên, `setup.sh` trên máy mới, cài zip lên claude.ai.
+
+# Nhật ký thay đổi chibi2dnew
+
 ## [0.1.1] - 2026-12-18
 
 ### Thêm

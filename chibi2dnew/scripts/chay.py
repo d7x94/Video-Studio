@@ -3,7 +3,9 @@
 
 Dung:  python3 chay.py DU_AN [--tu BUOC] [--den BUOC] [--bo-qua BUOC,...]
 Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, goi
-  kiem       ma_khang_dinh.py kiem + khoa_kich_ban.py kiem (chua co file khoa thi khoa luon: chay khong giam sat)
+  kiem       uoc_luong.py (am tiet -> thoi luong; chay.json "muc_tieu": 60 thi lech qua 10% la LOI) + kiem_trung.py (neu chay.json "so_video"
+             tro toi ban sao so-video-da-lam.md) + ma_khang_dinh.py kiem + khoa_kich_ban.py kiem (chua co file khoa thi khoa luon: chay khong giam sat)
+             --mo-khoa: xoa khoa-kich-ban.json de khoa lai sau khi CHU DONG sua loi doc (khong tu mo khoa)
   tts        tts.py (chi doc lai canh moi hoac doi); neu da co timeline.json va tts.py --kiem khop thi bo qua
   ve         kho_ve.py: ve nhan vat moi va do vat tu DU_AN/vai-moi.json
   lap        cue.py + lap.py: lap tools/canh.js vao index.html, inject.py, kiem cu phap JS
@@ -12,8 +14,8 @@ Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, go
   render     render.sh final (chay truc tiep, KHONG chay nen: shell thoat som thi render bi huy). Khoang 8 giay may cho 1 giay video
   am         nhac_nen.py (nhac tu tao bang code) + chuan_am.sh (-14 LUFS) + check_output.py
   bia        anh_bia.py theo chay.json "bia"
-  goi        phu-de.srt, metadata.md, credits.md (tu mau neu thieu), package.py
-chay.json (tuy chon): {"cum_ngan": true, "cum_y": 0.5, "kieu_nhac": "ke-chuyen", "chup_them": {"s03": [0.3, 0.85]},
+  goi        tao_giao.py (metadata.md, credits.md tu scenes.json "meta" neu thieu) + package.py; metadata con dong "... (điền" thi dung lai
+chay.json (tuy chon): {"muc_tieu": 60, "so_video": "/duong/dan/so.md", "cam_mo_dau": ["cum cam"], "debug": false, "cum_ngan": true, "cum_y": 0.5, "kieu_nhac": "ke-chuyen", "chup_them": {"s03": [0.3, 0.85]},
   "bia": {"canh": "s06", "tieu_de": "DONG 1|DONG 2", "phu": "cau mong"}, "thumb_at": 41}
 Dung o buoc `chup` neu dung voi --den chup: dung de nguoi hoac Claude xem anh, sua tools/canh.js, roi chay lai --tu lap --den chup.
 Khong tu dang tai, khong tu ghi so video (so-video-da-lam.md): viec do lam bang cong cu Projects sau khi giao.
@@ -53,6 +55,7 @@ def main():
     ap.add_argument("--tu", choices=BUOC, default="kiem")
     ap.add_argument("--den", choices=BUOC, default="goi")
     ap.add_argument("--bo-qua", default="")
+    ap.add_argument("--mo-khoa", action="store_true", help="xoa khoa-kich-ban.json (sau khi chu dong sua loi doc) de khoa lai")
     a = ap.parse_args()
     P = Path(a.du_an).expanduser().resolve()
     cfg = json.loads((P / "chay.json").read_text(encoding="utf-8")) if (P / "chay.json").exists() else {}
@@ -64,6 +67,15 @@ def main():
             continue
         print(f"== {b}")
         if b == "kiem":
+            if a.mo_khoa and (P / "khoa-kich-ban.json").exists():
+                (P / "khoa-kich-ban.json").unlink()
+                print("da xoa khoa-kich-ban.json, se khoa lai ban kich ban moi")
+            sh(py("uoc_luong.py", P, *(["--muc-tieu", cfg["muc_tieu"]] if cfg.get("muc_tieu") else [])))
+            so = Path(cfg["so_video"]).expanduser() if cfg.get("so_video") else None
+            if so and so.exists():
+                sh(py("kiem_trung.py", P, so, *sum([["--cam-mo-dau", c] for c in cfg.get("cam_mo_dau", [])], [])))
+            elif so:
+                print(f"[CANH BAO] chay.json so_video tro toi {so} nhung khong co file: bo qua kiem_trung.py")
             sh(py("ma_khang_dinh.py", "kiem", P))
             if (P / "khoa-kich-ban.json").exists():
                 sh(py("khoa_kich_ban.py", "kiem", P))
@@ -110,9 +122,9 @@ def main():
             args = [P, "--canh", c["canh"], "--tieu-de", c["tieu_de"]] + (["--phu", c["phu"]] if c.get("phu") else [])
             sh(py("anh_bia.py", *args), cwd=P)
         elif b == "goi":
-            for f in ("metadata.md", "credits.md"):
-                if not (P / f).exists():
-                    sys.exit(f"[LOI] Thieu {f}: viet tu mau trong SKILL.md (muc Giao goi) roi chay lai --tu goi")
+            sh(py("tao_giao.py", P))
+            if "... (điền" in (P / "metadata.md").read_text(encoding="utf-8"):
+                sys.exit("[LOI] metadata.md con dong '... (điền': viet mo ta (hoac dien meta.mo_ta trong scenes.json) roi chay lai --tu goi")
             sh(py("package.py", P, "--thumb-at", cfg.get("thumb_at", 1)), cwd=P)
             print(f"[OK] Goi giao: {P / 'output'}")
     print("[XONG]")

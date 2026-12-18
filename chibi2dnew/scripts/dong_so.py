@@ -7,5 +7,9 @@ s, t = L("scenes.json"), L("timeline.json")
 try: c = L("chay.json")
 except Exception: c = {}
 # giong va toc do lay tu timeline.json (tts.py luon ghi; scenes.json co the bo trong)
-print("| {} | {} (...) | chua dang | ... | khong ap dung | ... | ... | ... | ... | chibi2dnew, {} {}, {:.1f} giay, 9:16, nhac {} | chua co |".format(
-    datetime.date.today().strftime("%d/%m/%Y"), s.get("title", os.path.basename(d)), t["voice"], t["speed"], t["total"], c.get("kieu_nhac", "tu tao")))
+# khoi meta trong scenes.json (tien_de, luat_chia_khoa, thang_leo, cu_lat, thong_diep, nhan_vat) dien san cac cot; thieu thi de ...
+m = s.get("meta", {}); g = lambda k, mac="...": m.get(k) or mac
+print("| {} | {} | chua dang | {} | {} | {} | {} | {} | {} | chibi2dnew, {} {}, {:.1f} giay, 9:16, nhac {} | chua co |".format(
+    datetime.date.today().strftime("%d/%m/%Y"), s.get("title", os.path.basename(d)) + ("" if m.get("tien_de") else " (...)"),
+    g("tien_de"), g("luat_chia_khoa", "khong ap dung"), g("thang_leo"), g("cu_lat"), g("thong_diep"), g("nhan_vat"),
+    t["voice"], t["speed"], t["total"], c.get("kieu_nhac", "tu tao")))
