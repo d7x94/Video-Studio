@@ -113,7 +113,7 @@ Từ yêu cầu, xác định: chủ đề, thể loại (hồ sơ), đối tư�
 Kiểu hình (mô tả đầy đủ và tài liệu từng kiểu: `references/chi-tiet-buoc.md` mục Bước 0, chọn kiểu hình):
 - `2d` (mặc định): chữ và biểu tượng.
 - `line-art`: nhân vật nét mực người Việt từ dàn đã khóa; khi người dùng muốn có nhân vật mà không nói 3D, hoặc nói "nét vẽ", "line art".
-- `chibipy`: cùng dàn và nét chibi nhưng nhân vật, đồ vật, bối cảnh vẽ bằng Python (nền rõ nét, thêm được nhân vật hay bối cảnh bằng mã); khi người dùng nói "chibi vẽ bằng Python", "kiểu hình mới", "nền rõ nét"; chỉ có cử chỉ cơ bản, chưa có ngồi, mocap, skin, tính cách (`references/nhan-vat-chibi-py.md`).
+- `chibipy`: cùng dàn và nét chibi nhưng nhân vật, đồ vật, bối cảnh vẽ bằng Python (nền rõ nét, thêm được nhân vật hay bối cảnh bằng mã); khi người dùng nói "chibi vẽ bằng Python", "kiểu hình mới", "nền rõ nét"; có cử chỉ cơ bản, ngồi, nằm, té, tính cách, chưa có mocap, skin (`references/nhan-vat-chibi-py.md`).
 - `chibi`: cùng dàn đó, đầu to, biểu cảm, nhép miệng; khi nói "chibi", "hoạt hình dễ thương", "kiểu sticker", hoặc clip hội thoại ngắn kiểu TikTok. Tùy chọn tay chân que ("tay chân que", "người que", hoặc kịch bản cần ngồi, chạy): ghi vào brief.
 - `ve-tay`: mỗi cảnh một tranh do người dùng tạo bằng công cụ ảnh AI theo câu lệnh studio viết, hiện dần theo vệt cọ; khi nói "vẽ tay", "whiteboard", "bàn tay vẽ".
 - `ve-net`: bút vẽ từng nét bằng code, không cần ảnh; khi nói "vẽ từng nét", "bút vẽ ra", "viết tay lên bảng", hoặc nội dung là giải thích, quy trình, so sánh.
