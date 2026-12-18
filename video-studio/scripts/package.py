@@ -6,7 +6,7 @@ Dung:  python3 package.py PROJECT --thumb-at 2.5
 Lay tu PROJECT:
   renders/final_landscape.mp4  -> <slug>_youtube_16x9.mp4
   renders/final_portrait.mp4   -> <slug>_tiktok_9x16.mp4
-  phu-de.srt, metadata.md, kich-ban.md, kiem-chung.md, credits.md (file nao co thi chep)
+  phu-de.srt, metadata.md, kich-ban.md, kiem-chung.md, credits.md, so-loat.json, so-hanh-trinh.json (file nao co thi chep)
 Tao thumbnail:
   thumbnail_16x9.png (1280x720) tu ban ngang, hoac thumbnail_9x16.png tu ban doc neu chi co ban doc
   PROJECT/bia_9x16.png (anh_bia.py) neu co thi lam thumbnail_9x16.png
@@ -104,7 +104,8 @@ def main():
     if not made:
         sys.exit("Chua co renders/final_*.mp4")
 
-    for name in ["phu-de.srt", "metadata.md", "kich-ban.md", "kiem-chung.md", "credits.md"]:
+    for name in ["phu-de.srt", "metadata.md", "kich-ban.md", "kiem-chung.md", "credits.md",
+                 "so-loat.json", "so-hanh-trinh.json"]:
         if (p / name).exists():
             shutil.copy2(p / name, out / name)
             made.append(out / name)

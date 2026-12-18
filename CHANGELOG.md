@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.86.0] - 2026-12-18
+
+### Thêm
+- `scripts/so_loat.py` (`kiem`, `ghi`, `xem`): sổ loạt chống lặp cú lật giữa các video của một loạt (truyện nhiều tập, series). Cú lật đã ghi thì không dùng lại (trùng vật chứng hoặc cụm câu lật là LỖI), câu mở và câu chốt không trùng tập trước trừ khi khai `mo_tip`, cùng loại cú lật là CẢNH BÁO. Hồ sơ `hanh-trinh` được bỏ qua. Đối chiếu bằng chữ, không bắt được cùng kiểu lật viết bằng từ khác.
+- Chế độ ngày của nhật ký hành trình: `hanh_trinh.py so-moi`, `so-xem`, `so-ghi` và `kiem --so`. Sổ `so-hanh-trinh.json` do người dùng giữ, nối các ngày qua mốc, tuyến và câu treo.
+- `package.py` chép `so-loat.json` và `so-hanh-trinh.json` vào `output/` nếu có.
+- `tools/smoke_test.sh`: thử `so_loat.py` và chế độ ngày.
+
 ## [1.85.0] - 2026-12-17
 
 ### Thêm

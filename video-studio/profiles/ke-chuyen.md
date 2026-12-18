@@ -282,7 +282,7 @@ Bảng kiểm trước khi trình duyệt kịch bản (ghi vào `kich-ban.md` d
 6. Câu cuối gợi tập sau bằng nơi chốn chung của loạt, không kêu gọi theo dõi.
 7. Nội dung hợp trẻ em; không dựa vào người thật, trường thật có thể nhận ra.
 
-Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào `kich-ban.md` của từng tập và nhắc người dùng giữ lại (workspace không giữ sang chat khác), để tập sau giữ đúng vai và không lặp tình tiết.
+Truyện nhiều tập: ghi tên nhân vật, môtip và chuyện đã kể vào `kich-ban.md` của từng tập; cú lật, câu mở, câu chốt và môtip lặp có chủ ý ghi vào sổ loạt (`so_loat.py`, xem `SKILL.md` mục "Sổ loạt"). Nhắc người dùng giữ file `so-loat.json` và gửi lại ở tập sau (workspace không giữ sang chat khác), để tập sau giữ đúng vai và không lặp tình tiết.
 
 ## Biến thể tùy chọn: cuộc đua có số đếm
 
