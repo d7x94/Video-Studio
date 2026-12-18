@@ -4,8 +4,9 @@
 Ba lop: nhan vat (dien vien co dinh trong dan: mat, dang, giong), skin (trang phuc), tinh cach
 (cach dien: loi thoai, nhip doc, bieu cam, cu chi). Ho so vai (SKILL/vai/<ma-vai>.json, xem
 SKILL/vai/README.md) ghep danh tinh (ho ten, chuc vu, tuoi) voi nhan vat, cac bo do va mot tinh cach.
-Tinh cach o SKILL/tinh-cach/<ma>.json (xem SKILL/tinh-cach/README.md); tinh cach moi cua mot video
-de o PROJECT/tinh-cach/.
+Tinh cach co san gom trong SKILL/tinh-cach/thu-vien.json (mot mang, de zip skill it file), them duoc
+file rieng SKILL/tinh-cach/<ma>.json (xem SKILL/tinh-cach/README.md); tinh cach moi cua mot video de o
+PROJECT/tinh-cach/<ma>.json.
 
 Dung:
   python3 vai.py danh-sach [--kieu line-art|chibi|3d]   # in bang ho so vai
@@ -32,6 +33,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 LIB = SKILL / "vai"
 TC_LIB = SKILL / "tinh-cach"
+TC_GOP = "thu-vien.json"  # file gop nhieu tinh cach (mang), chi doc trong TC_LIB
 TC_DAC_BIET = {"cu_chi": ("khi-noi", "khi-nghe"), "bieu_cam": ("binh-thuong", "nghe")}
 KIEU = ("line-art", "chibi", "3d")
 GOC = "goc"  # skin dac biet: bo do khoa trong roster cua nhan vat
@@ -92,15 +94,32 @@ def read_tc(project=None):
             if p.name.startswith("_"):
                 continue
             try:
-                t = json.loads(p.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as e:
-                err.append(f"{p}: JSON sai: {e}"); continue
-            tid = t.get("id")
-            if tid in out:
-                err.append(f"{p}: trung id `{tid}` voi {out[tid][0]} (tinh cach moi phai dat ma khac)")
-                continue
-            out[tid] = (p, t)
+                ds = tc_entries(p)
+            except ValueError as e:
+                err.append(f"{p}: {e}"); continue
+            for t in ds:
+                tid = t.get("id")
+                if tid in out:
+                    err.append(f"{p}: trung id `{tid}` voi {out[tid][0]} (tinh cach moi phai dat ma khac)")
+                    continue
+                out[tid] = (p, t)
     return out, err
+
+
+def tc_entries(p):
+    """Cac tinh cach trong mot file: file gop thu-vien.json o thu vien la mang, file khac la mot doi tuong."""
+    p = Path(p)
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"JSON sai: {e}")
+    if p.name == TC_GOP and p.resolve().parent == TC_LIB.resolve():
+        if not isinstance(d, list) or not all(isinstance(t, dict) for t in d):
+            raise ValueError("file gop phai la mang cac tinh cach")
+        return d
+    if not isinstance(d, dict):
+        raise ValueError("moi file tinh cach la mot doi tuong JSON")
+    return [d]
 
 
 def check_tc(t, cast, name="?"):
@@ -110,7 +129,7 @@ def check_tc(t, cast, name="?"):
             err.append(f"thieu `{k}`")
     if t.get("id") and not MA.match(t["id"]):
         err.append(f"id `{t['id']}` chi dung chu thuong khong dau, so, gach noi")
-    if t.get("id") and not name.startswith("_") and name not in ("?", f"{t['id']}.json"):
+    if t.get("id") and not name.startswith("_") and name not in ("?", TC_GOP, f"{t['id']}.json"):
         err.append(f"ten file phai la {t['id']}.json")
     for k, v in (t.get("cu_chi") or {}).items():
         if not MA.match(k):
@@ -236,11 +255,17 @@ def cmd_kiem(a):
     for e in tc_err:
         print(f"[LOI] {e}"); n += 1
     files = [Path(p) for p in a.files]
-    tc_files = [p for p in files if p.resolve().parent == TC_LIB.resolve()] if files else [p for p, _ in tcs.values()]
+    tc_files = [p for p in files if p.resolve().parent == TC_LIB.resolve()] if files else sorted({p for p, _ in tcs.values()})
+    n_tc = 0
     for p in tc_files:
-        t = json.loads(p.read_text(encoding="utf-8"))
-        for e in check_tc(t, cast, p.name):
-            print(f"[LOI] tinh-cach/{p.name}: {e}"); n += 1
+        try:
+            ds = tc_entries(p)
+        except ValueError as e:
+            print(f"[LOI] tinh-cach/{p.name}: {e}"); n += 1; continue
+        for t in ds:
+            n_tc += 1
+            for e in check_tc(t, cast, p.name):
+                print(f"[LOI] tinh-cach/{p.name} ({t.get('id', '?')}): {e}"); n += 1
     files = [p for p in files if p not in tc_files]
     cards = read_cards(files or None) if (files or not a.files) else {}
     for p, c in cards.items():
@@ -248,8 +273,8 @@ def cmd_kiem(a):
             print(f"[LOI] {p.name}: {e}"); n += 1
     for e in check_library(read_cards() if a.files else cards, cast):
         print(f"[LOI] {e}"); n += 1
-    print(f"{len(cards)} ho so vai, {len(tc_files)} tinh cach, {n} loi" if n
-          else f"[OK] {len(cards)} ho so vai, {len(tc_files)} tinh cach hop le")
+    print(f"{len(cards)} ho so vai, {n_tc} tinh cach, {n} loi" if n
+          else f"[OK] {len(cards)} ho so vai, {n_tc} tinh cach hop le")
     return 1 if n else 0
 
 
