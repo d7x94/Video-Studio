@@ -15,11 +15,11 @@ Số đo render (workspace 2 nhân, không GPU): video mẫu 8,3 giây, khổ d�
 | Nguồn vẽ | TypeScript (`assets/chibi/src`), build bằng esbuild | Python (`scripts/chibipy_ve.py`), build bằng `tools/build_chibipy.py` |
 | Nền | mờ mặc định hoặc ảnh người dùng | nền mờ mặc định như `chibi`; thêm `C.bg("<tên>")` để vẽ nền rõ nét |
 | Tay chân | `chibi` hoặc `que` | tay ống tròn, chân ngắn |
-| Cử chỉ | `wave point present talk bow nod` + cử chỉ khác, mocap, ngồi, nằm, té, ôm... | chỉ `wave point present talk bow nod`, đi, chạy, quay mặt |
+| Cử chỉ | `wave point present talk bow nod` + cử chỉ khác, mocap, ngồi, nằm, té, ôm... | `wave point present talk bow nod`, đi, chạy, quay mặt, ngồi, nằm, té, đứng dậy |
 | Skin, tính cách | có | chưa có (mặc bộ đồ khóa trong roster) |
 | Biểu cảm | 9 | 9: `neutral happy wink deadpan surprised worried smug angry sad` |
 
-Thấy cần ngồi, té, ôm, mocap, skin hay tính cách thì dùng kiểu `chibi`.
+Thấy cần ôm, mocap, skin hay tính cách thì dùng kiểu `chibi`.
 
 ## API (cùng cách gọi với `chibi.js`)
 
@@ -37,6 +37,7 @@ C.at(T.s01 + 0.2, () => C.cam(540, 1100, 1.12, 2.5));
 - `C.add(mã, { x, y, scale, dir, from, until })`: `y` là mặt đất dưới chân; `scale` 1 ứng với người lớn cao khoảng 260 px. Khổ dọc, hai người đứng đối diện: `scale` 2,2 đến 2,4, `y` khoảng 1650 đến 1700, cách nhau khoảng 480 px; để chị cán bộ với tay tới được, đừng đứng cách quá 520 px.
 - `say(giây)` (hoặc `noi`): nhép miệng theo âm lượng lời đọc từ `speech.js` do `inject.py` sinh; không có `speech.js` thì miệng nhép giả theo nhịp. Nhân vật có khẩu trang thì khẩu trang co giãn theo lời.
 - `expr(tên, giây?)`, `act(tên, giây)`, `walkTo(x)`, `runTo(x)`, `face(1 | -1)`: như `chibi.js`. Cử chỉ chỉ chạy khi đứng yên.
+- Tư thế: `sit(giây?, {ghe: false}?)` ngồi (mặc định vẽ ghế đẩu dưới người; `ghe: false` khi ngồi lên đồ có sẵn trong nền), `lie(bên?, giây?)` nằm xuống từ từ, `fall(bên?, giây?)` té (tay vung, chạm đất, nảy nhẹ), `stand(giây?)` hoặc `getUp(giây?)` đứng dậy. `bên` = +1 ngã sang phải màn hình, -1 sang trái (mặc định +1). Đang ngồi hay nằm thì `walkTo`, `runTo` bị bỏ qua: gọi `stand()` trước. Cử chỉ vẫy tay khi ngồi vẫn chạy, khi nằm thì không. Phải đứng dậy xong mới đi tiếp (lệnh `C.at` cách nhau ít nhất 0,7 giây sau `fall` hay `lie`). Đặt `x` cách mép khung ít nhất khoảng 130 px nhân `scale` ở phía ngã để người nằm không bị cắt.
 - `C.cam(x, y, zoom, giây)`, `C.shake(biên độ, giây)`, `C.shade(độ tối, màu)`, `C.at(t, fn)`: như `chibi.js`. Nền `C.bg` trượt chậm hơn nhân vật (thị sai); máy đẩy sát thì chừa mép, vì nền chỉ vẽ rộng hơn khung 110 px mỗi bên.
 - Tên nhân vật sai hoặc cử chỉ, biểu cảm, nền không có thì thư viện báo lỗi kèm danh sách hợp lệ.
 - Thư viện mô phỏng tiến từng bước 1/60 giây, tua lùi thì dựng lại từ đầu: không dùng `Math.random`, `Date.now`; chỉ dựng cảnh và hẹn giờ trong `SETUP`.
@@ -66,14 +67,14 @@ Cùng một nhân vật khóa có thể xuất hiện ở video sau với tuổi
  "bien_the": [{"ma": "tuan-gia", "goc": "anh-tuan", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den"}]}
 ```
 
-- Chạy `python3 SKILL/scripts/chibipy_bien_the.py <DU_AN>` sau `new_project.sh` (và sau mỗi lần sửa `bien-the.json`): ghi `build/<khổ>/bien-the.js`. Trong cảnh gọi `C.add("tuan-gia", {...})` như nhân vật thường. `python3 SKILL/scripts/chibipy_bien_the.py --danh-sach` liệt kê thư viện.
+- Chạy `python3 SKILL/scripts/chibipy_ve.py <DU_AN>` sau `new_project.sh` (và sau mỗi lần sửa `bien-the.json`): ghi `build/<khổ>/bien-the.js`. Trong cảnh gọi `C.add("tuan-gia", {...})` như nhân vật thường. `python3 SKILL/scripts/chibipy_ve.py --danh-sach` liệt kê thư viện.
 - Tái sử dụng: giữ `bien-the.json` trong dự án (nằm trong `du-an-nguon.zip`) để video sau chép lại; muốn dùng lâu dài thì thêm trang phục vào `trang_phuc` hoặc biến thể vào `bien_the` của `thu-vien.json` qua PR, rồi video sau chỉ cần `{"ma": "tuan-gia"}`. Mã biến thể không được trùng mã nhân vật khóa. Dàn khóa vẫn nguyên: biến thể là lớp phủ, không sửa `ROSTER`.
-- Casting: ghi biến thể ngay trong `casting.json`, vai có thêm `"bien_the": {"ma": "tuan-gia", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den"}` (`character` vẫn là mã nhân vật gốc). `vai.py kiem-casting` kiểm mã, mức tuổi, trang phục có trong thư viện hoặc `bien-the.json`, mã không trùng nhân vật khóa; `chibipy_bien_the.py` đọc thẳng `casting.json` nên không phải khai hai lần. Ghi thêm biến thể vào `casting.md` để người dùng duyệt.
+- Casting: ghi biến thể ngay trong `casting.json`, vai có thêm `"bien_the": {"ma": "tuan-gia", "tuoi": "gia", "trang_phuc": "ao-thun-do-quan-ngan-den"}` (`character` vẫn là mã nhân vật gốc). `vai.py kiem-casting` kiểm mã, mức tuổi, trang phục có trong thư viện hoặc `bien-the.json`, mã không trùng nhân vật khóa; `chibipy_ve.py` đọc thẳng `casting.json` nên không phải khai hai lần. Ghi thêm biến thể vào `casting.md` để người dùng duyệt.
 - Nhân vật già đi chậm hơn (tốc độ nhân 0,62): kịch bản cần đi vào khung thì cho vào sớm hơn hoặc đặt vị trí xuất phát gần hơn; `kiem_bo_cuc.py` báo cảnh báo "đầu/người bị cắt mép" ở những mốc còn đang bước vào, bình thường nếu có chủ ý.
 
 ## Giới hạn
 
-- Nhìn chính diện (quay trái phải bằng lật gương), chưa có ngồi, nằm, té, leo, cầm đồ ngoài đồ của roster, mocap.
+- Nhìn chính diện (quay trái phải bằng lật gương), chưa có leo, cầm đồ ngoài đồ của roster, mocap.
 - Lớp tuổi chỉ tác động lên mặt, tóc, dáng; tóc không thưa hay hói, không đổi tỷ lệ cơ thể ngoài mức nhỏ. Trang phục mới thuộc các kiểu `top`, `bottom` đã có; kiểu quần áo hoàn toàn mới thì thêm vào `chibipy_ve.py` rồi build lại.
 - Mới có hai nền (`phong-kiem-dich`, `pho`). Cần nền khác thì dùng ảnh nền như `chibi` hoặc thêm hàm nền.
 - Không thêm `filter` SVG hay CSS lên nhân vật (render chậm gấp nhiều lần).

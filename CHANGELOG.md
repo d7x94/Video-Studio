@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.89.0] - 2026-12-18
+
+### Thêm
+- chibipy có tư thế `sit` (ngồi, có ghế đẩu hoặc ngồi lên đồ trong nền), `lie` (nằm), `fall` (té: tay vung, chạm đất, nảy nhẹ), `stand`/`getUp` (đứng dậy). Bóng dưới đất hạ theo người khi ngồi và chuyển thành bóng nằm ngang khi nằm. Chạy được với cả nhân vật biến thể.
+
+### Đổi
+- `chibipy_bien_the.py` gộp vào `chibipy_ve.py` (chạy `python3 chibipy_ve.py <DU_AN>`) để zip skill còn 199/200 file thay vì đúng trần.
+
+### Giới hạn
+- Chưa có leo, cầm đồ ngoài đồ của roster, mocap, skin, tính cách. Nằm và té chỉ nằm nghiêng sang trái hoặc phải màn hình.
+- Đã thử: khung hình ngồi, té, nằm, đứng dậy ở khổ dọc với 4 nhân vật (cán bộ, công nhân, bà Sáu, bé An), `hyperframes check` 0 lỗi.
+
 ## [1.88.0] - 2026-12-18
 
 ### Thêm
