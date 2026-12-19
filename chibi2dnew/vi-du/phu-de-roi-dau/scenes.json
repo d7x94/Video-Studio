@@ -1,0 +1,195 @@
+{
+ "title": "Phụ Đề Rơi Đầu",
+ "voice": "Thái Sơn",
+ "speed": 1.1,
+ "meta": {
+  "tien_de": "Chữ phụ đề là vật thật: người kể nói câu nào, câu đó rơi xuống thành khối chữ",
+  "luat_chia_khoa": "Người kể kể gì thì chữ đó rơi, nhưng nhân vật đá văng hoặc dẫm lên được chữ ấy",
+  "thang_leo": "1 chữ rơi, đống chữ chắn đường, bậc thang chữ, sóng chữ đổ xuống",
+  "cu_lat": "Mải cãi nhau nên hết 60 giây; tiệm bánh mì treo bảng HẾT (hết video, hết bánh); cắn ngược: Lộc cắn chữ bánh mì trên đầu",
+  "thong_diep": "Mải cãi nhau thì hết giờ, hết cả bánh",
+  "nhan_vat": "anh Lộc (Hải Đăng), người kể ngoài khung (Thái Sơn), dì Hai chủ tiệm bánh mì; phố sáng, tiệm bánh mì",
+  "tieu_de_dang": "Chữ phụ đề rơi trúng đầu, nhân vật cãi lại người kể",
+  "mo_ta": "Anh Lộc đi mua bánh mì thì chữ phụ đề rơi xuống đầu. Anh biết mình đang ở trong video và cãi tay đôi với người kể. Truyện hài hư cấu.",
+  "hashtag": "#hai #hoathinh #phude #chibi #truyenhai",
+  "kenh": "8Sáu (@8.sau)",
+  "hu_cau": true,
+  "nguon": ""
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Anh Lộc đang đi mua bánh mì. Bỗng chữ phụ đề rơi bộp xuống đầu anh.",
+   "on_screen": {
+    "title": "PHỤ ĐỀ|RƠI ĐẦU"
+   },
+   "tu_khoa": [
+    "rơi bộp"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0
+  },
+  {
+   "id": "s02",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Anh nhìn lên, rồi nhìn thẳng vào ống kính. Ừ, anh biết mình đang ở trong video.",
+   "on_screen": {},
+   "tu_khoa": [
+    "trong video"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s03",
+   "voice": "Hải Đăng",
+   "speed": 1.05,
+   "narration": "Này! Đừng đọc to thế!",
+   "on_screen": {},
+   "tu_khoa": [],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s04",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Tôi chỉ kể đúng những gì tôi thấy. Anh Lộc bước đi, chữ rơi theo từng bước, bộp, bộp, bộp, chất thành đống chắn ngang đường.",
+   "on_screen": {},
+   "tu_khoa": [
+    "chất thành đống"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s05",
+   "voice": "Hải Đăng",
+   "speed": 1.05,
+   "narration": "Chắn đường tôi hả? Tôi trèo!",
+   "on_screen": {},
+   "tu_khoa": [],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s06",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Anh trèo lên từng chữ như bước lên cầu thang. Tôi bảo xuống đi.",
+   "on_screen": {},
+   "tu_khoa": [
+    "cầu thang"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s07",
+   "voice": "Hải Đăng",
+   "speed": 1.05,
+   "narration": "Không! Trên này nhìn rõ hơn!",
+   "on_screen": {},
+   "tu_khoa": [],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s08",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Tôi kể: anh Lộc trượt chân. Anh đá văng chữ trượt đi. Tôi kể: anh Lộc ngã. Chữ ngã rơi xuống, anh dẫm lên làm ghế.",
+   "on_screen": {},
+   "tu_khoa": [
+    "đá văng"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.4
+  },
+  {
+   "id": "s09",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Tôi đọc nhanh cho anh không kịp trèo. Chữ ào ào đổ xuống, anh Lộc cưỡi lên như lướt sóng.",
+   "on_screen": {},
+   "tu_khoa": [
+    "lướt sóng"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.4
+  },
+  {
+   "id": "s10",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Tôi hết cách, đành nói thật: video này chỉ dài sáu mươi giây. Anh cãi với tôi bốn mươi giây rồi.",
+   "on_screen": {},
+   "tu_khoa": [
+    "sáu mươi giây"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.4
+  },
+  {
+   "id": "s11",
+   "voice": "Hải Đăng",
+   "speed": 1.05,
+   "narration": "Hả? Sáu mươi giây? Tôi chưa mua bánh mì!",
+   "on_screen": {},
+   "tu_khoa": [],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s12",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Anh Lộc chạy tới tiệm bánh mì. Bảng treo ngay trước mặt: hết.",
+   "on_screen": {},
+   "tu_khoa": [
+    "hết"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.4
+  },
+  {
+   "id": "s13",
+   "voice": "Hải Đăng",
+   "speed": 1.05,
+   "narration": "Hết video hay hết bánh mì?",
+   "on_screen": {},
+   "tu_khoa": [],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.3
+  },
+  {
+   "id": "s14",
+   "voice": "Thái Sơn",
+   "speed": 1.1,
+   "narration": "Tôi đáp: cả hai. Anh cắn luôn chữ bánh mì trên đầu. Giòn tan. Mải cãi nhau thì hết giờ, hết cả bánh.",
+   "on_screen": {},
+   "tu_khoa": [
+    "hết giờ"
+   ],
+   "visual": "",
+   "claims": [],
+   "pause_before": 0.4
+  }
+ ]
+}

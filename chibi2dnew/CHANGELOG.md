@@ -1,5 +1,22 @@
 # Nhật ký thay đổi chibi2dnew
 
+## [0.4.0] - 2026-12-19
+
+### Thêm
+- Giọng Thái Sơn dùng được làm người kể (cùng Hải Đăng đóng nhân vật, mỗi cảnh một `voice`): hệ số tốc độ riêng trong `uoc_luong.py` (`RATE_GIONG`), ghi đo và khuyến nghị `speed` 1.1 vào `references/giong-doc.md` (nguồn: `video-studio/references/giong-doc.md`, đã đồng bộ).
+- `scripts/mau_giong.py`: nghe thử giọng (cùng một câu nhiều giọng, hoặc ghép phân vai người kể và nhân vật thành một mp3) bằng chính `tts.py`, thay cho việc viết `scenes.json` tay.
+- `assets/canh2d.js`: `K.khoi` (khối chữ), `K.roi` (vật rơi chạm đất đúng mốc), `K.yTheo` (ép `y` nhân vật theo hàm thuần của `t`, dùng cho bậc thang và ngồi lên vật), `K.trongKhung` (tắt chữ bị mép khung cắt).
+- `vi-du/phu-de-roi-dau/`: ví dụ trọn bộ (hài meta, phụ đề thành khối chữ rơi, nhân vật leo bậc thang chữ, hai giọng, 60 giây).
+- `SKILL.md`: mục nhiều giọng, chữ thành vật thể và leo bậc thang, đổi cảnh bìa không render lại, 3 mục "Lỗi đã gặp".
+
+### Sửa
+- `uoc_luong.py`: tính theo `voice` và `speed` của từng cảnh (trước chỉ theo tốc độ Hải Đăng nên video nhiều giọng sai khoảng 5%), số âm tiết cần thêm hay bớt tính theo tốc độ trung bình thực của bài.
+
+### Đã thử
+- Video mẫu `phu-de-roi-dau` (60,1 giây, 14 cảnh, 2 giọng, 2 nhân vật mới): `tts.py` 60,1 giây, `kiem_nhanh.py` 0 LỖI, `hyperframes check` không lỗi nghiêm trọng, `kiem_bo_cuc.py` ĐẠT (2 cảnh báo nhân vật bước vào khung), render bản cuối 372 giây (khoảng 6,2 giây máy cho 1 giây video, máy 2 nhân, không GPU), `check_output.py` ĐẠT (-14,1 LUFS), `anh_bia.py`, `package.py` chạy đủ. Ước lượng `uoc_luong.py` mới 60,9 giây so với thực tế 60,1 (cũ: 57,2).
+- Sau khi đưa các hàm vào `canh2d.js`, dựng lại cảnh từ `vi-du/phu-de-roi-dau/canh.js` (đã dùng `K.khoi`, `K.roi`, `K.yTheo`, `K.trongKhung`): 14 khung chụp giống từng điểm ảnh với bản chưa tách hàm. Chưa render lại bản cuối sau khi tách hàm.
+- Chưa thử: `mau_giong.py` với giọng ngoài Hải Đăng, Thái Sơn; `hang_doi.py` với video nhiều giọng; cài zip lên claude.ai.
+
 ## [0.3.0] - 2026-12-19
 
 ### Thêm
