@@ -1,6 +1,6 @@
 // canh2d.js: thu vien dung canh cho chibi2dnew (kieu chibipy). lap.py dan file nay vao dau khoi SETUP cua index.html,
 // truoc canh.js cua video. Moi ham o day la ham THUAN cua t (khong Math.random, khong Date.now): stage chibipy dung lai tu dau khi tua.
-// Dung:  const K = CANH2D;  K.keysL(...), K.ball.pos(...), K.camera(C, {...}), K.autoCam(tracks, opts) (may quay tu canh khung), K.tiles(...), K.pop(...), K.dust(...), K.ui(C), K.dog(...)
+// Dung:  const K = CANH2D;  K.keysL(...), K.ball.pos(...), K.camera(C, {...}), K.autoCam(tracks, opts) (may quay tu canh khung), K.tiles(...), K.pop(...), K.dust(...), K.ui(C), K.dog(...), K.khoi/K.roi/K.yTheo/K.trongKhung (chu thanh vat the)
 var CANH2D = (function () {
   const NSV = "http://www.w3.org/2000/svg";
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -199,5 +199,30 @@ var CANH2D = (function () {
     };
   }
 
-  return { NSV, clamp, sm, lerp, f2, keysL, mk, grp, ball, camera, tiles, placeTiles, autoCam, pop, popVe, dust, dustVe, ui, dog };
+  // ---- vat the chu (phu de thanh khoi): khoi, roi tu tren xuong, ep toa do y cua nhan vat, kiem tra nam tron trong khung
+  // khoi(parent, "chu", w, h, size, fill, tcol) -> { g, tx }: khoi bo tron co chu; goc toa do o giua canh DUOI (dat bang translate(x, y_mat_dat)).
+  const khoi = (parent, txt, w, h, size, fill, tcol) => {
+    const g = mk("g", {}, parent);
+    mk("rect", { x: -w / 2, y: -h, width: w, height: h, rx: 14, fill: fill || "#3a2a1e", stroke: "#4a2c22", "stroke-width": 5 }, g);
+    const tx = mk("text", { x: 0, y: -h / 2 + size * 0.36, "text-anchor": "middle", "font-family": "Be Vietnam Pro, sans-serif", "font-weight": 800, "font-size": size, fill: tcol || "#fff" }, g);
+    tx.textContent = txt;
+    return { g, tx };
+  };
+  // roi(t, tl, H0): do cao them (px, duong = cao hon mat dat) cua vat roi xuong cham dat dung luc tl (nay nhe sau do); null truoc luc tha (tl - 0.45)
+  const roi = (t, tl, H0) => {
+    const tau = t - tl;
+    if (tau < -0.45) return null;
+    if (tau < 0) return H0 * (1 - ((tau + 0.45) / 0.45) ** 2);
+    return tau < 0.14 ? 14 * Math.sin(Math.PI * tau / 0.14) : 0;
+  };
+  // yTheo(actor, fn): ep toa do y cua nhan vat theo ham thuan fn(t) (thay cho y co dinh): nhan vat "leo" bac thang, dung tren vat di dong.
+  // chibipy chua co cu chi leo: cho nhan vat walkTo tren truc x (nen dung Plan) va de fn tra y theo x du doan Plan.x(t) va t.
+  const yTheo = (actor, fn, C) => Object.defineProperty(actor, "y", { get() { return fn(C.time); }, set() {}, configurable: true });
+  // trongKhung(c, xa, xb, ya, yb): hop (the gioi) nam tron trong khung may quay c = {x, y, z}; dung de tat chu khi bi mep khung cat (tranh text_box_overflow)
+  const trongKhung = (c, xa, xb, ya, yb, W, H) => {
+    W = W || 1080; H = H || 1920;
+    return xa > c.x - (W / 2) / c.z + 6 && xb < c.x + (W / 2) / c.z - 6 && ya > c.y - (H / 2) / c.z + 6 && yb < c.y + (H / 2) / c.z - 6;
+  };
+
+  return { NSV, clamp, sm, lerp, f2, keysL, mk, grp, ball, camera, tiles, placeTiles, autoCam, pop, popVe, dust, dustVe, ui, dog, khoi, roi, yTheo, trongKhung };
 })();

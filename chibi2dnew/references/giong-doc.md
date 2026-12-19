@@ -25,7 +25,7 @@ Mặc định của người dùng: **Mai Anh**.
 | Thiền Tâm Đức | Nam | Bắc | Kể chuyện | |
 | Thanh Bình | Nam | Bắc | Kể chuyện | |
 | Ngọc Linh | Nữ | Bắc | Kể chuyện | Kể chuyện |
-| Thái Sơn | Nam | Nam | Kể chuyện | Kể chuyện, phía Nam |
+| Thái Sơn | Nam | Nam | Kể chuyện | Kể chuyện, phía Nam; dùng làm người kể khi nhân vật có giọng riêng (tốc độ 1.1, xem Lưu ý) |
 | Thục Đoan | Nữ | Nam | Kể chuyện | Kể chuyện, phía Nam |
 | Quỳnh Anh | Nữ | Bắc | Đọc truyện | |
 | Mỹ Duyên | Nữ | Nam | Đọc truyện | |
@@ -56,6 +56,8 @@ Dùng có chủ ý, mỗi chỗ một lý do:
 
 - Hải Đăng, tốc độ 1.0: khoảng 4,2 tiếng mỗi giây, đo trên một job khui hàng (14 đoạn, 243 tiếng trong 57,5 giây lời đọc, chưa tính khoảng nghỉ giữa cảnh). Nhanh hơn ước tính của Mai Anh trong `agents/bien-kich.md`; chia ngân sách lời theo giọng thực tế, chưa đo các giọng khác.
 - Hải Đăng, tốc độ 1.05, có `rut_lang` 0,3 (`references/chi-tiet-buoc.md` mục Bước 4): khoảng 4,7 tiếng mỗi giây trên video mẫu 3 cảnh câu ngắn (một lần đo). Quy trình Claude Duet người dùng gửi ghi 4,42 từ mỗi giây trên 6 video 60 giây cùng cấu hình (họ đo, studio chưa đo lại), tức khoảng 258 đến 268 tiếng cho 60 giây. Chia ngân sách lời theo số này rồi so với `timeline.json` sau lần lồng tiếng đầu.
+- Thái Sơn làm người kể, Hải Đăng đóng nhân vật (một video hài 60,1 giây, 14 cảnh: 9 cảnh kể, 5 cảnh thoại ngắn, đo 2026-12-19): Thái Sơn đọc chậm hơn Hải Đăng cùng tốc độ. Ở tốc độ 0.95, 208 âm tiết cho 67,4 giây (quá dài), ở 1.1 cho 60,1 giây; đo trên 9 cảnh kể: 3,43 âm tiết mỗi giây cho mỗi đơn vị `speed` (3,77 ở 1.1; 3,26 ở 0.95), đã gồm khoảng lặng đầu cuối từng cảnh. Chưa có phản hồi của người dùng về độ rõ ở 1.1. Cảnh thoại ngắn (1 đến 2 giây) của Hải Đăng 1.05 đo 3,98 âm tiết mỗi giây, thấp hơn mức tính theo bài dài vì mỗi cảnh có khoảng lặng cố định. `uoc_luong.py` (chibi2dnew) dùng hệ số riêng từng giọng (`RATE_GIONG`) và `voice`, `speed` của từng cảnh.
+- Nhiều giọng trong một video: mỗi cảnh trong `scenes.json` có thể có `voice` và `speed` riêng (`tts.py` đọc `voice` của cảnh trước, rồi đến `voice` ở đầu bài). Lời của nhân vật viết thành cảnh riêng chứa đúng câu nhân vật nói (không có "anh quát:"), người kể là các cảnh còn lại. Nghe thử trước khi chốt: `python3 chibi2dnew/scripts/mau_giong.py --cau "câu" --giong "A,B"` hoặc `--doan DOAN.json` (phân vai).
 - Lời cho clip 60 giây, không `rut_lang`, tốc độ 1.0, 12 cảnh (hai cảnh có `pause_before` 0,7), đo trên 6 video "quy luật kỳ lạ" ngày 15/12/2026: Hải Đăng 227 đến 239 tiếng cho 58,8 đến 62,1 giây (5 video, kể cả khoảng nghỉ); Ngọc Linh 206 tiếng cho 57,6 đến 58,3 giây (1 video, đọc hai lần). Bản đầu của loạt này viết 172 đến 186 tiếng kèm `rut_lang` 0,3 chỉ được 41 đến 48 giây, phải viết thêm và lồng tiếng lại.
 - Tên thương hiệu lẫn chữ hoa thường hay chỉ số (OBgE, SPF50+): trong `narration` đánh vần từng chữ cái hoặc viết theo cách đọc ("ô bê giê e", "ét pê ép năm mươi cộng"), chữ chuẩn để ở `subtitle`. Chưa kiểm được bằng tai trong phiên, nên nhờ người dùng nghe lại.
 - Chữ viết tắt (đo trên Hải Đăng, tốc độ 1.0): viết có gạch nối kiểu "H-D-M-I", "H-D-R" bị đọc rời từng chữ, chậm và nghe ngắt quãng; người dùng đã báo cả hai. Bảng cách viết liền đã dùng sau khi sửa (người dùng chưa xác nhận lại bằng tai):
