@@ -8,14 +8,14 @@ Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, go
              --mo-khoa: xoa khoa-kich-ban.json de khoa lai sau khi CHU DONG sua loi doc (khong tu mo khoa)
   tts        tts.py (chi doc lai canh moi hoac doi); neu da co timeline.json va tts.py --kiem khop thi bo qua
   ve         kho_ve.py: ve nhan vat moi va do vat tu DU_AN/vai-moi.json
-  lap        cue.py + lap.py: lap tools/canh.js vao index.html, inject.py, kiem cu phap JS
+  lap        cue.py + lap.py: lap tools/canh.js vao index.html, inject.py, kiem cu phap JS; roi khung_phu_de.py (khung nen toi, chu thuong nho, cum tu khoa to va bat len; tat bang chay.json "khung": false)
   kiem-dung  hyperframes check (chi dung neu 0 loi, hoac chi con loi content_overlap/contrast nhu da biet) + kiem_bo_cuc.py (0 LOI)
   chup       hyperframes snapshot giua moi canh (+ cac moc them trong chay.json) -> qa/snap/contact-sheet*.jpg de XEM TRUOC khi render
   render     render.sh final (chay truc tiep, KHONG chay nen: shell thoat som thi render bi huy). Khoang 8 giay may cho 1 giay video
   am         nhac_nen.py (nhac tu tao bang code) + chuan_am.sh (-14 LUFS) + check_output.py
   bia        anh_bia.py theo chay.json "bia"
   goi        tao_giao.py (metadata.md, credits.md tu scenes.json "meta" neu thieu) + package.py; metadata con dong "... (điền" thi dung lai
-chay.json (tuy chon): {"muc_tieu": 60, "so_video": "/duong/dan/so.md", "cam_mo_dau": ["cum cam"], "debug": false, "cum_ngan": true, "cum_y": 0.5, "kieu_nhac": "ke-chuyen", "chup_them": {"s03": [0.3, 0.85]},
+chay.json (tuy chon): {"muc_tieu": 60, "so_video": "/duong/dan/so.md", "cam_mo_dau": ["cum cam"], "debug": false, "cum_ngan": true, "cum_y": 0.5, "khung": true, "kieu_nhac": "ke-chuyen", "chup_them": {"s03": [0.3, 0.85]},
   "bia": {"canh": "s06", "tieu_de": "DONG 1|DONG 2", "phu": "cau mong"}, "thumb_at": 41}
 Dung o buoc `chup` neu dung voi --den chup: dung de nguoi hoac Claude xem anh, sua tools/canh.js, roi chay lai --tu lap --den chup.
 Khong tu dang tai, khong tu ghi so video (so-video-da-lam.md): viec do lam bang cong cu Projects sau khi giao.
@@ -91,6 +91,8 @@ def main():
             sh(py("kho_ve.py", P))
         elif b == "lap":
             sh(py("lap.py", P))
+            if cfg.get("khung", True):   # lap.py sinh lai index.html: khung phu de phai ap lai moi lan
+                sh(py("khung_phu_de.py", P))
         elif b == "kiem-dung":
             rc, out = sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && hyperframes check", check=False, quiet=True)
             nghiem = [l for l in out.splitlines() if "✗" in l and not any(k in l for k in ("content_overlap", "contrast", "need 3:1", "composition_file"))]

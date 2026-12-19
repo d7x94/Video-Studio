@@ -1,5 +1,19 @@
 # Nhật ký thay đổi chibi2dnew
 
+## [0.3.0] - 2026-12-19
+
+### Thêm
+- `scripts/khung_phu_de.py`: phụ đề cụm ngắn trong khung nền tối bo tròn, chữ thường 62px, cụm có `tu_khoa` 96px vàng và phóng nhẹ lúc hiện (GSAP `fromTo`, không dùng CSS animation). Chạy lại nhiều lần không đổi thêm. `chay.py` tự gọi sau bước `lap` (mặc định bật; `chay.json` `"khung": false` để tắt; `"khung": {...}` để chỉnh cỡ, màu, độ phóng).
+- `SKILL.md`: quy trình claim (`ma_khang_dinh.py gan`, `meta.nguon`), mục `tu_khoa`, mục khung phụ đề và quy tắc đặt chữ bật tránh dải phụ đề, thêm 4 mục "Lỗi đã gặp" (đồ vật theo khu, thiếu âm tiết, chữ bật đè nhau, xem lại video sau render bằng vài khung).
+
+### Sửa
+- `tao_giao.py`: `meta.hashtag` là chuỗi không còn bị tách từng ký tự (nhận cả chuỗi và danh sách); `credits.md` ghi nguồn khi `scenes.json` có `claims`, kể cả khi `meta.hu_cau` bị đặt nhầm là đúng (kèm cảnh báo), và báo khi có claims mà `meta.nguon` rỗng.
+
+### Đã thử
+- Chạy `chay.py --tu lap --den kiem-dung` trên video "Ba Thứ Đừng Theo" (8 cảnh, 61,6 giây): khung tự áp sau `lap`, `hyperframes check` không lỗi nghiêm trọng, `kiem_bo_cuc` ĐẠT; chạy lại `khung_phu_de.py` thì giữ nguyên.
+- Cùng cấu hình khung (chạy bằng bản vá tay trước khi đóng gói thành script) đã render 61,6 giây trong khoảng 5 phút (2 nhân, không GPU), `check_output.py` ĐẠT, -14,1 LUFS, 0 đoạn đen; xem 3 khung hình cụm thường và cụm nhấn đều đọc được.
+- Chưa thử: render lại sau khi đóng gói thành script (chỉ chạy đến `kiem-dung`), `hang_doi.py` với khung, cài zip lên claude.ai.
+
 ## [0.2.0] - 2026-12-18
 
 ### Thêm
