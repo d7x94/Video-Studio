@@ -91,7 +91,7 @@ def main():
             sh(py("kho_ve.py", P))
         elif b == "lap":
             sh(py("lap.py", P))
-            if cfg.get("khung", True):   # lap.py sinh lai index.html: khung phu de phai ap lai moi lan
+            if cfg.get("khung", True) is not False:  # "khung": {} van bat (dict rong la falsy)   # lap.py sinh lai index.html: khung phu de phai ap lai moi lan
                 sh(py("khung_phu_de.py", P))
         elif b == "kiem-dung":
             rc, out = sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && hyperframes check", check=False, quiet=True)

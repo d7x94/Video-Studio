@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """khung_phu_de.py DU_AN: ve phu de cum ngan trong khung nen toi bo tron, chu thuong nho, cum tu khoa to hon va bat len.
 
-Chay sau lap.py (lap.py sinh lai index.html nen khung phai ap lai; chay.py tu goi sau buoc lap khi chay.json co "khung"). Chay lai nhieu lan khong doi them gi (danh dau KHUNG2).
+Chay sau lap.py (lap.py sinh lai index.html nen khung phai ap lai; chay.py tu goi sau buoc lap, tru khi chay.json co "khung": false). Chay lai nhieu lan khong doi them gi (danh dau KHUNG2).
 chay.json: "khung": true (mac dinh) hoac {"cum": 62, "nhan": 96, "mau_nhan": "#ffd23f", "pop": 1.15, "pop_giay": 0.15, "nen": "rgba(10,16,46,.58)"}
-  cum        cod chu (px) cua cum thuong; nhan = cod chu cum co tu khoa; pop = he so phong luc cum nhan hien (1 = tat)
-Tu khoa: truong "tu_khoa" cua canh trong scenes.json (viet nhu trong phu de, vd ["ma tro i"]); inject.py to mau, script nay chi doi cod va them pop.
+  cum        co chu (px) cua cum thuong; nhan = co chu cum co tu khoa; pop = he so phong luc cum nhan hien (1 = tat)
+Tu khoa: truong "tu_khoa" cua canh trong scenes.json (viet nhu trong phu de, vd ["ma troi"]); inject.py to mau, script nay chi doi co chu va them pop.
 Pop dung tl.fromTo cua GSAP theo moc cap (khong dung CSS animation: render theo tung khung se khong khop).
 """
 import json

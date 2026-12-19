@@ -58,7 +58,6 @@ Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ
 - `uoc_luong.py` báo thiếu hơn 10% so với mục tiêu: thêm câu ngắn (mỗi câu 8 đến 12 âm tiết) thay vì đổi `speed`; sửa lời xong phải chạy `chay.py DU_AN --mo-khoa` rồi `tts` lại, và chạy lại `cue.py` (mốc phụ thuộc lời).
 - Hai chữ bật liền nhau đè nhau: rút ngắn chữ đầu hoặc dời chữ sau; đo bằng ảnh chụp tại mốc `CUE`, không đoán.
 - Xem lại cả video sau render bằng vài khung cố định (đầu, giữa, cú lật, cuối) ghép một ảnh: `ffmpeg -ss GIÂY -i video -frames:v 1` rồi `hstack`; đủ để bắt khung phụ đề, chữ bật, nhân vật bị cắt mà không phải xem hết video.
-
 - Bố cục báo `NGUOI-BI-CAT` khi nhân vật đứng yên: mép trái khung = `x` máy quay trừ `540/z`, mép phải cộng `540/z` (`z` là độ phóng). Để nhân vật ngoài cùng cách mép ít nhất 150 đơn vị thế giới, hoặc hạ `z`. `PHU-DE-CHE-MAT` ở khổ dọc: `cum_y` 0.74 (vùng đường) và hạ `y` máy quay khoảng 130 thì hết che mặt.
 - Dấu gạch ngược bị nhân đôi khi dán mã vào HTML: `lap.py` đã dùng hàm thay thế, đừng tự dán bằng `re.sub` với chuỗi thay thế.
 - Phần tử tắt `display:none` ở thẻ gốc con chó khiến nó biến mất khi ngồi: `K.dog` đã bỏ ẩn gốc `sitroot`; làm con vật khác thì giữ đúng cấu trúc `data-d` (tail, legFF, legFN, legBF, legBN, body, head, ear, mc, mo, wl; tư thế ngồi: stail, shead, sear, smc, smo).
