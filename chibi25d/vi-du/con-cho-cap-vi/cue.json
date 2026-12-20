@@ -1,0 +1,43 @@
+{
+ "dung_het": {
+  "cum": "hét lên",
+  "canh": "s02"
+ },
+ "chay_lai": "Cả chợ#1",
+ "den_ben": "lăn bánh +0.2",
+ "tua_lai": "@s07",
+ "tu_hom_do": "@s08",
+ "cho_nhay": "nhảy",
+ "nga": {
+  "cum": "ngã",
+  "canh": "s05"
+ },
+ "vi_roi": "ví rơi +0.2",
+ "ngoai_dau": "ngoái đầu nhìn",
+ "cai_vi_do": "cái ví đó$",
+ "bat_no": "hét lên$ +0.05",
+ "tha_vi": {
+  "cum": "thả",
+  "canh": "s06"
+ },
+ "ngo_ngac": "ngơ ngác",
+ "chi_cam": {
+  "cum": "Chị bán cam",
+  "canh": "s02"
+ },
+ "ong_ca": {
+  "cum": "ông bán cá",
+  "canh": "s02"
+ },
+ "ba_rau": {
+  "cum": "bà bán rau",
+  "canh": "s02"
+ },
+ "chi_nga": "thúng cam",
+ "ong_nga": "vỏ cam",
+ "ba_nga": "lên cá",
+ "day_do": {
+  "cum": "Cả dãy hàng",
+  "canh": "s03"
+ }
+}
