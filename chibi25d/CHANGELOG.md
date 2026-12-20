@@ -1,0 +1,19 @@
+# Nhật ký thay đổi chibi25d
+
+## [0.1.0] - 2026-12-20
+
+Bản thử nghiệm đầu tiên. Tách từ `chibi2dnew` 0.4.0 (bản chụp ngày 2026-12-20), thành skill độc lập để so sánh chất lượng hình 2.5D với bản phẳng. Không đồng bộ lại từ `video-studio`.
+
+### Thêm
+- Đổ khối nhân vật (`chibipy_ve.py`, `KHOI = 2`): gradient theo hộp bao cho đầu, tay, chân, thân, tóc, giày; viền sáng thân, nếp áo, bóng cằm, bóng đổ dưới tóc mái, điểm sáng; bóng tiếp đất hai lớp (`player.js` hạ và tắt cả hai khi ngồi, nằm). Không `filter`, không `clipPath`. `KHOI = 0` hoặc `CHIBI25D_KHOI=0` ra hình phẳng để so sánh.
+- Phông 4 lớp thị sai trong `kho_ve.py` (`bgXa`, `bgGiua`, `bgGan`, `tienCanh`) và `K.nenLop` trong `canh2d.js`; `C.lop(k, vitri)` trong `player.js`; `K.camera` áp dụng cho mọi lớp và trả `c.cx(k)`.
+- Nhà có mặt tối và bóng dưới mái; cửa hàng có bóng dưới mái che và lòng tiệm tối.
+- `tools/build_chibi25d.py`, `tools/package_chibi25d.sh`, `tools/chibi25d/player.js`.
+
+### Khác chibi2dnew
+- Tệp môi trường riêng `~/studio/chibi25d.env`.
+- Bỏ casting (nhân vật vẽ mới từng video, không dùng dàn khóa).
+
+### Đã kiểm
+- Video mẫu `vi-du/phu-de-roi-dau` chạy trọn `setup.sh`, `tts`, `ve`, `lap`, `kiem-dung` (`hyperframes check` không lỗi nặng, `kiem_bo_cuc.py` ĐẠT, 2 cảnh báo cắt mép ở nhân vật `di-hai`), `chup`, `render` (413 giây cho 60,5 giây video), `am`, `bia`, `goi`; `check_output.py` ĐẠT.
+- Chưa kiểm: video dài hơn 60 giây, nhiều hơn 3 nhân vật; chưa so cạnh tranh hai bản trên cùng kịch bản đủ quy trình (mới so cảnh thử 10 giây).

@@ -1,0 +1,6 @@
+[
+ {"spec": {"id": "anh-loc", "build": "adult", "top": "tee", "topColor": "#e0523b", "sleeve": "short", "bottom": "shorts", "bottomColor": "#2d4468", "hair": "short", "shoeColor": "#f2efe6"},
+  "look": {"skin": "#efcfb4", "hair": "#2a1f1c"}},
+ {"spec": {"id": "di-hai", "build": "elder", "height": 0.92, "stoop": 6, "top": "baba", "topColor": "#8a5aa0", "sleeve": "long", "bottom": "wide", "bottomColor": "#2f2c28", "hair": "bun", "hairColor": "#c8c3b7", "prop": "none"},
+  "look": {"skin": "#eccaaa", "hair": "#c8c3b7", "blush": 0.5}}
+]

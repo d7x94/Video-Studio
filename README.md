@@ -77,3 +77,7 @@ tools/
 ## chibi2dnew (quy trình riêng)
 
 Thư mục `chibi2dnew/` là một skill độc lập cho video TikTok 9:16 kiểu chibi 2D, nhân vật, con vật, đồ vật và bối cảnh mới vẽ bằng Python, dựng bằng HyperFrames, chạy một lệnh từ kịch bản đến gói giao (`chibi2dnew/scripts/chay.py`). Đóng gói: `bash tools/package_chibi2dnew.sh` (ra `dist/chibi2dnew.zip`). Hướng dẫn: `chibi2dnew/SKILL.md`, ví dụ: `chibi2dnew/vi-du/con-cho-cap-vi/`.
+
+## chibi25d (bản thử nghiệm 2.5D của chibi2dnew)
+
+Thư mục `chibi25d/` là skill độc lập tách từ `chibi2dnew` để thử chất lượng hình 2.5D: nhân vật có đổ khối (gradient, sáng tối, bóng tiếp đất hai lớp), phông 4 lớp thị sai và tiền cảnh. Cùng quy trình, lệnh và kịch bản với chibi2dnew, không casting, tệp môi trường riêng `~/studio/chibi25d.env` (cài song song được). Nguồn vẽ nhân vật ở `chibi25d/scripts/chibipy_ve.py` và `tools/chibi25d/player.js`; sau khi sửa chạy `python3 tools/build_chibi25d.py` rồi commit cả file build `chibi25d/assets/chibipy/chibipy.js`. Đóng gói bằng `bash tools/package_chibi25d.sh`. Chi tiết trong `chibi25d/SKILL.md`. Ghi công như chibi2dnew (đồ họa tự vẽ, giọng VieNeu).
