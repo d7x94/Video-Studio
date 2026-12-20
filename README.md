@@ -81,3 +81,7 @@ Thư mục `chibi2dnew/` là một skill độc lập cho video TikTok 9:16 ki�
 ## chibi25d (bản thử nghiệm 2.5D của chibi2dnew)
 
 Thư mục `chibi25d/` là skill độc lập tách từ `chibi2dnew` để thử chất lượng hình 2.5D: nhân vật có đổ khối (gradient, sáng tối, bóng tiếp đất hai lớp), phông 4 lớp thị sai và tiền cảnh. Cùng quy trình, lệnh và kịch bản với chibi2dnew, không casting, tệp môi trường riêng `~/studio/chibi25d.env` (cài song song được). Nguồn vẽ nhân vật ở `chibi25d/scripts/chibipy_ve.py` và `tools/chibi25d/player.js`; sau khi sửa chạy `python3 tools/build_chibi25d.py` rồi commit cả file build `chibi25d/assets/chibipy/chibipy.js`. Đóng gói bằng `bash tools/package_chibi25d.sh`. Chi tiết trong `chibi25d/SKILL.md`. Ghi công như chibi2dnew (đồ họa tự vẽ, giọng VieNeu).
+
+## kinh-di-pov-3d (công thức kinh dị truyện luật góc nhìn thứ nhất)
+
+Thư mục `kinh-di-pov-3d/` là một skill độc lập về đóng gói (zip riêng, `VERSION` và `CHANGELOG.md` riêng) cho video TikTok 9:16 và YouTube kinh dị truyện luật, góc nhìn thứ nhất, dựng 3D kiểu game: luật hiện trên màn hình trong thế giới, quay một mạch, không thấy mặt nhân vật. Skill không chép công cụ dựng: cần cài kèm `video-studio` để dựng, lồng tiếng và QA. Có phân tích 4 clip mẫu (`references/phan-tich-4-clip-quan-net.md`, chỉ học cách làm) và `scripts/do_clip.py` đo clip so với khoảng của clip mẫu. Đóng gói: `bash tools/package_kinh_di_pov_3d.sh` (ra `dist/kinh-di-pov-3d.zip`). Chưa dựng video nào bằng skill này (xem `kinh-di-pov-3d/CHANGELOG.md`).

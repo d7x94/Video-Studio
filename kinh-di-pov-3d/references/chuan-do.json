@@ -1,0 +1,17 @@
+{
+ "ghi_chu": "Khoang lay tu 4 clip mau (84, 116, 129, 155 giay, 9:16, 576x1024). Cat/phut dem ca chuyen canh nhanh, nen chi la tham khao. LUFS mau tu -23,6 den -15,0 vi hai file mov la ban xuat khac; khoang rong co chu y.",
+ "khoang": {
+  "cat_moi_phut": [0, 8],
+  "do_sang_tb": [55, 80],
+  "chuyen_dong_tb": [0.8, 2.2],
+  "phu_de_phu_pct": [10, 35],
+  "phu_de_cum_tb_s": [1.2, 2.4],
+  "lufs": [-24, -14]
+ },
+ "so_mau": {
+  "a_84s": {"cat_moi_phut": 0.7, "do_sang_tb": 62.6, "chuyen_dong_tb": 1.77, "phu_de_phu_pct": 32, "phu_de_cum_tb_s": 1.7, "lufs": -23.6},
+  "d_116s": {"cat_moi_phut": 5.7, "do_sang_tb": 70.8, "chuyen_dong_tb": 1.06, "phu_de_phu_pct": 20, "phu_de_cum_tb_s": 1.9, "lufs": -15.0},
+  "c_129s": {"cat_moi_phut": 4.7, "do_sang_tb": 69.0, "chuyen_dong_tb": 1.33, "phu_de_phu_pct": 14, "phu_de_cum_tb_s": 1.8, "lufs": -15.7},
+  "b_155s": {"cat_moi_phut": 3.1, "do_sang_tb": 68.4, "chuyen_dong_tb": 1.81, "phu_de_phu_pct": 18, "phu_de_cum_tb_s": 1.9, "lufs": -20.8}
+ }
+}
