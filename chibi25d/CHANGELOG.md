@@ -10,6 +10,9 @@ Bản thử nghiệm đầu tiên. Tách từ `chibi2dnew` 0.4.0 (bản chụp n
 - Nhà có mặt tối và bóng dưới mái; cửa hàng có bóng dưới mái che và lòng tiệm tối.
 - `tools/build_chibi25d.py`, `tools/package_chibi25d.sh`, `tools/chibi25d/player.js`.
 
+### Sửa (trước khi phát hành)
+- `K.nenLop`: dải gạch mỗi lớp nới theo độ phóng máy quay, lùi máy tới z 0,6 không còn hở một dải ở mép trái lớp gần (k 0,75); tiền cảnh bám mép trên khung, lùi máy không còn cành lá lơ lửng giữa trời và tụt xuống dải phụ đề. Ở máy quay mặc định (z 1, y 1125) hình không đổi.
+
 ### Khác chibi2dnew
 - Tệp môi trường riêng `~/studio/chibi25d.env`.
 - Bỏ casting (nhân vật vẽ mới từng video, không dùng dàn khóa).

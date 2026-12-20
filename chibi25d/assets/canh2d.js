@@ -119,11 +119,19 @@ var CANH2D = (function () {
     const xa = tiles(C.lop(kx, "xa"), M.bgXa, 3), giua = tiles(C.back, M.bgGiua, 3), gan = tiles(C.lop(kg, "gan"), M.bgGan, 3);
     const gT = o.tienCanh === false ? null : C.lop(kt, "truoc"), truoc = gT ? tiles(gT, M.tienCanh, 3) : [];
     const tu = o.tienCanhTu === undefined ? 2.5 : o.tienCanhTu;   // tien canh chi hien tu giay nay (tieu de hien khoang 2 giay dau, khong de la che chu)
+    const W = C.width || 1080, H = C.height || 1920;
+    const zk = (c, k) => Math.max(0.05, 1 + (c.z - 1) * k);
+    // le trai cua day gach = nua be rong khung nhin cua lop (theo do phong) + 60, toi thieu 700: may quay lui xa (z 0.6) thi lop gan khong ho mep trai
+    const le = (c, k) => Math.max(700, W / 2 / zk(c, k) + 60);
     return {
       ve(c, t) {
         if (gT && t !== undefined) gT.style.display = t < tu ? "none" : "";
-        placeTiles(xa, M.bgW, c.cx(kx), 700); placeTiles(giua, M.bgW, c.cx(0.5), 700); placeTiles(gan, M.bgW, c.cx(kg), 700);
-        if (truoc.length) placeTiles(truoc, M.tienCanhW, c.cx(kt), M.tienCanhW / 2);
+        placeTiles(xa, M.bgW, c.cx(kx), le(c, kx)); placeTiles(giua, M.bgW, c.cx(0.5), le(c, 0.5)); placeTiles(gan, M.bgW, c.cx(kg), le(c, kg));
+        if (truoc.length) {
+          // tien canh bam mep tren khung: o may quay mac dinh (y 1125, z 1) dung nhu ve; lui xa hay ha may thi canh la van ru tu mep tren, khong lo lung giua troi, khong tut xuong dai phu de
+          const dy = (c.y - 1125) * kt + H / 2 * (1 - 1 / zk(c, kt));
+          placeTiles(truoc, M.tienCanhW, c.cx(kt), Math.min(M.tienCanhW, W / 2 / zk(c, kt) + 60), dy);
+        }
       },
     };
   };
