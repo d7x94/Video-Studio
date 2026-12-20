@@ -2,8 +2,10 @@
 """Anh bia TikTok 9:16 tu khung hinh cua chinh video (kho doc), chu nam trong vung an toan.
 
 Dung:  python3 anh_bia.py PROJECT --canh s01 --tieu-de "ĐÔI GIÀY|XIN LỖI" [--phu "Câu móc"] [--dau "THỊ TRẤN LẠ"]
-                          [--co 0.8] [--an "CSS selector"]
+                          [--co 0.8] [--an "CSS selector"] [--mo 0.35]
 Chup mot ban sao build/portrait da an phu de, tieu de va nhan chu (--an de an them), ghep chu bang Pillow.
+--mo: do toi cua dai mo dan sau chu (0 = tat, mac dinh 0.35) va chu co bong do, de chu doc duoc tren moi nen.
+Tu kiem vung an toan (y 255..1665, le ngang 40): chu lot ra ngoai thi canh bao.
 --tieu-de toi da 2 dong, cach nhau bang |. --co < 1: thu nho hinh va ha xuong khi chu de len vat chinh.
 Ra PROJECT/bia_9x16.png (package.py tu dung lam thumbnail_9x16.png) va qa/bia_3x4.jpg de xem kieu cat luoi ho so.
 """
@@ -16,7 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ENV = Path(os.environ.get("STUDIO_HOME", Path.home() / "studio")) / "chibi25d.env"
 MUC, VANG, DO, TRANG = (59, 38, 32), (255, 225, 77), (229, 50, 45), (255, 255, 255)
@@ -91,43 +94,84 @@ def main():
     ap.add_argument("--dau", default="")
     ap.add_argument("--co", type=float, default=1.0)
     ap.add_argument("--an", action="append", default=[])
+    ap.add_argument("--mo", type=float, default=0.35)
     a = ap.parse_args()
     p = Path(a.project).expanduser().resolve()
     dong = a.tieu_de.split("|")
-    if len(dong) > 2 or not 0.5 <= a.co <= 1:
-        sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1")
+    if len(dong) > 2 or not 0.5 <= a.co <= 1 or not 0 <= a.mo <= 0.9:
+        sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1; --mo tu 0 den 0.9")
     font, so = tim_font("".join(dong) + a.phu + a.dau)
     im = nen(chup(p, a.canh, a.an), a.co)
-    d = ImageDraw.Draw(im)
+    box = []   # (x0, y0, x1, y1) cua moi khoi chu, de kiem vung an toan
 
-    def vua(s, co):
-        f = ImageFont.truetype(font, co, index=so)
-        while d.textlength(s, font=f) > 960 and co > 30:
-            co -= 4
+    def ve(d, sombra):
+        def vua(s, co):
             f = ImageFont.truetype(font, co, index=so)
-        return f, d.textlength(s, font=f)
+            while d.textlength(s, font=f) > 960 and co > 30:
+                co -= 4
+                f = ImageFont.truetype(font, co, index=so)
+            return f, d.textlength(s, font=f)
 
-    def chu(y, s, co, mau, vien=14):
-        f, _ = vua(s, co)
-        d.text((540, y), s, font=f, fill=mau, stroke_width=vien, stroke_fill=MUC, anchor="ma")
-        return f.size
+        def ghi(xy, s, f, mau, vien=0, vien_mau=None):
+            if sombra:
+                mau, vien_mau = (0, 0, 0), (0, 0, 0)
+            d.text(xy, s, font=f, fill=mau, stroke_width=vien, stroke_fill=vien_mau, anchor="ma")
+            if not sombra:
+                box.append(d.textbbox(xy, s, font=f, stroke_width=vien, anchor="ma"))
 
-    # vi tri chu tinh theo co chu that: dong dai bi thu nho thi dong sau dich len, khong de khoang trong
-    y = 372
-    if a.dau:
-        f, w = vua(a.dau, 54)
-        day = max(348, d.textbbox((540, 268), a.dau, font=f, anchor="ma")[3] + 16)   # chua cho dau duoi (Ị, Ạ)
-        d.rounded_rectangle((540 - w / 2 - 40, 262, 540 + w / 2 + 40, day), 40, fill=VANG, outline=MUC, width=7)
-        d.text((540, 268), a.dau, font=f, fill=MUC, anchor="ma")
-        y = max(y, day + 24)
-    y += round(chu(y, dong[0], 150, TRANG) * 1.2)
-    if len(dong) > 1:
-        y += round(chu(y, dong[1], 170, VANG) * 1.28)
-    if a.phu:
-        f, w = vua(a.phu, 56)
-        day = max(y + 95, d.textbbox((540, y + 8), a.phu, font=f, anchor="ma")[3] + 16)
-        d.rounded_rectangle((540 - w / 2 - 30, y, 540 + w / 2 + 30, day), 24, fill=DO, outline=TRANG, width=6)
-        d.text((540, y + 8), a.phu, font=f, fill=TRANG, anchor="ma")
+        def chu(y, s, co, mau, vien=14):
+            f, _ = vua(s, co)
+            ghi((540, y), s, f, mau, vien, MUC)
+            return f.size
+
+        # vi tri chu tinh theo co chu that: dong dai bi thu nho thi dong sau dich len, khong de khoang trong
+        y = 372
+        if a.dau:
+            f, w = vua(a.dau, 54)
+            day = max(348, d.textbbox((540, 268), a.dau, font=f, anchor="ma")[3] + 16)   # chua cho dau duoi (Ị, Ạ)
+            d.rounded_rectangle((540 - w / 2 - 40, 262, 540 + w / 2 + 40, day), 40,
+                                fill=(0, 0, 0) if sombra else VANG, outline=(0, 0, 0) if sombra else MUC, width=7)
+            if not sombra:
+                d.text((540, 268), a.dau, font=f, fill=MUC, anchor="ma")
+                box.append((540 - w / 2 - 40, 262, 540 + w / 2 + 40, day))
+            y = max(y, day + 24)
+        y += round(chu(y, dong[0], 150, TRANG) * 1.2)
+        if len(dong) > 1:
+            y += round(chu(y, dong[1], 170, VANG) * 1.28)
+        if a.phu:
+            f, w = vua(a.phu, 56)
+            day = max(y + 95, d.textbbox((540, y + 8), a.phu, font=f, anchor="ma")[3] + 16)
+            d.rounded_rectangle((540 - w / 2 - 30, y, 540 + w / 2 + 30, day), 24,
+                                fill=(0, 0, 0) if sombra else DO, outline=(0, 0, 0) if sombra else TRANG, width=6)
+            if not sombra:
+                d.text((540, y + 8), a.phu, font=f, fill=TRANG, anchor="ma")
+                box.append((540 - w / 2 - 30, y, 540 + w / 2 + 30, day))
+        return y
+
+    # 1) do chu chay thu tren ban nhap de biet vung chu nam o dau
+    nhap = Image.new("RGB", (1080, 1920))
+    y_cuoi = ve(ImageDraw.Draw(nhap), False)
+    # 2) dai mo dan sau chu: toi nhat giua dai, nhat dan ra hai dau (khong lam toi ca nen)
+    if a.mo > 0:
+        top, bot = 200, min(1700, y_cuoi + 200)
+        t = np.linspace(-1, 1, bot - top)
+        alpha = (a.mo * np.clip(1 - np.abs(t) ** 2, 0, 1))[:, None, None]
+        reg = np.asarray(im.crop((0, top, 1080, bot)), dtype=np.float32)
+        im.paste(Image.fromarray((reg * (1 - alpha)).astype(np.uint8)), (0, top))
+    # 3) bong chu (mo, lech xuong), roi chu that
+    sb = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ve(ImageDraw.Draw(sb), True)
+    sb = sb.filter(ImageFilter.GaussianBlur(9))
+    sb.putalpha(sb.getchannel("A").point(lambda v: min(255, int(v * 0.7))))
+    im = im.convert("RGBA")
+    im.alpha_composite(sb, (0, 12))
+    im = im.convert("RGB")
+    box.clear()
+    ve(ImageDraw.Draw(im), False)
+    for x0, y0, x1, y1 in box:
+        if y0 < 255 or y1 > 1665 or x0 < 40 or x1 > 1040:
+            print(f"[CANH BAO] Chu lot ra ngoai vung an toan (y 255..1665, le 40): "
+                  f"x {x0:.0f}..{x1:.0f}, y {y0:.0f}..{y1:.0f}", file=sys.stderr)
     im.save(p / "bia_9x16.png")
     (p / "qa").mkdir(exist_ok=True)
     im.crop((0, 240, 1080, 1680)).resize((540, 720)).save(p / "qa" / "bia_3x4.jpg")
