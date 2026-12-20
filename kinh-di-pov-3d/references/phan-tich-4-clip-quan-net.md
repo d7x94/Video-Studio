@@ -8,20 +8,20 @@ Phương pháp: ffprobe, ffmpeg (độ to EBU R128), OpenCV (độ lệch khung,
 
 | Phần | File | Dài | Nội dung chính | Câu treo cuối |
 |---|---|---|---|---|
-| 1 | clip a (mov) | 84 giây | Vào quán net 2.000 đồng một giờ, nhận máy 12, hết giờ mà không tính được tiền, hành lang lặp, tin nhắn lạ từ "khách 13" | "Ai đấy?" rồi tin nhắn "Đừng để chủ quán biết cậu đang tìm đường ra" |
-| 2 | clip d (mp4) | 116 giây | Chủ quán đứng chặn ("ở đây không ai được về khi chưa hết giờ"), quy tắc 01, 03, 04, tắt đèn, tiếng mẹ gọi sau lưng, camera giám sát thấy chính mình | "Cậu đã để nó nhìn thấy mình", "Đừng quay lại" |
-| 3 | clip c (mp4) | 129 giây | Nhân vật áo đỏ bò leo tường và trần, quy tắc 05 (không bước qua cửa quán), máy báo đã thanh toán, ra gara rồi quay lại, "không tìm thấy thông tin khách hàng" | Máy 12 hóa ra là của mình; câu mở đầu của quán lặp lại ("em muốn nạp thêm bao nhiêu tiền?") |
-| 4 | clip b (mov) | 155 giây | Cuộc gọi của mẹ ("người ở nhà không phải con"), quy tắc 06 (gõ cửa), phòng lưu trữ, hồ sơ máy 12, trọng lực đảo, cả quán vỡ thành mảnh trôi trong khoảng đen, người ngồi máy trên trần | Câu đố "phòng có đúng 12 cái ghế" (chép bằng máy, chưa chắc chữ) |
+| 1 | clip a (mov) | 84 giây | Vào quán net giá rẻ, nhận một máy, hết giờ mà không tính được tiền, hành lang lặp, tin nhắn lạ từ một "khách" không thấy mặt | Nhân vật hỏi ai nhắn, rồi một tin nhắn dặn giấu chủ quán việc đang tìm lối ra |
+| 2 | clip d (mp4) | 116 giây | Chủ quán đứng chặn, không cho về khi chưa hết giờ; ba luật đầu, tắt đèn, tiếng người thân gọi sau lưng, camera giám sát thấy chính mình | Lời cảnh báo rằng "nó" đã thấy nhân vật, và lời dặn đừng quay lại |
+| 3 | clip c (mp4) | 129 giây | Nhân vật bò leo tường và trần, luật cấm bước qua cửa quán, máy báo đã thanh toán, ra gara rồi quay lại, hệ thống không còn hồ sơ khách | Máy đang ngồi hóa ra là của chính mình; câu chào khách của quán lặp lại |
+| 4 | clip b (mov) | 155 giây | Cuộc gọi của người thân báo người ở nhà là kẻ giả, luật gõ cửa, phòng lưu trữ, hồ sơ của máy đang ngồi, trọng lực đảo, cả quán vỡ thành mảnh trôi trong khoảng đen, người ngồi máy trên trần | Một câu đố đếm số ghế trong phòng (chép bằng máy, chưa chắc chữ) |
 
-Câu cuối phần này là câu đầu phần sau (phần 2 kết bằng "Anh ơi, tính tiền cho em", phần 3 mở bằng đúng câu đó; phần 3 kết bằng "Em muốn nạp thêm bao nhiêu tiền?", phần 4 mở bằng đúng câu đó). Tổng khoảng 484 giây, tức mỗi phần 1,5 đến 2,5 phút và dừng ngay ở một cú treo, không tóm tắt.
+Câu cuối phần này là câu đầu phần sau (phần 2 kết và phần 3 mở bằng cùng một câu gọi tính tiền; phần 3 kết và phần 4 mở bằng cùng một câu chào khách của quán). Tổng khoảng 484 giây, tức mỗi phần 1,5 đến 2,5 phút và dừng ngay ở một cú treo, không tóm tắt.
 
 ## 2. Cấu trúc kể
 
 - Một địa điểm duy nhất (quán net), một giờ duy nhất đóng băng (đồng hồ đỏ 23:59 ở mọi nơi, kể cả trên từng mảnh vỡ ở phần 4), một con số bám theo (máy 12 và 13, lịch ngày 13, bảng "giải đấu mùa hè 2010"). Đồ vật lặp lại để người xem nhận ra ngay "vẫn là chỗ đó".
-- Luật hiện qua tin nhắn nội bộ trên màn hình (người lạ "khách 13" nhắn), mỗi lần một luật, từ khóa đỏ: quy tắc 01 không nhìn mặt chủ quán, 03 tắt đèn thì ngồi im đến khi đèn sáng, 04 thấy mình ở chỗ khác trên camera thì tắt màn hình trước khi nó quay đầu, 05 máy báo đã thanh toán mà chưa trả tiền thì tuyệt đối không bước qua cửa quán, 06 cửa tự đóng chỉ mở sau đúng 3 tiếng gõ, có tiếng thứ 4 thì đừng mở. Quy tắc 02 không thấy trong 4 clip. Một luật khác: nếu đã vi phạm một quy tắc, đừng để chủ quán biết.
+- Luật hiện qua tin nhắn nội bộ trên màn hình (một người lạ không thấy mặt nhắn), mỗi lần một luật, có số thứ tự, từ khóa đỏ. Các luật thuộc mấy loại: cấm nhìn một người, ngồi im khi mất điện, xử lý khi thấy chính mình trên camera, cấm bước qua một ngưỡng cửa khi hệ thống báo sai, quy tắc đếm tiếng gõ cửa. Có một luật số không xuất hiện trong 4 clip. Một luật phụ: đã phạm thì đừng để người canh giữ biết. (Chỉ ghi loại luật, không chép câu chữ.)
 - Luật không giải thích. Mỗi luật được thử bằng một cảnh nguy hiểm ngay sau đó (luật 04 rồi camera giám sát, luật 06 rồi tiếng đòi mở cửa), nên người xem tự nối luật với hậu quả.
-- Nhân vật chính không hiểu quy luật; người xem hiểu sớm hơn ("Ủa, tao vừa đi qua chỗ này mà", giây 55 phần 1). Sợ hãi đến từ khoảng cách đó.
-- Tiền đề hai tầng: đồng hồ đóng băng và tính tiền theo giờ (không ra khỏi quán nếu chưa "hết giờ"), cộng thêm một "bản sao" muốn thế chỗ người chơi ("Nó không muốn giết cậu. Nó muốn trở thành cậu.").
+- Nhân vật chính không hiểu quy luật; người xem hiểu sớm hơn (nhân vật mới nhận ra mình vừa đi qua chỗ cũ ở giây 55 phần 1). Sợ hãi đến từ khoảng cách đó.
+- Tiền đề hai tầng: đồng hồ đóng băng và tính tiền theo giờ (không ra khỏi quán nếu chưa "hết giờ"), cộng thêm một "bản sao" muốn thế chỗ người chơi chứ không muốn giết.
 - Đỉnh mỗi phần là một cảnh "phá vỡ không gian": phần 1 hành lang lặp, phần 2 tắt đèn, phần 3 bò leo tường và trần, phần 4 trọng lực đảo.
 
 ## 3. Hình: khung hình và máy quay
@@ -51,7 +51,7 @@ Câu cuối phần này là câu đầu phần sau (phần 2 kết bằng "Anh �
 
 ## 6. Biểu cảm
 
-Không có biểu cảm khuôn mặt. Cảm xúc được kể bằng: tư thế (quỳ áp tường, lưng quay), nhịp máy (rung, đẩy gần), tiếng thở và giọng thoại, chữ đỏ trên chat, và chớp tắt ánh sáng. Giọng nhân vật chính chỉ ngắn, bật ra từng câu 1 đến 3 giây: "Ủa?", "Ai đấy?", "Không! Không!", "Khoan đã, đó là mình mà?".
+Không có biểu cảm khuôn mặt. Cảm xúc được kể bằng: tư thế (quỳ áp tường, lưng quay), nhịp máy (rung, đẩy gần), tiếng thở và giọng thoại, chữ đỏ trên chat, và chớp tắt ánh sáng. Giọng nhân vật chính chỉ ngắn, bật ra từng câu 1 đến 3 giây: tiếng thốt ngạc nhiên, câu hỏi ai đó, tiếng kêu từ chối, câu nhận ra chính mình.
 
 ## 7. Hiệu ứng
 
@@ -74,7 +74,7 @@ Không có biểu cảm khuôn mặt. Cảm xúc được kể bằng: tư thế
 
 Hai kênh chữ tách bạch:
 - Phụ đề lời thoại: chữ trắng đậm không chân, viền đen, hai dòng, giữa khung, ở khoảng 74 đến 86 phần trăm chiều cao, xuất hiện từng cụm 1,2 đến 2,0 giây (trung bình 1,7 đến 1,9 giây), che 14 đến 32 phần trăm thời lượng. Cụm ngắn, đúng nhịp nói.
-- Chữ trong thế giới (không phải phụ đề): cửa sổ tin nhắn nội bộ trên màn hình quán (thanh tiêu đề "Tin nhắn nội bộ", nhãn "Máy 13" nổi trên màn hình, giờ 23:59), tiêu đề "QUY TẮC 0N" đỏ, từ khóa đỏ trong câu luật ("tuyệt đối không bước qua cửa quán"), bảng "CÒN LẠI 01:00:00", thông báo hệ thống ("ĐÃ THANH TOÁN, KHÁCH ĐÃ RỜI QUÁN", "KHÔNG TÌM THẤY THÔNG TIN KHÁCH HÀNG", "TÍN HIỆU BỊ GIÁN ĐOẠN"), tờ phiếu hồ sơ có mã vạch. Chữ này đọc được nhờ máy đẩy gần, không cần phụ đề.
+- Chữ trong thế giới (không phải phụ đề): cửa sổ tin nhắn nội bộ trên màn hình quán (thanh tiêu đề "Tin nhắn nội bộ", nhãn "Máy 13" nổi trên màn hình, giờ 23:59), tiêu đề "QUY TẮC 0N" đỏ, từ khóa đỏ trong câu luật (cụm cấm đoán ở giữa câu), bảng "CÒN LẠI 01:00:00", thông báo hệ thống ("ĐÃ THANH TOÁN, KHÁCH ĐÃ RỜI QUÁN", "KHÔNG TÌM THẤY THÔNG TIN KHÁCH HÀNG", "TÍN HIỆU BỊ GIÁN ĐOẠN"), tờ phiếu hồ sơ có mã vạch. Chữ này đọc được nhờ máy đẩy gần, không cần phụ đề.
 - Hai kênh không lấn nhau: khi luật hiện trên màn hình thì không có phụ đề lời thoại.
 
 ## 10. Bối cảnh

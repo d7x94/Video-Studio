@@ -37,7 +37,10 @@ def hinh(path):
             b = cv2.cvtColor(fr[int(h * .74):int(h * .86), int(w * .08):int(w * .92)], cv2.COLOR_BGR2GRAY)
             sub.append((i / fps, float((b > 225).mean())))
         prev = g; i += 1
+    cap.release()
     n = len(lum)
+    if n < 2 or not flow:
+        sys.exit("Khong doc duoc video hoac video qua ngan: %s" % path)
     dur = n / fps
     d = np.array(diffs); med = float(np.median(d))
     cuts = []
@@ -86,10 +89,12 @@ if __name__ == "__main__":
     a = ap.parse_args()
     r = hinh(a.video)
     r["lufs"], r["lra"] = loudness(a.video)
-    chuan = json.load(open(a.chuan))
+    with open(a.chuan, encoding="utf-8") as f:
+        chuan = json.load(f)
     kq = so(r, chuan)
     for k, v, t in kq:
         print(f"{k:22s} {str(v):>8s}  {t}")
     if a.json:
-        json.dump(r, open(a.json, "w"), ensure_ascii=False, indent=1)
+        with open(a.json, "w", encoding="utf-8") as f:
+            json.dump(r, f, ensure_ascii=False, indent=1)
     sys.exit(0 if all(t == "DAT" for _, _, t in kq) else 1)

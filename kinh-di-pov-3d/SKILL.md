@@ -46,7 +46,7 @@ Dùng: kinh dị có luật ("quy tắc quỷ dị", "quy luật kỳ lạ" tôn
 
 - Mọi số liệu thật, luật có thật ngoài đời (nếu lấy cảm hứng từ tin có thật) phải có nguồn đã đối chiếu; truyện hư cấu thì ghi rõ là hư cấu trong metadata.
 - Không dùng lại nội dung của clip mẫu: không "quán net", "máy 12/13", "khách 13", "23:59", lịch ngày 13, "giải đấu 2010", áo đỏ cổ tay trắng, áo xanh lá của chủ quán, luật nguyên văn, hay bất kỳ dấu kênh nào.
-- Không đăng lên nền tảng: studio chỉ giao gói. Kênh của người dùng: 8Sáu (@8.sau).
+- Không đăng lên nền tảng: studio chỉ giao gói, người dùng tự đăng.
 - Mẫu gợi ý tiền đề (chưa kiểm sổ, chỉ để khởi động): tiệm giặt ủi tự động 24 giờ, quán karaoke trong hẻm, siêu thị 0 giờ có luật cho nhân viên ca đêm. Mỗi cái phải qua bước kiểm sổ và được người dùng duyệt.
 
 ## Việc chưa làm, chưa kiểm chứng
