@@ -535,6 +535,107 @@ def to_giay():
 def sao():
     return "<g>" + S("path", 'd="M 0 -26 L 8 -8 L 28 -8 L 12 4 L 18 24 L 0 12 L -18 24 L -12 4 L -28 -8 L -8 -8 Z"', "#ffd23a", sw=3.2) + "</g>"
 
+# ======================================================================= DO VAT RIENG CHO SERIES "TO LUAT BA DEM"
+def to_luat():
+    return ("<g>" + S("rect", 'x="-46" y="-62" width="92" height="124" rx="6"', "#fffdf4", sw=3.6) +
+            S("rect", 'x="-46" y="-62" width="92" height="26" rx="6"', "#d63a2e", sw=3.6) +
+            f'<path d="M -30 -14 H 30 M -30 6 H 30 M -30 26 H 14" stroke="{OUT}" stroke-width="4" stroke-linecap="round"/>' +
+            S("circle", 'cx="0" cy="-74" r="6"', "#8a8f96", sw=2.4) + "</g>")
+
+
+def xe_xoi():
+    d = ['<ellipse cx="0" cy="4" rx="190" ry="10" fill="#000" opacity=".15"/>']
+    d.append(S("rect", 'x="-150" y="-210" width="300" height="130" rx="14"', "#e8c46a", sw=4.4))
+    d.append(S("rect", 'x="-168" y="-232" width="336" height="30" rx="10"', "#c0714a", sw=4.4))
+    d.append(S("path", 'd="M -120 -232 Q -100 -290 -60 -300 Q -20 -310 20 -296 Q 70 -290 100 -232 Z"', "#f6e3a6", sw=4))
+    for i in range(4):
+        x = -70 + i * 46
+        d.append(f'<path d="M {x} -236 Q {x-8} -262 {x+6} -280" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>')
+    for wx in (-100, 100):
+        d.append(S("circle", f'cx="{wx}" cy="-40" r="40"', "#5b4a3a", sw=4.6) + S("circle", f'cx="{wx}" cy="-40" r="12"', "#c9b690", sw=3))
+    d.append(S("rect", 'x="146" y="-170" width="70" height="12" rx="6"', "#8a6a46", sw=3.6))
+    return "<g>" + "".join(d) + "</g>"
+
+
+def xe_om():
+    d = ['<ellipse cx="0" cy="4" rx="150" ry="9" fill="#000" opacity=".16"/>']
+    for wx in (-96, 96):
+        d.append(S("circle", f'cx="{wx}" cy="-46" r="46"', "#2c3138", sw=4.6) + S("circle", f'cx="{wx}" cy="-46" r="16"', "#aeb9c2", sw=3))
+    d.append(S("path", 'd="M -96 -46 L -40 -112 H 40 L 96 -46 L 30 -52 Z"', "#c0392b", sw=4.4))
+    d.append(S("rect", 'x="-70" y="-130" width="96" height="28" rx="12"', "#2c3138", sw=4))
+    d.append(f'<path d="M 66 -118 L 92 -150 M 76 -150 H 112" stroke="{OUT}" stroke-width="9" stroke-linecap="round"/><path d="M 66 -118 L 92 -150 M 76 -150 H 112" stroke="#8f9ba5" stroke-width="4.4" stroke-linecap="round"/>')
+    d.append(S("circle", 'cx="102" cy="-118" r="12"', "#ffd23a", sw=3))
+    return "<g>" + "".join(d) + "</g>"
+
+
+def cau(n=9):
+    d = [S("rect", 'x="-380" y="-60" width="760" height="16" rx="6"', "#6b4a2e", sw=4)]
+    for i in range(n):
+        x = -360 + i * (720 / (n - 1))
+        d.append(f'<g data-plank="{i}">' + S("rect", f'x="{x-38:.0f}" y="-66" width="76" height="22" rx="4"', "#c79a68" if i % 2 else "#b9824f", sw=3.6) + "</g>")
+    for x in (-380, 380):
+        d.append(S("rect", f'x="{x-9}" y="-170" width="18" height="120" rx="6"', "#8a6a46", sw=3.6))
+    d.append(f'<path d="M -380 -154 H 380" stroke="{OUT}" stroke-width="12" stroke-linecap="round"/><path d="M -380 -154 H 380" stroke="#c9a06a" stroke-width="6" stroke-linecap="round"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+
+def ga():
+    d = ['<ellipse cx="0" cy="2" rx="46" ry="7" fill="#000" opacity=".14"/>']
+    d.append(S("path", 'd="M -40 -40 Q -52 -70 -30 -78 Q -10 -90 20 -76 Q 46 -66 40 -40 Q 30 -14 0 -12 Q -30 -12 -40 -40 Z"', "#f3e6cf", sw=3.8))
+    d.append(S("path", 'd="M -36 -52 Q -66 -70 -56 -92 Q -34 -78 -26 -62 Z"', "#e9d3a8", sw=3.4))
+    d.append(S("circle", 'cx="30" cy="-84" r="17"', "#f3e6cf", sw=3.6))
+    d.append(S("path", 'd="M 22 -98 Q 28 -116 36 -100 Q 42 -118 46 -98 Z"', "#d63a2e", sw=3))
+    d.append(S("path", 'd="M 44 -84 L 62 -80 L 44 -76 Z"', "#f2a12b", sw=3))
+    d.append('<circle cx="34" cy="-88" r="3.4" fill="#2b2b2b"/>')
+    d.append(f'<path d="M -8 -12 V 2 M 12 -12 V 2" stroke="#f2a12b" stroke-width="5" stroke-linecap="round"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+
+def thung():
+    d = ['<ellipse cx="0" cy="4" rx="190" ry="12" fill="#000" opacity=".15"/>']
+    d.append(S("path", 'd="M -170 -250 Q -190 -60 -120 0 H 120 Q 190 -60 170 -250 Z"', "#d9b06a", sw=4.6))
+    for y in (-190, -130, -70):
+        d.append(f'<path d="M {-176+(-y-190)*-0.1:.0f} {y} Q 0 {y+16} {176-(-y-190)*-0.1:.0f} {y}" fill="none" stroke="#a9792f" stroke-width="5" opacity=".75"/>')
+    for x in (-110, -40, 40, 110):
+        d.append(f'<path d="M {x} -244 V -8" stroke="#a9792f" stroke-width="3.4" opacity=".5"/>')
+    d.append(S("ellipse", 'cx="0" cy="-250" rx="172" ry="26"', "#b98a45", sw=4.6))
+    return "<g>" + "".join(d) + "</g>"
+
+
+def bun():
+    return ('<g><ellipse cx="0" cy="0" rx="150" ry="14" fill="#6b4a2e" stroke="' + OUT + '" stroke-width="3.4"/>'
+            '<ellipse cx="-60" cy="-6" rx="34" ry="7" fill="#7d5a38"/><ellipse cx="70" cy="-3" rx="26" ry="6" fill="#7d5a38"/></g>')
+
+
+def bao_cat():
+    return "<g>" + S("path", 'd="M -50 0 Q -64 -34 -40 -50 Q 0 -62 40 -50 Q 64 -34 50 0 Z"', "#cdb98a", sw=4) + f'<path d="M -20 -48 Q 0 -30 20 -48" fill="none" stroke="{OUT}" stroke-width="3.4"/></g>'
+
+
+def de():
+    d = [S("path", 'd="M -520 0 L -440 -230 H 440 L 520 0 Z"', "#8a7a5a", sw=4.6)]
+    d.append(S("rect", 'x="-440" y="-250" width="880" height="26" rx="8"', "#b6a67e", sw=4.4))
+    for x in range(-380, 400, 120):
+        d.append(f'<path d="M {x} -224 L {x-30} -10 M {x+40} -224 L {x+30} -10" stroke="{OUT}" stroke-width="3" opacity=".25"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+
+def lo():
+    d = [S("path", 'd="M -70 -10 Q -84 -62 -40 -84 Q 0 -108 44 -82 Q 86 -56 66 -6 Q 20 22 -30 14 Z"', "#16212e", sw=5)]
+    d.append('<path d="M -30 -50 Q 0 -66 30 -48" fill="none" stroke="#5aa3c4" stroke-width="5" opacity=".7"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+
+def nuoc():
+    d = [S("rect", 'x="-520" y="0" width="1040" height="900" rx="0"', "#2f6f8c", sw=0)]
+    for i in range(6):
+        x = -480 + i * 180
+        d.append(f'<path d="M {x} {30+(i%2)*40} q 30 -18 60 0 t 60 0" fill="none" stroke="#bfe3f0" stroke-width="6" stroke-linecap="round"/>')
+    return "<g>" + "".join(d) + "</g>"
+
+
+def la():
+    return "<g>" + S("path", 'd="M 0 0 Q -34 -30 -22 -66 Q 10 -50 0 0 Z"', "#4f9a4b", sw=3.2) + S("path", 'd="M 0 0 Q 34 -30 22 -66 Q -10 -50 0 0 Z"', "#6ab85a", sw=3.2) + "</g>"
+
 
 def main():
     import argparse
@@ -561,7 +662,8 @@ def main():
     for k_ in ("bgXa", "bgGiua", "bgGan", "tienCanh"):
         moi[k_] = re.sub(r"<text[^>]*>[^<]*</text>", "", moi[k_])
     moi.update({"dua": dua(), "dua_cat": dua_cat(), "bong": bong(), "rao": rao(), "bui": bui(), "truong": truong(), "sao": sao(),
-                "sap_dua": sap_dua(), "to_giay": to_giay(), "buom": buom()})
+                "sap_dua": sap_dua(), "to_giay": to_giay(), "buom": buom(),
+                "to_luat": to_luat(), "xe_xoi": xe_xoi(), "xe_om": xe_om(), "cau": cau(), "ga": ga(), "thung": thung(), "bun": bun(), "bao_cat": bao_cat(), "de": de(), "lo": lo(), "nuoc": nuoc(), "la": la()})
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(chars, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.CHIBIPY_TINH_CACH = {};\n"
     js += "window.MOI = " + json.dumps(moi, ensure_ascii=False, separators=(",", ":")) + ";\n"

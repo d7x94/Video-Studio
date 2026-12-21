@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.2.0] - 2026-12-21
+
+### Thêm
+- `references/series-nhieu-tap.md`: quy trình làm series nhiều tập (kịch bản cả series duyệt một lần, sao chép vai và khuôn `canh.js` giữa các tập, bố cục đám đông, giao tập).
+- `kho_ve.py`: đồ vật của series "Tờ Luật Ba Đêm": `to_luat`, `xe_xoi`, `xe_om`, `cau`, `ga`, `thung`, `bun`, `bao_cat`, `de`, `lo`, `nuoc`, `la`.
+- Mục "Lỗi đã gặp" trong `SKILL.md`: hộp bao nhân vật, tốc độ vai trẻ em, lưu kịch bản đã duyệt.
+
+### Đã kiểm
+- Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia`, `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
+
 ## [0.1.0] - 2026-12-20
 
 Bản thử nghiệm đầu tiên. Tách từ `chibi2dnew` 0.4.0 (bản chụp ngày 2026-12-20), thành skill độc lập để so sánh chất lượng hình 2.5D với bản phẳng. Không đồng bộ lại từ `video-studio`.
