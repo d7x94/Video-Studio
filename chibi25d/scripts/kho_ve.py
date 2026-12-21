@@ -587,7 +587,7 @@ def ga():
     d.append(S("path", 'd="M 22 -98 Q 28 -116 36 -100 Q 42 -118 46 -98 Z"', "#d63a2e", sw=3))
     d.append(S("path", 'd="M 44 -84 L 62 -80 L 44 -76 Z"', "#f2a12b", sw=3))
     d.append('<circle cx="34" cy="-88" r="3.4" fill="#2b2b2b"/>')
-    d.append(f'<path d="M -8 -12 V 2 M 12 -12 V 2" stroke="#f2a12b" stroke-width="5" stroke-linecap="round"/>')
+    d.append('<path d="M -8 -12 V 2 M 12 -12 V 2" stroke="#f2a12b" stroke-width="5" stroke-linecap="round"/>')
     return "<g>" + "".join(d) + "</g>"
 
 

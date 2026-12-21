@@ -96,7 +96,6 @@ def kiem_bia(im, hop):
     cb = []
     px = im.load()
     for ten, ys in (("tren", range(0, 100, 10)), ("duoi", range(1820, 1920, 10))):
-        dong = [sum(px[x, y][k] for x in range(0, 1080, 6)) / 180 for y in ys for k in range(3)]
         sd = max(statistics.pstdev([sum(px[x, y]) for x in range(0, 1080, 6)]) for y in ys)
         if sd < 1:   # ca hang cung mot mau: dai don sac
             cb.append(f"mep {ten} khung la dai mot mau (do lech {sd:.1f}): hinh bi cat hoac nen ho")
