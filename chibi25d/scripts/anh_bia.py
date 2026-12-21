@@ -3,6 +3,7 @@
 
 Dung:  python3 anh_bia.py PROJECT --canh s01 --tieu-de "ĐÔI GIÀY|XIN LỖI" [--phu "Câu móc"] [--dau "THỊ TRẤN LẠ"]
                           [--co 0.8] [--at GIAY] [--dich 140] [--an "CSS selector"]
+       python3 anh_bia.py PROJECT --canh s10 --thu 8        # chi chup 8 khung ung vien -> qa/bia-ung-vien.jpg (ghi giay tren moi o), chon roi dat --at
 Chup mot ban sao build/portrait da an phu de, tieu de, nhan chu va chu bat (.pop-chu; --an de an them), ghep chu bang Pillow.
 --at: giay chup tuyet doi (mac dinh 85% cua canh). --dich: so px day hinh xuong de chua cho chu (mac dinh 140); dai trong o tren duoc keo dan tu mep tren khung, khong dung mau don.
 --tieu-de toi da 2 dong, cach nhau bang |. --co < 1: thu nho hinh va ha xuong khi chu de len vat chinh.
@@ -37,7 +38,7 @@ def tim_font(chu):
     return r[0], int(r[1] or 0)
 
 
-def chup(p, canh, an, at=None):
+def chup(p, canh, an, at=None, thu=0):
     s = {x["id"]: x for x in json.loads((p / "timeline.json").read_text(encoding="utf-8"))["scenes"]}.get(canh)
     if not s:
         sys.exit(f"[LOI] timeline.json khong co canh {canh}")
@@ -45,24 +46,64 @@ def chup(p, canh, an, at=None):
     shutil.rmtree(b, ignore_errors=True)
     shutil.rmtree(ra, ignore_errors=True)
     try:
-        return _chup(p, s, b, ra, an, at)
+        return _chup(p, s, b, ra, an, at, thu)
     finally:
         shutil.rmtree(b, ignore_errors=True)   # khong de ban sao lot vao du-an-nguon.zip
 
 
-def _chup(p, s, b, ra, an, at=None):
+def _chup(p, s, b, ra, an, at=None, thu=0):
     shutil.copytree(p / "build" / "portrait", b)
     sel = ",".join([".cap", ".hd", "[data-nhan]", ".pop-chu", "text[font-weight='800']"] + an)   # pop-chu: chu bat (ÚI!, RẮC!); selector thuoc tinh cho video lam bang canh2d.js cu
     f = b / "index.html"
     f.write_text(f.read_text(encoding="utf-8").replace(
         "</head>", f"<style>{sel}{{display:none!important;opacity:0!important}}</style></head>"), encoding="utf-8")
-    t = round(at if at is not None else s["visual_start"] + s["visual_duration"] * 0.85, 2)
-    lenh = shlex.join(["hyperframes", "snapshot", "--at", str(t), "--no-end", "-o", "../../qa/bia"])
+    a0, d0 = s["visual_start"], s["visual_duration"]
+    if thu:   # nhieu khung ung vien trong canh, tu 15% den 95%
+        mocs = [round(a0 + d0 * (0.15 + 0.8 * i / max(thu - 1, 1)), 2) for i in range(thu)]
+    else:
+        mocs = [round(at if at is not None else a0 + d0 * 0.85, 2)]
+    lenh = shlex.join(["hyperframes", "snapshot", "--at", ",".join(map(str, mocs)), "--no-end", "-o", "../../qa/bia"])
     r = subprocess.run(["bash", "-c", f"source {shlex.quote(str(ENV))} && {lenh}"], cwd=b, capture_output=True, text=True)
     anh = sorted(ra.glob("frame-*.png"))
     if r.returncode or not anh:
         sys.exit("[LOI] hyperframes snapshot: " + (r.stdout + r.stderr)[-500:])
+    if thu:
+        return [(m, Image.open(f).convert("RGB").resize((1080, 1920))) for m, f in zip(mocs, anh)]
     return Image.open(anh[0]).convert("RGB").resize((1080, 1920))
+
+
+def to_ung_vien(p, kq):
+    """Ghep cac khung ung vien thanh qa/bia-ung-vien.jpg (4 cot), ghi giay len moi o."""
+    n, cot = len(kq), 4
+    dong = (n + cot - 1) // cot
+    w, h = 270, 480
+    sheet = Image.new("RGB", (cot * w, dong * h), (20, 20, 20))
+    d = ImageDraw.Draw(sheet)
+    for i, (m, im) in enumerate(kq):
+        x, y = (i % cot) * w, (i // cot) * h
+        sheet.paste(im.resize((w, h)), (x, y))
+        d.rectangle((x, y, x + 96, y + 26), fill=(0, 0, 0))
+        d.text((x + 6, y + 6), f"--at {m}", fill=(255, 255, 255))
+    (p / "qa").mkdir(exist_ok=True)
+    out = p / "qa" / "bia-ung-vien.jpg"
+    sheet.save(out, quality=88)
+    return out
+
+
+def kiem_bia(im, hop):
+    """Kiem anh ra: dai mau don o mep tren/duoi, chu ngoai vung an toan (y 255..1665, le 40). In canh bao, khong chan."""
+    import statistics
+    cb = []
+    px = im.load()
+    for ten, ys in (("tren", range(0, 100, 10)), ("duoi", range(1820, 1920, 10))):
+        dong = [sum(px[x, y][k] for x in range(0, 1080, 6)) / 180 for y in ys for k in range(3)]
+        sd = max(statistics.pstdev([sum(px[x, y]) for x in range(0, 1080, 6)]) for y in ys)
+        if sd < 1:   # ca hang cung mot mau: dai don sac
+            cb.append(f"mep {ten} khung la dai mot mau (do lech {sd:.1f}): hinh bi cat hoac nen ho")
+    for ten, (x0, y0, x1, y1) in hop:
+        if y0 < 255 or y1 > 1665 or x0 < 40 or x1 > 1040:
+            cb.append(f"{ten} ({x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}) nam ngoai vung an toan y 255..1665, le 40")
+    return cb
 
 
 def dai_tren(fr, cao):
@@ -97,20 +138,29 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project")
     ap.add_argument("--canh", default="s01")
-    ap.add_argument("--tieu-de", required=True)
+    ap.add_argument("--tieu-de", default="")
     ap.add_argument("--phu", default="")
     ap.add_argument("--dau", default="")
     ap.add_argument("--co", type=float, default=1.0)
     ap.add_argument("--at", type=float, default=None)
+    ap.add_argument("--thu", type=int, default=0, help="chi chup N khung ung vien (2 den 12) roi dung")
     ap.add_argument("--dich", type=int, default=140)
     ap.add_argument("--an", action="append", default=[])
     a = ap.parse_args()
     p = Path(a.project).expanduser().resolve()
     dong = a.tieu_de.split("|")
+    if not a.thu and not a.tieu_de:
+        sys.exit("[LOI] Thieu --tieu-de (chi --thu moi duoc bo)")
     if len(dong) > 2 or not 0.5 <= a.co <= 1:
         sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1")
+    if a.thu:
+        if not 2 <= a.thu <= 12:
+            sys.exit("[LOI] --thu tu 2 den 12")
+        print(to_ung_vien(p, chup(p, a.canh, a.an, None, a.thu)))
+        return
     font, so = tim_font("".join(dong) + a.phu + a.dau)
     im = nen(chup(p, a.canh, a.an, a.at), a.co, a.dich)
+    hop = []
     d = ImageDraw.Draw(im)
 
     def vua(s, co):
@@ -123,6 +173,7 @@ def main():
     def chu(y, s, co, mau, vien=14):
         f, _ = vua(s, co)
         d.text((540, y), s, font=f, fill=mau, stroke_width=vien, stroke_fill=MUC, anchor="ma")
+        hop.append(("tieu de", d.textbbox((540, y), s, font=f, stroke_width=vien, anchor="ma")))
         return f.size
 
     # vi tri chu tinh theo co chu that: dong dai bi thu nho thi dong sau dich len, khong de khoang trong
@@ -140,7 +191,10 @@ def main():
         f, w = vua(a.phu, 56)
         day = max(y + 95, d.textbbox((540, y + 8), a.phu, font=f, anchor="ma")[3] + 16)
         d.rounded_rectangle((540 - w / 2 - 30, y, 540 + w / 2 + 30, day), 24, fill=DO, outline=TRANG, width=6)
+        hop.append(("cau moc", (540 - w / 2 - 30, y, 540 + w / 2 + 30, day)))
         d.text((540, y + 8), a.phu, font=f, fill=TRANG, anchor="ma")
+    for c_ in kiem_bia(im, hop):
+        print("[CANH BAO] bia: " + c_, file=sys.stderr)
     im.save(p / "bia_9x16.png")
     (p / "qa").mkdir(exist_ok=True)
     im.crop((0, 240, 1080, 1680)).resize((540, 720)).save(p / "qa" / "bia_3x4.jpg")

@@ -10,6 +10,9 @@
 ### Sửa
 - `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): kéo dãn hàng pixel trên cùng rồi làm mờ. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, 0 để không dịch).
 
+- `anh_bia.py`: thêm `--thu N` (chụp N khung ứng viên, ghép `qa/bia-ung-vien.jpg` ghi sẵn giây) và tự kiểm ảnh ra (dải một màu ở mép, chữ ngoài vùng an toàn) in `[CANH BAO]`. `--tieu-de` chỉ bắt buộc khi không dùng `--thu`.
+- `chay.py`: bước `bia` truyền đủ `phu`, `dau`, `co`, `at`, `dich`, `an` từ `chay.json`.
+
 ### Đã kiểm
 - `anh_bia.py` chạy lại trên bìa 3 tập: không còn chữ bật, không còn dải đen trên cùng.
 - Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia`, `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
