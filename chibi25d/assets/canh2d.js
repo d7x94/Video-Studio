@@ -138,7 +138,7 @@ var CANH2D = (function () {
 
   // ---- chu bat (ÁI!, UỲNH!): pops = [{t0, t1, el, at(t) -> {x,y}}]; pop() tao phan tu chu, popVe() ve moi khung
   const pop = (parent, txt, size, fill) => {
-    const t = mk("text", { "text-anchor": "middle", "font-family": "Be Vietnam Pro, sans-serif", "font-weight": 800, "font-size": size, fill, stroke: "#4a2c22", "stroke-width": Math.round(size / 6), "paint-order": "stroke", "stroke-linejoin": "round" }, parent);
+    const t = mk("text", { class: "pop-chu", "text-anchor": "middle", "font-family": "Be Vietnam Pro, sans-serif", "font-weight": 800, "font-size": size, fill, stroke: "#4a2c22", "stroke-width": Math.round(size / 6), "paint-order": "stroke", "stroke-linejoin": "round" }, parent);
     t.textContent = txt; return t;
   };
   const popVe = (pops, t) => {

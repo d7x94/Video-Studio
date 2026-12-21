@@ -1,5 +1,26 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.2.0] - 2026-12-21
+
+### Thêm
+- `references/series-nhieu-tap.md`: quy trình làm series nhiều tập (kịch bản cả series duyệt một lần, sao chép vai và khuôn `canh.js` giữa các tập, bố cục đám đông, giao tập).
+- `kho_ve.py`: đồ vật của series "Tờ Luật Ba Đêm": `to_luat`, `xe_xoi`, `xe_om`, `cau`, `ga`, `thung`, `bun`, `bao_cat`, `de`, `lo`, `nuoc`, `la`.
+- Mục "Lỗi đã gặp" trong `SKILL.md`: hộp bao nhân vật, tốc độ vai trẻ em, lưu kịch bản đã duyệt.
+
+### Sửa
+- `anh_bia.py` viết lại, gộp ý từ bản 0.1.1 người dùng gửi (phóng quanh nhân vật, chữ đặt dưới, xếp chữ theo hộp chữ thật và dừng khi tràn, ảnh kiểm, bản cắt 3:4, lấy khung từ MP4) với các sửa sau khi người dùng gửi ảnh chụp màn sửa ảnh bìa TikTok (khung y 190..1730, ô 3:4 y 240..1680, chân nhân vật bị dải xám che, bìa tối xám):
+  - Đáy khung video đặt ở y 1680 (`--day`, mặc định), khoảng trống lấp bằng ảnh lật gương. Bỏ dịch hình xuống 140 px và dải trên kéo dãn làm mờ; `--dich` cũ vẫn nhận.
+  - `--phong`, `--tam-x` (phóng quanh nhân vật, giữ đáy), `--vi-tri tren|duoi`, `--co` vẫn còn (không dùng chung với `--phong`).
+  - Chữ xếp theo hộp chữ thật, tràn vùng an toàn (y 255..1665, lề 40) thì dừng, không ghi bìa; lớp chuyển sắc đen `--toi` sau khối chữ.
+  - Ẩn chữ bật (`K.pop`, lớp `pop-chu`; selector thuộc tính cho video dựng bằng `canh2d.js` cũ).
+  - `--t GIÂY` (tên cũ `--at` vẫn nhận), `--thu N`: bảng `qa/bia-ung-vien.jpg`, mỗi ô là đúng phần TikTok hiện, ghi giây và độ sáng. Đo độ sáng khung, cảnh báo khi dưới 85/255, thêm `--sang`.
+  - Ra thêm `bia_3x4.png` và `qa/bia_kiem.jpg` (vạch cắt 3:4, vùng an toàn); `--video MP4`, `--khung PNG`, `--ra`.
+- `package.py` chép `bia_3x4.png` thành `thumbnail_3x4.png`. `chay.py` bước `bia` truyền `t`/`at`, `phong`, `tam_x`, `co`, `vi_tri`, `day`, `sang`, `toi`, `dau`, `video`, `khung`, `an` từ `chay.json`.
+
+### Đã kiểm
+- Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia` (bản `anh_bia.py` cũ), `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
+- `anh_bia.py` bản cuối mới thử trên khung giả lập và MP4 thử (`--khung`, `--video`, `--thu`, `--phong`, `--vi-tri duoi`, `--sang`, `--at`/`--dich` cũ, kiểm chữ tràn): chưa chạy trên dự án thật với `hyperframes snapshot`.
+
 ## [0.1.0] - 2026-12-20
 
 Bản thử nghiệm đầu tiên. Tách từ `chibi2dnew` 0.4.0 (bản chụp ngày 2026-12-20), thành skill độc lập để so sánh chất lượng hình 2.5D với bản phẳng. Không đồng bộ lại từ `video-studio`.

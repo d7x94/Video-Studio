@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (thu ng
 
 # chibi25d
 
-Phiên bản skill: 0.1.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.2.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Bản **thử nghiệm 2.5D** của `chibi2dnew`, tách thành skill riêng để so sánh. Độc lập với `video-studio` và với `chibi2dnew`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`, cài song song với chibi2dnew được. Quy trình, kịch bản, `canh.js`, giọng đọc, lệnh chạy giống hệt chibi2dnew; khác ở phần hình (mục **2.5D** bên dưới). Bỏ casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`.
 
@@ -45,6 +45,8 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 
 ## Sản xuất hàng loạt
 
+Series nhiều tập chung nhân vật (kịch bản cả series duyệt một lần, sao chép vai và máy quay giữa các tập, bố cục đám đông): đọc `references/series-nhieu-tap.md` trước khi viết `canh.js` của tập 2.
+
 Làm nhiều video một lượt: viết xong kịch bản, `cue.json`, `canh.js` cho từng dự án rồi chạy `python3 SKILL/scripts/hang_doi.py DU_AN1 DU_AN2 DU_AN3`. Giai đoạn 1 (rẻ) chạy `kiem` đến `chup` cho cả lô, lỗi sớm lộ ra trước khi tốn thời gian render; giai đoạn 2 (đắt) `render`, `am`, `bia`, `goi` chạy nối tiếp từng dự án, không bao giờ hai render song song (máy 2 nhân), dự án lỗi bị bỏ qua, các dự án còn lại vẫn chạy; log ở `DU_AN/qa/hang-doi.log`, cuối cùng in bảng tóm tắt. Render mất khoảng 8 giây máy cho 1 giây video nên chạy nền bằng `nohup setsid python3 SKILL/scripts/hang_doi.py ... > log 2>&1 &` rồi đọc log sau (thử 2026-12-18: chạy bằng `nohup ... &` không có `setsid` thì render bị hủy với `render_cancelled_parent_exited` ngay khi lệnh shell gọi nó kết thúc; có `setsid` thì sống). Trong lúc render thì không chạy `kiem_nhanh.py` hay `chup` của dự án khác (tranh CPU làm cả hai chậm).
 
 Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ cho kiểm chứng nội dung sức khỏe, thủ tục, mà chibi25d không làm):
@@ -64,6 +66,10 @@ Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ
 
 ## Lỗi đã gặp
 
+- Ảnh bìa: TikTok chỉ hiện y 240..1680 (dải xám trên dưới ở màn sửa bìa), chân nhân vật chibi gần đáy khung bị che; khung chụp tối làm bìa xám. Làm bìa bằng `anh_bia.py` (0.2.0): `--thu 8` chọn khung sáng, rõ mặt; đáy khung đặt ở y 1680, `--phong` cho mặt to, `--vi-tri duoi` khi mặt cao; xem `qa/bia_kiem.jpg`. Chi tiết ở `references/anh-bia-tiktok.md`.
+- Hộp bao nhân vật trong kiểm bố cục rộng hơn hình thấy (nón lá, giỏ, gậy); cảnh đông người chỉ dùng cỡ máy rất rộng hoặc rất cận, chi tiết ở `references/series-nhieu-tap.md`.
+- Vai trẻ em có `toc_do` mặc định thấp hơn người lớn: đặt cùng `toc_do` khi hai người đi chung.
+- Bản kịch bản đã duyệt phải lưu vào tài liệu dự án ngay; phiên dài bị nén ngữ cảnh sẽ mất bản duyệt.
 - Cảnh dài đi qua nhiều khu (đổi bối cảnh bằng cú cắt máy quay): đồ vật và cây của từng khu bọc trong nhóm riêng, bật tắt bằng hàm theo `t` (`zoneAt(t)`); không bật sẽ thấy đồ khu khác lọt vào khung. Mỗi nhân vật chỉ khai một khu, có `from`/`until`. `kiem_nhanh.py` báo `NGUOI-BI-CAT` thì dời điểm xuất phát của nhân vật hoặc `x`, `z` máy quay trước, không hạ nhân vật.
 - `uoc_luong.py` báo thiếu hơn 10% so với mục tiêu: thêm câu ngắn (mỗi câu 8 đến 12 âm tiết) thay vì đổi `speed`; sửa lời xong phải chạy `chay.py DU_AN --mo-khoa` rồi `tts` lại, và chạy lại `cue.py` (mốc phụ thuộc lời).
 - Hai chữ bật liền nhau đè nhau: rút ngắn chữ đầu hoặc dời chữ sau; đo bằng ảnh chụp tại mốc `CUE`, không đoán.
