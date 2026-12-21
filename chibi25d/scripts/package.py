@@ -9,7 +9,7 @@ Lay tu PROJECT:
   phu-de.srt, metadata.md, kich-ban.md, kiem-chung.md, credits.md, so-loat.json, so-hanh-trinh.json (file nao co thi chep)
 Tao thumbnail:
   thumbnail_16x9.png (1280x720) tu ban ngang, hoac thumbnail_9x16.png tu ban doc neu chi co ban doc
-  PROJECT/bia_9x16.png (anh_bia.py) neu co thi lam thumbnail_9x16.png
+  PROJECT/bia_9x16.png (anh_bia.py) neu co thi lam thumbnail_9x16.png; bia_3x4.png lam thumbnail_3x4.png
 Nguon du an (mac dinh, tat bang --khong-nguon): du-an-nguon.zip gom kich ban, khoa, casting, timeline, moc tu,
 giong doc tung canh (audio/), script sinh canh (tools/), composition tung kho va tung canh (build/, canh/) kem thu vien
 da chep vao do, tranh cua ve-tay. Bo: output/, renders/, qa/, node_modules, file video (mp4, mov, mkv, webm) va file
@@ -127,6 +127,9 @@ def main():
             print("[CANH BAO] bia_9x16.png cu hon build/portrait: canh da sua sau khi lam bia, chay lai anh_bia.py neu bia doi")
         if doc not in made:
             made.append(doc)
+        if (p / "bia_3x4.png").exists():   # ban cat 3:4 (phan TikTok hien o luoi ho so)
+            shutil.copy2(p / "bia_3x4.png", out / "thumbnail_3x4.png")
+            made.append(out / "thumbnail_3x4.png")
 
     if not a.khong_nguon:
         zf = out / "du-an-nguon.zip"

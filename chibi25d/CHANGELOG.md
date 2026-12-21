@@ -8,15 +8,18 @@
 - Mục "Lỗi đã gặp" trong `SKILL.md`: hộp bao nhân vật, tốc độ vai trẻ em, lưu kịch bản đã duyệt.
 
 ### Sửa
-- `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): kéo dãn hàng pixel trên cùng rồi làm mờ. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, 0 để không dịch).
-
-- `anh_bia.py`: thêm `--thu N` (chụp N khung ứng viên, ghép `qa/bia-ung-vien.jpg` ghi sẵn giây) và tự kiểm ảnh ra (dải một màu ở mép, chữ ngoài vùng an toàn) in `[CANH BAO]`. `--tieu-de` chỉ bắt buộc khi không dùng `--thu`.
-- `chay.py`: bước `bia` truyền đủ `phu`, `dau`, `co`, `at`, `day`, `sang`, `toi`, `an` từ `chay.json`.
-- `anh_bia.py`: bố cục theo phần TikTok hiện (đo từ ảnh chụp màn sửa ảnh bìa người dùng gửi: khung y 190..1730, ô 3:4 y 240..1680). Bản đầu dịch hình xuống 140 px: dải trên bị mờ, mất chân nhân vật dưới dải xám của TikTok. Giờ `--day` (mặc định 1680) đặt đáy khung video ở đáy ô 3:4, khoảng trống lấp bằng ảnh lật gương (không làm mờ); `--dich` cũ vẫn nhận. Chữ trên lớp chuyển sắc đen `--toi` (mặc định 0,45). Đo độ sáng khung, cảnh báo khi dưới 85/255, thêm `--sang`; bảng `--thu` hiện đúng ô 3:4 và độ sáng từng khung. `chay.json` nhận thêm `day`, `sang`, `toi`.
+- `anh_bia.py` viết lại, gộp ý từ bản 0.1.1 người dùng gửi (phóng quanh nhân vật, chữ đặt dưới, xếp chữ theo hộp chữ thật và dừng khi tràn, ảnh kiểm, bản cắt 3:4, lấy khung từ MP4) với các sửa sau khi người dùng gửi ảnh chụp màn sửa ảnh bìa TikTok (khung y 190..1730, ô 3:4 y 240..1680, chân nhân vật bị dải xám che, bìa tối xám):
+  - Đáy khung video đặt ở y 1680 (`--day`, mặc định), khoảng trống lấp bằng ảnh lật gương. Bỏ dịch hình xuống 140 px và dải trên kéo dãn làm mờ; `--dich` cũ vẫn nhận.
+  - `--phong`, `--tam-x` (phóng quanh nhân vật, giữ đáy), `--vi-tri tren|duoi`, `--co` vẫn còn (không dùng chung với `--phong`).
+  - Chữ xếp theo hộp chữ thật, tràn vùng an toàn (y 255..1665, lề 40) thì dừng, không ghi bìa; lớp chuyển sắc đen `--toi` sau khối chữ.
+  - Ẩn chữ bật (`K.pop`, lớp `pop-chu`; selector thuộc tính cho video dựng bằng `canh2d.js` cũ).
+  - `--t GIÂY` (tên cũ `--at` vẫn nhận), `--thu N`: bảng `qa/bia-ung-vien.jpg`, mỗi ô là đúng phần TikTok hiện, ghi giây và độ sáng. Đo độ sáng khung, cảnh báo khi dưới 85/255, thêm `--sang`.
+  - Ra thêm `bia_3x4.png` và `qa/bia_kiem.jpg` (vạch cắt 3:4, vùng an toàn); `--video MP4`, `--khung PNG`, `--ra`.
+- `package.py` chép `bia_3x4.png` thành `thumbnail_3x4.png`. `chay.py` bước `bia` truyền `t`/`at`, `phong`, `tam_x`, `co`, `vi_tri`, `day`, `sang`, `toi`, `dau`, `video`, `khung`, `an` từ `chay.json`.
 
 ### Đã kiểm
-- `anh_bia.py` chạy lại trên bìa 3 tập: không còn chữ bật, không còn dải đen trên cùng.
-- Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia`, `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
+- Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia` (bản `anh_bia.py` cũ), `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
+- `anh_bia.py` bản cuối mới thử trên khung giả lập và MP4 thử (`--khung`, `--video`, `--thu`, `--phong`, `--vi-tri duoi`, `--sang`, `--at`/`--dich` cũ, kiểm chữ tràn): chưa chạy trên dự án thật với `hyperframes snapshot`.
 
 ## [0.1.0] - 2026-12-20
 

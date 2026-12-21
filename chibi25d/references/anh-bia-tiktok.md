@@ -8,22 +8,30 @@
 - Màn hình chọn ảnh bìa lúc đăng hiển thị khoảng y = 192 đến 1729.
 - Đặt mọi chữ và hình quan trọng trong y = 255 đến 1665, chừa lề ngang 40 px. TikTok có thể đổi giao diện, kiểm lại bằng ảnh chụp mới của người dùng khi nghi ngờ.
 
+## Số đo mới (ảnh chụp màn sửa ảnh bìa TikTok trên iPhone người dùng gửi, 2026-12-21)
+
+- Khung sửa hiện khoảng y 190 đến 1730; hai dải xám trên dưới đánh dấu ô 3:4 y 240 đến 1680. Phần dưới y 1680 nằm dưới dải xám.
+- Khung video chibi đặt chân nhân vật gần đáy (khoảng y 1880). Giữ nguyên vị trí khung (hay "ghim đáy" ở y 1920 như bản 0.1.1 của người dùng) thì chân nhân vật bị che; dịch khung xuống (bản 0.2.0 đầu, `--dich 140`) thì mất thêm 140 px và dải trên bị mờ.
+- Bìa đó còn tối xám đều cả khung (mặt nhân vật màu xám tím) trong khi chữ đúng màu: khung chụp đã tối sẵn. Chưa rõ vì cảnh đêm hay chụp lúc chuyển cảnh.
+
 ## Cách làm
 
-Khổ dọc: `python3 SKILL/scripts/anh_bia.py <PROJECT> --canh s01 --tieu-de "DÒNG 1|DÒNG 2" --phu "Câu móc"` làm sẵn các bước dưới, ghi `bia_9x16.png` (`package.py` tự dùng) và `qa/bia_3x4.jpg`. Xem cả hai ảnh; chữ đè vật chính thì thêm `--co 0.8`, còn bảng số hay đạo cụ có chữ thì ẩn bằng `--an "<CSS selector>"`.
+```
+python3 SKILL/scripts/anh_bia.py DU_AN --canh sNN --thu 8 [--phong 1.3 --tam-x X]   # chọn khung
+python3 SKILL/scripts/anh_bia.py DU_AN --canh sNN --t GIÂY --tieu-de "DÒNG 1|DÒNG 2" --phu "Câu móc" [--dau "TẬP 1"]
+                                [--phong 1.3 --tam-x X] [--vi-tri duoi] [--sang 1.3]
+```
 
-- Nền và hoạ tiết kéo hết khung 9:16; tiêu đề, ruy băng, khung hình, dải thông tin nằm trong vùng an toàn.
-- Xuất kèm bản cắt 3:4 (1080x1440, y 240 đến 1680) để tự xem hai kiểu cắt.
-- Chữ Việt có dấu dưới (Ạ, Ộ) dễ bị dòng dưới che: cách dòng kế ít nhất 30 px.
-- Ghép bằng Pillow; nền lấy từ khung hình render của chính video (bản sao cảnh đã bỏ chữ nhãn và phụ đề rồi chụp bằng `hyperframes snapshot`); `anh_bia.py` chọn font đậm có đủ mọi ký tự của chữ trên bìa, ưu tiên Anton; máy không có Anton thì dùng font khác đủ dấu và in cảnh báo, không có font nào đủ dấu thì dừng.
-- `package.py` lấy `PROJECT/bia_9x16.png` làm `thumbnail_9x16.png` nếu có; không có thì lấy khung hình của video. Bìa cũ hơn `build/portrait` thì `package.py` cảnh báo: sửa cảnh sau khi làm bìa thì chạy lại `anh_bia.py`.
-- Khung chụp mặc định ở 85% cảnh `--canh`; đổi bằng `--at GIÂY` nếu khung đó có nhân vật nhắm mắt, quay lưng hoặc bị vật che.
-- Đo lại từ ảnh chụp màn hình người dùng gửi (2026-12-21, màn sửa ảnh bìa của TikTok trên iPhone): khung sửa hiện khoảng y 190 đến 1730, hai dải xám trên dưới đánh dấu ô 3:4 y 240 đến 1680; phần dưới y 1680 (chân nhân vật) nằm dưới dải xám. Khung video của chibi đặt chân nhân vật gần đáy (khoảng y 1880) nên giữ nguyên vị trí khung là mất chân.
-- Vì vậy mặc định `--day 1680`: đáy khung video đặt ở y 1680 (cả khung dời lên 240 px, mất 240 px trên cùng là trời, mái nhà). Khoảng trống dưới y 1680 lấp bằng ảnh lật gương của mặt đất, nằm ngoài vùng TikTok hiện; không làm mờ, không tô màu đơn. `--day 1920` giữ nguyên vị trí khung. `--dich PX` của bản cũ vẫn nhận, bằng `--day 1920+PX`; không dùng: dịch xuống là mất chân.
-- Chữ đặt trên lớp chuyển sắc đen `--toi` (mặc định 0,45, nhạt dần trong 110 px dưới chữ). Chữ đè mặt nhân vật thì chọn khung khác bằng `--thu` và `--at`, hoặc `--co 0.85` (thu nhỏ, đáy vẫn ở `--day`).
-- Khung chụp tối (bìa xám, mặt nhân vật màu xám tím, đã gặp 2026-12-21): `anh_bia.py` đo độ sáng khung và cảnh báo khi dưới 85/255. Chọn khung sáng hơn bằng `--thu` (mỗi ô ghi độ sáng, chữ đỏ là tối), hoặc tăng sáng `--sang 1.3`. Chưa rõ vì sao khung đó tối hơn các khung khác của video (cảnh đêm hay lúc chuyển cảnh); cần dự án thật để kiểm.
-- Chọn khung: `python3 scripts/anh_bia.py DU_AN --canh sNN --thu 8` chỉ chụp 8 khung (2 đến 12) rải trong cảnh, ghép thành `qa/bia-ung-vien.jpg`; mỗi ô là đúng phần TikTok hiện (3:4) theo bố cục bìa, có ghi `--at GIÂY` và độ sáng. Xem bảng, chọn khung sáng, mắt mở, thấy rõ mặt và chân, rồi đặt `at` vào `chay.json`.
-- `chay.json` mục `bia` nhận đủ: `canh`, `tieu_de`, `phu`, `dau`, `co`, `at`, `day`, `sang`, `toi`, `an` (`dich` cũ vẫn nhận) (danh sách selector CSS cần ẩn thêm). `chay.py --tu bia --den bia` truyền hết xuống `anh_bia.py`.
-- `anh_bia.py` tự kiểm ảnh ra và in `[CANH BAO] bia:` (không chặn) khi đáy khung video nằm dưới y 1680 (chân bị TikTok che), dải lật gương lọt vào vùng y 240..1680, khung chụp tối, hoặc chữ tiêu đề, câu móc nằm ngoài vùng an toàn y 255..1665, lề 40. Có cảnh báo thì đổi `--at`, `--co`, `--day`, `--sang` hay giảm cỡ chữ rồi chạy lại.
-- Chữ bật và phụ đề được ẩn trong bản chụp; nhìn lại ảnh ra: còn chữ lạ, phần trên bị mờ, mất chân nhân vật hay hình tối xám là lỗi.
-- Bìa phải có hình và nói được nội dung video trong một nhìn, không chỉ là khung hình giữa video.
+Ra `bia_9x16.png` (ảnh tải lên TikTok; `package.py` chép thành `thumbnail_9x16.png`), `bia_3x4.png` (đúng phần TikTok hiện, chép thành `thumbnail_3x4.png`) và `qa/bia_kiem.jpg` (bìa có vạch cắt 3:4 màu đỏ và khung vùng an toàn màu xanh, cạnh bản cắt 3:4). Luôn xem `qa/bia_kiem.jpg` trước khi giao.
+
+1. **Chọn khung**: `--thu 8` chụp 8 khung rải 15% đến 95% cảnh, ghép `qa/bia-ung-vien.jpg`. Mỗi ô là đúng phần TikTok hiện theo bố cục bìa (cùng `--phong`, `--tam-x`, `--co`, `--day`), ghi `--t GIÂY` và độ sáng; chữ đỏ là khung tối (dưới 85/255). Chọn khung sáng, mắt mở, thấy rõ mặt và chân, không bị tiền cảnh (lá, cành) che. Mặc định 85% cảnh hay rơi vào lúc tiền cảnh che mặt.
+2. **Đặt hình**: đáy khung video ở y 1680 (`--day`, mặc định), khoảng trống dưới lấp bằng ảnh lật gương của mặt đất, nằm ngoài phần TikTok hiện; không làm mờ, không tô màu đơn. `--phong Z` (1 đến 1,8, thường 1,3 đến 1,45) phóng quanh nhân vật cho mặt to rõ, cắt bớt phía trên và hai bên, giữ đáy; `--tam-x` là x của nhân vật cần giữ giữa (khung gốc 1080). `--co` (0,5 đến 1) thu nhỏ cả khung, kéo cột mép ra hai bên; không dùng chung với `--phong`. `--dich PX` của bản cũ vẫn nhận (bằng `--day 1920+PX`) nhưng làm mất chân.
+3. **Chữ**: khối chữ xếp theo hộp chữ thật (cả dấu Ấ, Ỗ, Ạ), bắt đầu cách vùng an toàn 40 px; `--vi-tri duoi` đưa khối chữ xuống dưới khi mặt nhân vật nằm cao (cảnh cận hai người). Chữ tràn vùng an toàn (y 255..1665, lề 40) thì script dừng, không ghi bìa. Sau chữ có lớp chuyển sắc đen `--toi` (mặc định 0,45, nhạt dần trong 110 px về phía hình, 0 để tắt).
+4. **Kiểm**: script in `[CANH BAO] bia:` khi đáy khung video dưới y 1680 (chân bị che), dải lật gương lọt vào vùng y 240..1680, hoặc khung tối (kèm gợi ý `--thu` rồi `--t`, hay `--sang 1.3`).
+
+- Ẩn trong bản chụp: phụ đề, tiêu đề, nhãn chữ, chữ bật (`.pop-chu`); bảng số hay đạo cụ có chữ thì thêm `--an "<CSS selector>"`.
+- Không còn `build/portrait` (gói cũ): `--video renders/final_portrait.mp4 --t GIÂY` lấy khung từ video đã xuất (cả `--thu` cũng được); phụ đề đã cháy vào hình nên tăng `--phong` hoặc đổi `--t` đến khi dải phụ đề nằm ngoài bìa, xem `qa/bia_kiem.jpg`. `--khung ẢNH.png` dùng ảnh sạch có sẵn. `--ra THƯ_MỤC` ghi ra chỗ khác.
+- `chay.json` mục `bia` nhận: `canh`, `tieu_de`, `phu`, `dau`, `t` (hoặc `at`), `phong`, `tam_x`, `co`, `vi_tri`, `day`, `sang`, `toi`, `video`, `khung`, `an` (danh sách selector); `dich` cũ vẫn nhận. `chay.py --tu bia --den bia` truyền hết xuống `anh_bia.py`.
+- Font: `anh_bia.py` chọn font đậm có đủ mọi ký tự của chữ trên bìa, ưu tiên Anton; không có Anton thì dùng font khác đủ dấu và cảnh báo, không có font nào đủ dấu thì dừng. Chữ Việt có dấu dưới (Ạ, Ộ) cần cách dòng kế ít nhất 30 px.
+- `package.py` lấy `bia_9x16.png` làm `thumbnail_9x16.png` nếu có, không có thì lấy khung hình của video. Bìa cũ hơn `build/portrait` thì cảnh báo: sửa cảnh sau khi làm bìa thì chạy lại `anh_bia.py`.
+- Bìa phải có hình và nói được nội dung video trong một nhìn, không chỉ là khung hình giữa video. TikTok có thể đổi giao diện: khi nghi ngờ, xin ảnh chụp màn hình mới của người dùng và đo lại.

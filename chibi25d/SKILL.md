@@ -66,7 +66,7 @@ Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ
 
 ## Lỗi đã gặp
 
-- Ảnh bìa có chữ bật (KHÔNG CÒN!) đè sau tiêu đề, dải đen hay dải mờ ngang trên cùng, mất chân nhân vật dưới dải xám của TikTok, bìa tối xám: sửa ở 0.2.0 (`anh_bia.py` ẩn `.pop-chu`, đặt đáy khung video ở y 1680 `--day`, lấp bằng ảnh lật gương thay vì làm mờ, chữ trên lớp chuyển sắc `--toi`, cảnh báo khung tối và `--sang`). Bìa làm trước khi sửa thì chạy lại `anh_bia.py`; chọn khung đẹp hơn bằng `--thu` rồi `--at GIÂY`.
+- Ảnh bìa: TikTok chỉ hiện y 240..1680 (dải xám trên dưới ở màn sửa bìa), chân nhân vật chibi gần đáy khung bị che; khung chụp tối làm bìa xám. Làm bìa bằng `anh_bia.py` (0.2.0): `--thu 8` chọn khung sáng, rõ mặt; đáy khung đặt ở y 1680, `--phong` cho mặt to, `--vi-tri duoi` khi mặt cao; xem `qa/bia_kiem.jpg`. Chi tiết ở `references/anh-bia-tiktok.md`.
 - Hộp bao nhân vật trong kiểm bố cục rộng hơn hình thấy (nón lá, giỏ, gậy); cảnh đông người chỉ dùng cỡ máy rất rộng hoặc rất cận, chi tiết ở `references/series-nhieu-tap.md`.
 - Vai trẻ em có `toc_do` mặc định thấp hơn người lớn: đặt cùng `toc_do` khi hai người đi chung.
 - Bản kịch bản đã duyệt phải lưu vào tài liệu dự án ngay; phiên dài bị nén ngữ cảnh sẽ mất bản duyệt.
