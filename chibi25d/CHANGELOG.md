@@ -11,8 +11,8 @@
 - `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): kéo dãn hàng pixel trên cùng rồi làm mờ. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, 0 để không dịch).
 
 - `anh_bia.py`: thêm `--thu N` (chụp N khung ứng viên, ghép `qa/bia-ung-vien.jpg` ghi sẵn giây) và tự kiểm ảnh ra (dải một màu ở mép, chữ ngoài vùng an toàn) in `[CANH BAO]`. `--tieu-de` chỉ bắt buộc khi không dùng `--thu`.
-- `chay.py`: bước `bia` truyền đủ `phu`, `dau`, `co`, `at`, `toi`, `dich`, `an` từ `chay.json`.
-- `anh_bia.py`: bỏ dịch hình mặc định (`--dich` 140 thành 0). Dịch 140 px làm phần trên là dải kéo dãn bị mờ và mất 140 px dưới khung (chân nhân vật), người dùng báo bìa mờ phần đầu, mất hình khi đăng TikTok. Giờ giữ nguyên cả khung, chữ đặt trên lớp chuyển sắc đen `--toi` (mặc định 0,45). Tự kiểm bỏ phép đo dải một màu (báo nhầm với trời trơn), thay bằng cảnh báo khi có `--dich` hoặc dải mờ lọt vào vùng lưới hồ sơ.
+- `chay.py`: bước `bia` truyền đủ `phu`, `dau`, `co`, `at`, `day`, `sang`, `toi`, `an` từ `chay.json`.
+- `anh_bia.py`: bố cục theo phần TikTok hiện (đo từ ảnh chụp màn sửa ảnh bìa người dùng gửi: khung y 190..1730, ô 3:4 y 240..1680). Bản đầu dịch hình xuống 140 px: dải trên bị mờ, mất chân nhân vật dưới dải xám của TikTok. Giờ `--day` (mặc định 1680) đặt đáy khung video ở đáy ô 3:4, khoảng trống lấp bằng ảnh lật gương (không làm mờ); `--dich` cũ vẫn nhận. Chữ trên lớp chuyển sắc đen `--toi` (mặc định 0,45). Đo độ sáng khung, cảnh báo khi dưới 85/255, thêm `--sang`; bảng `--thu` hiện đúng ô 3:4 và độ sáng từng khung. `chay.json` nhận thêm `day`, `sang`, `toi`.
 
 ### Đã kiểm
 - `anh_bia.py` chạy lại trên bìa 3 tập: không còn chữ bật, không còn dải đen trên cùng.
