@@ -17,4 +17,6 @@ Khổ dọc: `python3 SKILL/scripts/anh_bia.py <PROJECT> --canh s01 --tieu-de "D
 - Chữ Việt có dấu dưới (Ạ, Ộ) dễ bị dòng dưới che: cách dòng kế ít nhất 30 px.
 - Ghép bằng Pillow; nền lấy từ khung hình render của chính video (bản sao cảnh đã bỏ chữ nhãn và phụ đề rồi chụp bằng `hyperframes snapshot`); `anh_bia.py` chọn font đậm có đủ mọi ký tự của chữ trên bìa, ưu tiên Anton; máy không có Anton thì dùng font khác đủ dấu và in cảnh báo, không có font nào đủ dấu thì dừng.
 - `package.py` lấy `PROJECT/bia_9x16.png` làm `thumbnail_9x16.png` nếu có; không có thì lấy khung hình của video. Bìa cũ hơn `build/portrait` thì `package.py` cảnh báo: sửa cảnh sau khi làm bìa thì chạy lại `anh_bia.py`.
+- Khung chụp mặc định ở 85% cảnh `--canh`; đổi bằng `--at GIÂY` nếu khung đó có nhân vật nhắm mắt, quay lưng hoặc bị vật che. `--dich 0` giữ nguyên vị trí hình (không chừa dải trên cho chữ).
+- Chữ bật và phụ đề được ẩn trong bản chụp; nhìn lại ảnh ra: còn chữ lạ hay dải màu đơn ở mép là lỗi.
 - Bìa phải có hình và nói được nội dung video trong một nhìn, không chỉ là khung hình giữa video.

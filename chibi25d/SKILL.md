@@ -66,6 +66,7 @@ Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ
 
 ## Lỗi đã gặp
 
+- Ảnh bìa có chữ bật (KHÔNG CÒN!) đè sau tiêu đề, hoặc dải đen ngang trên cùng: sửa ở 0.2.0 (`anh_bia.py` ẩn `.pop-chu`, kéo dãn dải trên). Cảnh đã chụp trước khi sửa thì chạy lại `anh_bia.py`; chọn khung đẹp hơn bằng `--at GIÂY`.
 - Hộp bao nhân vật trong kiểm bố cục rộng hơn hình thấy (nón lá, giỏ, gậy); cảnh đông người chỉ dùng cỡ máy rất rộng hoặc rất cận, chi tiết ở `references/series-nhieu-tap.md`.
 - Vai trẻ em có `toc_do` mặc định thấp hơn người lớn: đặt cùng `toc_do` khi hai người đi chung.
 - Bản kịch bản đã duyệt phải lưu vào tài liệu dự án ngay; phiên dài bị nén ngữ cảnh sẽ mất bản duyệt.

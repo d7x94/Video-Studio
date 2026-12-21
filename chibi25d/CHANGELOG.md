@@ -7,7 +7,11 @@
 - `kho_ve.py`: đồ vật của series "Tờ Luật Ba Đêm": `to_luat`, `xe_xoi`, `xe_om`, `cau`, `ga`, `thung`, `bun`, `bao_cat`, `de`, `lo`, `nuoc`, `la`.
 - Mục "Lỗi đã gặp" trong `SKILL.md`: hộp bao nhân vật, tốc độ vai trẻ em, lưu kịch bản đã duyệt.
 
+### Sửa
+- `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): kéo dãn hàng pixel trên cùng rồi làm mờ. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, 0 để không dịch).
+
 ### Đã kiểm
+- `anh_bia.py` chạy lại trên bìa 3 tập: không còn chữ bật, không còn dải đen trên cùng.
 - Ba video 60 giây (3 tập) chạy trọn `kiem`, `tts`, `ve`, `lap`, `kiem-dung`, `chup`, `render` (373 đến 380 giây mỗi tập), `am`, `bia`, `goi`; `check_output.py` ĐẠT cả ba. Chưa chạy `setup.sh` trên máy sạch cho bản này.
 
 ## [0.1.0] - 2026-12-20
