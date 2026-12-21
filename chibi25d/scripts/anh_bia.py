@@ -2,10 +2,12 @@
 """Anh bia TikTok 9:16 tu khung hinh cua chinh video (kho doc), chu nam trong vung an toan.
 
 Dung:  python3 anh_bia.py PROJECT --canh s01 --tieu-de "ĐÔI GIÀY|XIN LỖI" [--phu "Câu móc"] [--dau "THỊ TRẤN LẠ"]
-                          [--co 0.8] [--at GIAY] [--dich 140] [--an "CSS selector"]
+                          [--co 0.8] [--at GIAY] [--toi 0.45] [--dich 0] [--an "CSS selector"]
        python3 anh_bia.py PROJECT --canh s10 --thu 8        # chi chup 8 khung ung vien -> qa/bia-ung-vien.jpg (ghi giay tren moi o), chon roi dat --at
 Chup mot ban sao build/portrait da an phu de, tieu de, nhan chu va chu bat (.pop-chu; --an de an them), ghep chu bang Pillow.
---at: giay chup tuyet doi (mac dinh 85% cua canh). --dich: so px day hinh xuong de chua cho chu (mac dinh 140); dai trong o tren duoc keo dan tu mep tren khung, khong dung mau don.
+--at: giay chup tuyet doi (mac dinh 85% cua canh). Mac dinh giu nguyen ca khung (khong lam mo, khong mat mep duoi);
+--toi: do toi cua lop chuyen sac sau chu (0 den 0.8, mac dinh 0.45, 0 de tat) cho chu de doc ma khong che hinh.
+--dich PX: day hinh xuong PX px (mac dinh 0); dai tren la hang pixel tren cung keo dan va lam mo, mat PX px duoi cua khung.
 --tieu-de toi da 2 dong, cach nhau bang |. --co < 1: thu nho hinh va ha xuong khi chu de len vat chinh.
 Ra PROJECT/bia_9x16.png (package.py tu dung lam thumbnail_9x16.png) va qa/bia_3x4.jpg de xem kieu cat luoi ho so.
 """
@@ -90,19 +92,32 @@ def to_ung_vien(p, kq):
     return out
 
 
-def kiem_bia(im, hop):
-    """Kiem anh ra: dai mau don o mep tren/duoi, chu ngoai vung an toan (y 255..1665, le 40). In canh bao, khong chan."""
-    import statistics
+def kiem_bia(hop, dich=0, co=1.0):
+    """Kiem anh ra: dai lam mo hay phan hinh bi mat lot vao vung TikTok hien (y 240..1680), chu ngoai vung an toan
+    (y 255..1665, le 40). In canh bao, khong chan."""
     cb = []
-    px = im.load()
-    for ten, ys in (("tren", range(0, 100, 10)), ("duoi", range(1820, 1920, 10))):
-        sd = max(statistics.pstdev([sum(px[x, y]) for x in range(0, 1080, 6)]) for y in ys)
-        if sd < 1:   # ca hang cung mot mau: dai don sac
-            cb.append(f"mep {ten} khung la dai mot mau (do lech {sd:.1f}): hinh bi cat hoac nen ho")
+    mo = dich if co >= 1 else round(1920 * (1 - co))   # cao dai tren lam mo
+    if mo > 240:
+        cb.append(f"dai lam mo tren cung cao {mo} px, lot vao vung luoi ho so (tu y 240): giam --dich hoac tang --co")
+    if co >= 1 and dich:
+        cb.append(f"--dich {dich}: mat {dich} px duoi cua khung (chan nhan vat, mat dat); mac dinh nen de 0")
     for ten, (x0, y0, x1, y1) in hop:
         if y0 < 255 or y1 > 1665 or x0 < 40 or x1 > 1040:
             cb.append(f"{ten} ({x0:.0f},{y0:.0f},{x1:.0f},{y1:.0f}) nam ngoai vung an toan y 255..1665, le 40")
     return cb
+
+
+def lop_toi(im, day, toi):
+    """Chuyen sac den tu tren xuong sau vung chu: dam `toi` den het chu (y = day), nhat dan ve 0 trong 200 px."""
+    if toi <= 0:
+        return im
+    het = min(1920, day + 200)
+    mask = Image.new("L", (1, het))
+    for y in range(het):
+        mask.putpixel((0, y), round(255 * toi * (1 if y <= day else 1 - (y - day) / (het - day))))
+    den = Image.new("RGB", (1080, het), (0, 0, 0))
+    im.paste(den, (0, 0), mask.resize((1080, het)))
+    return im
 
 
 def dai_tren(fr, cao):
@@ -143,15 +158,16 @@ def main():
     ap.add_argument("--co", type=float, default=1.0)
     ap.add_argument("--at", type=float, default=None)
     ap.add_argument("--thu", type=int, default=0, help="chi chup N khung ung vien (2 den 12) roi dung")
-    ap.add_argument("--dich", type=int, default=140)
+    ap.add_argument("--dich", type=int, default=0)
+    ap.add_argument("--toi", type=float, default=0.45)
     ap.add_argument("--an", action="append", default=[])
     a = ap.parse_args()
     p = Path(a.project).expanduser().resolve()
     dong = a.tieu_de.split("|")
     if not a.thu and not a.tieu_de:
         sys.exit("[LOI] Thieu --tieu-de (chi --thu moi duoc bo)")
-    if len(dong) > 2 or not 0.5 <= a.co <= 1:
-        sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1")
+    if len(dong) > 2 or not 0.5 <= a.co <= 1 or not 0 <= a.toi <= 0.8 or a.dich < 0:
+        sys.exit("[LOI] --tieu-de toi da 2 dong; --co tu 0.5 den 1; --toi tu 0 den 0.8; --dich >= 0")
     if a.thu:
         if not 2 <= a.thu <= 12:
             sys.exit("[LOI] --thu tu 2 den 12")
@@ -160,7 +176,8 @@ def main():
     font, so = tim_font("".join(dong) + a.phu + a.dau)
     im = nen(chup(p, a.canh, a.an, a.at), a.co, a.dich)
     hop = []
-    d = ImageDraw.Draw(im)
+    chu_lop = Image.new("RGBA", im.size, (0, 0, 0, 0))   # chu ve rieng: biet cho het chu roi moi lam toi nen
+    d = ImageDraw.Draw(chu_lop)
 
     def vua(s, co):
         f = ImageFont.truetype(font, co, index=so)
@@ -192,7 +209,9 @@ def main():
         d.rounded_rectangle((540 - w / 2 - 30, y, 540 + w / 2 + 30, day), 24, fill=DO, outline=TRANG, width=6)
         hop.append(("cau moc", (540 - w / 2 - 30, y, 540 + w / 2 + 30, day)))
         d.text((540, y + 8), a.phu, font=f, fill=TRANG, anchor="ma")
-    for c_ in kiem_bia(im, hop):
+    im = lop_toi(im, max((h[1][3] for h in hop), default=0), a.toi).convert("RGBA")
+    im = Image.alpha_composite(im, chu_lop).convert("RGB")
+    for c_ in kiem_bia(hop, a.dich, a.co):
         print("[CANH BAO] bia: " + c_, file=sys.stderr)
     im.save(p / "bia_9x16.png")
     (p / "qa").mkdir(exist_ok=True)

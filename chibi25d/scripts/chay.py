@@ -16,7 +16,7 @@ Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, go
   bia        anh_bia.py theo chay.json "bia"
   goi        tao_giao.py (metadata.md, credits.md tu scenes.json "meta" neu thieu) + package.py; metadata con dong "... (điền" thi dung lai
 chay.json (tuy chon): {"muc_tieu": 60, "so_video": "/duong/dan/so.md", "cam_mo_dau": ["cum cam"], "debug": false, "cum_ngan": true, "cum_y": 0.5, "khung": true, "kieu_nhac": "ke-chuyen", "chup_them": {"s03": [0.3, 0.85]},
-  "bia": {"canh": "s06", "tieu_de": "DONG 1|DONG 2", "phu": "cau mong", "at": 41.2, "dau": "...", "co": 0.85, "dich": 140, "an": ["CSS selector"]}, "thumb_at": 41}
+  "bia": {"canh": "s06", "tieu_de": "DONG 1|DONG 2", "phu": "cau mong", "at": 41.2, "dau": "...", "co": 0.85, "toi": 0.45, "dich": 0, "an": ["CSS selector"]}, "thumb_at": 41}
 Dung o buoc `chup` neu dung voi --den chup: dung de nguoi hoac Claude xem anh, sua tools/canh.js, roi chay lai --tu lap --den chup.
 Khong tu dang tai, khong tu ghi so video (so-video-da-lam.md): viec do lam bang cong cu Projects sau khi giao.
 """
@@ -122,7 +122,7 @@ def main():
             if not c:
                 sys.exit("[LOI] Thieu muc bia trong chay.json (canh, tieu_de, phu)")
             args = [P, "--canh", c["canh"], "--tieu-de", c["tieu_de"]] + (["--phu", c["phu"]] if c.get("phu") else [])
-            for k_, co_dong in (("dau", "--dau"), ("co", "--co"), ("at", "--at"), ("dich", "--dich")):
+            for k_, co_dong in (("dau", "--dau"), ("co", "--co"), ("at", "--at"), ("toi", "--toi"), ("dich", "--dich")):
                 if c.get(k_) is not None:
                     args += [co_dong, str(c[k_])]
             for sel in c.get("an", []):
