@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Dung hinh mot du an (DU_AN/canh.py). Goi qua scripts/chay.py, khong can goi tay.
+  render.py DU_AN thu [t1,t2]          build/thu.jpg (mac dinh 2 khung moi canh) hoac PNG co that tai cac giay
+  render.py DU_AN video W H fps ss TEN [ma canh...]   build/TEN/<canh>.mp4 roi noi thanh build/TEN.mp4
+Canh chi dung lai khi ma nguon cua canh, phan dung chung, loi doc hoac thong so doi (file .khoa)."""
+import hashlib, inspect, os, subprocess as sp, sys, time
+from pathlib import Path
+SK = Path(__file__).resolve().parent.parent
+P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
+sys.path[:0] = [str(SK / 'engine'), str(SK / 'thuvien'), str(P)]
+import numpy as np, cv2
+from lib import Frame, Renderer
+import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
+(P / 'build').mkdir(exist_ok=True)
+
+def spans():
+    S = kit.SHOTS
+    # canh dau luon phu tu giay 0, khong thi hinh ngan hon tieng va lech het
+    return [(n, s if i else 0., S[i + 1][1] if i + 1 < len(S) else kit.DUR, fn) for i, (n, s, fn) in enumerate(S)]
+
+def khung(R, fn, st, g, W, H, ss):
+    F = Frame(); fn(g - st, g, F); Fp = Frame(); fn(g - st - 1 / 30, g - 1 / 30, Fp)
+    return np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss))
+
+def khoa(fn, st, en, extra):
+    goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
+    for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
+    h = hashlib.sha256((goc + src + f'{st:.3f} {en:.3f} {extra}').encode())
+    for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
+    for c in kit.N['cum']:
+        if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())
+    return h.hexdigest()
+
+def thu(times):
+    R = Renderer()
+    if times:
+        for g in times:
+            if not 0 <= g < kit.DUR: sys.exit(f'[LOI] giay {g} ngoai video (0 den {kit.DUR})')
+            n, st, en, fn = next(x for x in spans() if x[1] <= g < x[2]); R.reset()
+            cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 15), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
+        return
+    tiles = []
+    for n, st, en, fn in spans():
+        R.reset()
+        for k in (.3, .85):
+            g = st + (en - st) * k; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 12), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
+            for col, th in (((0, 0, 0), 4), ((255, 255, 255), 1)): cv2.putText(a, f'{n} {g:.1f}', (8, 22), 0, .65, col, th)
+            tiles.append(a)
+    col = min(8, len(tiles))
+    while len(tiles) % col: tiles.append(np.zeros_like(tiles[0]))
+    cv2.imwrite(str(P / 'build/thu.jpg'), np.vstack([np.hstack(tiles[i:i + col]) for i in range(0, len(tiles), col)])); print('[OK]', P / 'build/thu.jpg')
+
+def video(W, H, fps, ss, ten, only):
+    out = P / 'build' / ten; out.mkdir(exist_ok=True); R = Renderer()
+    for n, st, en, fn in spans():
+        a, b = round(st * fps), round(en * fps); f_mp4 = out / f'{n}.mp4'; f_k = out / f'{n}.khoa'; k = khoa(fn, st, en, (W, H, fps, ss))
+        if n not in only and f_mp4.exists() and f_k.exists() and f_k.read_text() == k: continue
+        R.reset(); t0 = time.time(); tmp = out / f'{n}.tmp.mp4'
+        p = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
+                      '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
+                      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', str(tmp)], stdin=sp.PIPE)
+        for i in range(a, b):
+            g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss), g).tobytes())
+        p.stdin.close()
+        if p.wait(): sys.exit(f'[LOI] ffmpeg canh {n}')
+        os.replace(tmp, f_mp4); f_k.write_text(k); print(n, b - a, f'khung, {(time.time() - t0) / max(1, b - a):.2f} giay/khung', flush=True)
+    (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
+    sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
+
+if sys.argv[2] == 'thu': thu([float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None)
+else: video(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7], sys.argv[8:])
