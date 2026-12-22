@@ -2,7 +2,7 @@
 """Anh bia TikTok 9:16 tu khung hinh cua chinh video (kho doc), dung duoc ca khi TikTok chi hien khung 3:4 o giua.
 
 Dung:  python3 anh_bia.py PROJECT --canh s01 --tieu-de "ĐÔI GIÀY|XIN LỖI" [--phu "Câu móc"] [--dau "TẬP 1"]
-                          [--t GIAY] [--phong 1.3 --tam-x 540 | --co 0.85] [--vi-tri tren|duoi] [--day 1680]
+                          [--t GIAY] [--phong 1.3 --tam-x 540 | --co 0.85] [--vi-tri tu|tren|duoi] [--day 1680] [--giu-toi]
                           [--sang 1.0] [--toi 0.45] [--an "CSS selector"] [--khung ANH.png | --video RA.mp4] [--ra THU_MUC]
        python3 anh_bia.py PROJECT --canh s10 --thu 8 [--phong 1.3 ...]   # chi chup 8 khung ung vien -> qa/bia-ung-vien.jpg
 
@@ -12,9 +12,12 @@ Bo cuc (references/anh-bia-tiktok.md):
   khoang trong ngoai vung hien lap bang anh lat guong, khong lam mo. --dich PX cu = --day 1920+PX.
 - --phong Z (1..1.8): phong quanh nhan vat cho mat ro (cat bot tren va hai ben, giu day); --tam-x: x cua nhan vat
   trong khung goc 1080. --co (0.5..1): thu nho ca khung (keo cot mep ra hai ben). Khong dung chung --phong va --co.
-- --vi-tri duoi: khoi chu o duoi khi mat nhan vat nam cao trong khung.
+- --vi-tri tu (mac dinh): chup them mot lan voi dau nhan vat bi an, so hai anh ra vung mat, dat khoi chu o tren hay
+  duoi tuy cho che mat it hon; canh bao khi van che, hoac mat bi cat o mep. --khung, --video khong do duoc (dat tren).
+  Vung mat cung dung de tu chon --tam-x khi co --phong.
+- Lop phu dem cua canh (rect fill #0a1633 hoac class "lop-toi") bi an khi chup de bia sang; --giu-toi de giu.
 - Chu xep theo hop chu that (ca dau Ấ, Ỗ, Ạ); tran vung an toan thi dung, khong ghi bia.
-- --toi: lop chuyen sac den sau khoi chu (0..0.8, 0 tat). --sang: nhan do sang khung (khung toi duoi 85/255 thi canh bao).
+- --toi: lop chuyen sac den sau khoi chu (0..0.8, 0 tat), chua dau nhan vat. --sang: nhan do sang khung (khung toi duoi 85/255 thi canh bao).
 Nguon khung: mac dinh hyperframes snapshot ban sao build/portrait da an phu de, tieu de, nhan chu, chu bat (.pop-chu;
 --an an them) tai giay --t (mac dinh 85% canh; --at la ten cu). --khung: anh sach co san. --video: lay khung tu MP4
 da xuat (phu de da chay vao hinh: tang --phong hoac doi --t, xem qa/bia_kiem.jpg).
@@ -30,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat
 
 ENV = Path(os.environ.get("STUDIO_HOME", Path.home() / "studio")) / "chibi25d.env"
 MUC, VANG, DO, TRANG = (59, 38, 32), (255, 225, 77), (229, 50, 45), (255, 255, 255)
@@ -64,7 +67,7 @@ def canh_tl(p, canh):
     return s["visual_start"], s["visual_duration"]
 
 
-def chup(p, mocs, an):
+def chup(p, mocs, an, giu_toi=False):
     """hyperframes snapshot cac moc tren ban sao build/portrait da an chu; tra ve danh sach anh W x H."""
     b, ra = p / "build" / "bia", p / "qa" / "bia"
     if not (p / "build" / "portrait").exists():
@@ -74,7 +77,8 @@ def chup(p, mocs, an):
     try:
         shutil.copytree(p / "build" / "portrait", b)
         # pop-chu: chu bat (ÚI!, RẮC!); selector thuoc tinh cho video lam bang canh2d.js cu
-        sel = ",".join([".cap", ".hd", "[data-nhan]", ".pop-chu", "text[font-weight='800']"] + an)
+        sel = ",".join([".cap", ".hd", "[data-nhan]", ".pop-chu", "text[font-weight='800']"]
+                       + ([] if giu_toi else [".lop-toi", "rect[fill='#0a1633']"]) + an)
         f = b / "index.html"
         f.write_text(f.read_text(encoding="utf-8").replace(
             "</head>", f"<style>{sel}{{display:none!important;opacity:0!important}}</style></head>"), encoding="utf-8")
@@ -86,6 +90,45 @@ def chup(p, mocs, an):
         return [Image.open(x).convert("RGB").resize((W, H)) for x in anh]
     finally:
         shutil.rmtree(b, ignore_errors=True)   # khong de ban sao lot vao du-an-nguon.zip
+
+
+def vung_mat(p, t, fr, an, giu_toi):
+    """Mat na L (255 = dau nhan vat): chup lai cung moc voi dau bi an roi so voi khung goc."""
+    khong_dau = chup(p, [t], an + ["[data-chibipy] [data-p='head']"], giu_toi)[0]
+    khac = ImageChops.difference(fr, khong_dau).convert("L").point(lambda v: 255 if v > 24 else 0)
+    if not khac.getbbox():
+        return None
+    # lap lo (cho mat trung mau nen sau dau): noi khe, to nen tu ngoai vao, phan con lai la dau
+    dac = khac.filter(ImageFilter.MaxFilter(9))
+    nen = Image.new("L", (W + 2, H + 2), 0)
+    nen.paste(dac, (1, 1))
+    ImageDraw.floodfill(nen, (0, 0), 128)
+    dac = nen.crop((1, 1, W + 1, H + 1)).point(lambda v: 0 if v == 128 else 255)
+    return dac.filter(ImageFilter.MinFilter(9))
+
+
+def che_mat(mat, hop):
+    """Ti le diem anh mat (trong vung TikTok hien) bi hop chu de len."""
+    vung = mat.crop((0, CAT[0], W, CAT[1]))
+    tong = vung.histogram()[255]
+    if not tong:
+        return 0.0
+    de = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(de)
+    for _, r in hop:
+        d.rectangle(r, fill=255)
+    return ImageChops.multiply(vung, de.crop((0, CAT[0], W, CAT[1]))).histogram()[255] / tong
+
+
+def cot_co_dau(mat):
+    """Cac cot x co it nhat 80 px dau nhan vat (bo mau nho cua nhan vat ngoai khung lo vao mep)."""
+    return [x for x in range(W) if mat.crop((x, 0, x + 1, H)).histogram()[255] >= 80]
+
+
+def cat_mep(mat_bia):
+    """True khi dau nhan vat cham mep trai hoac phai cua phan TikTok hien."""
+    cot = cot_co_dau(mat_bia.crop((0, CAT[0], W, CAT[1])).crop((0, 0, W, H)))
+    return bool(cot) and (cot[0] <= 1 or cot[-1] >= W - 2)
 
 
 def tu_video(mp4, mocs, tam):
@@ -161,7 +204,7 @@ def to_ung_vien(ra, mocs, khung, bc):
 
 
 # ------------------------------------------------------------------ chu
-def ve_chu(lop, font, so, dau, dong, phu, vi_tri):
+def ve_chu(lop, font, so, dau, dong, phu, vi_tri, ti=1.0):
     """Xep chu theo hop chu that len lop RGBA; tra ve [(ten, (x0, y0, x1, y1))] de kiem vung an toan."""
     d = ImageDraw.Draw(lop)
     rong = W - 2 * (AN_TOAN[2] + 30)
@@ -176,11 +219,11 @@ def ve_chu(lop, font, so, dau, dong, phu, vi_tri):
 
     khoi = []   # (loai, chu, font, hop tuong doi, vien)
     if dau:
-        khoi.append(("dau", dau, *vua(dau, 54, 0), 0))
+        khoi.append(("dau", dau, *vua(dau, round(54 * ti), 0), 0))
     for i, s in enumerate(dong):
-        khoi.append((f"dong{i}", s, *vua(s, 175 if i == 0 and len(dong) > 1 else 205, 16), 16))
+        khoi.append((f"dong{i}", s, *vua(s, round((175 if i == 0 and len(dong) > 1 else 205) * ti), 16), 16))
     if phu:
-        khoi.append(("phu", phu, *vua(phu, 62, 0), 0))
+        khoi.append(("phu", phu, *vua(phu, round(62 * ti), 0), 0))
     dem = {"dau": (40, 22), "phu": (32, 20)}   # dem ngang, dem doc cua ruy bang
     cao = [(b[3] - b[1]) + 2 * dem.get(k, (0, 0))[1] for k, _, _, b, _ in khoi]
     gian = 22
@@ -204,7 +247,7 @@ def ve_chu(lop, font, so, dau, dong, phu, vi_tri):
     return hop
 
 
-def lop_toi(im, hop, vi_tri, toi):
+def lop_toi(im, hop, vi_tri, toi, mat=None):
     """Chuyen sac den sau khoi chu: dam `toi` trong vung chu ve phia mep, nhat dan ve 0 trong 110 px ve phia hinh
     (ngan, de khong lam toi mat nhan vat sat chu)."""
     if toi <= 0 or not hop:
@@ -214,7 +257,10 @@ def lop_toi(im, hop, vi_tri, toi):
     for y in range(H):
         k = (1 - (y - y1) / 110) if vi_tri == "tren" else (1 - (y0 - y) / 110)
         mask.putpixel((0, y), round(255 * toi * min(1, max(0, k))))
-    im.paste(Image.new("RGB", (W, H)), (0, 0), mask.resize((W, H)))
+    mask = mask.resize((W, H))
+    if mat:   # khong lam toi dau nhan vat
+        mask = ImageChops.subtract(mask, mat)
+    im.paste(Image.new("RGB", (W, H)), (0, 0), mask)
     return im
 
 
@@ -262,9 +308,10 @@ def main():
                     help="giay chup (mac dinh 85%% canh); chon luc mat ro, khong bi tien canh che")
     ap.add_argument("--thu", type=int, default=0, help="chi chup N khung ung vien (2 den 12) roi dung")
     ap.add_argument("--phong", type=float, default=1.0)
-    ap.add_argument("--tam-x", type=float, default=W / 2)
+    ap.add_argument("--tam-x", type=float, default=None, help="mac dinh: giua cac mat")
     ap.add_argument("--co", type=float, default=1.0)
-    ap.add_argument("--vi-tri", choices=["tren", "duoi"], default="tren")
+    ap.add_argument("--vi-tri", choices=["tu", "tren", "duoi"], default="tu")
+    ap.add_argument("--giu-toi", action="store_true", help="giu lop phu dem cua canh")
     ap.add_argument("--day", type=int, default=None, help="y cua day khung video tren bia (mac dinh 1680)")
     ap.add_argument("--dich", type=int, default=None, help="cu: --dich PX = --day 1920+PX")
     ap.add_argument("--sang", type=float, default=1.0)
@@ -286,37 +333,76 @@ def main():
         sys.exit("[LOI] --tieu-de toi da 2 dong; --phong 1..1.8; --co 0.5..1 (khong dung chung --phong); "
                  "--toi 0..0.8; --day 1440..2160; --sang 0.5..2")
     (ra / "qa").mkdir(parents=True, exist_ok=True)
-    bc = {"phong": a.phong, "tam_x": a.tam_x, "co": a.co, "day": day}
+    bc = {"phong": a.phong, "tam_x": W / 2 if a.tam_x is None else a.tam_x, "co": a.co, "day": day}
 
     if a.thu:
         if not 2 <= a.thu <= 12 or a.khung:
             sys.exit("[LOI] --thu tu 2 den 12, khong dung voi --khung")
         a0, d0 = canh_tl(p, a.canh)
         mocs = [round(a0 + d0 * (0.15 + 0.8 * i / (a.thu - 1)), 2) for i in range(a.thu)]   # 15% den 95% canh
-        khung = tu_video(Path(a.video).expanduser().resolve(), mocs, ra / "qa") if a.video else chup(p, mocs, a.an)
+        khung = tu_video(Path(a.video).expanduser().resolve(), mocs, ra / "qa") if a.video else chup(p, mocs, a.an, a.giu_toi)
         print(to_ung_vien(ra, mocs, khung, bc))
         return
 
     font, so = tim_font("".join(dong) + a.phu + a.dau)
+    mat = None
     if a.khung:
         fr = Image.open(a.khung).convert("RGB").resize((W, H))
     else:
         t = a.t if a.t is not None else round(sum(x * k for x, k in zip(canh_tl(p, a.canh), (1, 0.85))), 2)
-        fr = (tu_video(Path(a.video).expanduser().resolve(), [t], ra / "qa") if a.video else chup(p, [t], a.an))[0]
+        if a.video:
+            fr = tu_video(Path(a.video).expanduser().resolve(), [t], ra / "qa")[0]
+        else:
+            fr = chup(p, [t], a.an, a.giu_toi)[0]
+            mat = vung_mat(p, t, fr, a.an, a.giu_toi)
+    if mat and a.tam_x is None and a.phong > 1:
+        cot = cot_co_dau(mat)
+        if cot:
+            bc["tam_x"] = (cot[0] + cot[-1]) / 2
     if a.sang != 1:
         fr = ImageEnhance.Brightness(fr).enhance(a.sang)
     sang = do_sang(fr)
+
+    def mat_theo_bo_cuc():
+        return bo_cuc(mat.convert("RGB"), **bc).convert("L").point(lambda v: 255 if v > 127 else 0) if mat else None
+
+    mat_bia = mat_theo_bo_cuc()
+    if mat_bia and a.phong > 1:   # dau cham mep thi giam phong dan
+        while bc["phong"] > 1 and cat_mep(mat_bia):
+            bc["phong"] = max(1.0, round(bc["phong"] - 0.05, 2))
+            mat_bia = mat_theo_bo_cuc()
+        if bc["phong"] != a.phong:
+            print(f"giam --phong {a.phong} -> {bc['phong']} de khong cat dau nhan vat")
     im = bo_cuc(fr, **bc)
-    chu = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # chu ve rieng: biet cho cua khoi chu roi moi lam toi nen
-    hop = ve_chu(chu, font, so, a.dau, dong, a.phu, a.vi_tri)
+
+    def xep(vi_tri, ti=1.0):
+        lop = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # chu ve rieng: biet cho cua khoi chu roi moi lam toi nen
+        return lop, ve_chu(lop, font, so, a.dau, dong, a.phu, vi_tri, ti)
+
+    vi_tri, ti = "tren" if a.vi_tri == "tu" else a.vi_tri, 1.0
+    if a.vi_tri == "tu" and mat_bia:
+        diem = []   # (che mat, co chu, vi tri); lay co chu lon nhat che duoi 10%, khong co thi che it nhat
+        for k in (1.0, 0.85, 0.72):
+            diem += [(che_mat(mat_bia, xep(v, k)[1]), k, v) for v in ("tren", "duoi")]
+            if min(d[0] for d in diem) <= 0.10:
+                break
+        _, ti, vi_tri = min(diem, key=lambda d: (d[0] > 0.10, d[0]))
+        print(f"vi tri chu: {vi_tri}, co chu {ti:.0%}")
+    chu, hop = xep(vi_tri, ti)
     loi, cb = kiem_bia(hop, day, a.co, sang)
+    if mat_bia:
+        che = che_mat(mat_bia, hop)
+        if che > 0.10:
+            cb.append(f"chu che {che:.0%} vung dau nhan vat: doi --vi-tri, --phong hoac chon khung khac (--t)")
+        if cat_mep(mat_bia):
+            cb.append("dau nhan vat bi cat o mep trai hoac phai: giam --phong hoac doi --tam-x")
     for c_ in cb:
         print("[CANH BAO] bia: " + c_, file=sys.stderr)
     if loi:
         for l_ in loi:
             print("[LOI] bia: " + l_, file=sys.stderr)
         sys.exit("[LOI] Bia khong ghi: rut ngan chu hoac doi --vi-tri")
-    im = Image.alpha_composite(lop_toi(im, hop, a.vi_tri, a.toi).convert("RGBA"), chu).convert("RGB")
+    im = Image.alpha_composite(lop_toi(im, hop, vi_tri, a.toi, mat_bia).convert("RGBA"), chu).convert("RGB")
     im.save(ra / "bia_9x16.png")
     im.crop((0, CAT[0], W, CAT[1])).save(ra / "bia_3x4.png")
     anh_kiem(im).save(ra / "qa" / "bia_kiem.jpg", quality=88)

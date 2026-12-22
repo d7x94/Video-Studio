@@ -126,6 +126,8 @@ def main():
                            ("toi", "--toi"), ("day", "--day"), ("sang", "--sang"), ("dich", "--dich"), ("video", "--video"), ("khung", "--khung")):
                 if c.get(k_) is not None:
                     args += [co_dong, str(c[k_])]
+            if c.get("giu_toi"):
+                args.append("--giu-toi")
             for sel in c.get("an", []):
                 args += ["--an", sel]
             sh(py("anh_bia.py", *args), cwd=P)
