@@ -3,21 +3,21 @@
 
 Dung:
   python3 chay.py DU_AN tieng              # long tieng (VieNeu cua video-studio), tinh moc tung tieng, ghi nhip.json
-  python3 chay.py DU_AN thu [1.2,3.4]      # khung thu dung co that, ghep build/thu.jpg (mac dinh 2 khung moi canh)
-  python3 chay.py DU_AN nhap               # ban xem truoc 360x640, 15 khung/giay, co tieng
-  python3 chay.py DU_AN cuoi [a1,d1]       # ban cuoi 1080x1920, 30 khung/giay; tu dung lai canh da doi. Co ma canh (id trong canh.js) thi ep dung lai canh do
-  python3 chay.py DU_AN kiem               # soat kich ban, nhip cat, phu de, do to
+  python3 chay.py DU_AN moc                # tinh lai moc tu tieng da co (sau giong.py hoac sua scenes.json phan phu de, am thanh)
+  python3 chay.py DU_AN thu [1.2,3.4]      # khong tham so: build/thu.jpg hai khung moi canh; co giay: PNG co that
+  python3 chay.py DU_AN nhap               # ban xem truoc ve 360x640, 15 khung/giay, co tieng
+  python3 chay.py DU_AN cuoi [s01,s07]     # ban cuoi 1080x1920, 30 khung/giay; chi dung lai canh da doi. Co ma canh thi ep dung lai
+  python3 chay.py DU_AN tron               # chi tron lai nhac, tieng dong (khong dung hinh)
+  python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh
   python3 chay.py DU_AN giao               # output/: mp4, srt, bia, nguon
 
-DU_AN gom scenes.json va canh.js (xem vi-du/cai-lu). Can cai kem skill video-studio va da chay setup.sh cua no.
+DU_AN gom scenes.json va canh.py (xem vi-du/bao-gao). Can cai kem skill video-studio va da chay setup.sh cua no.
 """
-import json, os, re, shutil, subprocess as sp, sys, unicodedata, zipfile
+import json, re, shutil, subprocess as sp, sys, unicodedata, zipfile
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
-def vs():
-    for g in [os.environ.get("VIDEO_STUDIO", "")] + [str(p) for r in (SK.parent, Path.home() / ".claude/skills", Path("/mnt/skills")) if r.exists() for p in r.glob("**/video-studio")]:
-        if g and (Path(g) / "scripts/tts.py").exists(): return Path(g)
-    sys.exit("[LOI] Khong thay skill video-studio (can de long tieng). Cai kem skill do.")
+sys.path.insert(0, str(SK / "scripts"))
+from timvs import video_studio as vs
 def chay(*c, **k):
     if sp.run([str(x) for x in c], **k).returncode: sys.exit(f"[LOI] {Path(str(c[1])).name} dung lai")
 goc = lambda s: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", s).lower())
@@ -61,28 +61,28 @@ def srt(P, N):
     f = lambda t: f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"; C = N["cum"]
     (P / "phu-de.srt").write_text("\n".join(f"{i + 1}\n{f(c['s'])} --> {f(min(c['e'] + .25, C[i + 1]['s'] if i + 1 < len(C) else 1e9))}\n{' '.join(w['w'] for w in c['tu'])}\n" for i, c in enumerate(C)), encoding="utf-8")
 def render(P, *a):
-    chay("node", SK / "scripts/render.mjs", P, *a)
+    chay("python3", SK / "engine/render.py", P, *a)
 def ghep(P, hinh, ra):
     chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
 def kiem(P):
     N = nhip(P); D = json.loads((P / "scenes.json").read_text(encoding="utf-8")); loi = 0; n = len(N["tu"]); noi = N["tu"][-1]["e"] - N["tu"][0]["s"]
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
     loi += b(3.0 <= n / noi <= 4.6, f"toc do {n / noi:.2f} tieng/giay (mau 3,2; khoang hop ly 3,0 den 4,6)"); loi += b(N["tu"][0]["s"] <= .35, f"loi bat dau o {N['tu'][0]['s']:.2f} giay"); d = [len(c["tu"]) for c in N["cum"]]; loi += b(max(d) <= 7, f"cum phu de dai nhat {max(d)} tieng, trung binh {sum(d) / len(d):.1f} (mau 3,7)")
-    src = (P / "canh.js").read_text(encoding="utf-8"); c = len(re.findall(r"\bbat\s*:", src)); loi += b(N["dai"] / c <= 3.2, f"{c} canh, trung binh {N['dai'] / c:.1f} giay/canh (mau 2,2)"); loi += b(len(N["cat"]) >= 1, f"{len(N['cat'])} khoang tat nhac truoc cu lat"); loi += b(len(N["tieng"]) >= c, f"{len(N['tieng'])} tieng dong cho {c} canh")
+    loi += b(len(N["cat"]) >= 1, f"{len(N['cat'])} khoang tat nhac truoc cu lat")
     thieu = thieu_nguon(D); loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
     f = P / "renders/final_portrait.mp4"
+    loi += 1 if sp.run(["python3", str(SK / "scripts/soi.py"), str(P), *(["video"] if f.exists() else [])]).returncode else 0
     if f.exists(): sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
     return loi
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v, x = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None
     if v == "tieng": tieng(P)
-    elif v == "thu":
-        nhip(P); chay("node", SK / "scripts/render.mjs", P, "--thu", x or "tu-dong"); fs = sorted((P / "build/thu").glob("*.jpg")); n = min(6, len(fs)); lst = sum((["-i", str(f)] for f in fs), []); w = 300 if len(fs) > 4 else 480
-        lay = "|".join(f"{(i % n) * w}_{(i // n) * (w * 16 // 9)}" for i in range(len(fs))); fc = "".join(f"[{i}]scale={w}:{w * 16 // 9}[a{i}];" for i in range(len(fs))) + "".join(f"[a{i}]" for i in range(len(fs))) + (f"xstack=inputs={len(fs)}:layout={lay}:fill=black" if len(fs) > 1 else "null"); chay("ffmpeg", "-v", "error", "-y", *lst, "-filter_complex", fc, "-frames:v", "1", "-q:v", "3", P / "build/thu.jpg"); print("[OK]", P / "build/thu.jpg", [f.stem.split("_")[1] for f in fs])
-    elif v == "nhap": nhip(P); render(P, "--nhap"); ghep(P, "nhap_cam.mp4", "nhap.mp4")
-    elif v == "cuoi": srt(P, nhip(P)); render(P, *(["--canh", x] if x else [])); ghep(P, "chinh_cam.mp4", "final_portrait.mp4")
-    elif v == "tron": nhip(P); ghep(P, "chinh_cam.mp4", "final_portrait.mp4")
+    elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
+    elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
+    elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4")
+    elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "15", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
+    elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "kiem": sys.exit(1 if kiem(P) else 0)
     elif v == "giao":
         O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text()).get("bia", 1.0); chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")

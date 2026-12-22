@@ -40,5 +40,15 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 - Đánh dấu phụ đề trong `cum`: `|` ngắt cụm, `*từ khóa*` vàng (được, cần), `!từ khóa!` đỏ (mất, nặng). Tối đa 6 đến 7 tiếng một cụm, nhiều nhất một cụm từ khóa.
 - Không mở bằng "Ở thị trấn này". Không hù dọa: có số xấu thì phải có bối cảnh và nguồn.
 
-## Bước 4. Số liệu
+## Bước 4. Nội dung giữ người xem
+- **Nhân vật phản diện có mục đích** (mọt, lỗ thủng, dây leo): xuất hiện trong 3 giây đầu hoặc ngay sau đó, trở lại ít nhất ba lần, mỗi lần làm một việc khác.
+- **Giữa bài có một cú lật** người xem không đoán trước, đặt sau khoảng lặng.
+- **Tối đa 4 con số chính mỗi 60 giây.** Mỗi số diễn một kiểu khác nhau. Cảnh đếm lưới (100 ô nhìn từ trên) dùng nhiều nhất hai lần.
+- **Một chi tiết đời thường** người Việt nhận ra (tô phở, tiền chợ, học phí), có nguồn nếu kèm số.
+- **Câu kết** mời bình luận: hai vế đều có lý.
+
+## Bước 5. Câu dễ đọc sai
+Giọng máy hay đọc lơ lớ cụm số dài và tiếng gần âm đứng cạnh nhau (đã gặp: "tám mươi lăm lon", "Đẻ chậm hơn"). Viết câu ngắn, tách số ra khỏi từ láy âm, và luôn chạy `scripts/giong.py`.
+
+## Bước 6. Số liệu
 Mỗi con số thật ghi vào `claims` của cảnh kèm `nguon` là link cụ thể tới trang uy tín (không Wikipedia); phép tính tự làm thì ghi phép tính. `chay.py kiem` báo `claims` thiếu nguồn và cảnh có số trong lời (chữ số, mươi, trăm, nghìn, triệu, gấp mấy) mà `claims` trống; số nhỏ như "ba lần" không tự nhận ra, phải tự ghi. Số không phải số liệu thì ghi `nguon` là "không phải số liệu". Chủ đề sức khỏe, thủ tục, chính sách: kiểm chứng theo `video-studio` (`agents/kiem-chung.md`, mức cao).

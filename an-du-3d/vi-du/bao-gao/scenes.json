@@ -1,0 +1,202 @@
+{
+ "title": "Bao gạo một trăm triệu (mẫu ngắn)",
+ "voice": "Hải Đăng",
+ "speed": 0.96,
+ "rut_lang": 0.25,
+ "giu_cuoi": 1.4,
+ "an_du": {
+  "tiền cất tủ": "bao gạo",
+  "một triệu đồng": "một lon gạo",
+  "lạm phát": "đàn mọt",
+  "gửi tiết kiệm": "gieo gạo ra ruộng"
+ },
+ "seed": 22,
+ "scenes": [
+  {
+   "id": "a1",
+   "narration": "Một trăm triệu, cất kỹ trong tủ.",
+   "cum": "*Một trăm triệu*, | cất kỹ trong tủ.",
+   "pause_before": 0,
+   "claims": [
+    {
+     "text": "100 triệu là ví dụ minh họa",
+     "nguon": "không phải số liệu"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "narration": "Cứ đà này, mười năm nữa, chỉ còn mua được như bảy mươi hai triệu.",
+   "cum": "Cứ đà này, | mười năm nữa, | chỉ còn mua được như | !bảy mươi hai triệu!.",
+   "pause_before": 0.2,
+   "claims": [
+    {
+     "text": "100/1,0331^10 = 72,2 (giả định giá tăng đều 3,31%/năm)",
+     "nguon": "https://www.nso.gov.vn/wp-content/uploads/2026/01/Loi-van-CPI-thang-12-quy-IV-va-nam-2025.pdf"
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "narration": "Không ai lấy của bạn đồng nào.",
+   "cum": "Không ai lấy | của bạn *đồng nào*.",
+   "pause_before": 0.45,
+   "claims": []
+  },
+  {
+   "id": "b2",
+   "narration": "Vậy hai mươi tám triệu đi đâu?",
+   "cum": "Vậy !hai mươi tám triệu! | đi đâu?",
+   "pause_before": 0.25,
+   "claims": [
+    {
+     "text": "100 - 72,2 = 27,8",
+     "nguon": "phép trừ, tự tính"
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "narration": "Hình dung số tiền đó là một bao gạo.",
+   "cum": "Hình dung | số tiền đó là | một *bao gạo*.",
+   "pause_before": 0.55,
+   "claims": []
+  },
+  {
+   "id": "c2",
+   "narration": "Mỗi lon là một triệu đồng.",
+   "cum": "Mỗi lon | là *một triệu đồng*.",
+   "pause_before": 0.2,
+   "claims": [
+    {
+     "text": "quy ước ẩn dụ: 1 lon = 1 triệu",
+     "nguon": "không phải số liệu"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "narration": "Còn lạm phát, là một đàn mọt.",
+   "cum": "Còn !lạm phát!, | là một !đàn mọt!.",
+   "pause_before": 0.3,
+   "claims": []
+  },
+  {
+   "id": "z1",
+   "narration": "Giữ gạo trong bao, hay đem đi gieo?",
+   "cum": "*Giữ gạo trong bao*, | hay *đem đi gieo*?",
+   "pause_before": 0.45,
+   "claims": []
+  }
+ ],
+ "nhac": {
+  "bpm": 92,
+  "tone": 57,
+  "to": 0.55,
+  "kieu": "tuoi",
+  "cat": [
+   [
+    "Vậy hai",
+    -0.5,
+    0.5
+   ],
+   [
+    "Giữ gạo",
+    -0.4,
+    0.4
+   ]
+  ]
+ },
+ "tieng": [
+  [
+   "bop",
+   "Một trăm",
+   0,
+   1.0
+  ],
+  [
+   "xeng",
+   "Một trăm",
+   0.4,
+   0.5
+  ],
+  [
+   "vut",
+   "Cứ đà",
+   -0.1,
+   0.7
+  ],
+  [
+   "rac",
+   "bảy mươi",
+   0,
+   0.8
+  ],
+  [
+   "vong",
+   "bảy mươi",
+   -0.05,
+   0.7
+  ],
+  [
+   "cop",
+   "Không ai",
+   0.6,
+   1.0
+  ],
+  [
+   "buc",
+   "Vậy hai",
+   0.9,
+   0.6
+  ],
+  [
+   "bop",
+   "bao gạo",
+   0,
+   0.9
+  ],
+  [
+   "xeng",
+   "Mỗi lon",
+   0.6,
+   0.55
+  ],
+  [
+   "cop",
+   "Còn lạm",
+   0.4,
+   1.0
+  ],
+  [
+   "vong",
+   "đàn mọt",
+   0,
+   0.6
+  ],
+  [
+   "vut",
+   "Giữ gạo",
+   -0.15,
+   0.6
+  ],
+  [
+   "cop",
+   "Giữ gạo",
+   0.45,
+   0.9
+  ],
+  [
+   "cop",
+   "hay đem",
+   0.1,
+   0.9
+  ],
+  [
+   "xeng",
+   "đi gieo",
+   0.3,
+   0.55
+  ]
+ ]
+}

@@ -9,7 +9,7 @@ VER="$(tr -d '[:space:]' < "$ROOT/an-du-3d/VERSION")"
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION khong dung dinh dang X.Y.Z: $VER"; exit 1; }
 grep -qF "Phiên bản skill: $VER " "$ROOT/an-du-3d/SKILL.md" || { echo "SKILL.md khong co dong 'Phiên bản skill: $VER'"; exit 1; }
 grep -qF "## [$VER]" "$ROOT/an-du-3d/CHANGELOG.md" || { echo "an-du-3d/CHANGELOG.md thieu muc [$VER]"; exit 1; }
-python3 -m py_compile "$ROOT"/an-du-3d/scripts/*.py
+python3 -m py_compile "$ROOT"/an-du-3d/scripts/*.py "$ROOT"/an-du-3d/engine/*.py "$ROOT"/an-du-3d/thuvien/*.py
 python3 -I - "$ROOT/an-du-3d/SKILL.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
@@ -21,7 +21,7 @@ if n > 1024:
     sys.exit(f"SKILL.md: description dai {n} ky tu, vuot gioi han 1024")
 print(f"[OK] description {n}/1024 ky tu")
 PY
-( cd "$ROOT" && zip -9 -qrD "$OUT" an-du-3d -x '*/__pycache__/*' '*.pyc' '*/.DS_Store' )
+( cd "$ROOT" && zip -9 -qrD "$OUT" an-du-3d -x '*/__pycache__/*' '*/.ruff_cache/*' '*.pyc' '*/.DS_Store' )
 N="$(unzip -Z1 "$OUT" | wc -l)"
 [ "$N" -le 200 ] || { echo "Zip co $N file, vuot gioi han 200 cua claude.ai"; exit 1; }
 unzip -Z1 "$OUT" | grep -v '^an-du-3d/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
