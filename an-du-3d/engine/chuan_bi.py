@@ -19,7 +19,9 @@ def phong():
         f.write_bytes(d)
 def thu_vien():
     src = Path(__file__).with_name("r.cpp")
-    so = HOME / f"r_{hashlib.sha256(src.read_bytes()).hexdigest()[:12]}.so"
+    # -march=native: moi loai CPU mot ban, de may khac dung lai STUDIO_HOME khong bi loi lenh la
+    cpu = Path("/proc/cpuinfo"); co = next((d for d in cpu.read_text().splitlines() if d.startswith(("flags", "Features"))), "") if cpu.exists() else ""
+    so = HOME / f"r_{hashlib.sha256(src.read_bytes() + co.encode()).hexdigest()[:12]}.so"
     if not so.exists():
         HOME.mkdir(parents=True, exist_ok=True)
         sp.run(["g++", "-O3", "-march=native", "-ffast-math", "-fopenmp", "-shared", "-fPIC", str(src), "-o", str(so) + ".tmp"], check=True)

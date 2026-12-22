@@ -2,9 +2,9 @@
 """Doc lai cac canh ma may nghe (Whisper) chep lai lech, giu nguyen do dai nen hinh khong phai dung lai theo moc.
   giong.py DU_AN              tim canh nghi lo (nguong khop 85%), doc lai toi da 7 ban moi canh, ghep ban khop nhat
   giong.py DU_AN a2,c3        chi doc lai cac canh neu ten
-Can: video-studio da chay setup.sh --dich va lay_whisper.py medium. Chay bang python cua studio (STUDIO_PY).
-Ban cu giu o build/audio_goc/. Day la chi bao cua may: nguoi van phai nghe lai truoc khi dang."""
-import json, shutil, subprocess as sp, sys
+Can: video-studio da chay setup.sh --dich va lay_whisper.py medium.
+Ban cu giu o build/audio_goc/; file .sha256 canh no ghi ban da ghep, tieng doc lai bang tts.py thi luu ban goc moi. Day la chi bao cua may: nguoi van phai nghe lai truoc khi dang."""
+import hashlib, json, shutil, subprocess as sp, sys
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -35,6 +35,8 @@ def ghep_vao(goc, moi, ra):
     rms = lambda v: np.sqrt((v[np.abs(v) > .02] ** 2).mean())
     out *= float(np.clip(rms(o) / rms(out), .7, 1.4)); f = sr // 100; out[-f:] *= np.linspace(1, 0, f); sf.write(ra, np.clip(out, -1, 1), sr)
 
+def ma(f): return hashlib.sha256(f.read_bytes()).hexdigest()
+
 def main():
     tl = json.loads((P / 'timeline.json').read_text(encoding='utf-8')); C = {s['id']: s for s in tl['scenes']}
     bak = P / 'build/audio_goc'; (P / 'build/takes').mkdir(parents=True, exist_ok=True); bak.mkdir(exist_ok=True)
@@ -43,17 +45,20 @@ def main():
     if not ids: print('Khong canh nao bi nghi.'); return
     m = T.load_tts()
     for i in ids:
-        goc = bak / f'{i}.wav'
-        if not goc.exists(): shutil.copy(P / f'audio/{i}.wav', goc)
+        goc = bak / f'{i}.wav'; dang = P / f'audio/{i}.wav'; dau = bak / f'{i}.sha256'
+        # tieng hien tai khong phai ban da ghep lan truoc: loi doc da doi hoac doc lai, ban goc cu het dung
+        if not goc.exists() or not dau.exists() or dau.read_text() != ma(dang): shutil.copy(dang, goc)
         best = (*diem(i, goc), goc); d0 = C[i]['duration']
         for k in range(1, 8):
             if best[0] == 1 and best[1] > -.25: break
             f = P / f'build/takes/{i}_{k}.wav'; T.synth(m, C[i]['narration'], C[i]['voice'], f, C[i]['speed'])
+            if C[i].get('rut_lang'): T.rut_lang(f, C[i]['rut_lang'])
             if abs(T.wav_duration(f) / d0 - 1) > .12: continue
             x = (*diem(i, f), f)
             if (round(x[0], 2), x[1]) > (round(best[0], 2), best[1]): best = x
-        if best[3] != goc: ghep_vao(goc, best[3], P / f'audio/{i}.wav')
-        else: shutil.copy(goc, P / f'audio/{i}.wav')
+        if best[3] != goc: ghep_vao(goc, best[3], dang)
+        else: shutil.copy(goc, dang)
+        dau.write_text(ma(dang))
         print(f'{i}: khop {best[0]:.0%} {"(giu ban goc)" if best[3] == goc else "(da thay)"} | {best[2]}', flush=True)
     inp, parts, chain = [], [], []
     for j, sc in enumerate(tl['scenes']):

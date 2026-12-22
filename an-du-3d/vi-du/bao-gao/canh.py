@@ -79,7 +79,7 @@ def s05(t, g, F):
 @shot('Hình dung')
 def s06(t, g, F):
     kit(F, g)
-    pop = 10.42 - 9.15; land = 10.86 - 9.15
+    pop = moc('bao gạo') - moc('Hình dung') + .12; land = pop + .44
     drop = max(0, .28 - t) ** 2 * 18; sq = spring(t - .28, 3, 6) * .16 + key(t, [(0, 0.), (pop - .42, 0.), (pop, .42, 'vao')])
     wob = math.sin(t * 34) * .09 * clip((t - pop + .5) / .5)
     money_stack(F, M(T(0, drop, .1), Rz(wob), Sc((1 + sq * .6) * .72, (1 - sq) * .72, (1 + sq * .6) * .72) if t < pop else Sc(0)))

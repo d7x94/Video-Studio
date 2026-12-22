@@ -4,7 +4,7 @@
 - Thay bộ dựng Three.js bằng bộ render C++ riêng (`engine/`), cảnh viết bằng Python (`canh.py`) trên thư viện nhân vật, bối cảnh `thuvien/`. Dự án cũ viết bằng `canh.js` không chạy được với bản này.
 - Hiệu ứng mềm: lửa, khói bụi, hạt sáng, sương.
 - `soi.py`: biển bị cắt hoặc dưới phụ đề, cảnh quá dài, gợi ý giây cần soi chớp hình.
-- `giong.py`: đọc lại câu máy nghe lệch, ghép vào đúng khe cũ.
+- `giong.py`: đọc lại câu máy nghe lệch, ghép vào đúng khe cũ; bản đọc lại cũng rút khoảng lặng theo `rut_lang`, đổi lời thì không dùng lại tiếng cũ.
 - Bài học nội dung và đa dạng hình trong `references/`.
 - Video mẫu mới `vi-du/bao-gao` thay "Cái lu thủng".
 

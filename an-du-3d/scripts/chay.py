@@ -54,7 +54,7 @@ def nhip(P):
                 kq.append({"w": re.sub(r"[.,;:!?…\"]", "", x), "s": tu[i]["s"], "e": tu[i]["e"], "k": m}); i += 1; m = "" if het else m
             if kq: cum.append({"s": kq[0]["s"], "e": kq[-1]["e"], "tu": kq})
     dai = round(tu[-1]["e"] + float(D.get("giu_cuoi", 1.3)), 3); t = lambda c: tim(tu, *(c if isinstance(c, list) else [c]))[0] if c else 0
-    kq = {"dai": dai, "tu": tu, "cum": cum, "seed": D.get("seed", 8), "coChu": D.get("co_chu", .052), "caoChu": D.get("cao_chu", .76), "nhac": D.get("nhac", {}), "cat": [[t(c) + a, t(c) + a + b] for c, a, b in D.get("nhac", {}).get("cat", [])],
+    kq = {"dai": dai, "tu": tu, "cum": cum, "seed": D.get("seed", 8), "nhac": D.get("nhac", {}), "cat": [[t(c) + a, t(c) + a + b] for c, a, b in D.get("nhac", {}).get("cat", [])],
           "tieng": [{"k": x[0], "t": round(t(x[1]) + x[2], 3), "g": x[3], **({"d": x[4]} if len(x) > 4 else {})} for x in D.get("tieng", [])]}
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq
 def srt(P, N):
@@ -87,7 +87,7 @@ def main():
     elif v == "giao":
         O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text()).get("bia", 1.0); chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
         for f in ("phu-de.srt", "metadata.md", "kiem-chung.md", "credits.md"): (P / f).exists() and shutil.copy(P / f, O)
-        with zipfile.ZipFile(O / "du-an-nguon.zip", "w", zipfile.ZIP_DEFLATED) as z: [z.write(f, f.relative_to(P)) for f in P.rglob("*") if f.is_file() and f.suffix != ".mp4" and not {"output", "renders", "thu"} & set(f.relative_to(P).parts)]
+        with zipfile.ZipFile(O / "du-an-nguon.zip", "w", zipfile.ZIP_DEFLATED) as z: [z.write(f, f.relative_to(P)) for f in P.rglob("*") if f.is_file() and f.suffix != ".mp4" and not {"output", "renders", "takes", "__pycache__"} & set(f.relative_to(P).parts)]
         print("[OK]", *[f.name for f in sorted(O.iterdir())])
     else: sys.exit(__doc__)
 main()

@@ -15,7 +15,8 @@ import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
 
 def spans():
     S = kit.SHOTS
-    return [(n, s, S[i + 1][1] if i + 1 < len(S) else kit.DUR, fn) for i, (n, s, fn) in enumerate(S)]
+    # canh dau luon phu tu giay 0, khong thi hinh ngan hon tieng va lech het
+    return [(n, s if i else 0., S[i + 1][1] if i + 1 < len(S) else kit.DUR, fn) for i, (n, s, fn) in enumerate(S)]
 
 def khung(R, fn, st, g, W, H, ss):
     F = Frame(); fn(g - st, g, F); Fp = Frame(); fn(g - st - 1 / 30, g - 1 / 30, Fp)
@@ -34,6 +35,7 @@ def thu(times):
     R = Renderer()
     if times:
         for g in times:
+            if not 0 <= g < kit.DUR: sys.exit(f'[LOI] giay {g} ngoai video (0 den {kit.DUR})')
             n, st, en, fn = next(x for x in spans() if x[1] <= g < x[2]); R.reset()
             cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 15), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
         return
