@@ -34,7 +34,7 @@ Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.js`. Tự 
 3. **Cảnh.** Đọc `references/ngu-phap-hinh.md` và `vi-du/cai-lu/canh.js`, viết `canh.js`. Dựng vật chính trước, dùng lại ở mọi cảnh.
 4. **Khung thử.** `chay.py DU_AN thu` ra `build/thu.jpg` (hai khung mỗi cảnh, cỡ thật). Nhìn và sửa: biển bị cắt, vật che phụ đề, tay che máy, màu cháy. Xem riêng vài giây: `thu 3.2,5.1`.
 5. **Bản nháp.** `chay.py DU_AN nhap` ra `renders/nhap.mp4` có tiếng. **Cổng duyệt 2**, trừ "chạy thẳng".
-6. **Bản cuối.** `chay.py DU_AN cuoi`, chạy nền, mỗi cảnh một file nên dừng giữa chừng thì chạy lại sẽ làm tiếp. Sửa hình một cảnh: `cuoi s_id`. Chỉ đổi nhạc, tiếng động: `chay.py DU_AN tron` (không render lại).
+6. **Bản cuối.** `chay.py DU_AN cuoi`, chạy nền, mỗi cảnh một file nên dừng giữa chừng thì chạy lại sẽ làm tiếp. Sửa hình xong thì chạy lại `cuoi`: chỉ cảnh đã đổi được dựng lại (sửa phần dùng chung của `canh.js`, lời hoặc mốc thì dựng lại hết). Ép dựng lại một cảnh: `cuoi a1`, mã là `id` trong `canh.js`, không phải `id` trong `scenes.json`. Chỉ đổi nhạc, tiếng động: `chay.py DU_AN tron` (không render lại).
 7. **Kiểm.** `chay.py DU_AN kiem`: tốc độ lời, cụm phụ đề, nhịp cảnh, nguồn, và so số đo với clip mẫu. `[XEM]` là cần giải thích hoặc sửa, không phải lúc nào cũng sai.
 8. **Giao.** Viết `metadata.md` (tiêu đề, mô tả, hashtag, nguồn) và `credits.md` (VieNeu, Three.js, font Be Vietnam Pro), rồi `chay.py DU_AN giao`. Gửi file trong `output/`. Studio không tự đăng.
 
@@ -56,6 +56,6 @@ Bản cuối vẽ ở 720x1280 rồi phóng lên 1080x1920. Muốn nhanh hơn: g
 ## Chưa làm, chưa kiểm chứng
 - Mới có một video mẫu 18 giây (`vi-du/cai-lu`). Video 60 đến 120 giây chưa chạy trọn.
 - Chỉ có khổ 9:16. YouTube Shorts dùng được; bản 16:9 cần bố cục máy quay riêng, chưa có.
-- `check_output.py` của video-studio báo lệch thời lượng khi `giu_cuoi` lớn (video mẫu để 1,6 giây, lệch 0,52 giây so với ngưỡng 0,5): do cố ý giữ hình cuối, không phải lỗi hình hay tiếng.
+- Giữ `giu_cuoi` không quá 1,5 giây: `check_output.py` của video-studio báo lỗi khi video dài hơn timeline quá 0,5 giây (1,6 giây từng lệch 0,52).
 - Mốc từng tiếng là ước lượng của `moc_tu.py`, có thể lệch khoảng 0,1 giây.
 - Hình đơn giản hơn clip mẫu: ít chi tiết bề mặt, không có ánh sáng dội, tán lá thưa hơn.

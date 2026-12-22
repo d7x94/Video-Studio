@@ -41,4 +41,4 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 - Không mở bằng "Ở thị trấn này". Không hù dọa: có số xấu thì phải có bối cảnh và nguồn.
 
 ## Bước 4. Số liệu
-Mỗi con số thật ghi vào `claims` của cảnh kèm `nguon` là link cụ thể tới trang uy tín (không Wikipedia); phép tính tự làm thì ghi phép tính. `chay.py kiem` báo cảnh thiếu nguồn. Chủ đề sức khỏe, thủ tục, chính sách: kiểm chứng theo `video-studio` (`agents/kiem-chung.md`, mức cao).
+Mỗi con số thật ghi vào `claims` của cảnh kèm `nguon` là link cụ thể tới trang uy tín (không Wikipedia); phép tính tự làm thì ghi phép tính. `chay.py kiem` báo `claims` thiếu nguồn và cảnh có số trong lời (chữ số, mươi, trăm, nghìn, triệu, gấp mấy) mà `claims` trống; số nhỏ như "ba lần" không tự nhận ra, phải tự ghi. Số không phải số liệu thì ghi `nguon` là "không phải số liệu". Chủ đề sức khỏe, thủ tục, chính sách: kiểm chứng theo `video-studio` (`agents/kiem-chung.md`, mức cao).

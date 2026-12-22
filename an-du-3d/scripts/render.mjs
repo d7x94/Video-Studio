@@ -1,6 +1,6 @@
-// node render.mjs DU_AN [--thu 1,2.5,4] [--canh s02] [--nhap] [--ra file.mp4]    (goi qua chay.py)
-// Moi canh mot file mp4 trong DU_AN/build, canh khong doi thi giu nguyen (bam canh.js + nhip.json theo canh la viec cua chay.py).
-import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, execSync } from 'child_process'; import { createRequire } from 'module'; import os from 'os'; import { fileURLToPath } from 'url';
+// node render.mjs DU_AN [--thu 1,2.5,4] [--canh a1,d1] [--nhap] [--ra file.mp4]    (goi qua chay.py)
+// Moi canh mot file mp4 trong DU_AN/build, ten file mang ma bam: canh khong doi thi giu nguyen, canh da doi thi dung lai.
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, execSync } from 'child_process'; import { createRequire } from 'module'; import { createHash } from 'crypto'; import os from 'os'; import { fileURLToPath } from 'url';
 const T = path.join(process.env.STUDIO_HOME || path.join(os.homedir(), 'studio'), '.tools'), req = createRequire(T + '/'), pp = req('puppeteer-core');
 const a = process.argv.slice(2), P = path.resolve(a[0]), co = k => a.includes(k), gt = k => co(k) ? a[a.indexOf(k) + 1] : null, SK = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const nhap = co('--nhap'), [W, H] = (gt('--kho') || (nhap ? '360x640' : '720x1280')).split('x').map(Number), FPS = nhap ? 15 : 30;
@@ -14,9 +14,18 @@ await p.goto(`http://127.0.0.1:${sv.address().port}/assets/trang.html?w=${W}&h=$
 const canh = await p.evaluate('window.canh'), anh = async (t, n) => Buffer.from((await p.evaluate(`window.chup(${t},${n || 0})`)).split(',')[1], 'base64');
 fs.mkdirSync(P + '/build', { recursive: true });
 if (gt('--thu')) { const ds = gt('--thu') === 'tu-dong' ? canh.flatMap(([, x, y]) => [x + (y - x) * .3, x + (y - x) * .8]) : gt('--thu').split(',').map(Number); fs.rmSync(P + '/build/thu', { recursive: true, force: true }); fs.mkdirSync(P + '/build/thu', { recursive: true }); const t0 = Date.now(); for (const [i, t] of ds.entries()) fs.writeFileSync(`${P}/build/thu/${String(i).padStart(2, '0')}_${t.toFixed(2)}.jpg`, await anh(t)); console.log(`[OK] ${ds.length} khung thu, ${((Date.now() - t0) / ds.length / 1000).toFixed(2)} giay/khung`); }
-else { const chi = gt('--canh')?.split(','), hz = nhap ? 'nhap' : 'chinh', t00 = Date.now(); let tong = 0;
-  for (const [i, [id, x, y]] of canh.entries()) { const ra = `${P}/build/${hz}_${String(i).padStart(2, '0')}.mp4`; if (chi && !chi.includes(id)) continue; if (!chi && fs.existsSync(ra)) { console.log('[GIU]', id); continue; }
+else { const chi = gt('--canh')?.split(',').map(s => s.trim()).filter(Boolean), hz = nhap ? 'nhap' : 'chinh', t00 = Date.now(); let tong = 0;
+  const la = chi?.filter(c => !canh.some(([id]) => id === c)); if (la?.length || (chi && !chi.length)) { console.error(`[LOI] Khong co canh '${(la || []).join(', ')}' trong canh.js. Ma dung: ${canh.map(c => c[0]).join(', ')}`); process.exit(1); }
+  // Bam tung canh = phan chung + ma ham dung cua canh + giay, anh sang, so mau. Ten file mang ma bam nen file cu khong the bi dung nham.
+  const doc = f => fs.readFileSync(f, 'utf8'), nc = await p.evaluate('window.nguon_canh'); let chung = doc(P + '/canh.js');
+  for (const { ma } of nc) { const k = chung.indexOf(ma); if (k < 0) continue; const h = chung.lastIndexOf('id:', k); const dau = h >= 0 && /^id:[^;\n]*$/.test(chung.slice(h, k)) ? h : k; chung = chung.slice(0, dau) + chung.slice(k + ma.length); }
+  const { nhac, tieng, cat, seed, ...hinh } = JSON.parse(doc(P + '/nhip.json')), nen = [chung, JSON.stringify(hinh), doc(SK + '/assets/an-du.js'), doc(SK + '/assets/trang.html'), doc(fileURLToPath(import.meta.url)), W, H, FPS].join('\0');
+  const ds = nc.map(({ ma, so }) => `${P}/build/${hz}_${createHash('sha256').update([nen, ma, so].join('\0')).digest('hex').slice(0, 16)}.mp4`);
+  for (const [i, [id, x, y]] of canh.entries()) { const ra = ds[i]; if (chi && !chi.includes(id)) continue; if (!chi && fs.existsSync(ra)) { console.log('[GIU]', id); continue; }
     const f0 = Math.round(x * FPS), f1 = Math.round(y * FPS), tam = ra.replace('.mp4', '.tam.mp4'), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', FPS, '-i', '-', '-vf', nhap ? 'null' : 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.45', '-c:v', 'libx264', '-crf', '20', '-maxrate', '10M', '-bufsize', '20M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-video_track_timescale', '15360', tam], { stdio: ['pipe', 'inherit', 'inherit'] }), xong = new Promise(r => ff.on('close', r)), t0 = Date.now();
     for (let f = f0; f < f1; f++) { const im = await anh(f / FPS, nhap ? 2 : 0); if (!ff.stdin.write(im)) await new Promise(r => ff.stdin.once('drain', r)); } ff.stdin.end(); if (await xong) { console.error('[LOI] ffmpeg', id); process.exit(1); } fs.renameSync(tam, ra); tong += f1 - f0; console.log(`[OK] ${id} ${f1 - f0} khung, ${((Date.now() - t0) / 1000).toFixed(0)} giay`); }
-  const ds = canh.map((_, i) => `${P}/build/${hz}_${String(i).padStart(2, '0')}.mp4`); if (ds.every(f => fs.existsSync(f))) { fs.writeFileSync(P + '/build/ds.txt', ds.map(f => `file '${f}'`).join('\n')); execSync(`ffmpeg -v error -y -f concat -safe 0 -i "${P}/build/ds.txt" -c copy "${P}/build/${hz}_cam.mp4"`); console.log(`[OK] ${hz}_cam.mp4, ${tong} khung moi, ${((Date.now() - t00) / 1000).toFixed(0)} giay`); } }
+  const thieu = canh.filter((_, i) => !fs.existsSync(ds[i])).map(c => c[0]); if (thieu.length) { console.error(`[LOI] Chua ghep: canh ${thieu.join(', ')} chua dung hoac da doi. Chay lai lenh khong kem ma canh de dung not.`); process.exit(1); }
+  fs.writeFileSync(P + '/build/ds.txt', ds.map(f => `file '${f}'`).join('\n')); execSync(`ffmpeg -v error -y -f concat -safe 0 -i "${P}/build/ds.txt" -c copy "${P}/build/${hz}_cam.mp4"`);
+  for (const f of fs.readdirSync(P + '/build')) if (new RegExp(`^${hz}_[0-9a-f]{16}\\.mp4$`).test(f) && !ds.includes(`${P}/build/${f}`)) fs.unlinkSync(`${P}/build/${f}`);
+  console.log(`[OK] ${hz}_cam.mp4, ${tong} khung moi, ${((Date.now() - t00) / 1000).toFixed(0)} giay`); }
 if (loi.length) console.error('[CANH BAO trang]', [...new Set(loi)].slice(0, 5).join('\n')); await b.close(); sv.close(); process.exit(0);

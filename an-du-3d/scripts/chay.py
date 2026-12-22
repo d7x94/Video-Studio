@@ -5,13 +5,13 @@ Dung:
   python3 chay.py DU_AN tieng              # long tieng (VieNeu cua video-studio), tinh moc tung tieng, ghi nhip.json
   python3 chay.py DU_AN thu [1.2,3.4]      # khung thu dung co that, ghep build/thu.jpg (mac dinh 2 khung moi canh)
   python3 chay.py DU_AN nhap               # ban xem truoc 360x640, 15 khung/giay, co tieng
-  python3 chay.py DU_AN cuoi [s02,s05]     # ban cuoi 1080x1920, 30 khung/giay; co ma canh thi chi dung lai canh do
+  python3 chay.py DU_AN cuoi [a1,d1]       # ban cuoi 1080x1920, 30 khung/giay; tu dung lai canh da doi. Co ma canh (id trong canh.js) thi ep dung lai canh do
   python3 chay.py DU_AN kiem               # soat kich ban, nhip cat, phu de, do to
   python3 chay.py DU_AN giao               # output/: mp4, srt, bia, nguon
 
 DU_AN gom scenes.json va canh.js (xem vi-du/cai-lu). Can cai kem skill video-studio va da chay setup.sh cua no.
 """
-import hashlib, json, os, re, shutil, subprocess as sp, sys, unicodedata, zipfile
+import json, os, re, shutil, subprocess as sp, sys, unicodedata, zipfile
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 def vs():
@@ -28,6 +28,15 @@ def tim(tu, cum, lan=1):
             d += 1
             if d == lan: return tu[i]["s"], tu[i + len(k) - 1]["e"]
     sys.exit(f"[LOI] Khong thay cum '{cum}' trong loi doc")
+# Dau hieu loi co so lieu: chu so, hang tram nghin trieu, "gap may". Bo qua "ti le", "trieu chung", "gap rut".
+CO_SO = re.compile(r"\d|%|\b(?:mươi|mười|trăm|nghìn|ngàn|phần trăm|triệu(?! chứng| tập)|t[ỷỉ](?! lệ| mỉ| số| giá)|gấp (?:đôi|rưỡi|mấy|hai|ba|bốn|năm|sáu|bảy|tám|chín))\b")
+def thieu_nguon(D):
+    kq = []
+    for s in D["scenes"]:
+        C = s.get("claims") or []; kq += [f"{s['id']}: {k}" for k in C if not (isinstance(k, dict) and str(k.get("nguon") or "").strip())]
+        m = CO_SO.search(unicodedata.normalize("NFC", s["narration"]).lower())
+        if m and not C: kq.append(f"{s['id']}: loi co so ('{m.group()}') ma claims trong")
+    return kq
 def tieng(P):
     V = vs(); chay("python3", V / "scripts/tts.py", P / "scenes.json", P); chay("python3", V / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
 def nhip(P):
@@ -52,9 +61,7 @@ def srt(P, N):
     f = lambda t: f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"; C = N["cum"]
     (P / "phu-de.srt").write_text("\n".join(f"{i + 1}\n{f(c['s'])} --> {f(min(c['e'] + .25, C[i + 1]['s'] if i + 1 < len(C) else 1e9))}\n{' '.join(w['w'] for w in c['tu'])}\n" for i, c in enumerate(C)), encoding="utf-8")
 def render(P, *a):
-    c = P / "build/bam.txt"; b = hashlib.sha256((P / "canh.js").read_bytes() + (SK / "assets/an-du.js").read_bytes() + (SK / "assets/trang.html").read_bytes() + json.dumps({k: v for k, v in json.loads((P / "nhip.json").read_text()).items() if k not in ("nhac", "tieng", "cat")}).encode()).hexdigest(); k = "nhap" if "--nhap" in a else "chinh"; cu = json.loads(c.read_text()) if c.exists() else {}
-    if cu.get(k) != b and "--canh" not in a: [f.unlink() for f in (P / "build").glob(k + "_*.mp4")]
-    cu[k] = b; c.write_text(json.dumps(cu)); chay("node", SK / "scripts/render.mjs", P, *a)
+    chay("node", SK / "scripts/render.mjs", P, *a)
 def ghep(P, hinh, ra):
     chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
 def kiem(P):
@@ -62,7 +69,7 @@ def kiem(P):
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
     loi += b(3.0 <= n / noi <= 4.6, f"toc do {n / noi:.2f} tieng/giay (mau 3,2; khoang hop ly 3,0 den 4,6)"); loi += b(N["tu"][0]["s"] <= .35, f"loi bat dau o {N['tu'][0]['s']:.2f} giay"); d = [len(c["tu"]) for c in N["cum"]]; loi += b(max(d) <= 7, f"cum phu de dai nhat {max(d)} tieng, trung binh {sum(d) / len(d):.1f} (mau 3,7)")
     src = (P / "canh.js").read_text(encoding="utf-8"); c = len(re.findall(r"\bbat\s*:", src)); loi += b(N["dai"] / c <= 3.2, f"{c} canh, trung binh {N['dai'] / c:.1f} giay/canh (mau 2,2)"); loi += b(len(N["cat"]) >= 1, f"{len(N['cat'])} khoang tat nhac truoc cu lat"); loi += b(len(N["tieng"]) >= c, f"{len(N['tieng'])} tieng dong cho {c} canh")
-    thieu = [f"{s['id']}: {k}" for s in D["scenes"] for k in s.get("claims", []) if not (isinstance(k, dict) and k.get("nguon"))]; loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
+    thieu = thieu_nguon(D); loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
     f = P / "renders/final_portrait.mp4"
     if f.exists(): sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
     return loi

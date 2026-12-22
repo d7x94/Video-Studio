@@ -1,5 +1,5 @@
 {
-  "title": "Cái lu thủng", "voice": "Hải Đăng", "speed": 0.91, "rut_lang": 0.25, "giu_cuoi": 1.6, "bia": 1.9,
+  "title": "Cái lu thủng", "voice": "Hải Đăng", "speed": 0.91, "rut_lang": 0.25, "giu_cuoi": 1.5, "bia": 1.9,
   "an_du": {"cái ví": "cái lu", "lương": "nước đổ vào", "khoản chi nhỏ": "lỗ thủng", "cuối tháng": "lu cạn"},
   "nhac": {"bpm": 96, "tone": 57, "to": 0.55, "kieu": "tuoi", "cat": [["Vì sao", -0.45, 0.62], ["Cuối tháng", -0.35, 0.5]]},
   "tieng": [["bop", "Ba mươi nghìn", 0.12, 1.0], ["rac", "Ba mươi nghìn", 0.2, 0.7], ["vut", "Một năm", 0.0, 0.8], ["bop", "gần mười", 0.1, 1.1], ["nuoc", "gần mười", 0.1, 0.35, 1.4],
