@@ -2,10 +2,10 @@
 """Anh bia TikTok 9:16 tu khung hinh cua chinh video (kho doc), chu nam trong vung an toan.
 
 Dung:  python3 anh_bia.py PROJECT --canh s01 --tieu-de "ĐÔI GIÀY|XIN LỖI" [--phu "Câu móc"] [--dau "THỊ TRẤN LẠ"]
-                          [--co 0.8] [--at GIAY] [--dich 140] [--an "CSS selector"]
+                          [--co 0.8] [--at GIAY] [--dich 0] [--an "CSS selector"]
        python3 anh_bia.py PROJECT --canh s10 --thu 8        # chi chup 8 khung ung vien -> qa/bia-ung-vien.jpg (ghi giay tren moi o), chon roi dat --at
 Chup mot ban sao build/portrait da an phu de, tieu de, nhan chu va chu bat (.pop-chu; --an de an them), ghep chu bang Pillow.
---at: giay chup tuyet doi (mac dinh 85% cua canh). --dich: so px day hinh xuong de chua cho chu (mac dinh 140); dai trong o tren duoc keo dan tu mep tren khung, khong dung mau don.
+--at: giay chup tuyet doi (mac dinh 85% cua canh). --dich: so px day hinh xuong de chua cho chu (mac dinh 0); khi > 0, dai trong o tren duoc lat guong tu mep tren khung.
 --tieu-de toi da 2 dong, cach nhau bang |. --co < 1: thu nho hinh va ha xuong khi chu de len vat chinh.
 Ra PROJECT/bia_9x16.png (package.py tu dung lam thumbnail_9x16.png) va qa/bia_3x4.jpg de xem kieu cat luoi ho so.
 """
@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ENV = Path(os.environ.get("STUDIO_HOME", Path.home() / "studio")) / "chibi25d.env"
 MUC, VANG, DO, TRANG = (59, 38, 32), (255, 225, 77), (229, 50, 45), (255, 255, 255)
@@ -107,12 +107,11 @@ def kiem_bia(im, hop):
 
 
 def dai_tren(fr, cao):
-    """Dai `cao` px o tren: keo dan hang pixel tren cung cua khung roi lam mo, de tiep noi voi hinh (khong to mau don tu mot diem anh)."""
-    hang = fr.crop((0, 0, 1080, 6)).filter(ImageFilter.GaussianBlur(3)).crop((0, 0, 1080, 1)).resize((1080, cao))
-    return hang.filter(ImageFilter.GaussianBlur(10))
+    """Dai `cao` px o tren: lat guong phan tren cung cua khung, hinh (la, troi) noi lien, khong soc khong duong noi."""
+    return fr.crop((0, 0, 1080, cao)).transpose(Image.FLIP_TOP_BOTTOM)
 
 
-def nen(fr, co, dich=140):
+def nen(fr, co, dich=0):
     goc = fr.getpixel((5, 5))
     if co >= 1:
         im = Image.new("RGB", (1080, 1920), goc)
@@ -144,7 +143,7 @@ def main():
     ap.add_argument("--co", type=float, default=1.0)
     ap.add_argument("--at", type=float, default=None)
     ap.add_argument("--thu", type=int, default=0, help="chi chup N khung ung vien (2 den 12) roi dung")
-    ap.add_argument("--dich", type=int, default=140)
+    ap.add_argument("--dich", type=int, default=0)
     ap.add_argument("--an", action="append", default=[])
     a = ap.parse_args()
     p = Path(a.project).expanduser().resolve()

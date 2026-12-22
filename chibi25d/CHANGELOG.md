@@ -8,7 +8,7 @@
 - Mục "Lỗi đã gặp" trong `SKILL.md`: hộp bao nhân vật, tốc độ vai trẻ em, lưu kịch bản đã duyệt.
 
 ### Sửa
-- `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): kéo dãn hàng pixel trên cùng rồi làm mờ. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, 0 để không dịch).
+- `anh_bia.py`: chữ bật (`K.pop`, ÚI!, RẮC!, KHÔNG CÒN!) không còn lọt vào ảnh bìa (phần tử có lớp `pop-chu`; thêm selector thuộc tính cho video dựng bằng `canh2d.js` cũ). Dải 140 px phía trên không còn tô một màu lấy từ điểm ảnh (5,5) (gặp lá tối thì thành dải đen ngang khung): lật gương phần trên cùng của khung nên lá và trời nối liền. Thêm `--at GIÂY` (chọn khung chụp tuyệt đối) và `--dich PX` (độ dịch hình xuống, mặc định đổi từ 140 thành 0).
 
 - `anh_bia.py`: thêm `--thu N` (chụp N khung ứng viên, ghép `qa/bia-ung-vien.jpg` ghi sẵn giây) và tự kiểm ảnh ra (dải một màu ở mép, chữ ngoài vùng an toàn) in `[CANH BAO]`. `--tieu-de` chỉ bắt buộc khi không dùng `--thu`.
 - `chay.py`: bước `bia` truyền đủ `phu`, `dau`, `co`, `at`, `dich`, `an` từ `chay.json`.
