@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (thu ng
 
 # chibi25d
 
-Phiên bản skill: 0.2.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.3.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Bản **thử nghiệm 2.5D** của `chibi2dnew`, tách thành skill riêng để so sánh. Độc lập với `video-studio` và với `chibi2dnew`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`, cài song song với chibi2dnew được. Quy trình, kịch bản, `canh.js`, giọng đọc, lệnh chạy giống hệt chibi2dnew; khác ở phần hình (mục **2.5D** bên dưới). Bỏ casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`.
 
@@ -66,7 +66,7 @@ Phân vai model (đúng quy định dự án: chỉ haiku và sonnet; opus chỉ
 
 ## Lỗi đã gặp
 
-- Ảnh bìa: TikTok chỉ hiện y 240..1680 (dải xám trên dưới ở màn sửa bìa), chân nhân vật chibi gần đáy khung bị che; khung chụp tối làm bìa xám. Làm bìa bằng `anh_bia.py` (0.2.0): `--thu 8` chọn khung sáng, rõ mặt; đáy khung đặt ở y 1680, `--phong` cho mặt to, `--vi-tri duoi` khi mặt cao; xem `qa/bia_kiem.jpg`. Chi tiết ở `references/anh-bia-tiktok.md`.
+- Ảnh bìa: TikTok chỉ hiện y 240..1680 (dải xám trên dưới ở màn sửa bìa), chân nhân vật chibi gần đáy khung bị che; khung chụp tối làm bìa xám. Làm bìa bằng `anh_bia.py` (0.3.0): `--thu 8` chọn khung sáng, rõ mặt; đáy khung đặt ở y 1680, `--phong` cho mặt to, chữ tự tránh mặt (`--vi-tri tren|duoi` để ép); xem `qa/bia_kiem.jpg`. Chi tiết ở `references/anh-bia-tiktok.md`.
 - Hộp bao nhân vật trong kiểm bố cục rộng hơn hình thấy (nón lá, giỏ, gậy); cảnh đông người chỉ dùng cỡ máy rất rộng hoặc rất cận, chi tiết ở `references/series-nhieu-tap.md`.
 - Vai trẻ em có `toc_do` mặc định thấp hơn người lớn: đặt cùng `toc_do` khi hai người đi chung.
 - Bản kịch bản đã duyệt phải lưu vào tài liệu dự án ngay; phiên dài bị nén ngữ cảnh sẽ mất bản duyệt.
