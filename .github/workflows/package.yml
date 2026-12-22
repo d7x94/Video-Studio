@@ -1,13 +1,13 @@
-# Pull request: kiem tra script, lineart.js/chibi.js khop nguon, thu dong goi cac skill (video-studio, chibi2dnew, chibi25d, kinh-di-pov-3d), khong dang gi.
+# Pull request: kiem tra script, lineart.js/chibi.js khop nguon, thu dong goi cac skill (video-studio, chibi2dnew, chibi25d, kinh-di-pov-3d, an-du-3d), khong dang gi.
 # Push len main: kiem tra nhu tren, roi dong goi hai zip va dang len Release "latest"
 # de tai ve va upload vao claude.ai.
 name: Dong goi skill
 on:
   pull_request:
-    paths: ['video-studio/**', 'chibi2dnew/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'tools/**', '.github/workflows/package.yml']
+    paths: ['video-studio/**', 'chibi2dnew/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'tools/**', '.github/workflows/package.yml']
   push:
     branches: [main]
-    paths: ['video-studio/**', 'chibi2dnew/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'tools/**', '.github/workflows/package.yml']
+    paths: ['video-studio/**', 'chibi2dnew/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'tools/**', '.github/workflows/package.yml']
   workflow_dispatch:
 concurrency:
   group: package-skill-${{ github.ref }}
@@ -25,12 +25,13 @@ jobs:
       - name: Kiem tra cu phap script
         run: |
           for f in video-studio/scripts/*.sh chibi2dnew/scripts/*.sh chibi25d/scripts/*.sh tools/*.sh; do bash -n "$f"; done
-          python3 -m py_compile video-studio/scripts/*.py video-studio/assets/diorama3d/*.py chibi2dnew/scripts/*.py chibi25d/scripts/*.py kinh-di-pov-3d/scripts/*.py
+          python3 -m py_compile video-studio/scripts/*.py video-studio/assets/diorama3d/*.py chibi2dnew/scripts/*.py chibi25d/scripts/*.py kinh-di-pov-3d/scripts/*.py an-du-3d/scripts/*.py
+          node --check an-du-3d/scripts/render.mjs
       - name: Ruff (chi loi cu phap va Pyflakes, khong luat kieu dang)
         run: |
           python3 -m venv "$RUNNER_TEMP/ruff-venv"
           "$RUNNER_TEMP/ruff-venv/bin/pip" install -q ruff==0.16.9
-          "$RUNNER_TEMP/ruff-venv/bin/ruff" check --isolated --select E9,F --extend-exclude video-studio/scripts/vendor video-studio/scripts chibi2dnew/scripts chibi25d/scripts kinh-di-pov-3d/scripts tools
+          "$RUNNER_TEMP/ruff-venv/bin/ruff" check --isolated --select E9,F --extend-exclude video-studio/scripts/vendor video-studio/scripts chibi2dnew/scripts chibi25d/scripts kinh-di-pov-3d/scripts an-du-3d/scripts tools
       - name: Cai ffmpeg (smoke test bo qua phan hanh_trinh, nhac_nen khi thieu)
         run: |
           sudo apt-get update -q
@@ -59,6 +60,10 @@ jobs:
         run: |
           bash tools/package_kinh_di_pov_3d.sh dist/kinh-di-pov-3d.zip
           unzip -Z1 dist/kinh-di-pov-3d.zip | grep -v '^kinh-di-pov-3d/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
+      - name: Thu dong goi an-du-3d va kiem noi dung zip
+        run: |
+          bash tools/package_an_du_3d.sh dist/an-du-3d.zip
+          unzip -Z1 dist/an-du-3d.zip | grep -v '^an-du-3d/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
       - name: Ban chup trong chibi2dnew con khop video-studio (chi canh bao, khong chan)
         continue-on-error: true
         run: |
@@ -72,6 +77,7 @@ jobs:
             dist/chibi2dnew.zip
             dist/chibi25d.zip
             dist/kinh-di-pov-3d.zip
+            dist/an-du-3d.zip
           retention-days: 7
   venet-chu:
     # Kiem venet-chu.js khop phong Patrick Hand. Tach job rieng, khong chan phat hanh: ket qua phu thuoc phien ban Pillow, numpy, scipy, fonttools (chua ghim).
@@ -116,7 +122,8 @@ jobs:
           VERC=$(tr -d '[:space:]' < chibi2dnew/VERSION)
           VER25=$(tr -d '[:space:]' < chibi25d/VERSION)
           VERK=$(tr -d '[:space:]' < kinh-di-pov-3d/VERSION)
-          gh release create latest dist/video-studio.zip dist/chibi2dnew.zip dist/chibi25d.zip dist/kinh-di-pov-3d.zip \
+          VERA=$(tr -d '[:space:]' < an-du-3d/VERSION)
+          gh release create latest dist/video-studio.zip dist/chibi2dnew.zip dist/chibi25d.zip dist/kinh-di-pov-3d.zip dist/an-du-3d.zip \
             --target "$GITHUB_SHA" \
-            --title "video-studio v$VER, chibi2dnew v$VERC, chibi25d v$VER25, kinh-di-pov-3d v$VERK (ban moi nhat)" \
-            --notes "video-studio $VER, chibi2dnew $VERC, chibi25d $VER25, kinh-di-pov-3d $VERK. Tu dong dong goi tu commit ${GITHUB_SHA::7}. Tai video-studio.zip, chibi2dnew.zip, chibi25d.zip hoac kinh-di-pov-3d.zip, vao claude.ai > Settings > Skills de tai len thay ban cu."
+            --title "video-studio v$VER, chibi2dnew v$VERC, chibi25d v$VER25, kinh-di-pov-3d v$VERK, an-du-3d v$VERA (ban moi nhat)" \
+            --notes "video-studio $VER, chibi2dnew $VERC, chibi25d $VER25, kinh-di-pov-3d $VERK, an-du-3d $VERA. Tu dong dong goi tu commit ${GITHUB_SHA::7}. Tai video-studio.zip, chibi2dnew.zip, chibi25d.zip, kinh-di-pov-3d.zip hoac an-du-3d.zip, vao claude.ai > Settings > Skills de tai len thay ban cu."
