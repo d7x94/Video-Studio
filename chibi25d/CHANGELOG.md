@@ -4,7 +4,7 @@
 
 ### Sửa
 - `anh_bia.py`: ẩn lớp phủ đêm của cảnh (`rect #0a1633`, class `lop-toi`) khi chụp; trước đó bìa lấy từ cảnh đêm bị tối xám. `--giu-toi` để giữ.
-- `anh_bia.py`: `--vi-tri tu` thành mặc định, đo vùng đầu nhân vật để chọn chỗ đặt và cỡ chữ; `--phong` tự canh giữa và giảm khi đầu bị cắt mép; lớp chuyển sắc đen không làm tối đầu nhân vật; cảnh báo khi chữ che trên 10% vùng đầu hoặc đầu bị cắt mép.
+- `anh_bia.py`: `--vi-tri tu` thành mặc định, đo vùng đầu nhân vật để chọn chỗ đặt và cỡ chữ; `--phong` tự canh giữa và giảm khi đầu bị cắt ở mép trên, trái, phải (cả `--thu`); lớp chuyển sắc đen không làm tối đầu nhân vật; cảnh báo khi chữ che trên 10% vùng đầu hoặc đầu bị cắt trên 5%.
 
 ### Đã kiểm
 - Chạy lại bước `bia` trên 3 tập "Tờ Luật Ba Đêm" bằng `hyperframes snapshot`, xem ảnh ra. Không render lại video: chỉ đổi công cụ bìa.

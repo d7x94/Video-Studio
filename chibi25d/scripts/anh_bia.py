@@ -92,9 +92,12 @@ def chup(p, mocs, an, giu_toi=False):
         shutil.rmtree(b, ignore_errors=True)   # khong de ban sao lot vao du-an-nguon.zip
 
 
-def vung_mat(p, t, fr, an, giu_toi):
-    """Mat na L (255 = dau nhan vat): chup lai cung moc voi dau bi an roi so voi khung goc."""
-    khong_dau = chup(p, [t], an + ["[data-chibipy] [data-p='head']"], giu_toi)[0]
+def vung_mat(p, mocs, khung, an, giu_toi):
+    """Moi khung mot mat na L (255 = dau nhan vat, None = khong thay dau): chup lai cung moc voi dau bi an roi so."""
+    return [tach_dau(fr, k) for fr, k in zip(khung, chup(p, mocs, an + ["[data-chibipy] [data-p='head']"], giu_toi))]
+
+
+def tach_dau(fr, khong_dau):
     khac = ImageChops.difference(fr, khong_dau).convert("L").point(lambda v: 255 if v > 24 else 0)
     if not khac.getbbox():
         return None
@@ -125,10 +128,36 @@ def cot_co_dau(mat):
     return [x for x in range(W) if mat.crop((x, 0, x + 1, H)).histogram()[255] >= 80]
 
 
-def cat_mep(mat_bia):
-    """True khi dau nhan vat cham mep trai hoac phai cua phan TikTok hien."""
-    cot = cot_co_dau(mat_bia.crop((0, CAT[0], W, CAT[1])).crop((0, 0, W, H)))
-    return bool(cot) and (cot[0] <= 1 or cot[-1] >= W - 2)
+def dau_con(mat, phong, tam_x, co, day):
+    """Ti le vung dau (tren khung goc) con nam trong phan TikTok hien voi bo cuc nay (cung phep tinh voi bo_cuc)."""
+    cot = cot_co_dau(mat)
+    if not cot:
+        return 1.0
+    sach = Image.new("L", (W, H), 0)
+    sach.paste(mat.crop((cot[0], 0, cot[-1] + 1, H)), (cot[0], 0))
+    w = W / phong
+    x0 = min(max(tam_x - w / 2, 0), W - w)
+    y0, y1 = (H - H / phong + min(max((y - day + H * co) / co, 0), H) / phong for y in CAT)
+    return sach.crop((round(x0), round(y0), round(x0 + w), round(y1))).histogram()[255] / sach.histogram()[255]
+
+
+def chinh_phong(mat, bc, tam_x):
+    """Bo cuc da canh giua theo dau (khi khong dat --tam-x) va giam --phong toi khi dau khong bi cat o mep tren,
+    trai, phai; khong muc nao du thi lay muc giu duoc nhieu dau nhat."""
+    if not mat or bc["phong"] <= 1:
+        return bc
+    cot = cot_co_dau(mat)
+    if cot and tam_x is None:
+        bc = {**bc, "tam_x": (cot[0] + cot[-1]) / 2}
+    tot, z = (-1.0, bc), bc["phong"]
+    while True:
+        thu = {**bc, "phong": z}
+        con = dau_con(mat, **thu)
+        if con > tot[0]:
+            tot = (con, thu)
+        if con >= 0.99 or z <= 1:
+            return tot[1]
+        z = max(1.0, round(z - 0.05, 2))
 
 
 def tu_video(mp4, mocs, tam):
@@ -188,13 +217,14 @@ def bo_cuc(fr, phong=1.0, tam_x=W / 2, co=1.0, day=1680):
 
 
 def to_ung_vien(ra, mocs, khung, bc):
-    """qa/bia-ung-vien.jpg (4 cot): moi o la phan TikTok hien (3:4) dung bo cuc bia, ghi giay va do sang."""
+    """qa/bia-ung-vien.jpg (4 cot): moi o la phan TikTok hien (3:4) dung bo cuc bia (bc: moi khung mot bo cuc),
+    ghi giay va do sang."""
     cot, w, h = 4, 300, 400
     sheet = Image.new("RGB", (cot * w, ((len(khung) + cot - 1) // cot) * h), (20, 20, 20))
     d = ImageDraw.Draw(sheet)
-    for i, (m, im) in enumerate(zip(mocs, khung)):
+    for i, (m, im, b) in enumerate(zip(mocs, khung, bc)):
         x, y = (i % cot) * w, (i // cot) * h
-        sheet.paste(bo_cuc(im, **bc).crop((0, CAT[0], W, CAT[1])).resize((w, h)), (x, y))
+        sheet.paste(bo_cuc(im, **b).crop((0, CAT[0], W, CAT[1])).resize((w, h)), (x, y))
         sg = do_sang(im)
         d.rectangle((x, y, x + 150, y + 26), fill=(0, 0, 0))
         d.text((x + 6, y + 6), f"--t {m}  sang {sg:.0f}", fill=(255, 120, 120) if sg < 85 else (255, 255, 255))
@@ -341,7 +371,8 @@ def main():
         a0, d0 = canh_tl(p, a.canh)
         mocs = [round(a0 + d0 * (0.15 + 0.8 * i / (a.thu - 1)), 2) for i in range(a.thu)]   # 15% den 95% canh
         khung = tu_video(Path(a.video).expanduser().resolve(), mocs, ra / "qa") if a.video else chup(p, mocs, a.an, a.giu_toi)
-        print(to_ung_vien(ra, mocs, khung, bc))
+        mats = [None] * len(mocs) if a.video or a.phong <= 1 else vung_mat(p, mocs, khung, a.an, a.giu_toi)
+        print(to_ung_vien(ra, mocs, khung, [chinh_phong(m, bc, a.tam_x) for m in mats]))
         return
 
     font, so = tim_font("".join(dong) + a.phu + a.dau)
@@ -354,25 +385,15 @@ def main():
             fr = tu_video(Path(a.video).expanduser().resolve(), [t], ra / "qa")[0]
         else:
             fr = chup(p, [t], a.an, a.giu_toi)[0]
-            mat = vung_mat(p, t, fr, a.an, a.giu_toi)
-    if mat and a.tam_x is None and a.phong > 1:
-        cot = cot_co_dau(mat)
-        if cot:
-            bc["tam_x"] = (cot[0] + cot[-1]) / 2
+            mat = vung_mat(p, [t], [fr], a.an, a.giu_toi)[0]
+    bc = chinh_phong(mat, bc, a.tam_x)
+    if bc["phong"] != a.phong:
+        print(f"giam --phong {a.phong} -> {bc['phong']} de khong cat dau nhan vat")
     if a.sang != 1:
         fr = ImageEnhance.Brightness(fr).enhance(a.sang)
     sang = do_sang(fr)
 
-    def mat_theo_bo_cuc():
-        return bo_cuc(mat.convert("RGB"), **bc).convert("L").point(lambda v: 255 if v > 127 else 0) if mat else None
-
-    mat_bia = mat_theo_bo_cuc()
-    if mat_bia and a.phong > 1:   # dau cham mep thi giam phong dan
-        while bc["phong"] > 1 and cat_mep(mat_bia):
-            bc["phong"] = max(1.0, round(bc["phong"] - 0.05, 2))
-            mat_bia = mat_theo_bo_cuc()
-        if bc["phong"] != a.phong:
-            print(f"giam --phong {a.phong} -> {bc['phong']} de khong cat dau nhan vat")
+    mat_bia = bo_cuc(mat.convert("RGB"), **bc).convert("L").point(lambda v: 255 if v > 127 else 0) if mat else None
     im = bo_cuc(fr, **bc)
 
     def xep(vi_tri, ti=1.0):
@@ -381,12 +402,12 @@ def main():
 
     vi_tri, ti = "tren" if a.vi_tri == "tu" else a.vi_tri, 1.0
     if a.vi_tri == "tu" and mat_bia:
-        diem = []   # (che mat, co chu, vi tri); lay co chu lon nhat che duoi 10%, khong co thi che it nhat
+        diem = []   # (che mat, co chu, vi tri); lay co chu lon nhat che khong qua 2%, khong co thi che it nhat
         for k in (1.0, 0.85, 0.72):
             diem += [(che_mat(mat_bia, xep(v, k)[1]), k, v) for v in ("tren", "duoi")]
-            if min(d[0] for d in diem) <= 0.10:
+            if min(d[0] for d in diem) <= 0.02:
                 break
-        _, ti, vi_tri = min(diem, key=lambda d: (d[0] > 0.10, d[0]))
+        _, ti, vi_tri = min(diem, key=lambda d: d[0])
         print(f"vi tri chu: {vi_tri}, co chu {ti:.0%}")
     chu, hop = xep(vi_tri, ti)
     loi, cb = kiem_bia(hop, day, a.co, sang)
@@ -394,8 +415,9 @@ def main():
         che = che_mat(mat_bia, hop)
         if che > 0.10:
             cb.append(f"chu che {che:.0%} vung dau nhan vat: doi --vi-tri, --phong hoac chon khung khac (--t)")
-        if cat_mep(mat_bia):
-            cb.append("dau nhan vat bi cat o mep trai hoac phai: giam --phong hoac doi --tam-x")
+        con = dau_con(mat, **bc)
+        if con < 0.95:
+            cb.append(f"dau nhan vat bi cat {1 - con:.0%} o mep phan TikTok hien: doi --tam-x, --day hoac chon khung khac (--t)")
     for c_ in cb:
         print("[CANH BAO] bia: " + c_, file=sys.stderr)
     if loi:
