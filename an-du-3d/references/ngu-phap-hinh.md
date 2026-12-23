@@ -75,6 +75,9 @@ Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 7
 11. Đạo cụ trông như khối tạm (bục, hộp) thì làm chi tiết hơn hoặc bỏ.
 12. Khung giữa lia nhòe không có biển hay số cần đọc; vật chính đã vào khung trước khi phụ đề của câu mới hiện.
 13. Nhãn dán nằm sát mặt vật, không lơ lửng trước thân khi máy đổi góc.
+14. Vật xếp trên bục, sân khấu phải đặt từ mặt trên của bục: để mặc định `y = 0` thì chúng nằm chìm bên trong.
+15. Vật bay ngang trước một mảng màu phẳng để bóng thành đốm như vết bẩn: `cast=False` cho vật đang bay.
+16. Ẩn biển bằng tỷ lệ 0 thì cọc và dây treo tự dựng phải co theo, không thì còn lại những que lơ lửng.
 
 ## Âm thanh
 `tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt; `ding` chuông hai nốt (cửa thang máy, thông báo); `tich` lật số, lịch. Cú chạm nhìn thấy phải có tiếng; số nhảy thì mỗi lần nhảy một `tich`.

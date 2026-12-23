@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dung hinh mot du an (DU_AN/canh.py). Goi qua scripts/chay.py, khong can goi tay.
-  render.py DU_AN thu [t1,t2 | s01,s07]  build/thu_N.jpg (2 khung moi canh, 8 canh mot trang; canh khong doi lay lai tu cache),
+  render.py DU_AN thu [t1,t2 | s01,s07]  build/thu_N.jpg (2 khung moi canh, 8 canh mot trang; canh khong doi lay lai tu cache; ten canh thi ra chon_N.jpg),
                                          hoac PNG co that tai cac giay, hoac chi cac canh neu ten
 Vat rieng cua du an dat trong DU_AN/thuvien/*.py (duoc uu tien hon thuvien cua skill, vao khoa cache va goi nguon).
   render.py DU_AN video W H fps ss TEN [ma canh...]   build/TEN/<canh>.mp4 roi noi thanh build/TEN.mp4
@@ -55,10 +55,11 @@ def thu(arg):
             for col, th in (((0, 0, 0), 4), ((255, 255, 255), 1)): cv2.putText(a, f'{n} {g:.1f}', (8, 22), 0, .65, col, th)
             hai.append(a)
         hang = np.hstack(hai); cv2.imwrite(str(f), hang); fk.write_text(k); tiles.append(hang); print(n, flush=True)
-    for cu in (P / 'build').glob('thu_*.jpg'): cu.unlink()
+    ten = 'chon' if only else 'thu'  # thu vai canh: khong xoa cac trang cua lan thu ca video
+    for cu in (P / 'build').glob(f'{ten}_*.jpg'): cu.unlink()
     for p in range(0, len(tiles), 8):
         o = tiles[p:p + 8]; o += [np.zeros_like(tiles[0])] * (-len(o) % 4)
-        ra = P / f'build/thu_{p // 8 + 1}.jpg'; cv2.imwrite(str(ra), np.vstack([np.hstack(o[i:i + 4]) for i in range(0, len(o), 4)])); print('[OK]', ra)
+        ra = P / f'build/{ten}_{p // 8 + 1}.jpg'; cv2.imwrite(str(ra), np.vstack([np.hstack(o[i:i + 4]) for i in range(0, len(o), 4)])); print('[OK]', ra)
 
 def video(W, H, fps, ss, ten, only):
     out = P / 'build' / ten; out.mkdir(exist_ok=True); R = Renderer()

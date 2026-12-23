@@ -1,5 +1,18 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.5.0] - 2026-12-23
+Rút từ một video 109 giây làm bằng 0.4.0: phần lớn chi phí là đọc mã thư viện, tự viết script ghép khung và sửa lại các lỗi lặp.
+
+### Thêm
+- `chay.py DU_AN api`: bảng hàm, hằng, chất liệu của thư viện và `DU_AN/thuvien`.
+- `chay.py DU_AN xem`, `lien`: ghép khung từ video đã dựng.
+- `SKILL.md` mục "Tiết kiệm chi phí"; ba lỗi mới trong "Soi khung".
+
+### Đổi
+- `soi.py` in một dòng mỗi cảnh thay vì một dòng mỗi biển.
+- `thu s03,s07` ra `chon_N.jpg`, không còn xóa các trang `thu_N.jpg`.
+- `lia`: góc mặc định 0,9 còn 0,45 (0,9 để lại khung trống không có nhân vật). Dự án cũ dùng mặc định sẽ đổi hình ở điểm lia.
+
 ## [0.4.0] - 2026-12-23
 Rút từ clip mẫu thứ hai "chiếc ghế 38 tuổi" (215 giây), phân tích trong `references/phan-tich-mau-2.md`.
 

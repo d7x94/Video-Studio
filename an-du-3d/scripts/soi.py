@@ -40,7 +40,11 @@ def soi():
                 if x0 < .02 or x1 > .98 or y0 < .02 or y1 > .98: w.append('cat mep hoac sat mep')
                 if coPD and y1 > Y - .032 and y0 < Y + .048 and x1 > .2 and x0 < .8: w.append('nam duoi phu de')
                 if w: seen.setdefault((chu, ', '.join(w)), []).append(g)
-        loi += [f'{n}: bien "{chu}" {w} (giay {", ".join(f"{g:.1f}" for g in gs)})' for (chu, w), gs in seen.items() if len(gs) >= 2]
+        gop = {}
+        for (chu, w), gs in seen.items():
+            if len(gs) >= 2: gop.setdefault(w, []).append((chu if len(chu) <= 18 else chu[:17] + '…', gs))
+        if gop:  # mot dong moi canh cho gon
+            loi.append(f'{n}: ' + '; '.join(f'{w}: ' + ', '.join(f'"{c}"' for c, _ in l) + f' (giay {min(g for _, gs in l for g in gs):.1f}-{max(g for _, gs in l for g in gs):.1f})' for w, l in gop.items()))
     return loi
 
 def chop(f):
