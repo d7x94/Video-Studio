@@ -13,6 +13,10 @@ Rút từ một video 109 giây làm bằng 0.4.0: phần lớn chi phí là đ�
 - `thu s03,s07` ra `chon_N.jpg`, không còn xóa các trang `thu_N.jpg`.
 - `lia`: góc mặc định 0,9 còn 0,45 (0,9 để lại khung trống không có nhân vật). Dự án cũ dùng mặc định sẽ đổi hình ở điểm lia.
 
+### Đã thử
+- `vi-du/bao-gao` (18 giây) trên workspace 4 lõi: `tieng`, `thu`, `nhap`, `cuoi`, `kiem`, `giao` chạy trọn; còn `[XEM]` độ bão hòa 0,58 như 0.4.0. Bản cuối 821 khung, khoảng 17 phút. Soi `lien` quanh điểm lia: sau điểm cắt còn 2 khung chưa thấy nhân vật.
+- `api`, `xem`, `lien`, `soi.py` gọn và `thu` theo cảnh: chạy trên dự án video 109 giây. Chưa đo mức giảm token trên một video mới.
+
 ## [0.4.0] - 2026-12-23
 Rút từ clip mẫu thứ hai "chiếc ghế 38 tuổi" (215 giây), phân tích trong `references/phan-tich-mau-2.md`.
 
