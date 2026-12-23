@@ -2,7 +2,7 @@
 """Nhac nen va tieng dong tong hop bang code (khong dung mau am thanh ngoai), tron voi loi doc.
 
 Dung:  python3 am_thanh.py DU_AN     doc nhip.json (moc tieng, nhac, dai) va voiceover.wav, ghi build/am.wav
-Tieng: vut, bop, cop, buc, giot, nuoc, xeng, rac, vong, dang, rit. Moi muc [kieu, "cum tu trong loi", lech_giay, to, dai?].
+Tieng: vut, bop, cop, buc, giot, nuoc, xeng, rac, vong, dang, rit, ding (chuong hai not kieu thang may), tich (lat so, tich tac). Moi muc [kieu, "cum tu trong loi", lech_giay, to, dai?].
 Nhac: {"bpm":92,"tone":57,"to":0.5,"kieu":"tuoi|cang","cat":[["cum tu", lech, dai], ...]}; "cat" la khoang tat nhac truoc cu lat.
 """
 import json, sys
@@ -27,6 +27,10 @@ def tieng(k, R, d=None):
     if k == "vong": t = tt(1.6); return (np.sin(2 * np.pi * 52 * t) + .5 * np.sin(2 * np.pi * 78.5 * t)) * np.exp(-t * 2.6) * .8 + bp(n(t), 60, 400) * np.exp(-t * 6) * .8
     if k == "dang": t = tt(d or .9); return bp(n(t), 400, 3500) * (t / t[-1]) ** 2.5 * .7
     if k == "rit": t = tt(.5); f = 340 + 160 * np.sin(t * 9); return S.sawtooth(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .5) * .12
+    if k == "ding":
+        def chuong(f, d): t = tt(d); return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * q) for r, a, q in ((1, .6, 3.2), (2.76, .18, 7), (5.4, .07, 12))) * np.minimum(1, t * 400)
+        x = np.zeros(int(1.9 * SR)); a = chuong(1318.5, 1.4); b = chuong(1046.5, 1.6); x[:len(a)] += a; p = int(.32 * SR); x[p:p + len(b)] += b[:len(x) - p]; return x * .8
+    if k == "tich": t = tt(.09); return (bp(n(t), 1800, 6500) * np.exp(-t * 90) + np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 120) * .5) * .8
     raise SystemExit(f"[LOI] khong co tieng '{k}'")
 def gay(f, d, R, sang=.5):
     N = int(SR / f); x = R.uniform(-1, 1, N); x = S.lfilter([1 - sang * .5, sang * .5], 1, x); y = np.zeros(int(d * SR)); y[:N] = x

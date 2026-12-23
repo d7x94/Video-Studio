@@ -22,6 +22,7 @@ Hàm cảnh phải **chỉ phụ thuộc t và g**: không cộng dồn, không 
 - Ma trận: `T, Sc, Rx, Ry, Rz, M(...)`. Vật mới: `rbox, lathe, tube, ellipsoid, surf, heightfield, merge`, chất liệu `mat(tên, ...)`, rồi `F.add(mesh, 'tên', M(...))`.
 - Ánh sáng bếp `LIGHT['sang'|'vang'|'toi']`; ruộng `paddy(F, g, 'sang'|'bao'|...)` theo khóa trong `PADDY`.
 - Đèn điểm `F.pts`, bóng tiếp đất `F.occ`, vùng bóng `F.shadow`.
+- Lia nhòe qua điểm cắt: `lia(F, t, g, ra=.2, vao=0)` cuối cảnh trước, `lia(F, t, g, ra=0, vao=.25)` đầu cảnh sau, cùng `huong`; gọi sau `cam_move`. Dùng khi đổi bối cảnh hoặc đổi hồi, không dùng ở mọi điểm cắt (clip mẫu hai: khoảng năm lần trong 215 giây).
 
 ## Vật có sẵn
 `Sack().draw(...)` (dáng trong `ARM`: hips, panic, proud, limp, shrug, think, pointL, pointR, offerL, offerR, cheer, shield, hug, push, scoop, fling, wave); `weevil_at`, `walker` (mọt); `can` (lon gạo), `flying_grains`; `money_stack`, `cabinet`; `board(F, m, khóa, [dòng], rộng, cao)` biển chữ (`khóa` khác nhau cho mỗi nội dung); `kitchen`, `paddy`, `rain`, `palm`, `treeline`, `bamboo`.
@@ -42,10 +43,23 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 - Ít nhất một góc nhìn lạ mỗi 20 giây: trong tủ nhìn ra, ngang tầm con mọt, nhìn thẳng từ trên.
 
 ## Bố cục khổ dọc
-Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
+Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Đặt `phu_de.y` khác thì vùng trống dời theo (`soi.py` đọc cùng giá trị). Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
+
+## Thiết bị đếm và nhãn (`do_dem.py`)
+`from do_dem import *` sau `from kit import *`. `bang_led(F, m, khóa, '38', w, h, mau='do'|'xanh'|'vang')` bảng số tự sáng (tầng, số thứ tự); số nhảy thì truyền chuỗi đổi theo `t`, mỗi số một vật liệu. `lich_lat(F, m, (trên, số, dưới) cũ, (trên, số, dưới) mới, k)` lịch bloc lật tờ, `k` từ 0 tới 1. `nhan_dan(F, m, khóa, ['THÂM NIÊN', '13 NĂM'], w, h, bg, fg, xoay=)` nhãn mỏng dán trên thân nhân vật: đặt sát mặt vật, mỗi nhãn một màu, lệch vài độ. Mặt các vật này hướng +z của `m`.
 
 ## Sân đêm và đèn lồng (`den.py`)
 `court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay xem `ARM` trong `den.py`. Dùng `from den import *` sau `from kit import *`.
+
+## Video dài, nhiều bối cảnh (rút từ clip mẫu hai)
+- Nhân vật chính có lý lịch dán trên người (`nhan_dan`) để nhận ra ở mọi bối cảnh, kể cả khi chỉ chiếm góc khung.
+- Phân vai bằng chất liệu và màu thân (cũ và mới, da và lưới, gỗ và mây), không bằng chữ.
+- Chỉ vật đại diện cho một tổ chức (quỹ, ngân hàng) được có mặt và đổi nét mặt; nhân vật chính vẫn không mặt. Bộ dựng chưa có mặt diễn cảm: muốn dùng phải dựng trong `DU_AN/thuvien/`.
+- Một thiết bị đo cho con số chính, trở lại ít nhất bốn lần, mỗi lần số khác (`bang_led`, `lich_lat`).
+- Ánh sáng theo phe: phía người đi làm lạnh và nhạt màu; tiền, quyền, quá khứ ấm và đậm; cú kẹt tối; cảnh kết gần như không màu.
+- Tỷ lệ lớn diễn bằng mật độ: một biển nhân bản phủ kín bảng, rồi một cái bay sát máy.
+- Gánh nặng cộng dần: mỗi vế lời thêm một vật đè lên nhân vật.
+- Ký hiệu 2D chỉ một lần cả bài, cho câu hỏi trung tâm (một dấu hỏi lớn), không hơn.
 
 ## Soi khung (lỗi đã gặp thật, rà trước khi giao)
 1. Khung 0 đã thấy kết luận và đủ hai vật đối chiếu, không chờ lời.
@@ -59,7 +73,9 @@ Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 7
 9. Vật bay không che chữ trên biển, nhất là cảnh chốt.
 10. Biển nhiều dòng tiếng Việt: dấu dòng dưới không chạm dòng trên; biển chưa tới lượt thì chưa lộ.
 11. Đạo cụ trông như khối tạm (bục, hộp) thì làm chi tiết hơn hoặc bỏ.
+12. Khung giữa lia nhòe không có biển hay số cần đọc; vật chính đã vào khung trước khi phụ đề của câu mới hiện.
+13. Nhãn dán nằm sát mặt vật, không lơ lửng trước thân khi máy đổi góc.
 
 ## Âm thanh
-`tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt. Cú chạm nhìn thấy phải có tiếng.
-`nhac.cat`: tắt hẳn nhạc 0,4 đến 0,6 giây ngay trước cú lật; 60 giây nên hai đến ba lần.
+`tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt; `ding` chuông hai nốt (cửa thang máy, thông báo); `tich` lật số, lịch. Cú chạm nhìn thấy phải có tiếng; số nhảy thì mỗi lần nhảy một `tich`.
+`nhac.cat`: tắt hẳn nhạc 0,4 đến 0,6 giây ngay trước cú lật; 60 giây nên hai đến ba lần, video 3 đến 4 phút khoảng một lần mỗi 25 đến 30 giây (clip mẫu hai: khoảng tám lần trong 215 giây).

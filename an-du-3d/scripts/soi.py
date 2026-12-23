@@ -13,6 +13,7 @@ sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str
 import numpy as np
 from lib import Frame, nz
 import kit, canh  # noqa: F401 (nap canh de dang ky SHOTS)
+Y = float((kit.N.get('phu_de') or {}).get('y', .752))  # tam dong phu de, nhu engine/sub.py
 
 def chieu(cam, pts):
     p, t, fov, roll = cam[:3], cam[3:6], cam[6], cam[7]
@@ -37,7 +38,7 @@ def soi():
                 if x1 < 0 or x0 > 1 or y1 < 0 or y0 > 1: continue
                 w = []
                 if x0 < .02 or x1 > .98 or y0 < .02 or y1 > .98: w.append('cat mep hoac sat mep')
-                if coPD and y1 > .72 and y0 < .80 and x1 > .2 and x0 < .8: w.append('nam duoi phu de')
+                if coPD and y1 > Y - .032 and y0 < Y + .048 and x1 > .2 and x0 < .8: w.append('nam duoi phu de')
                 if w: seen.setdefault((chu, ', '.join(w)), []).append(g)
         loi += [f'{n}: bien "{chu}" {w} (giay {", ".join(f"{g:.1f}" for g in gs)})' for (chu, w), gs in seen.items() if len(gs) >= 2]
     return loi

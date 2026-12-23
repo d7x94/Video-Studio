@@ -1,3 +1,4 @@
-{"_ghi_chu": "Do tu mot clip mau 123 giay, 576x1024, 30 khung/giay. Khoang la nguong lam viec tu dat, khong phai quy dinh.",
+{"_ghi_chu": "mau: clip mau mot 123 giay, 576x1024, 30 khung/giay (phan-tich-mau.md). mau2: clip mau hai 215 giay, 540x960, 30 khung/giay, do bang do_clip.py ngay 23/12/2026 (phan-tich-mau-2.md); ca sau so deu nam trong khoang. Khoang la nguong lam viec tu dat, khong phai quy dinh.",
  "mau": {"giay_moi_canh": 2.2, "may_dung_yen": 0.31, "chuyen_nhanh": 0.10, "bao_hoa": 0.39, "do_sang": 0.48, "lufs": -12.5},
+ "mau2": {"giay_moi_canh": 2.53, "may_dung_yen": 0.28, "chuyen_nhanh": 0.11, "bao_hoa": 0.42, "do_sang": 0.45, "lufs": -12.1},
  "khoang": {"giay_moi_canh": [1.4, 3.2], "may_dung_yen": [0.0, 0.45], "chuyen_nhanh": [0.03, 0.25], "bao_hoa": [0.25, 0.55], "do_sang": [0.35, 0.65], "lufs": [-15, -12]}}

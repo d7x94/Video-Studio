@@ -6,15 +6,17 @@ BW = 1080
 def F(px): return ImageFont.truetype(str(chuan_bi.FONT_DIR / 'BeVietnamPro-Black.ttf'), px)
 COL = {'': (255, 255, 255), 'v': (255, 210, 63), 'd': (255, 82, 62)}
 CUM = N['cum']; C = {}
+# phu_de trong scenes.json: co (px chu o khung 1080x1920, mac dinh 72), y (tam dong chu theo chieu cao, mac dinh 0,752), rong (px toi da mot dong, mac dinh 900)
+PD = N.get('phu_de') or {}; CO = int(PD.get('co', 72)); Y = float(PD.get('y', .752)); RONG = int(PD.get('rong', 900))
 def _layout(i):
-    words = [w['w'].upper() for w in CUM[i]['tu']]; px = 72
+    words = [w['w'].upper() for w in CUM[i]['tu']]; px = CO
     d = ImageDraw.Draw(Image.new('L', (1, 1)))
     while True:
         f = F(px); sp = d.textlength(' ', font=f) + 6; ws = [d.textlength(w, font=f) for w in words]
         total = sum(ws) + sp * (len(ws) - 1)
-        if total <= 900: lines = [list(range(len(ws)))]; break
+        if total <= RONG: lines = [list(range(len(ws)))]; break
         best = min(range(1, len(ws)), key=lambda k: max(sum(ws[:k]) + sp * (k - 1), sum(ws[k:]) + sp * (len(ws) - k - 1))) if len(ws) > 1 else 0
-        if best and max(sum(ws[:best]) + sp * (best - 1), sum(ws[best:]) + sp * (len(ws) - best - 1)) <= 900: lines = [list(range(best)), list(range(best, len(ws)))]; break
+        if best and max(sum(ws[:best]) + sp * (best - 1), sum(ws[best:]) + sp * (len(ws) - best - 1)) <= RONG: lines = [list(range(best)), list(range(best, len(ws)))]; break
         px -= 4
     return words, f, px, ws, sp, lines
 def _image(i, cur):
@@ -61,7 +63,7 @@ def draw(img, t):
     if abs(scale - 1) > 1e-3:
         import cv2
         o = cv2.resize(o, (max(2, int(o.shape[1] * scale)), max(2, int(o.shape[0] * scale))), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
-    h, w = o.shape[:2]; y0 = int(img.shape[0] * .752 - h / 2); x0 = (W - w) // 2
+    h, w = o.shape[:2]; y0 = int(img.shape[0] * Y - h / 2); x0 = (W - w) // 2
     a = o[..., 3:4].astype(np.uint16); roi = img[y0:y0 + h, x0:x0 + w].astype(np.uint16)
     img[y0:y0 + h, x0:x0 + w] = ((roi * (255 - a) + o[..., :3].astype(np.uint16) * a + 127) // 255).astype(np.uint8)
     return img
