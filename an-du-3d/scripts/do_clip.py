@@ -17,5 +17,5 @@ while True:
 sc = sp.run(["ffmpeg", "-hide_banner", "-i", f, "-vf", "select='gt(scene,0.2)',showinfo", "-f", "null", "-"], capture_output=True, text=True).stderr; ds = [float(x) for x in re.findall(r"pts_time:([\d.]+)", sc)]; cat = len([a for a, b in zip(ds, [-9] + ds) if a - b > .12])
 e = sp.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr; L = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]) if "LUFS" in e else -99
 mv = np.array(mv); bh = np.array(bh).mean(0); d = n / fps; kq = {"giay_moi_canh": d / (cat + 1), "may_dung_yen": float((mv < .1).mean()), "chuyen_nhanh": float((mv > 2).mean()), "bao_hoa": bh[0], "do_sang": bh[1], "lufs": L}; loi = 0
-for k, v in kq.items(): a, b = C["khoang"][k]; ok = a <= v <= b; loi += not ok; print(("[DAT] " if ok else "[XEM] ") + f"{k}: {v:.2f} (mau {C['mau'][k]}, khoang {a} den {b})")
+for k, v in kq.items(): a, b = C["khoang"][k]; ok = a <= v <= b; loi += not ok; print(("[DAT] " if ok else "[XEM] ") + f"{k}: {v:.2f} (mau {C['mau'][k]}" + (f", mau hai {C['mau2'][k]}" if k in C.get('mau2', {}) else "") + f", khoang {a} den {b})")
 sys.exit(0)

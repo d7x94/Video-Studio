@@ -1,11 +1,11 @@
 ---
 name: an-du-3d
-description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) giải thích một vấn đề có số liệu bằng một thế giới ẩn dụ 3D: đồ vật mọc tay chân, không có mặt, máy quay lao và nhòe, phụ đề sáng từng tiếng, tắt nhạc trước cú lật, kết bằng câu hỏi chọn phe. Dùng khi người dùng gọi an-du-3d, nói 'video ẩn dụ', 'giống clip khu vườn dân số', 'giải thích số liệu bằng hình ảnh 3D'. Cần cài kèm skill video-studio (giọng đọc)."
+description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) giải thích một vấn đề có số liệu bằng một thế giới ẩn dụ 3D: đồ vật mọc tay chân, không có mặt, máy quay lao và nhòe, phụ đề sáng từng tiếng, tắt nhạc trước cú lật, kết bằng câu hỏi chọn phe hoặc câu tự soi. Dùng khi người dùng gọi an-du-3d, nói 'video ẩn dụ', 'giống clip khu vườn dân số', 'giải thích số liệu bằng hình ảnh 3D'. Cần cài kèm skill video-studio (giọng đọc)."
 ---
 
 # an-du-3d
 
-Phiên bản skill: 0.3.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.4.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Biến một vấn đề khô (tiền, dân số, thói quen, công nghệ) thành **một thế giới ẩn dụ** và diễn số liệu bằng hành động của đồ vật. Hình dựng bằng bộ render C++ riêng chạy trên CPU (bóng mềm, sáng dội nướng sẵn, phản chiếu nước, nhòe chuyển động, xóa phông, hạt mềm cho lửa, khói, bụi, sương), cảnh viết bằng Python trên thư viện `thuvien/`. Giọng VieNeu, mốc từng tiếng và chuẩn hóa âm lượng lấy từ `video-studio` đang cài. Nhạc và tiếng động tổng hợp bằng code. Phông Be Vietnam Pro tải lần đầu từ google/fonts (ghim commit và sha256). Cần `g++` có OpenMP, ffmpeg, numpy, OpenCV, Pillow, scipy.
 
@@ -21,18 +21,20 @@ Dùng khi nội dung có cơ chế nhân quả và vài con số. Không dùng c
 7. Số chỉ nằm trên vật thật (biển, thẻ, thước), không có đồ họa bay.
 8. Ánh sáng đổi theo cảm xúc của nhịp.
 9. Tắt nhạc ngay trước "Vì sao?" và cú lật.
-10. Kết bằng hai lựa chọn cân bằng, cũng là hai vật trong hình.
+10. Kết bằng hai lựa chọn cân bằng (hai vật trong hình), hoặc một câu tự soi đưa hình về vật của khung đầu.
+
+Video trên 2 phút thêm ba điều (`references/phan-tich-mau-2.md`): nhân vật chính mang lý lịch nhìn thấy được (nhãn dán, thẻ); một thiết bị đo lặp lại cho con số chính (bảng LED, lịch lật); đổi bối cảnh theo hồi thì nối bằng lia nhòe và giữ nguyên hệ quy ước vật.
 
 ## Quy trình
 
 Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật hay bối cảnh mới đặt trong `DU_AN/thuvien/*.py` (được ưu tiên hơn `SKILL/thuvien`, vào khóa cache và gói nguồn): không sửa `SKILL/` cho một video riêng, vì gói nguồn không mang theo bản sửa đó. Tự làm trong phiên chính, không cần subagent trừ kiểm chứng và một lượt chấm khung.
 
 0. **Nhận việc.** Chạy nền `bash <video-studio>/scripts/setup.sh`, rồi `source ~/studio/studio.env`. Mặc định: 9:16, 60 giây, giọng Hải Đăng. Báo trước thời gian render (bảng dưới). Có tài liệu dự án thì đọc sổ video đã làm.
-1. **Ẩn dụ và lời.** Đọc `references/cong-thuc-kich-ban.md`. Viết bảng ẩn dụ, rồi `scenes.json` theo mẫu `vi-du/bao-gao/scenes.json`. Số thật phải có nguồn trong `claims`.
+1. **Ẩn dụ và lời.** Đọc `references/cong-thuc-kich-ban.md`; video từ 90 giây trở lên đọc thêm `references/phan-tich-mau-2.md`. Viết bảng ẩn dụ, rồi `scenes.json` theo mẫu `vi-du/bao-gao/scenes.json`. Số thật phải có nguồn trong `claims`.
    **Cổng duyệt 1:** gửi bảng ẩn dụ, lời, nguồn. Chờ duyệt, trừ khi người dùng nói "chạy thẳng".
 2. **Tiếng.** `python3 SKILL/scripts/chay.py DU_AN tieng`, xem tổng thời lượng, chỉnh lời hoặc `speed`.
 3. **Đọc lại câu lơ lớ.** Chạy `setup.sh --dich` và `lay_whisper.py medium` của video-studio một lần, rồi `python3 SKILL/scripts/giong.py DU_AN` và `chay.py DU_AN moc`. Máy chỉ so chữ chép lại: người dùng vẫn phải nghe.
-4. **Cảnh.** Đọc `references/ngu-phap-hinh.md` và `vi-du/bao-gao/canh.py` (bếp, ruộng) hoặc `vi-du/den-long/canh.py` (sân đêm, đèn lồng, thiêu thân), viết `canh.py`. Thư viện có gì thì xem bảng trong `ngu-phap-hinh.md` trước khi dựng vật mới.
+4. **Cảnh.** Đọc `references/ngu-phap-hinh.md` và `vi-du/bao-gao/canh.py` (bếp, ruộng) hoặc `vi-du/den-long/canh.py` (sân đêm, đèn lồng, thiêu thân), viết `canh.py`. Thư viện có gì thì xem bảng trong `ngu-phap-hinh.md` trước khi dựng vật mới. Số nhảy theo lời đặt trên `bang_led`, `lich_lat`; lý lịch nhân vật bằng `nhan_dan` (`thuvien/do_dem.py`). Đổi bối cảnh giữa hai cảnh: `lia(F, t, g, ...)` sau `cam_move`. Phụ đề nhỏ kiểu clip mẫu hai: `"phu_de": {"co": 46, "y": 0.79}` trong `scenes.json`.
 5. **Khung thử.** `chay.py DU_AN thu` ra `build/thu_1.jpg`, `thu_2.jpg`... (hai khung mỗi cảnh, 8 cảnh một trang; cảnh không đổi lấy lại từ cache). Đang sửa vài cảnh: `thu s03,s07`. Xem cỡ thật: `thu 3.2,5.1`. Rà theo danh sách "Soi khung" trong `ngu-phap-hinh.md`. `python3 SKILL/scripts/soi.py DU_AN` báo biển bị cắt, biển nằm dưới phụ đề, cảnh quá dài. Phóng to soi vật mới, nước, lửa, lá; vật nhìn giả sau vài lần sửa thì làm lại.
 6. **Bản nháp và chấm.** `chay.py DU_AN nhap` ra `renders/nhap.mp4`. Video từ 30 giây trở lên, hoặc người dùng đòi chất lượng cao: giao một agent mới chấm các trang `thu_N.jpg` như người làm nghề khó tính (đưa nó danh sách "Soi khung", yêu cầu ghi mã cảnh và cách sửa), sửa xong mới dựng bản cuối, vì chấm sau bản cuối thì phải dựng lại hàng giờ. **Cổng duyệt 2**, trừ "chạy thẳng".
 7. **Bản cuối.** `chay.py DU_AN cuoi`, chạy nền; mỗi cảnh một file nên dừng giữa chừng thì chạy lại sẽ làm tiếp, và chỉ cảnh đã đổi được dựng lại. Ép dựng lại: `cuoi s03,s07` (tên hàm trong `canh.py`). Chỉ đổi nhạc, tiếng động: `chay.py DU_AN tron`.
@@ -48,17 +50,21 @@ Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật
 
 Đo ngày 23/12/2026: video mẫu 18 giây dựng bản nháp 6 phút, bản cuối 49,5 phút; bộ dựng 0.2.0 và 0.3.0 cùng tốc độ trên ba khung thử. Đã thử ngày 23/12/2026: chạy hai tiến trình một luồng song song không nhanh hơn một tiến trình hai luồng (khoảng 141 và 140 giây cho cùng hai cảnh), nên không chia cảnh ra chạy song song trên máy 2 lõi.
 
+Đo ngày 23/12/2026 trên workspace 4 lõi (bản 0.4.0, video mẫu 18 giây): `thu` cộng `nhap` 3 phút, bản cuối 15,3 phút (khoảng 1,5 giây/khung; cảnh ruộng có nước 2,4 giây/khung).
+
+Video 3 đến 4 phút (như clip mẫu hai) suy ra từ các số trên, chưa đo thật: máy 2 lõi nháp khoảng 36 đến 48 phút, bản cuối 4,5 đến 12 giờ; máy 4 lõi bản cuối khoảng 2,5 đến 3,5 giờ. Báo người dùng trước và chạy `cuoi` nền nhiều lượt.
+
 Khung thử (`thu`) của video 18 giây mất khoảng 1,5 phút. Sửa `engine/` hoặc `thuvien/` thì mọi cảnh được dựng lại. Video dài thì chạy `cuoi` ở nền nhiều lượt.
 
 ## Ràng buộc
-- Clip mẫu chỉ để học cách làm. Không dùng lại: vườn cây ăn trái làm đất nước, cây quấn khăn rằn, bầu cây ghi năm, cò lá dừa, vịt áo khoác, câu chữ của clip.
+- Clip mẫu chỉ để học cách làm. Không dùng lại: vườn cây ăn trái làm đất nước, cây quấn khăn rằn, bầu cây ghi năm, cò lá dừa, vịt áo khoác, câu chữ của clip (mẫu một); ghế văn phòng dán nhãn làm người đi làm, thang máy làm tuổi, heo đất làm quỹ hưu, vịt thám tử, tranh cổ động "làm chăm làm lâu", câu chữ của clip (mẫu hai).
 - Số liệu, chính sách, sức khỏe: có nguồn uy tín, link cụ thể, không Wikipedia; nói rõ khi chưa kiểm được.
 - Không đưa lời khuyên tài chính, y tế cá nhân; câu kết là câu hỏi, không phải chỉ định.
 - Không mở bằng "Ở thị trấn này".
 
 ## Chưa làm, chưa kiểm chứng
 - Hình là kiểu 3D cách điệu, không phải ảnh thật: ruộng, mưa, lửa, nước nhìn gần vẫn đơn giản.
-- Thư viện có bối cảnh bếp, ruộng, sân nhà ban đêm; nhân vật bao gạo, con mọt, đèn lồng, thiêu thân. Chủ đề khác phải dựng vật mới trong `DU_AN/thuvien/`, mất thêm thời gian.
+- Thư viện có bối cảnh bếp, ruộng, sân nhà ban đêm; nhân vật bao gạo, con mọt, đèn lồng, thiêu thân; thiết bị đếm và nhãn (`do_dem.py`). Chưa có văn phòng, thang máy, ghế. Chủ đề khác phải dựng vật mới trong `DU_AN/thuvien/`, mất thêm thời gian.
 - Nhân vật `den.py` không tay chân chi tiết: tay mảnh, ngài nhìn xa giống ruồi; phần tư dưới khung dễ chỉ còn nền gạch.
 - Không có máy kiểm vật che biển, cảnh trống, bố cục lặp: phải nhìn.
 - Chỉ có khổ 9:16. Bản 16:9 cần bố cục máy quay riêng, chưa có.

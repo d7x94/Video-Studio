@@ -54,7 +54,7 @@ def nhip(P):
                 kq.append({"w": re.sub(r"[.,;:!?…\"]", "", x), "s": tu[i]["s"], "e": tu[i]["e"], "k": m}); i += 1; m = "" if het else m
             if kq: cum.append({"s": kq[0]["s"], "e": kq[-1]["e"], "tu": kq})
     dai = round(tu[-1]["e"] + float(D.get("giu_cuoi", 1.3)), 3); t = lambda c: tim(tu, *(c if isinstance(c, list) else [c]))[0] if c else 0
-    kq = {"dai": dai, "tu": tu, "cum": cum, "seed": D.get("seed", 8), "nhac": D.get("nhac", {}), "cat": [[t(c) + a, t(c) + a + b] for c, a, b in D.get("nhac", {}).get("cat", [])],
+    kq = {"dai": dai, "tu": tu, "cum": cum, "seed": D.get("seed", 8), "nhac": D.get("nhac", {}), "phu_de": D.get("phu_de", {}), "cat": [[t(c) + a, t(c) + a + b] for c, a, b in D.get("nhac", {}).get("cat", [])],
           "tieng": [{"k": x[0], "t": round(t(x[1]) + x[2], 3), "g": x[3], **({"d": x[4]} if len(x) > 4 else {})} for x in D.get("tieng", [])]}
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq
 def srt(P, N):

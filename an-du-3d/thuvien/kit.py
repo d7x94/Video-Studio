@@ -55,6 +55,18 @@ def cam_move(F, t, ks_pos, ks_tgt, fov=36, ap=.006, focus=None, shake=0., roll=0
     if shake:
         p = p + np.array([math.sin(t * 71), math.cos(t * 83), 0]) * shake; q = q + np.array([math.sin(t * 67 + 1), math.cos(t * 59), 0]) * shake
     F.camera(p, q, fov=fov(t) if callable(fov) else fov, ap=ap, focus=focus, roll=roll)
+def lia(F, t, g, ra=.2, vao=.2, goc=.9, huong=1):
+    """Chuyen canh lia nhoe (whip pan) qua diem cat: goi sau cam_move. Trong `ra` giay cuoi canh may quay ngoat
+    sang mot phia va tang toc; canh sau goi lia(..., vao=...) cung `huong` thi bat dau lech phia nguoc lai va ham
+    lai giua khung. Nhoe tu co vi bo dung lay may cua khung truoc. ra=0 hoac vao=0 de tat mot dau.
+    huong 1: lia sang phai, -1: sang trai."""
+    # SHOTS[1:]: canh dau luon phu tu giay 0 (xem spans trong render.py) du moc cua no tre hon; t am la khung truoc, de nguyen cho co nhoe
+    st = g - t; en = next((s for _, s, _ in SHOTS[1:] if s > st + 1e-6), DUR); a = 0.
+    if ra and t > (en - st) - ra: a = huong * goc * ((t - (en - st - ra)) / ra) ** 2
+    if vao and t < vao: a = -huong * goc * (1 - t / vao) ** 2
+    if a and F.cam is not None:
+        p = F.cam[:3].astype(float); d = F.cam[3:6] - p; c, s = math.cos(a), math.sin(a)
+        F.cam[3:6] = p + np.array([c * d[0] - s * d[2], d[1], s * d[0] + c * d[2]])
 def kit(F, g, light='sang', cal=('NĂM', '2026', 'bây giờ'), bars=True, **kw):
     F.env = dict(LIGHT[light]); kitchen(F, g, cal=cal, **kw); gobo(F, F.env['sun'], bars=bars)
 

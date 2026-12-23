@@ -15,9 +15,9 @@ Chọn một thế giới quen với người Việt, nhìn là hiểu, và có 
 1. Vật chính là gì, có tay chân thì trông ra sao?
 2. Khi vấn đề nặng lên, vật chính *bị làm sao* nhìn thấy được?
 3. Mỗi số liệu diễn bằng hành động nào?
-4. Hai lựa chọn cuối bài là hai vật gì?
+4. Hai lựa chọn cuối bài là hai vật gì? Hoặc, nếu kết bằng câu tự soi: vật nào ở khung đầu sẽ trở lại ở khung cuối?
 
-Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không thêm vật mà bảng không có. Không dùng vườn cây, bầu ươm, đòn gánh dân số của clip mẫu. Đối chiếu `claude/so-video-da-lam.md` của dự án.
+Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không thêm vật mà bảng không có. Video dài được đổi bối cảnh theo hồi (văn phòng, thang máy, phòng khách), miễn là mọi bối cảnh dùng chung một hệ quy ước vật đã định nghĩa. Không dùng vườn cây, bầu ươm, đòn gánh dân số của clip mẫu. Đối chiếu `claude/so-video-da-lam.md` của dự án.
 
 ## Bước 2. Khung nhịp
 
@@ -34,6 +34,23 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 | Khép vòng | 14 đến 16 | 50 đến 55 | 112 đến 118 | nhắc câu mở |
 | Chọn A hay B | 16 đến 20 | 55 đến 60 | 118 đến 122 | hai vế cân bằng, không gài sẵn đáp án |
 
+Kết kiểu thứ hai (clip mẫu hai): câu tự soi ("Thử tự hỏi xem: ... mình còn gì trong tay?") và máy quay về đúng vật của khung đầu. Dùng khi chủ đề là lựa chọn cá nhân, không có hai phe rõ ràng. Không biến câu tự soi thành lời khuyên tài chính hay nghề nghiệp cá nhân.
+
+## Bước 2b. Video 3 đến 4 phút
+Clip mẫu hai (215 giây) chia bảy hồi; mỗi hồi một bối cảnh và một ánh sáng, nối bằng lia nhòe:
+
+| Hồi | Giây (mẫu) | Việc |
+|---|---|---|
+| Nghịch lý có số | 0 đến 10 | ba vế liền nhau rồi một câu hỏi, ngừng gần 1 giây |
+| Bằng chứng hai phía | 10 đến 42 | "Nghe tưởng nói quá", số phía này, "Nhưng phía kia lại khác", số phía kia |
+| Đổi vai | 42 đến 89 | câu thắc mắc của người xem, rồi "đứng ở góc nhìn của X mà tính": phép tính đơn giản trên vật, câu hỏi của X, "Câu trả lời là không" |
+| Phía thứ ba | 89 đến 118 | "Nghe thì thấy ức. Nhưng phía Y cũng...", rồi câu chốt cú kẹt và nhân vật phụ gây cười |
+| Hệ quả lên một nhà | 118 đến 158 | các vế chồng lên nhau, mỗi vế thêm một vật lên nhân vật |
+| Bớt hù, phá lầm tưởng | 158 đến 200 | "Nói vậy không phải...", niềm tin cũ dựng thành vật cũ rồi đổ, "chia làm hai nhóm", ba thứ khó thay |
+| Khép vòng, tự soi | 200 đến 214 | nhắc hai đầu kẹp, câu hỏi cuối, hình về vật khung đầu |
+
+Khoảng 2,5 giây một cảnh, cảnh dài chỉ khi máy có hành trình. Clip mẫu hai đọc hơn 30 con số (tuổi, năm, phần trăm, tiền); dễ ngợp. Ở đây giữ tỷ lệ 4 số chính mỗi 60 giây (khoảng 12 cho 3,5 phút), mỗi số chính một kiểu diễn khác nhau; tuổi và năm lặp lại làm mốc thì không tính. Một khoảng tắt nhạc mỗi 25 đến 30 giây.
+
 ## Bước 3. Luật viết câu
 - 3 đến 9 tiếng một câu, mỗi câu một hình, 3,0 đến 4,6 tiếng/giây. 60 giây khoảng 190 đến 230 tiếng.
 - Số viết bằng chữ trong `narration` ("ba mươi nghìn"), viết bằng số trên biển.
@@ -45,7 +62,12 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 - **Giữa bài có một cú lật** người xem không đoán trước, đặt sau khoảng lặng.
 - **Tối đa 4 con số chính mỗi 60 giây.** Mỗi số diễn một kiểu khác nhau. Cảnh đếm lưới (100 ô nhìn từ trên) dùng nhiều nhất hai lần.
 - **Một chi tiết đời thường** người Việt nhận ra (tô phở, tiền chợ, học phí), có nguồn nếu kèm số.
-- **Câu kết** mời bình luận: hai vế đều có lý.
+- **Câu kết** mời bình luận: hai vế đều có lý; hoặc câu tự soi khép vòng hình.
+- **Nói hộ người hoài nghi** trước khi đưa số ("Nghe tưởng nói quá"), rồi đưa số có nơi và kỳ báo cáo ngay trong lời.
+- **Đổi vai**: cho người xem đứng ở chỗ của phía đối diện và tự làm phép tính. Phép tính phải đơn giản (cộng, nhân với một tỷ lệ) và hiện trên vật (cuộn giấy máy tính tiền, cân).
+- **Công bằng cho phía thứ ba** trước khi kết luận, để bài không thành đổ lỗi một phía.
+- **Niềm tin cũ là một vật cũ** (tranh cổ động, bằng khen, khẩu hiệu) để có thể cho nó đổ hoặc phai.
+- **Bớt hù trước phần hữu ích**: "Nói vậy không phải ... là hết đường". Phần hữu ích là ba ý ngắn, không phải chỉ định cho từng người.
 
 ## Rút gọn không được đổi nghĩa
 Kết luận ở giây 0 và chữ trên biển phải giữ điều kiện mà bỏ đi thì người xem hiểu sai. Đã gặp: biển "ĐỌC 1 LẦN" trong khi nhóm đó còn tự nhớ lại 3 lần; bản sửa ghi đủ trên biển của cảnh thí nghiệm, và câu mở vẫn là rút gọn nên phải nói rõ cho người dùng. Ghi đúng đối tượng đo (sinh viên, một người, giá trị trung bình), không biến thành "ai cũng vậy".

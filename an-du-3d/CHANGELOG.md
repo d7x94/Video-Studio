@@ -1,5 +1,34 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.4.0] - 2026-12-23
+Rút từ clip mẫu thứ hai "chiếc ghế 38 tuổi" (215 giây), phân tích trong `references/phan-tich-mau-2.md`.
+
+### Thêm
+- `references/phan-tich-mau-2.md`: kịch bản theo hồi, khung hình, máy quay, nhân vật, chuyển động, hiệu ứng, ánh sáng đo theo từng 15 giây, phụ đề đo ở khung cỡ thật, âm thanh và khoảng lặng.
+- `kit.lia(F, t, g, ra, vao, goc, huong)`: chuyển cảnh lia nhòe qua điểm cắt; nhòe tự có từ máy của khung trước. Ví dụ ở `vi-du/bao-gao` (bếp sang ruộng, giây 15,25).
+- `thuvien/do_dem.py`: `bang_led` (bảng số tự sáng), `lich_lat` (lịch bloc lật tờ), `nhan_dan` (nhãn dán lý lịch trên thân nhân vật).
+- Tiếng động `ding` (chuông hai nốt) và `tich` (lật số).
+- `scenes.json` nhận `phu_de`: `co` (cỡ chữ ở khung 1080x1920, mặc định 72), `y` (tâm dòng, mặc định 0,752), `rong`; `soi.py` dời vùng phụ đề theo `y`.
+- Công thức video 3 đến 4 phút theo bảy hồi, kết kiểu tự soi khép vòng hình, các thủ pháp lời (nói hộ người hoài nghi, đổi vai, công bằng cho phía thứ ba, niềm tin cũ thành vật cũ).
+- `chuan-do.json` ghi số đo clip mẫu hai; `do_clip.py` in cả hai mẫu.
+
+### Đổi
+- Mặc định phụ đề, nhạc, tiếng động của dự án cũ giữ nguyên. `vi-du/bao-gao` thêm một lia nhòe nên hai cảnh `s08`, `s28` được dựng lại.
+
+### Sửa
+- Đổi `phu_de` trong `scenes.json` thì các cảnh được dựng lại (trước đó cache giữ phụ đề cũ, vì khóa cảnh không tính `phu_de`).
+- `phu_de.y` sát mép trên hoặc dưới: phụ đề được giữ trong khung, không còn dừng vì lỗi kích thước.
+- `lia` ở cảnh đầu: không còn lia suốt cảnh khi mốc cảnh đầu trễ hơn giây 0; khung đầu sau điểm cắt có nhòe như các khung kế.
+- `lich_lat`: tờ cũ rút hết ở mép trên thay vì biến mất đột ngột, mặt sau không in chữ ngược, số vật không đổi giữa hai khung nên không mất nhòe.
+
+### Đã thử
+- `vi-du/bao-gao` (18 giây) trên workspace 4 lõi: `tieng`, `thu`, `nhap`, `cuoi`, `kiem`, `giao` chạy trọn; `kiem` thoát 0, còn `[XEM]` độ bão hòa 0,58 như bản 0.3.0. Bản cuối 15,3 phút. Khung quanh điểm lia (15,0 đến 15,6) xem từng khung: nhòe ngang, bao gạo vào khung cùng lúc phụ đề sau khi rút `vao` còn 0,18.
+- Sau các mục Sửa: chạy trọn lại `vi-du/bao-gao` trên 4 lõi, `kiem` thoát 0 với cùng một `[XEM]` bão hòa 0,58; bản cuối 14,2 phút. Xem lại 16 khung quanh điểm lia và 7 khung `lich_lat`.
+- `do_dem.py`: khung tĩnh cỡ thật trong một dự án thử (LED 38 nhảy tới 62, lịch 2036 lật sang 2038, ba nhãn dán); chưa dùng trong video mẫu nào.
+- `ding`, `tich`: trộn bằng `am_thanh.py` trong dự án thử, đo thấy đỉnh 1.320 Hz của chuông; chưa nghe bằng tai.
+- `phu_de` `{"co": 46, "y": 0.79}`: so khung với clip mẫu hai, cỡ chữ gần bằng.
+- `do_clip.py` trên clip mẫu hai: cả sáu số nằm trong khoảng.
+
 ## [0.3.0] - 2026-12-23
 Rút từ video "Đèn lồng và đàn thiêu thân" (67 giây).
 
