@@ -47,6 +47,9 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 - **Một chi tiết đời thường** người Việt nhận ra (tô phở, tiền chợ, học phí), có nguồn nếu kèm số.
 - **Câu kết** mời bình luận: hai vế đều có lý.
 
+## Rút gọn không được đổi nghĩa
+Kết luận ở giây 0 và chữ trên biển phải giữ điều kiện mà bỏ đi thì người xem hiểu sai. Đã gặp: biển "ĐỌC 1 LẦN" trong khi nhóm đó còn tự nhớ lại 3 lần; bản sửa ghi đủ trên biển của cảnh thí nghiệm, và câu mở vẫn là rút gọn nên phải nói rõ cho người dùng. Ghi đúng đối tượng đo (sinh viên, một người, giá trị trung bình), không biến thành "ai cũng vậy".
+
 ## Bước 5. Câu dễ đọc sai
 Giọng máy hay đọc lơ lớ cụm số dài và tiếng gần âm đứng cạnh nhau (đã gặp: "tám mươi lăm lon", "Đẻ chậm hơn"). Viết câu ngắn, tách số ra khỏi từ láy âm, và luôn chạy `scripts/giong.py`.
 

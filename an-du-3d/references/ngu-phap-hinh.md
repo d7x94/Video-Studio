@@ -44,6 +44,22 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 ## Bố cục khổ dọc
 Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
 
+## Sân đêm và đèn lồng (`den.py`)
+`court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay xem `ARM` trong `den.py`. Dùng `from den import *` sau `from kit import *`.
+
+## Soi khung (lỗi đã gặp thật, rà trước khi giao)
+1. Khung 0 đã thấy kết luận và đủ hai vật đối chiếu, không chờ lời.
+2. Đổi trạng thái (đèn tối, bao vơi) phải thấy được khi đặt khung trước và sau cạnh nhau, không cần đọc chữ. Đổi một thông số ánh sáng thường chưa đủ: đổi cả màu thân vật.
+3. Kết quả so sánh hiện trên chính nhân vật (biển điểm), không chỉ nằm trong lời.
+4. Hành động then chốt nhỏ (quẹt diêm, bấm nút) có một cảnh cận chèn vào; cỡ trung thì không đọc ra.
+5. Không khung nào trống hay vật chính vừa ló vào mép ở đầu cảnh.
+6. Một bối cảnh duy nhất làm bố cục lặp: đổi góc, cỡ cảnh, ánh sáng, hoặc thêm bối cảnh thứ hai.
+7. Phụ đề không đè chân nhân vật; phần tư dưới khung không chỉ là nền.
+8. Con vật nhỏ và hạt ở xa đọc thành ruồi, nhện: to hơn, màu sáng hơn, hoặc bớt đi. Con vật đặt sát máy trông như dán lên.
+9. Vật bay không che chữ trên biển, nhất là cảnh chốt.
+10. Biển nhiều dòng tiếng Việt: dấu dòng dưới không chạm dòng trên; biển chưa tới lượt thì chưa lộ.
+11. Đạo cụ trông như khối tạm (bục, hộp) thì làm chi tiết hơn hoặc bỏ.
+
 ## Âm thanh
 `tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt. Cú chạm nhìn thấy phải có tiếng.
 `nhac.cat`: tắt hẳn nhạc 0,4 đến 0,6 giây ngay trước cú lật; 60 giây nên hai đến ba lần.

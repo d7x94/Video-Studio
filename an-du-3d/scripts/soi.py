@@ -9,7 +9,7 @@ import math, os, sys
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
-sys.path[:0] = [str(SK / 'engine'), str(SK / 'thuvien'), str(P)]
+sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str(P)]
 import numpy as np
 from lib import Frame, nz
 import kit, canh  # noqa: F401 (nap canh de dang ky SHOTS)

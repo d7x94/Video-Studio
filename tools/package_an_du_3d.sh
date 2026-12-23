@@ -9,7 +9,7 @@ VER="$(tr -d '[:space:]' < "$ROOT/an-du-3d/VERSION")"
 [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION khong dung dinh dang X.Y.Z: $VER"; exit 1; }
 grep -qF "Phiên bản skill: $VER " "$ROOT/an-du-3d/SKILL.md" || { echo "SKILL.md khong co dong 'Phiên bản skill: $VER'"; exit 1; }
 grep -qF "## [$VER]" "$ROOT/an-du-3d/CHANGELOG.md" || { echo "an-du-3d/CHANGELOG.md thieu muc [$VER]"; exit 1; }
-python3 -m py_compile "$ROOT"/an-du-3d/scripts/*.py "$ROOT"/an-du-3d/engine/*.py "$ROOT"/an-du-3d/thuvien/*.py
+python3 -m py_compile "$ROOT"/an-du-3d/scripts/*.py "$ROOT"/an-du-3d/engine/*.py "$ROOT"/an-du-3d/thuvien/*.py "$ROOT"/an-du-3d/vi-du/*/*.py
 python3 -I - "$ROOT/an-du-3d/SKILL.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
