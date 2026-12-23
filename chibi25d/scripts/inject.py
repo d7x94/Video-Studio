@@ -223,29 +223,20 @@ def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3, bang=()):
             print(f"[CANH BAO] {sc['id']}: moc tung tu khong khop phu de ({len(idx)}/{len(ws)}), chia deu theo thoi luong", file=sys.stderr)
             ws = [{"s": sc["start"] + sc["duration"] * n / max(len(idx), 1)} for n in range(len(idx))]
         tm = {i: ws[n]["s"] for n, i in enumerate(idx)}
-        nt = [chuan_tu(t) for t in toks]
-        # gop tu theo cach doc thanh mot tu hien thi, giu moc cua tieng dau
-        for cu, moi in bang:
-            k = [chuan_tu(x) for x in cu.split()]
-            i = 0
-            while i <= len(toks) - len(k):
-                if [chuan_tu(x) for x in toks[i:i + len(k)]] == k:
-                    duoi = re.search(r"[,.;:!?\u2026]*$", toks[i + len(k) - 1]).group(0)
-                    d = len(k) - 1
-                    toks[i:i + len(k)] = [moi + duoi]
-                    tm = {(j if j <= i else j - d): v for j, v in tm.items() if j <= i or j > i + d}
-                i += 1
-        nt = [chuan_tu(t) for t in toks]
+        # gop tu theo cach doc thanh mot o hien thi (co the gom vai chu), giu moc cua tieng dau
+        nhom = gop_hien_thi(toks, bang)
+        toks = [chu for chu, _, _ in nhom]
+        tm = {n: tm[i] for n, (_, i, _) in enumerate(nhom) if i in tm}
+        phang = [(n, chuan_tu(w)) for n, t in enumerate(toks) for w in t.split()]
         km = [False] * len(toks)
         for kw in tu_khoa.get(sc["id"], []):
-            kw = thay_chu(kw, bang)
             k = [chuan_tu(x) for x in kw.split() if chuan_tu(x)]
             thay = False
-            for i in range(len(nt) - len(k) + 1):
-                if k and nt[i:i + len(k)] == k:
+            for i in range(len(phang) - len(k) + 1):
+                if k and [w for _, w in phang[i:i + len(k)]] == k:
                     thay = True
-                    for j in range(i, i + len(k)):
-                        km[j] = True
+                    for n, _ in phang[i:i + len(k)]:
+                        km[n] = True
             if not thay:
                 print(f"[CANH BAO] {sc['id']}: tu khoa '{kw}' khong co trong phu de cua canh", file=sys.stderr)
         ph, cur = [], []
@@ -275,7 +266,7 @@ def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3, bang=()):
             if n + 1 < len(rows):   # khong chong len cum ke (truoc day hien hai cum cung luc)
                 e0 = min(e0, max(s0 + 0.04, rows[n + 1][1] - 0.052))
             caps.append({"start": round(s0, 3), "end": round(e0, 3), "sid": sc["id"], "words": None,
-                         "text": " ".join(toks[i].rstrip(".,;:") for i in p), "k": [km[i] for i in p]})
+                         "text": " ".join(toks[i].rstrip(".,;:") for i in p), "k": [km[i] for i in p for _ in toks[i].split()]})   # mot co cho moi chu
     return caps
 
 
@@ -352,11 +343,54 @@ def nfc(s):
     return unicodedata.normalize("NFC", s)
 
 
+def gop_hien_thi(toks, bang):
+    """Doi cach doc TTS thanh chu hien thi tren danh sach chu. Tra ve [(chu, vi tri dau, so chu goc)].
+    Khong khop qua dau cau o giua cum; giu dau cau, ngoac o hai dau cum."""
+    toks = [nfc(t) for t in toks]
+    chuan = [chuan_tu(t) for t in toks]
+    khoa = [([chuan_tu(x) for x in cu.split()], moi) for cu, moi in bang]
+    kq, i = [], 0
+    while i < len(toks):
+        for k, moi in khoa:
+            n = len(k)
+            if any(k) and chuan[i:i + n] == k and not any(re.search(r"\W$", t) for t in toks[i:i + n - 1]):
+                dau = re.match(r"^\W*", toks[i]).group(0)
+                duoi = re.search(r"\W*$", toks[i + n - 1]).group(0)
+                kq.append((dau + moi + duoi, i, n))
+                i += n
+                break
+        else:
+            kq.append((toks[i], i, 1))
+            i += 1
+    return kq
+
+
 def thay_chu(chu, bang):
     """Doi cach doc TTS thanh chu hien thi (vd "pét ri co" -> "petrichor"), khong doi ben trong tu khac."""
-    for cu, moi in bang:
-        chu = re.sub(r"(?<!\w)" + re.escape(cu) + r"(?!\w)", lambda _: moi, chu, flags=re.I)
-    return chu
+    return " ".join(c for c, _, _ in gop_hien_thi(chu.split(), bang))
+
+
+def hien_thi_dong(caps, bang):
+    """Ap bang hien_thi cho cac dong phu de day du, ke ca cum bi ngat giua hai dong: chu hien nam o dong co tieng dau."""
+    if not bang:
+        return caps
+    theo_canh = {}
+    for c in caps:
+        theo_canh.setdefault(c.get("sid"), []).append(c)
+    ra = []
+    for ds in theo_canh.values():
+        goc = [(n, w, t) for n, c in enumerate(ds) for w, t in (c.get("words") or [[w, None] for w in c["text"].split()])]
+        moi = [[] for _ in ds]
+        for chu, i, _ in gop_hien_thi([w for _, w, _ in goc], bang):
+            moi[goc[i][0]] += [[w, goc[i][2]] for w in chu.split()]
+        giu = []
+        for c, ws in zip(ds, moi):
+            if ws:
+                giu.append({**c, "text": " ".join(w for w, _ in ws), "words": ws if c.get("words") else None})
+            elif giu:   # ca dong da don len dong truoc
+                giu[-1]["end"] = c["end"]
+        ra += giu
+    return ra
 
 
 def doc_hien_thi(timeline_path):
@@ -365,8 +399,8 @@ def doc_hien_thi(timeline_path):
     if not f.exists():
         return []
     m = json.loads(f.read_text(encoding="utf-8")).get("hien_thi") or {}
-    nfc = lambda x: unicodedata.normalize("NFC", x)
-    return sorted(((nfc(k), nfc(v)) for k, v in m.items()), key=lambda kv: -len(kv[0]))   # cum dai thay truoc
+    cap = [(nfc(str(k)).strip(), nfc(str(v)).strip()) for k, v in m.items()]
+    return sorted(((k, v) for k, v in cap if k and v), key=lambda kv: -len(kv[0].split()))   # cum nhieu tieng thay truoc
 
 
 def srt_time(s):
@@ -430,7 +464,7 @@ def main():
     bang = doc_hien_thi(a.timeline)
     timeline["_project"] = str(project)  # de build_captions tim scenes.json (truong subtitle)
 
-    tu_khoa = doc_tu_khoa(project)
+    tu_khoa = {k: [thay_chu(x, bang) for x in v] for k, v in doc_tu_khoa(project).items()}
     moc = None
     if a.tung_tu or a.cum_ngan:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -449,11 +483,12 @@ def main():
             c["text"] = nfc(c["text"])
             if c.get("words"):
                 c["words"] = [[nfc(w), t] for w, t in c["words"]]
+        caps = hien_thi_dong(caps, bang)
         danh_dau_tu_khoa(caps, tu_khoa)
         return caps
 
     if a.srt_only:
-        write_srt([{**c, "text": thay_chu(c["text"], bang)} for c in captions(a.max_chars or 48)], Path(a.srt_only))   # nhu khung ngang (ban YouTube), khop phu de dot chu
+        write_srt(captions(a.max_chars or 48), Path(a.srt_only))   # nhu khung ngang (ban YouTube), khop phu de dot chu
         return
     if not a.index:
         ap.error("can duong dan index.html")
@@ -486,7 +521,7 @@ def main():
     src = pat.sub(lambda m: f"{m.group(1)}\n      const T = {times};\n      {m.group(2)}", src)
     src = set_word_js(src, bool(moc) and not a.no_burn and not a.cum_ngan)
     caps = captions(a.max_chars or (56 if portrait else 48))
-    caps_srt = [{**c, "text": thay_chu(c["text"], bang)} for c in caps]
+    caps_srt = caps
     if a.cum_ngan:
         caps = cum_ngan_captions(timeline, moc, tu_khoa, a.max_tu, bang)
 

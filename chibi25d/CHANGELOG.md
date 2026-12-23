@@ -4,8 +4,8 @@
 
 ### Thêm
 - `scripts/kiem_video.py`: kiểm MP4 sau render (mốc chớp hình, một tấm lưới khung).
-- `scripts/cho.py`: chờ việc chạy nền trong một lượt gọi.
-- `scenes.json` `hien_thi`: phụ đề và srt hiện chữ đúng thay cho cách đọc TTS.
+- `scripts/cho.py`: chờ việc chạy nền trong một lượt gọi, dừng ngay khi việc báo `[LOI]`.
+- `scenes.json` `hien_thi`: phụ đề (cụm ngắn và dòng đầy đủ) và srt hiện chữ đúng thay cho cách đọc TTS; chữ hiện được phép nhiều từ ("100 triệu"), cụm bị ngắt giữa hai dòng vẫn được thay.
 - `DU_AN/tools/art.py`: đồ vẽ riêng của từng video.
 - Ảnh bìa: `chu_the`, `cao` để đặt nhân vật dưới khối chữ.
 - SKILL.md mục "Tiết kiệm chi phí".
@@ -17,7 +17,7 @@
 - "Lỗi đã gặp" chuyển sang `references/loi-da-gap.md` cho SKILL.md ngắn lại.
 
 ### Đã kiểm
-- Video mẫu `vi-du/phu-de-roi-dau` chạy `kiem` đến `goi` qua `hang_doi.py`: `hyperframes check` 0 lỗi (3 cảnh báo), `check_output.py` ĐẠT (-14,1 LUFS), video 59,8 giây; giai đoạn 1 mất 118 giây, giai đoạn 2 mất 392 giây (máy 2 nhân, đo một lần). Có thử `hien_thi`, `art.py`, `chu_the`.
+- Video mẫu `vi-du/phu-de-roi-dau` chạy `kiem` đến `goi` qua `hang_doi.py`: `hyperframes check` không có lỗi ngoài 6 `content_overlap` của chữ vẽ trong cảnh mẫu (bản 0.3.0 cũng có, `chay.py` bỏ qua loại này), `check_output.py` ĐẠT (-14,1 LUFS), video 59,8 giây; giai đoạn 1 mất 118 giây, giai đoạn 2 mất 392 giây (máy 2 nhân, đo một lần). Chạy lại sau khi sửa `hien_thi` trên máy 4 nhân: ĐẠT, 134 và 297 giây. Có thử `hien_thi`, `art.py`, `chu_the`.
 - `kiem_video.py`: báo đúng một khung trắng chèn thử; không báo mốc nào trên 6 video đã giao và video mẫu.
 - Chưa đo token tiết kiệm được.
 

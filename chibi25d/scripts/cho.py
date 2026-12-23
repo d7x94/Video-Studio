@@ -2,7 +2,8 @@
 """cho.py LOG [--dau XONG] [--toi-da 590] [--loc REGEX]: cho viec chay nen ghi dong --dau vao LOG roi in tom tat.
 
 Thay cho chuoi "sleep roi cat log" (moi lan la mot luot goi, ton token). Chan toi da --toi-da giay (duoi han 600 giay cua mot lenh),
-in cac dong khop --loc. Thoat 0 khi thay --dau, 2 neu het gio (goi lai mot lan nua). LOG co the chua co luc bat dau."""
+in cac dong khop --loc. Thoat 0 khi thay --dau, 2 neu het gio (goi lai mot lan nua). LOG co the chua co luc bat dau.
+Thoat 0 chi nghia la viec da dung: doc cac dong in ra de biet DAT hay [LOI]."""
 import argparse
 import re
 import sys
@@ -13,9 +14,9 @@ from pathlib import Path
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("log")
-    ap.add_argument("--dau", default="XONG|^Du an \\|", help="regex bao da xong (mac dinh: XONG hoac bang tom tat cua hang_doi.py)")
+    ap.add_argument("--dau", default=r"XONG|^Du an \||^\[LOI\]|^Traceback", help="regex bao da dung (mac dinh: XONG, bang tom tat cua hang_doi.py, hoac loi lam dung)")
     ap.add_argument("--toi-da", type=int, default=590)
-    ap.add_argument("--loc", default=r"XONG|\[LOI\]|\[gd\d\]| \| |^==")
+    ap.add_argument("--loc", default=r"XONG|\[LOI\]|^Traceback|^\w*Error|\[gd\d\]| \| |^==")
     a = ap.parse_args()
     f = Path(a.log).expanduser()
     het = time.time() + a.toi_da

@@ -37,7 +37,7 @@ Token tốn nhất ở ảnh, ở vòng sửa lặp lại và ở lượt gọi 
 - Bố cục: `kiem_nhanh.py` in mọi mốc giây của cùng một lỗi (`cung loi o:`), sửa hết trong một lượt.
 - Xem hình: một tấm `anh_nho.py` cho mỗi vòng, chỉ mở khung lớn ở mốc nghi ngờ. Trước khi render cũng xem khung giữa cú chuyển cảnh (`chup_them`).
 - Sau render: `python3 SKILL/scripts/kiem_video.py DU_AN/output/*.mp4 --ra DIR`, mở `*-luoi.jpg`, và `*-chop.jpg` nếu có; không trích từng khung.
-- Chờ việc chạy nền: `python3 SKILL/scripts/cho.py LOG` (một lượt chờ tới gần 10 phút), không `sleep` rồi đọc log nhiều lần.
+- Chờ việc chạy nền: `python3 SKILL/scripts/cho.py LOG` (đặt timeout của lệnh 600000 ms; một lượt chờ tới gần 10 phút, dừng ngay khi có `[LOI]`), không `sleep` rồi đọc log nhiều lần.
 - Không gọi agent phụ trừ khi người dùng yêu cầu.
 
 ## Dòng chạy
