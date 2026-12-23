@@ -27,7 +27,7 @@ def khung(R, fn, st, g, W, H, ss):
 def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
-    h = hashlib.sha256((goc + src + f'{st:.3f} {en:.3f} {extra}').encode())
+    h = hashlib.sha256((goc + src + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}').encode())
     for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py'), *(P / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
     for c in kit.N['cum']:
         if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())

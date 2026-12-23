@@ -15,8 +15,15 @@ Rút từ clip mẫu thứ hai "chiếc ghế 38 tuổi" (215 giây), phân tíc
 ### Đổi
 - Mặc định phụ đề, nhạc, tiếng động của dự án cũ giữ nguyên. `vi-du/bao-gao` thêm một lia nhòe nên hai cảnh `s08`, `s28` được dựng lại.
 
+### Sửa
+- Đổi `phu_de` trong `scenes.json` thì các cảnh được dựng lại (trước đó cache giữ phụ đề cũ, vì khóa cảnh không tính `phu_de`).
+- `phu_de.y` sát mép trên hoặc dưới: phụ đề được giữ trong khung, không còn dừng vì lỗi kích thước.
+- `lia` ở cảnh đầu: không còn lia suốt cảnh khi mốc cảnh đầu trễ hơn giây 0; khung đầu sau điểm cắt có nhòe như các khung kế.
+- `lich_lat`: tờ cũ rút hết ở mép trên thay vì biến mất đột ngột, mặt sau không in chữ ngược, số vật không đổi giữa hai khung nên không mất nhòe.
+
 ### Đã thử
 - `vi-du/bao-gao` (18 giây) trên workspace 4 lõi: `tieng`, `thu`, `nhap`, `cuoi`, `kiem`, `giao` chạy trọn; `kiem` thoát 0, còn `[XEM]` độ bão hòa 0,58 như bản 0.3.0. Bản cuối 15,3 phút. Khung quanh điểm lia (15,0 đến 15,6) xem từng khung: nhòe ngang, bao gạo vào khung cùng lúc phụ đề sau khi rút `vao` còn 0,18.
+- Sau các mục Sửa: chạy trọn lại `vi-du/bao-gao` trên 4 lõi, `kiem` thoát 0 với cùng một `[XEM]` bão hòa 0,58; bản cuối 14,2 phút. Xem lại 16 khung quanh điểm lia và 7 khung `lich_lat`.
 - `do_dem.py`: khung tĩnh cỡ thật trong một dự án thử (LED 38 nhảy tới 62, lịch 2036 lật sang 2038, ba nhãn dán); chưa dùng trong video mẫu nào.
 - `ding`, `tich`: trộn bằng `am_thanh.py` trong dự án thử, đo thấy đỉnh 1.320 Hz của chuông; chưa nghe bằng tai.
 - `phu_de` `{"co": 46, "y": 0.79}`: so khung với clip mẫu hai, cỡ chữ gần bằng.

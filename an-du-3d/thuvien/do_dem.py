@@ -35,19 +35,22 @@ def bang_led(F, m, key_, chu, w=.5, h=.26, mau='do', sang=1.6):
     F.add(vo, 'led_vo', m); F.add(mat_, k, M(m, T(0, 0, .027)), cast=False)
 
 LICH_TO = quad(.62, .775, 12, .0)
+mat('lich_lung', 0, '#e9e1cd', '#d8ceb4', rough=.8, spec=.05, bump=.2)
 mat('lich_bia', 0, '#7a1712', '#4a0d0a', rough=.6, spec=.15, bump=.2)
 LICH_BIA = rbox(.7, .88, .05, .015)
 
 def lich_lat(F, m, cu, moi, k, key_='lich'):
     """lich bloc treo tuong: cu, moi = (dong tren, so lon, dong duoi). k 0: con to cu, 1: to cu da lat het.
-    To cu xoay quanh mep tren ra truoc roi lat len, cong nhe; muon roi xuong thi tu them vat roi."""
+    To cu xoay quanh mep tren ra truoc, lat len roi rut het o mep tren; muon roi xuong thi tu them vat roi."""
     F.add(LICH_BIA, 'lich_bia', M(m, T(0, .02, -.03)))
     F.add(LICH_TO, calendar_card(f'{key_}_moi_{"_".join(moi)}', *moi), M(m, T(0, 0, .001)), cast=False)
     F.bien.append((' '.join(moi), (np.array([[sx * .31, sy * .39, 0, 1.] for sx in (-1, 1) for sy in (-1, 1)]) @ m.T)[:, :3]))
     k = clip(k)
-    if k < 1:
-        a = -math.pi * .92 * (k ** 1.6); top = .3875
-        F.add(LICH_TO, calendar_card(f'{key_}_cu_{"_".join(cu)}', *cu), M(m, T(0, top, .004 + .01 * k), Rx(a), T(0, -top, 0)), cast=False, two=True)
+    a = -math.pi * .92 * (k ** 1.6); top = .3875
+    # nua sau to giay rut dan ve mep tren roi het han o k = 1; van them vat (co 0) vi so vat phai khong doi giua hai khung, khong thi mat nhoe ca khung
+    to = M(m, T(0, top, .009 + .01 * k), Rx(a), Sc(1, 1 - sm(.7, 1., k), 1), T(0, -top, 0))
+    F.add(LICH_TO, calendar_card(f'{key_}_cu_{"_".join(cu)}', *cu), to, cast=False)
+    F.add(LICH_TO, 'lich_lung', M(to, T(0, 0, -.004), Ry(math.pi)), cast=False)  # mat sau khong in chu; lui 4 mm de hai mat khong tranh nhau do sau
 
 def nhan_dan(F, m, key_, dong, w=.22, h=.11, bg='#ffd23d', fg='#2a1a0c', vien=True, xoay=0.):
     """nhan dan mong (sticker) tren than vat: dong la 1 den 3 dong chu ngan. m dat tam nhan, nhan huong +z.

@@ -63,7 +63,7 @@ def draw(img, t):
     if abs(scale - 1) > 1e-3:
         import cv2
         o = cv2.resize(o, (max(2, int(o.shape[1] * scale)), max(2, int(o.shape[0] * scale))), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
-    h, w = o.shape[:2]; y0 = int(img.shape[0] * Y - h / 2); x0 = (W - w) // 2
+    h, w = o.shape[:2]; y0 = max(0, min(int(img.shape[0] * Y - h / 2), img.shape[0] - h)); x0 = (W - w) // 2
     a = o[..., 3:4].astype(np.uint16); roi = img[y0:y0 + h, x0:x0 + w].astype(np.uint16)
     img[y0:y0 + h, x0:x0 + w] = ((roi * (255 - a) + o[..., :3].astype(np.uint16) * a + 127) // 255).astype(np.uint8)
     return img
