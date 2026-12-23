@@ -90,7 +90,7 @@ def nguon(P, ra):
     with zipfile.ZipFile(ra, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(P.rglob("*")):
             p = f.relative_to(P).parts
-            if not f.is_file() or f.suffix == ".mp4" or {"output", "renders", "takes", "__pycache__"} & set(p): continue
+            if not f.is_file() or f.suffix == ".mp4" or p == ("phien-ban-an-du-3d.txt",) or {"output", "renders", "takes", "__pycache__"} & set(p): continue
             if p[0] == "build" and p[1] != "audio_goc": continue
             z.write(f, f.relative_to(P))
         z.writestr("phien-ban-an-du-3d.txt", (SK / "VERSION").read_text())

@@ -17,6 +17,8 @@ Rút từ video "Đèn lồng và đàn thiêu thân" (67 giây).
 
 ### Sửa
 - Biển nhiều dòng: dấu tiếng Việt không còn đè dòng trên.
+- `vi-du/den-long`: hai cảnh kết lấy mốc theo lời đọc, không ghi cứng giây (lồng tiếng lại thì hình từng lệch lời khoảng 0,9 giây).
+- `giao`: dự án mở lại từ gói nguồn không còn bị ghi hai file `phien-ban-an-du-3d.txt` vào zip.
 
 ### Đã thử
 - `vi-du/bao-gao` (18 giây): `tieng`, `thu`, `nhap`, `cuoi`, `kiem`, `giao` chạy trọn; `kiem` còn một mục `[XEM]` độ bão hòa 0,58 (khoảng 0,25 đến 0,55).

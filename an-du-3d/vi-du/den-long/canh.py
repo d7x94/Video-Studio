@@ -577,15 +577,16 @@ def s38(t, g, F):
     cam(F, t, 2.6, (.25, 1.1, 4.6), (-.15, 1.2, 4.2), (-.1, .92, 0), fov=40, hits=(.28, 1.16), punch=.08)
 
 # ================= HAI LUA CHON =================
+T_DOC, T_GAP = moc('Tối nay'), moc('hay gấp sách')  # theo loi doc, khong ghi cung giay: long tieng lai thi van khop
 def choices(F, t, g, hl, hr):
     court(F, g, bench=False, light=.5); dark(F, .25)
     books(F, M(T(-1.02, 0, .15), Ry(.3)), 3)
     torch(F, (-1.0, .38, .2), (-.52, .80, .05), on=.45 + .55 * hl, s=.9, light=False)
-    r = L(F, g, -.52, 0, t, color=RED, scale=.84, glow=.68 + .45 * hl, seed=1, yaw=.16, arms=arm(g, [(0, 'hipL'), (63.3, 'offerL'), (65.1, 'hipL')]))
-    y = L(F, g, .52, 0, t, color=GOLD, scale=.84, glow=.68 + .5 * hr, seed=4, yaw=-.16, arms=arm(g, [(0, 'hipR'), (65.1, 'offerR')]), hop=max(0, math.sin(clip((g - 65.1) / .42) * PI)) * .18)
+    r = L(F, g, -.52, 0, t, color=RED, scale=.84, glow=.68 + .45 * hl, seed=1, yaw=.16, arms=arm(g, [(0, 'hipL'), (T_DOC + .05, 'offerL'), (T_GAP, 'hipL')]))
+    y = L(F, g, .52, 0, t, color=GOLD, scale=.84, glow=.68 + .5 * hr, seed=4, yaw=-.16, arms=arm(g, [(0, 'hipR'), (T_GAP, 'offerR')]), hop=max(0, math.sin(clip((g - T_GAP) / .42) * PI)) * .18)
     match(F, y['hr'] + V(.0, -.12, .05), (.05, 1, 0), 0.)
     fire(F, y['hr'] + V(.015, .24, .06), g, k=.35 + .65 * hr, s=1.0)
-    ly, lr = drop(g, 63.25, 1.58); ry, rr = drop(g, 63.25, 1.58)
+    ly, lr = drop(g, T_DOC, 1.58); ry, rr = drop(g, T_DOC, 1.58)
     tag(F, (-.5, ly, .05), ['ĐỌC THÊM', 'LẦN NỮA?'], 'k_them', w=.82, h=.50, rot=lr, s=.95)
     tag(F, (.5, ry, .05), ['GẤP SÁCH', 'TỰ HỎI?'], 'k_tuhoi', w=.82, h=.50, rot=rr, s=.95, dark=True)
     for i, (mx, mz) in enumerate(((-1.25, -.5), (-.2, -.9), (1.2, -.6), (.3, -1.1), (-1.0, .4), (1.05, .45))):
@@ -593,7 +594,7 @@ def choices(F, t, g, hl, hr):
 
 @shot("Tối nay")
 def s39(t, g, F):
-    hl = sm(63.3, 63.8, g) * (1 - .5 * sm(65.0, 65.4, g)); hr = sm(65.0, 65.35, g)
+    hl = sm(T_DOC + .05, T_DOC + .55, g) * (1 - .5 * sm(T_GAP - .1, T_GAP + .3, g)); hr = sm(T_GAP - .1, T_GAP + .25, g)
     global moth
     m0 = moth
     def lui_ngai(F_, p, **kw):  # con ngai so 4 che chu tren bien: day ra sau
@@ -603,7 +604,6 @@ def s39(t, g, F):
         choices(F, t, g, hl, hr)
     finally:
         moth = m0
-    u = clip((g - 63.1) / 4.0)
     cam(F, t, 1.9, (-.3, 1.2, 4.9), (0, 1.3, 5.35), (-.12, .95, 0), (0, .92, 0), fov=40, hits=(.29,), punch=.1)
 
 @shot("hay gấp sách")
@@ -614,8 +614,8 @@ def s40(t, g, F):
         m0(F_, (p[0] - .15, p[1], p[2] - 1.2) if kw.get('seed') == 4 else p, **kw)
     moth = lui_ngai
     try:
-        choices(F, t, g, 1 - .5 * sm(65.0, 65.4, g), sm(65.0, 65.35, g))
+        choices(F, t, g, 1 - .5 * sm(T_GAP - .1, T_GAP + .3, g), sm(T_GAP - .1, T_GAP + .25, g))
     finally:
         moth = m0
-    sparks(F, g, 65.2, (.62, 1.05, .3), n=30, seed=91, spd=1.6, life=.8)
+    sparks(F, g, T_GAP + .1, (.62, 1.05, .3), n=30, seed=91, spd=1.6, life=.8)
     cam(F, t, 2.2, (.75, .75, 4.75), (.2, .95, 5.1), (.04, .98, 0), (0, .95, 0), fov=40, hits=(.12,), punch=.1)
