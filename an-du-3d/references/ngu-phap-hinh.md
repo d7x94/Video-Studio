@@ -1,6 +1,6 @@
 # Ngữ pháp hình và cách viết canh.py
 
-`canh.py` là các hàm cảnh. Đọc `vi-du/bao-gao/canh.py` trước; API đầy đủ ở `thuvien/kit.py`, `assets.py`, `sets.py`, `props.py` và `engine/lib.py`.
+`canh.py` là các hàm cảnh. Đọc `vi-du/bao-gao/canh.py` trước; bảng API in bằng `chay.py DU_AN api`, không cần đọc mã thư viện.
 
 ```python
 from kit import *
@@ -49,7 +49,7 @@ Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 7
 `from do_dem import *` sau `from kit import *`. `bang_led(F, m, khóa, '38', w, h, mau='do'|'xanh'|'vang')` bảng số tự sáng (tầng, số thứ tự); số nhảy thì truyền chuỗi đổi theo `t`, mỗi số một vật liệu. `lich_lat(F, m, (trên, số, dưới) cũ, (trên, số, dưới) mới, k)` lịch bloc lật tờ, `k` từ 0 tới 1. `nhan_dan(F, m, khóa, ['THÂM NIÊN', '13 NĂM'], w, h, bg, fg, xoay=)` nhãn mỏng dán trên thân nhân vật: đặt sát mặt vật, mỗi nhãn một màu, lệch vài độ. Mặt các vật này hướng +z của `m`.
 
 ## Sân đêm và đèn lồng (`den.py`)
-`court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay xem `ARM` trong `den.py`. Dùng `from den import *` sau `from kit import *`.
+`court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay: các khóa của `A_` trong `chay.py DU_AN api den`. Dùng `from den import *` sau `from kit import *`.
 
 ## Video dài, nhiều bối cảnh (rút từ clip mẫu hai)
 - Nhân vật chính có lý lịch dán trên người (`nhan_dan`) để nhận ra ở mọi bối cảnh, kể cả khi chỉ chiếm góc khung.
