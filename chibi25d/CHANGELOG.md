@@ -1,5 +1,26 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.4.0] - 2026-12-23
+
+### Thêm
+- `scripts/kiem_video.py`: kiểm MP4 sau render (mốc chớp hình, một tấm lưới khung).
+- `scripts/cho.py`: chờ việc chạy nền trong một lượt gọi.
+- `scenes.json` `hien_thi`: phụ đề và srt hiện chữ đúng thay cho cách đọc TTS.
+- `DU_AN/tools/art.py`: đồ vẽ riêng của từng video.
+- Ảnh bìa: `chu_the`, `cao` để đặt nhân vật dưới khối chữ.
+- SKILL.md mục "Tiết kiệm chi phí".
+
+### Sửa
+- Kiểm bố cục chỉ báo mốc đầu của mỗi lỗi: nay ghi thêm các mốc khác.
+- Phụ đề cụm ngắn có thể hiện hai cụm chồng nhau.
+- `credits.md` tách `meta.nguon` dạng chuỗi thành từng ký tự.
+- "Lỗi đã gặp" chuyển sang `references/loi-da-gap.md` cho SKILL.md ngắn lại.
+
+### Đã kiểm
+- Video mẫu `vi-du/phu-de-roi-dau` chạy `kiem` đến `goi` qua `hang_doi.py`: `hyperframes check` 0 lỗi (3 cảnh báo), `check_output.py` ĐẠT (-14,1 LUFS), video 59,8 giây; giai đoạn 1 mất 118 giây, giai đoạn 2 mất 392 giây (máy 2 nhân, đo một lần). Có thử `hien_thi`, `art.py`, `chu_the`.
+- `kiem_video.py`: báo đúng một khung trắng chèn thử; không báo mốc nào trên 6 video đã giao và video mẫu.
+- Chưa đo token tiết kiệm được.
+
 ## [0.3.0] - 2026-12-22
 
 ### Sửa

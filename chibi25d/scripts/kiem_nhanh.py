@@ -23,7 +23,8 @@ loi = [i for i in items if i["level"] == "LOI"]
 cb = Counter(i["code"] for i in items if i["level"] != "LOI")
 print(f"LOI: {len(loi)} | canh bao: {dict(cb)}")
 for i in loi:
-    print(f"  {i['t']:>6.2f}s {i['code']}: {i['msg']}")
+    them = sorted(x for x in i.get("ts", []) if x != i["t"])
+    print(f"  {i['t']:>6.2f}s {i['code']}: {i['msg']}" + (f" | cung loi o: {', '.join(f'{x:g}s' for x in them)}" if them else ""))
 for i in items:
     if i["code"] == "PHU-DE-CHE-MAT":
         print(f"  {i['t']:>6.2f}s phu de che mat ({i['msg']}); goi y: {i.get('goiY')}")

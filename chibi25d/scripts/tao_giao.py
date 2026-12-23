@@ -36,6 +36,8 @@ def main():
           f"**Chữ trên ảnh bìa:** {chu_bia or '...'}\n\n"
           "**Nhắc khi đăng:** chọn nhãn \"nội dung do AI tạo\" (giọng đọc, hình vẽ và nhạc đều do máy tạo). Studio không tự đăng.\n")
     claims = m.get("nguon") or []
+    if isinstance(claims, str):   # chuoi "a ; b" tung bi in ra tung ky tu
+        claims = [x.strip() for x in claims.split(" ; ") if x.strip()]
     co_claim = any(s.get("claims") for s in sc["scenes"])
     if co_claim and m.get("hu_cau"):
         print("[CANH BAO] scenes.json co claims nhung meta.hu_cau = true: credits ghi nguon, khong ghi hu cau")

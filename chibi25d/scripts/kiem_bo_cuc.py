@@ -102,10 +102,12 @@ PROBE = r"""
       var key = code + "|" + msg.replace(/\d+%/g, "");
       if (found[key]) {
         found[key].n++;
+        var ts = found[key].ts, tt = Math.round(t * 100) / 100;
+        if (ts.every(function (x) { return Math.abs(x - tt) > 1; })) ts.push(tt);   // moi dot loi cach nhau tren 1 giay
         if (goiY && (!found[key].goiY || goiY.ha > found[key].goiY.ha)) found[key].goiY = goiY;   // giu truong hop nang nhat
         return;
       }
-      found[key] = { level: level, code: code, t: Math.round(t * 100) / 100, msg: msg, n: 1 };
+      found[key] = { level: level, code: code, t: Math.round(t * 100) / 100, msg: msg, n: 1, ts: [Math.round(t * 100) / 100] };
       if (goiY) found[key].goiY = goiY;
       out.push(found[key]);
     }

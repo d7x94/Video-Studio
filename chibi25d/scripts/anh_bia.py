@@ -197,6 +197,24 @@ def dat(src, y):
     return im
 
 
+def dat_chu_the(fr, x, y, phong, cao):
+    """Cat quanh chu the o (x, y) cua khung goc roi dat tam do vao (540, cao) tren bia; thieu thi lat guong.
+    Dung khi chu che mat: keo nhan vat xuong duoi khoi chu (--chu-the, --cao)."""
+    to = fr.resize((round(W * phong), round(H * phong)), Image.LANCZOS)
+    x0 = min(max(round(x * phong - W / 2), 0), to.width - W)
+    y0 = round(y * phong - cao)
+    moi = Image.new("RGB", (W, H))
+    giua = to.crop((x0, max(y0, 0), x0 + W, min(y0 + H, to.height)))
+    top = max(-y0, 0)
+    moi.paste(giua, (0, top))
+    if top:
+        moi.paste(giua.crop((0, 0, W, min(top, giua.height))).transpose(Image.FLIP_TOP_BOTTOM), (0, max(0, top - giua.height)))
+    day = H - top - giua.height
+    if day > 0:
+        moi.paste(giua.crop((0, max(0, giua.height - day), W, giua.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, top + giua.height))
+    return moi
+
+
 def bo_cuc(fr, phong=1.0, tam_x=W / 2, co=1.0, day=1680):
     """Phong quanh nhan vat (giu day khung) hoac thu nho ca khung, roi dat day khung o y = `day`."""
     if phong > 1:
@@ -340,6 +358,8 @@ def main():
     ap.add_argument("--phong", type=float, default=1.0)
     ap.add_argument("--tam-x", type=float, default=None, help="mac dinh: giua cac mat")
     ap.add_argument("--co", type=float, default=1.0)
+    ap.add_argument("--chu-the", help="X,Y tam nhan vat trong khung goc 1080x1920: keo ve (540, --cao), dung voi --phong")
+    ap.add_argument("--cao", type=int, default=1220, help="y cua tam chu the tren bia (dung voi --chu-the)")
     ap.add_argument("--vi-tri", choices=["tu", "tren", "duoi"], default="tu")
     ap.add_argument("--giu-toi", action="store_true", help="giu lop phu dem cua canh")
     ap.add_argument("--day", type=int, default=None, help="y cua day khung video tren bia (mac dinh 1680)")
@@ -386,8 +406,15 @@ def main():
         else:
             fr = chup(p, [t], a.an, a.giu_toi)[0]
             mat = vung_mat(p, [t], [fr], a.an, a.giu_toi)[0]
+    if a.chu_the:
+        x, y = (float(v) for v in a.chu_the.split(","))
+        fr = dat_chu_the(fr, x, y, a.phong, a.cao)
+        if mat:
+            mat = dat_chu_the(mat.convert("RGB"), x, y, a.phong, a.cao).convert("L").point(lambda v: 255 if v > 127 else 0)
+        bc = {"phong": 1.0, "tam_x": W / 2, "co": 1.0, "day": H}
+        day = H
     bc = chinh_phong(mat, bc, a.tam_x)
-    if bc["phong"] != a.phong:
+    if not a.chu_the and bc["phong"] != a.phong:
         print(f"giam --phong {a.phong} -> {bc['phong']} de khong cat dau nhan vat")
     if a.sang != 1:
         fr = ImageEnhance.Brightness(fr).enhance(a.sang)
@@ -410,7 +437,7 @@ def main():
         _, ti, vi_tri = min(diem, key=lambda d: d[0])
         print(f"vi tri chu: {vi_tri}, co chu {ti:.0%}")
     chu, hop = xep(vi_tri, ti)
-    loi, cb = kiem_bia(hop, day, a.co, sang)
+    loi, cb = kiem_bia(hop, CAT[1] if a.chu_the else day, a.co, sang)   # --chu-the lap kin khung, khong bao dai day
     if mat_bia:
         che = che_mat(mat_bia, hop)
         if che > 0.10:

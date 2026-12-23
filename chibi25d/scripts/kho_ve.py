@@ -664,6 +664,17 @@ def main():
     moi.update({"dua": dua(), "dua_cat": dua_cat(), "bong": bong(), "rao": rao(), "bui": bui(), "truong": truong(), "sao": sao(),
                 "sap_dua": sap_dua(), "to_giay": to_giay(), "buom": buom(),
                 "to_luat": to_luat(), "xe_xoi": xe_xoi(), "xe_om": xe_om(), "cau": cau(), "ga": ga(), "thung": thung(), "bun": bun(), "bao_cat": bao_cat(), "de": de(), "lo": lo(), "nuoc": nuoc(), "la": la()})
+    # do ve rieng cua video: DU_AN/tools/art.py co ham build() tra ve {ten: svg}, goi trong canh qua M.<ten>
+    af = du_an / "tools" / "art.py"
+    if af.exists():
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("art_video", af)
+        art = importlib.util.module_from_spec(sp)
+        sys.modules[sp.name] = art
+        sys.path.insert(0, str(Path(__file__).resolve().parent))   # art.py import duoc kho_ve, chibipy_ve
+        sys.modules.setdefault("kho_ve", sys.modules[__name__])
+        sp.loader.exec_module(art)
+        moi.update(art.build())
     js = "window.CHIBIPY_BIEN_THE = " + json.dumps(chars, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.CHIBIPY_TINH_CACH = {};\n"
     js += "window.MOI = " + json.dumps(moi, ensure_ascii=False, separators=(",", ":")) + ";\n"

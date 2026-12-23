@@ -208,7 +208,7 @@ CUM_NGAN_CSS = ('      <style>.cap{padding:0 50px var(--cum-pad,480px) 50px!impo
 _DAU_CAU = re.compile(r"[,.;:!?\u2026]$")
 
 
-def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3):
+def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3, bang=()):
     """Phu de kieu cum ngan: moi cum 1-max_tu tu, hien dung luc tieng dau cum bat dau, cat cung sang cum ke.
     Ngat sau dau cau, khi vao/ra cum tu khoa, hoac du max_tu tu; cum 1 tu khong dau cau gop vao cum ke. Gan san c["k"]."""
     by_id = {x["id"]: x for x in moc["scenes"]}
@@ -224,8 +224,21 @@ def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3):
             ws = [{"s": sc["start"] + sc["duration"] * n / max(len(idx), 1)} for n in range(len(idx))]
         tm = {i: ws[n]["s"] for n, i in enumerate(idx)}
         nt = [chuan_tu(t) for t in toks]
+        # gop tu theo cach doc thanh mot tu hien thi, giu moc cua tieng dau
+        for cu, moi in bang:
+            k = [chuan_tu(x) for x in cu.split()]
+            i = 0
+            while i <= len(toks) - len(k):
+                if [chuan_tu(x) for x in toks[i:i + len(k)]] == k:
+                    duoi = re.search(r"[,.;:!?\u2026]*$", toks[i + len(k) - 1]).group(0)
+                    d = len(k) - 1
+                    toks[i:i + len(k)] = [moi + duoi]
+                    tm = {(j if j <= i else j - d): v for j, v in tm.items() if j <= i or j > i + d}
+                i += 1
+        nt = [chuan_tu(t) for t in toks]
         km = [False] * len(toks)
         for kw in tu_khoa.get(sc["id"], []):
+            kw = thay_chu(kw, bang)
             k = [chuan_tu(x) for x in kw.split() if chuan_tu(x)]
             thay = False
             for i in range(len(nt) - len(k) + 1):
@@ -259,6 +272,8 @@ def cum_ngan_captions(timeline, moc, tu_khoa, max_tu=3):
             s0 = max(sc["start"], st - 0.05)
             e0 = rows[n + 1][1] - 0.05 if n + 1 < len(rows) else min(a_end, (ws[-1].get("e") or st) + 0.4)
             e0 = max(e0, s0 + 0.25)
+            if n + 1 < len(rows):   # khong chong len cum ke (truoc day hien hai cum cung luc)
+                e0 = min(e0, max(s0 + 0.04, rows[n + 1][1] - 0.052))
             caps.append({"start": round(s0, 3), "end": round(e0, 3), "sid": sc["id"], "words": None,
                          "text": " ".join(toks[i].rstrip(".,;:") for i in p), "k": [km[i] for i in p]})
     return caps
@@ -337,6 +352,23 @@ def nfc(s):
     return unicodedata.normalize("NFC", s)
 
 
+def thay_chu(chu, bang):
+    """Doi cach doc TTS thanh chu hien thi (vd "pét ri co" -> "petrichor"), khong doi ben trong tu khac."""
+    for cu, moi in bang:
+        chu = re.sub(r"(?<!\w)" + re.escape(cu) + r"(?!\w)", lambda _: moi, chu, flags=re.I)
+    return chu
+
+
+def doc_hien_thi(timeline_path):
+    """Bang "hien_thi" trong scenes.json canh timeline.json: {"cach doc": "chu hien"}; khong co thi rong."""
+    f = Path(timeline_path).parent / "scenes.json"
+    if not f.exists():
+        return []
+    m = json.loads(f.read_text(encoding="utf-8")).get("hien_thi") or {}
+    nfc = lambda x: unicodedata.normalize("NFC", x)
+    return sorted(((nfc(k), nfc(v)) for k, v in m.items()), key=lambda kv: -len(kv[0]))   # cum dai thay truoc
+
+
 def srt_time(s):
     ms = int(round(s * 1000))
     h, ms = divmod(ms, 3600000)
@@ -395,6 +427,7 @@ def main():
     tl_path = Path(a.timeline)
     timeline = json.loads(tl_path.read_text(encoding="utf-8"))
     project = tl_path.parent
+    bang = doc_hien_thi(a.timeline)
     timeline["_project"] = str(project)  # de build_captions tim scenes.json (truong subtitle)
 
     tu_khoa = doc_tu_khoa(project)
@@ -420,7 +453,7 @@ def main():
         return caps
 
     if a.srt_only:
-        write_srt(captions(a.max_chars or 48), Path(a.srt_only))   # nhu khung ngang (ban YouTube), khop phu de dot chu
+        write_srt([{**c, "text": thay_chu(c["text"], bang)} for c in captions(a.max_chars or 48)], Path(a.srt_only))   # nhu khung ngang (ban YouTube), khop phu de dot chu
         return
     if not a.index:
         ap.error("can duong dan index.html")
@@ -453,9 +486,9 @@ def main():
     src = pat.sub(lambda m: f"{m.group(1)}\n      const T = {times};\n      {m.group(2)}", src)
     src = set_word_js(src, bool(moc) and not a.no_burn and not a.cum_ngan)
     caps = captions(a.max_chars or (56 if portrait else 48))
-    caps_srt = caps
+    caps_srt = [{**c, "text": thay_chu(c["text"], bang)} for c in caps]
     if a.cum_ngan:
-        caps = cum_ngan_captions(timeline, moc, tu_khoa, a.max_tu)
+        caps = cum_ngan_captions(timeline, moc, tu_khoa, a.max_tu, bang)
 
     # Chep audio vao du an composition de duong dan tuong doi dung khi render
     (index.parent / "audio").mkdir(exist_ok=True)
