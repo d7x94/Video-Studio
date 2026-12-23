@@ -1,0 +1,891 @@
+{
+ "title": "Đèn lồng và đàn ngài: vì sao học xong rồi quên",
+ "voice": "Hải Đăng",
+ "speed": 0.93,
+ "rut_lang": 0.25,
+ "giu_cuoi": 1.4,
+ "an_du": {
+  "điều vừa học": "đèn lồng",
+  "còn nhớ": "ánh đèn",
+  "quên": "đàn thiêu thân",
+  "đọc lại": "rọi đèn pin",
+  "tự hỏi": "tự quẹt diêm"
+ },
+ "seed": 31,
+ "scenes": [
+  {
+   "id": "a1",
+   "narration": "Đọc bốn lần, vẫn thua người chỉ đọc một lần.",
+   "cum": "*Đọc bốn lần*, | vẫn !thua! | người chỉ đọc *một lần*.",
+   "pause_before": 0,
+   "claims": [
+    {
+     "text": "SSSS 40% so với STTT 61% sau 1 tuần (đọc 1 lần, tự nhớ lại 3 lần)",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "narration": "Nghe ngược đời, mà có số đo hẳn hoi.",
+   "cum": "Nghe *ngược đời*, | mà có số đo | hẳn hoi.",
+   "pause_before": 0.3,
+   "claims": []
+  },
+  {
+   "id": "a2",
+   "narration": "Vì sao?",
+   "cum": "Vì sao?",
+   "pause_before": 0.55,
+   "claims": []
+  },
+  {
+   "id": "b1",
+   "narration": "Hình dung điều bạn vừa học là một chiếc đèn lồng.",
+   "cum": "Hình dung | điều bạn vừa học | là một *chiếc đèn lồng*.",
+   "pause_before": 0.35,
+   "claims": []
+  },
+  {
+   "id": "b2",
+   "narration": "Đèn còn sáng là bạn còn nhớ.",
+   "cum": "*Đèn còn sáng* | là bạn còn nhớ.",
+   "pause_before": 0.15,
+   "claims": []
+  },
+  {
+   "id": "b3",
+   "narration": "Còn quên, là đàn thiêu thân.",
+   "cum": "Còn !quên!, | là !đàn thiêu thân!.",
+   "pause_before": 0.3,
+   "claims": []
+  },
+  {
+   "id": "b4",
+   "narration": "Bạn vừa gấp sách, chúng đã tới.",
+   "cum": "Bạn vừa gấp sách, | !chúng đã tới!.",
+   "pause_before": 0.2,
+   "claims": []
+  },
+  {
+   "id": "c1",
+   "narration": "Hơn một trăm năm trước, có người tự đo chuyện này.",
+   "cum": "Hơn một trăm năm trước, | có người tự đo | chuyện này.",
+   "pause_before": 0.45,
+   "claims": [
+    {
+     "text": "Ebbinghaus công bố thí nghiệm tự đo năm 1880 và 1885",
+     "nguon": "https://doi.org/10.1371/journal.pone.0120644"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "narration": "Ông học chữ vô nghĩa, rồi học lại.",
+   "cum": "Ông học *chữ vô nghĩa*, | rồi học lại.",
+   "pause_before": 0.2,
+   "claims": [
+    {
+     "text": "một người, danh sách âm tiết vô nghĩa, đo công tiết kiệm khi học lại",
+     "nguon": "https://doi.org/10.1371/journal.pone.0120644"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "narration": "Mới hai mươi phút, đèn đã tối gần một nửa.",
+   "cum": "Mới *hai mươi phút*, | đèn đã tối | !gần một nửa!.",
+   "pause_before": 0.3,
+   "claims": [
+    {
+     "text": "tiết kiệm sau 20 phút: 0,582 (Ebbinghaus), 0,472 (Murre và Dros 2015)",
+     "nguon": "https://doi.org/10.1371/journal.pone.0120644"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "narration": "Qua một ngày, chỉ còn chừng một phần ba.",
+   "cum": "Qua một ngày, | chỉ còn chừng | !một phần ba!.",
+   "pause_before": 0.25,
+   "claims": [
+    {
+     "text": "tiết kiệm sau 1 ngày: 0,337 (Ebbinghaus), 0,317 (Murre và Dros 2015)",
+     "nguon": "https://doi.org/10.1371/journal.pone.0120644"
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "narration": "Rơi nhanh nhất là ngay mấy giờ đầu.",
+   "cum": "!Rơi nhanh nhất! | là ngay | *mấy giờ đầu*.",
+   "pause_before": 0.25,
+   "claims": [
+    {
+     "text": "đường cong quên dốc nhất trong vài giờ đầu",
+     "nguon": "https://doi.org/10.1371/journal.pone.0120644"
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "narration": "Bạn hoảng, mở sách đọc lại.",
+   "cum": "Bạn hoảng, | mở sách *đọc lại*.",
+   "pause_before": 0.5,
+   "claims": []
+  },
+  {
+   "id": "d2",
+   "narration": "Đọc lại, giống như rọi đèn pin vào đèn lồng.",
+   "cum": "Đọc lại, | giống như *rọi đèn pin* | vào đèn lồng.",
+   "pause_before": 0.25,
+   "claims": []
+  },
+  {
+   "id": "d3",
+   "narration": "Sáng choang. Nhưng ánh sáng đó đâu phải của nó.",
+   "cum": "*Sáng choang*. | Nhưng ánh sáng đó | !đâu phải! của nó.",
+   "pause_before": 0.25,
+   "claims": []
+  },
+  {
+   "id": "e1",
+   "narration": "Còn tự hỏi, là bắt đèn tự quẹt diêm.",
+   "cum": "Còn *tự hỏi*, | là bắt đèn | *tự quẹt diêm*.",
+   "pause_before": 0.45,
+   "claims": []
+  },
+  {
+   "id": "e2",
+   "narration": "Khó hơn, chậm hơn, nhưng lửa là của mình.",
+   "cum": "Khó hơn, chậm hơn, | nhưng lửa là *của mình*.",
+   "pause_before": 0.2,
+   "claims": []
+  },
+  {
+   "id": "e3",
+   "narration": "Mỗi lần quẹt được, lửa lại bền hơn một chút.",
+   "cum": "Mỗi lần quẹt được, | lửa lại *bền hơn* | một chút.",
+   "pause_before": 0.25,
+   "claims": [
+    {
+     "text": "mỗi lần tự nhớ lại giúp giữ lâu hơn",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "narration": "Người ta thử rồi. Sau năm phút, đèn pin thắng.",
+   "cum": "Người ta thử rồi. | Sau *năm phút*, | *đèn pin thắng*.",
+   "pause_before": 0.45,
+   "claims": [
+    {
+     "text": "sau 5 phút: SSSS 83%, STTT 71%",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "narration": "Tám mươi ba, so với bảy mươi mốt.",
+   "cum": "*Tám mươi ba*, | so với bảy mươi mốt.",
+   "pause_before": 0.15,
+   "claims": [
+    {
+     "text": "sau 5 phút: 83% so với 71%",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "narration": "Một tuần sau, lật ngược.",
+   "cum": "*Một tuần sau*, | !lật ngược!.",
+   "pause_before": 0.6,
+   "claims": []
+  },
+  {
+   "id": "f4",
+   "narration": "Bốn mươi, so với sáu mươi mốt.",
+   "cum": "!Bốn mươi!, | so với *sáu mươi mốt*.",
+   "pause_before": 0.35,
+   "claims": [
+    {
+     "text": "sau 1 tuần: SSSS 40%, STTT 61%",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "narration": "Trớ trêu là, nhóm đọc lại còn tin mình nhớ lâu nhất.",
+   "cum": "Trớ trêu là, | nhóm *đọc lại* | còn tin mình | !nhớ lâu nhất!.",
+   "pause_before": 0.45,
+   "claims": [
+    {
+     "text": "nhóm SSSS tự đánh giá khả năng nhớ sau 1 tuần cao nhất: 4,8/7 so với 4,0/7 của STTT",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "narration": "Nên đọc xong, hãy gấp sách, tự hỏi mình.",
+   "cum": "Nên đọc xong, | hãy *gấp sách*, | *tự hỏi mình*.",
+   "pause_before": 0.55,
+   "claims": [
+    {
+     "text": "tự nhớ lại giúp nhớ lâu hơn đọc lại",
+     "nguon": "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "narration": "Bí chỗ nào thì mở ra xem, rồi gấp lại.",
+   "cum": "*Bí chỗ nào* | thì mở ra xem, | rồi gấp lại.",
+   "pause_before": 0.2,
+   "claims": []
+  },
+  {
+   "id": "g2",
+   "narration": "Mai hỏi lại, vài hôm sau hỏi nữa.",
+   "cum": "*Mai hỏi lại*, | *vài hôm sau* hỏi nữa.",
+   "pause_before": 0.2,
+   "claims": [
+    {
+     "text": "ôn giãn cách giúp nhớ lâu hơn ôn dồn",
+     "nguon": "https://doi.org/10.1037/0033-2909.132.3.354"
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "narration": "Tối nay, bạn đọc thêm lần nữa, hay gấp sách lại?",
+   "cum": "Tối nay, | bạn *đọc thêm lần nữa*, | hay *gấp sách lại*?",
+   "pause_before": 0.55,
+   "claims": []
+  }
+ ],
+ "bia": 0.86,
+ "nhac": {
+  "bpm": 94,
+  "tone": 57,
+  "to": 0.55,
+  "kieu": "tuoi",
+  "cat": [
+   [
+    "Vì sao",
+    -0.5,
+    0.5
+   ],
+   [
+    "đâu phải của nó",
+    -0.3,
+    0.3
+   ],
+   [
+    "lật ngược",
+    -0.55,
+    0.55
+   ]
+  ]
+ },
+ "tieng": [
+  [
+   "vut",
+   "Đọc bốn lần",
+   0.0,
+   0.8
+  ],
+  [
+   "cop",
+   "Đọc bốn lần",
+   0.3,
+   0.7
+  ],
+  [
+   "buc",
+   "vẫn thua",
+   0.0,
+   1.0
+  ],
+  [
+   "dang",
+   "vẫn thua",
+   0.12,
+   0.55
+  ],
+  [
+   "vut",
+   "người chỉ đọc",
+   -0.05,
+   0.7
+  ],
+  [
+   "bop",
+   "người chỉ đọc",
+   0.47,
+   0.6
+  ],
+  [
+   "xeng",
+   "người chỉ đọc",
+   0.12,
+   0.35
+  ],
+  [
+   "vut",
+   "Nghe ngược đời",
+   -0.05,
+   0.6
+  ],
+  [
+   "cop",
+   "mà có số đo",
+   0.2,
+   0.8
+  ],
+  [
+   "rit",
+   "Vì sao",
+   -0.5,
+   0.45
+  ],
+  [
+   "buc",
+   "Vì sao",
+   0.0,
+   0.8
+  ],
+  [
+   "vong",
+   "Hình dung",
+   0.7,
+   0.5
+  ],
+  [
+   "xeng",
+   "chiếc đèn lồng",
+   -0.1,
+   0.55
+  ],
+  [
+   "bop",
+   "chiếc đèn lồng",
+   0.1,
+   0.7
+  ],
+  [
+   "vut",
+   "Đèn còn sáng",
+   -0.1,
+   0.6
+  ],
+  [
+   "cop",
+   "là bạn còn nhớ",
+   0.0,
+   0.6
+  ],
+  [
+   "bop",
+   "là bạn còn nhớ",
+   0.3,
+   0.6
+  ],
+  [
+   "rit",
+   "Còn quên",
+   0.0,
+   0.4
+  ],
+  [
+   "vut",
+   "là đàn thiêu thân",
+   0.0,
+   0.7
+  ],
+  [
+   "buc",
+   "Bạn vừa gấp sách",
+   0.46,
+   1.0
+  ],
+  [
+   "rac",
+   "Bạn vừa gấp sách",
+   0.5,
+   0.4
+  ],
+  [
+   "vut",
+   "chúng đã tới",
+   0.0,
+   0.9
+  ],
+  [
+   "buc",
+   "chúng đã tới",
+   0.5,
+   0.6
+  ],
+  [
+   "vut",
+   "Hơn một trăm",
+   -0.1,
+   0.6
+  ],
+  [
+   "cop",
+   "Hơn một trăm",
+   0.3,
+   0.7
+  ],
+  [
+   "dang",
+   "có người tự đo",
+   0.0,
+   0.7
+  ],
+  [
+   "cop",
+   "Ông học chữ",
+   0.05,
+   0.9
+  ],
+  [
+   "cop",
+   "Ông học chữ",
+   0.3,
+   0.9
+  ],
+  [
+   "cop",
+   "Ông học chữ",
+   0.55,
+   0.9
+  ],
+  [
+   "vut",
+   "rồi học lại",
+   0.0,
+   0.6
+  ],
+  [
+   "vut",
+   "Mới hai mươi",
+   0.0,
+   0.6
+  ],
+  [
+   "dang",
+   "Mới hai mươi",
+   0.68,
+   0.45
+  ],
+  [
+   "cop",
+   "hai mươi phút",
+   0.45,
+   0.6
+  ],
+  [
+   "rit",
+   "đèn đã tối",
+   0.0,
+   0.35
+  ],
+  [
+   "buc",
+   "gần một nửa",
+   -0.2,
+   0.7
+  ],
+  [
+   "vut",
+   "Qua một ngày",
+   -0.1,
+   0.6
+  ],
+  [
+   "cop",
+   "Qua một ngày",
+   0.22,
+   0.8
+  ],
+  [
+   "buc",
+   "một phần ba",
+   0.0,
+   0.9
+  ],
+  [
+   "cop",
+   "Rơi nhanh nhất",
+   0.2,
+   0.7
+  ],
+  [
+   "cop",
+   "Rơi nhanh nhất",
+   0.75,
+   0.7
+  ],
+  [
+   "cop",
+   "mấy giờ đầu",
+   -0.1,
+   0.7
+  ],
+  [
+   "vong",
+   "Rơi nhanh nhất",
+   0.0,
+   0.35
+  ],
+  [
+   "vut",
+   "Bạn hoảng",
+   -0.1,
+   0.8
+  ],
+  [
+   "vut",
+   "mở sách đọc lại",
+   0.0,
+   0.6
+  ],
+  [
+   "bop",
+   "mở sách đọc lại",
+   0.55,
+   0.6
+  ],
+  [
+   "cop",
+   "giống như rọi",
+   0.02,
+   1.0
+  ],
+  [
+   "vong",
+   "giống như rọi",
+   0.1,
+   0.5
+  ],
+  [
+   "xeng",
+   "Sáng choang",
+   0.0,
+   0.7
+  ],
+  [
+   "bop",
+   "Sáng choang",
+   0.4,
+   0.7
+  ],
+  [
+   "cop",
+   "đâu phải của nó",
+   -0.02,
+   1.0
+  ],
+  [
+   "buc",
+   "đâu phải của nó",
+   0.1,
+   0.7
+  ],
+  [
+   "vut",
+   "Còn tự hỏi",
+   -0.1,
+   0.6
+  ],
+  [
+   "bop",
+   "Còn tự hỏi",
+   0.7,
+   0.5
+  ],
+  [
+   "rac",
+   "tự quẹt diêm",
+   0.02,
+   1.0
+  ],
+  [
+   "vut",
+   "tự quẹt diêm",
+   0.18,
+   0.6
+  ],
+  [
+   "rac",
+   "Khó hơn",
+   0.12,
+   0.7
+  ],
+  [
+   "rac",
+   "Khó hơn",
+   0.57,
+   0.7
+  ],
+  [
+   "rac",
+   "Khó hơn",
+   1.02,
+   0.9
+  ],
+  [
+   "rac",
+   "nhưng lửa là",
+   0.0,
+   1.0
+  ],
+  [
+   "xeng",
+   "nhưng lửa là",
+   0.45,
+   0.6
+  ],
+  [
+   "vut",
+   "nhưng lửa là",
+   0.5,
+   0.6
+  ],
+  [
+   "rac",
+   "Mỗi lần quẹt",
+   0.12,
+   0.9
+  ],
+  [
+   "xeng",
+   "Mỗi lần quẹt",
+   0.25,
+   0.4
+  ],
+  [
+   "vong",
+   "lửa lại bền",
+   0.0,
+   0.5
+  ],
+  [
+   "cop",
+   "một chút",
+   -0.1,
+   0.6
+  ],
+  [
+   "vut",
+   "Người ta thử",
+   -0.05,
+   0.6
+  ],
+  [
+   "bop",
+   "Người ta thử",
+   0.55,
+   0.6
+  ],
+  [
+   "cop",
+   "Sau năm phút",
+   0.2,
+   0.7
+  ],
+  [
+   "cop",
+   "đèn pin thắng",
+   -0.1,
+   0.9
+  ],
+  [
+   "xeng",
+   "đèn pin thắng",
+   0.1,
+   0.5
+  ],
+  [
+   "buc",
+   "Tám mươi ba",
+   0.14,
+   0.9
+  ],
+  [
+   "buc",
+   "bảy mươi mốt",
+   0.0,
+   0.9
+  ],
+  [
+   "vut",
+   "Một tuần sau",
+   -0.1,
+   0.7
+  ],
+  [
+   "cop",
+   "Một tuần sau",
+   0.15,
+   0.5
+  ],
+  [
+   "cop",
+   "Một tuần sau",
+   0.33,
+   0.5
+  ],
+  [
+   "cop",
+   "Một tuần sau",
+   0.51,
+   0.5
+  ],
+  [
+   "cop",
+   "Một tuần sau",
+   0.69,
+   0.5
+  ],
+  [
+   "buc",
+   "lật ngược",
+   0.0,
+   1.1
+  ],
+  [
+   "dang",
+   "lật ngược",
+   0.1,
+   0.4
+  ],
+  [
+   "buc",
+   "Bốn mươi",
+   0.14,
+   0.9
+  ],
+  [
+   "buc",
+   "sáu mươi mốt",
+   -0.05,
+   1.0
+  ],
+  [
+   "xeng",
+   "sáu mươi mốt",
+   0.1,
+   0.6
+  ],
+  [
+   "vut",
+   "Trớ trêu",
+   -0.1,
+   0.6
+  ],
+  [
+   "bop",
+   "còn tin mình",
+   0.0,
+   0.6
+  ],
+  [
+   "cop",
+   "nhớ lâu nhất",
+   0.0,
+   0.8
+  ],
+  [
+   "vut",
+   "Nên đọc xong",
+   -0.1,
+   0.6
+  ],
+  [
+   "buc",
+   "hãy gấp sách",
+   0.55,
+   0.9
+  ],
+  [
+   "rac",
+   "tự hỏi mình",
+   0.35,
+   0.8
+  ],
+  [
+   "xeng",
+   "tự hỏi mình",
+   0.5,
+   0.5
+  ],
+  [
+   "vut",
+   "Bí chỗ nào",
+   -0.1,
+   0.6
+  ],
+  [
+   "cop",
+   "rồi gấp lại",
+   0.25,
+   0.8
+  ],
+  [
+   "vut",
+   "Mai hỏi lại",
+   -0.1,
+   0.6
+  ],
+  [
+   "xeng",
+   "Mai hỏi lại",
+   0.3,
+   0.45
+  ],
+  [
+   "cop",
+   "vài hôm sau",
+   -0.3,
+   0.7
+  ],
+  [
+   "xeng",
+   "vài hôm sau",
+   0.0,
+   0.55
+  ],
+  [
+   "vut",
+   "Tối nay",
+   -0.1,
+   0.7
+  ],
+  [
+   "cop",
+   "Tối nay",
+   0.3,
+   0.7
+  ],
+  [
+   "cop",
+   "hay gấp sách",
+   0.05,
+   0.8
+  ],
+  [
+   "rac",
+   "hay gấp sách",
+   0.1,
+   0.6
+  ]
+ ]
+}

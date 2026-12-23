@@ -65,7 +65,7 @@ def card(key_, lines, w=1024, h=512, bg='#f3e7c9', fg='#a3241a', border='#a3241a
     ws = weights or ([1] if len(lines) == 1 else [.64, .36] if len(lines) == 2 else [1 / len(lines)] * len(lines))
     y = h * .10; S = h * .80
     for i, ln in enumerate(lines):
-        px = int(S * ws[i] * .86); f = FONT(px, 'Black')
+        px = int(S * ws[i] * (.86 if len(lines) == 1 else .70)); f = FONT(px, 'Black')
         tw = d.textlength(ln, font=f)
         if tw > w * .84: px = int(px * w * .84 / tw); f = FONT(px, 'Black')
         col = fg if not isinstance(fg, list) else fg[i]

@@ -4,11 +4,11 @@
 Dung:
   python3 chay.py DU_AN tieng              # long tieng (VieNeu cua video-studio), tinh moc tung tieng, ghi nhip.json
   python3 chay.py DU_AN moc                # tinh lai moc tu tieng da co (sau giong.py hoac sua scenes.json phan phu de, am thanh)
-  python3 chay.py DU_AN thu [1.2,3.4]      # khong tham so: build/thu.jpg hai khung moi canh; co giay: PNG co that
+  python3 chay.py DU_AN thu [1.2,3.4|s03]  # khong tham so: build/thu_N.jpg hai khung moi canh (co cache); giay: PNG co that; ma canh: chi canh do
   python3 chay.py DU_AN nhap               # ban xem truoc ve 360x640, 15 khung/giay, co tieng
   python3 chay.py DU_AN cuoi [s01,s07]     # ban cuoi 1080x1920, 30 khung/giay; chi dung lai canh da doi. Co ma canh thi ep dung lai
   python3 chay.py DU_AN tron               # chi tron lai nhac, tieng dong (khong dung hinh)
-  python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh
+  python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh, thong so tep cuoi
   python3 chay.py DU_AN giao               # output/: mp4, srt, bia, nguon
 
 DU_AN gom scenes.json va canh.py (xem vi-du/bao-gao). Can cai kem skill video-studio va da chay setup.sh cua no.
@@ -64,6 +64,16 @@ def render(P, *a):
     chay("python3", SK / "engine/render.py", P, *a)
 def ghep(P, hinh, ra):
     chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
+def thong_so(f, dai, b):
+    """thong so tep cuoi: khung hinh, do dai, do to, dinh am"""
+    j = json.loads(sp.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)
+    v = next(s for s in j["streams"] if s["codec_type"] == "video"); d = float(j["format"]["duration"]); am = any(s["codec_type"] == "audio" for s in j["streams"])
+    loi = b((v["width"], v["height"], v["r_frame_rate"]) == (1080, 1920, "30/1") and am, f"tep cuoi {v['width']}x{v['height']} {v['r_frame_rate']}, {'co' if am else 'THIEU'} tieng")
+    loi += b(abs(d - dai) <= .2, f"do dai tep {d:.2f} giay, theo loi doc {dai:.2f}")
+    e = sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr.split("Summary:")[-1]
+    L, TP = re.search(r"I:\s+(-?[\d.]+) LUFS", e), re.search(r"Peak:\s+(-?[\d.]+) dBFS", e)
+    if not (L and TP): return loi + b(False, "khong do duoc do to")
+    return loi + b(-15 <= float(L[1]) <= -13 and float(TP[1]) <= -1, f"do to {L[1]} LUFS, dinh {TP[1]} dBTP (can -15 den -13, dinh khong qua -1)")
 def kiem(P):
     N = nhip(P); D = json.loads((P / "scenes.json").read_text(encoding="utf-8")); loi = 0; n = len(N["tu"]); noi = N["tu"][-1]["e"] - N["tu"][0]["s"]
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
@@ -72,8 +82,18 @@ def kiem(P):
     thieu = thieu_nguon(D); loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
     f = P / "renders/final_portrait.mp4"
     loi += 1 if sp.run(["python3", str(SK / "scripts/soi.py"), str(P), *(["video"] if f.exists() else [])]).returncode else 0
-    if f.exists(): sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
+    if f.exists(): loi += thong_so(f, N["dai"], b); sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
+    else: print("[XEM]  chua co ban cuoi: chua do duoc thong so tep, chua so voi clip mau")
     return loi
+def nguon(P, ra):
+    """goi nguon gon: bo video, ban dung tam; giu build/audio_goc (tieng goc truoc khi giong.py ghep) va ghi phien ban skill"""
+    with zipfile.ZipFile(ra, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(P.rglob("*")):
+            p = f.relative_to(P).parts
+            if not f.is_file() or f.suffix == ".mp4" or {"output", "renders", "takes", "__pycache__"} & set(p): continue
+            if p[0] == "build" and p[1] != "audio_goc": continue
+            z.write(f, f.relative_to(P))
+        z.writestr("phien-ban-an-du-3d.txt", (SK / "VERSION").read_text())
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v, x = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None
@@ -87,7 +107,7 @@ def main():
     elif v == "giao":
         O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text()).get("bia", 1.0); chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
         for f in ("phu-de.srt", "metadata.md", "kiem-chung.md", "credits.md"): (P / f).exists() and shutil.copy(P / f, O)
-        with zipfile.ZipFile(O / "du-an-nguon.zip", "w", zipfile.ZIP_DEFLATED) as z: [z.write(f, f.relative_to(P)) for f in P.rglob("*") if f.is_file() and f.suffix != ".mp4" and not {"output", "renders", "takes", "__pycache__"} & set(f.relative_to(P).parts)]
+        nguon(P, O / "du-an-nguon.zip")
         print("[OK]", *[f.name for f in sorted(O.iterdir())])
     else: sys.exit(__doc__)
 main()

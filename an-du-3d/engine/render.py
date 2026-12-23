@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Dung hinh mot du an (DU_AN/canh.py). Goi qua scripts/chay.py, khong can goi tay.
-  render.py DU_AN thu [t1,t2]          build/thu.jpg (mac dinh 2 khung moi canh) hoac PNG co that tai cac giay
+  render.py DU_AN thu [t1,t2 | s01,s07]  build/thu_N.jpg (2 khung moi canh, 8 canh mot trang; canh khong doi lay lai tu cache),
+                                         hoac PNG co that tai cac giay, hoac chi cac canh neu ten
+Vat rieng cua du an dat trong DU_AN/thuvien/*.py (duoc uu tien hon thuvien cua skill, vao khoa cache va goi nguon).
   render.py DU_AN video W H fps ss TEN [ma canh...]   build/TEN/<canh>.mp4 roi noi thanh build/TEN.mp4
 Canh chi dung lai khi ma nguon cua canh, phan dung chung, loi doc hoac thong so doi (file .khoa)."""
-import hashlib, inspect, os, subprocess as sp, sys, time
+import hashlib, inspect, os, re, subprocess as sp, sys, time
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
-sys.path[:0] = [str(SK / 'engine'), str(SK / 'thuvien'), str(P)]
+sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str(P)]
 import numpy as np, cv2
 from lib import Frame, Renderer
 import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
@@ -26,29 +28,37 @@ def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
     h = hashlib.sha256((goc + src + f'{st:.3f} {en:.3f} {extra}').encode())
-    for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
+    for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py'), *(P / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
     for c in kit.N['cum']:
         if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())
     return h.hexdigest()
 
-def thu(times):
-    R = Renderer()
-    if times:
-        for g in times:
+def thu(arg):
+    R = Renderer(); only = []
+    if arg and re.fullmatch(r'[\d.,]+', arg):
+        for g in [float(x) for x in arg.split(',')]:
             if not 0 <= g < kit.DUR: sys.exit(f'[LOI] giay {g} ngoai video (0 den {kit.DUR})')
             n, st, en, fn = next(x for x in spans() if x[1] <= g < x[2]); R.reset()
             cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 15), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
         return
-    tiles = []
+    if arg:
+        only = arg.split(','); la = set(only) - {x[0] for x in spans()}
+        if la: sys.exit(f'[LOI] khong co canh {sorted(la)}')
+    cache = P / 'build/thu'; cache.mkdir(exist_ok=True); tiles = []
     for n, st, en, fn in spans():
-        R.reset()
-        for k in (.3, .85):
-            g = st + (en - st) * k; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 12), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
+        if only and n not in only: continue
+        f, fk = cache / f'{n}.png', cache / f'{n}.khoa'; k = khoa(fn, st, en, 'thu')
+        if not only and f.exists() and fk.exists() and fk.read_text() == k: tiles.append(cv2.imread(str(f))); continue
+        R.reset(); hai = []
+        for q in (.3, .85):
+            g = st + (en - st) * q; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 12), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
             for col, th in (((0, 0, 0), 4), ((255, 255, 255), 1)): cv2.putText(a, f'{n} {g:.1f}', (8, 22), 0, .65, col, th)
-            tiles.append(a)
-    col = min(8, len(tiles))
-    while len(tiles) % col: tiles.append(np.zeros_like(tiles[0]))
-    cv2.imwrite(str(P / 'build/thu.jpg'), np.vstack([np.hstack(tiles[i:i + col]) for i in range(0, len(tiles), col)])); print('[OK]', P / 'build/thu.jpg')
+            hai.append(a)
+        hang = np.hstack(hai); cv2.imwrite(str(f), hang); fk.write_text(k); tiles.append(hang); print(n, flush=True)
+    for cu in (P / 'build').glob('thu_*.jpg'): cu.unlink()
+    for p in range(0, len(tiles), 8):
+        o = tiles[p:p + 8]; o += [np.zeros_like(tiles[0])] * (-len(o) % 4)
+        ra = P / f'build/thu_{p // 8 + 1}.jpg'; cv2.imwrite(str(ra), np.vstack([np.hstack(o[i:i + 4]) for i in range(0, len(o), 4)])); print('[OK]', ra)
 
 def video(W, H, fps, ss, ten, only):
     out = P / 'build' / ten; out.mkdir(exist_ok=True); R = Renderer()
@@ -67,5 +77,5 @@ def video(W, H, fps, ss, ten, only):
     (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
 
-if sys.argv[2] == 'thu': thu([float(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None)
+if sys.argv[2] == 'thu': thu(sys.argv[3] if len(sys.argv) > 3 else None)
 else: video(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7], sys.argv[8:])

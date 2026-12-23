@@ -145,11 +145,11 @@ static inline float shadow(const Sh&s,V3 p,V3 n,float soft,float rot){V3 d=(p+n*
  return lit/N;}
 
 // ---------- tham so moi truong ----------
-struct Env{V3 sun,sunc,skyc,gndc,filld,fillc,fogc;float fog,soft,exposure,sat,vig,bloom,warm;int np;V3 pp[6],pc[6];float pr[6];int no;V3 op[160];float orad[160];V3 skyt,skyh;float clouds,water_y,ript;int refl;float contrast,lift;};
+struct Env{V3 sun,sunc,skyc,gndc,filld,fillc,fogc;float fog,soft,exposure,sat,vig,bloom,warm;int np;V3 pp[20],pc[20];float pr[20];int no;V3 op[160];float orad[160];V3 skyt,skyh;float clouds,water_y,ript;int refl;float contrast,lift;};
 static Env E;
 EX void r_env(const float*f,const float*pts,int np,const float*occ,int no){int i=0;auto g=[&](){V3 v=v3(f[i],f[i+1],f[i+2]);i+=3;return v;};
  E.sun=norm(g());E.sunc=g();E.skyc=g();E.gndc=g();E.filld=norm(g());E.fillc=g();E.fogc=g();E.fog=f[i++];E.soft=f[i++];E.exposure=f[i++];E.sat=f[i++];E.vig=f[i++];E.bloom=f[i++];E.warm=f[i++];E.skyt=g();E.skyh=g();E.clouds=f[i++];E.water_y=f[i++];E.ript=f[i++];E.refl=(int)f[i++];E.contrast=f[i++];E.lift=f[i++];
- E.np=np>6?6:np;for(int k=0;k<E.np;k++){E.pp[k]=v3(pts[k*7],pts[k*7+1],pts[k*7+2]);E.pc[k]=v3(pts[k*7+3],pts[k*7+4],pts[k*7+5]);E.pr[k]=pts[k*7+6];}
+ E.np=np>20?20:np;for(int k=0;k<E.np;k++){E.pp[k]=v3(pts[k*7],pts[k*7+1],pts[k*7+2]);E.pc[k]=v3(pts[k*7+3],pts[k*7+4],pts[k*7+5]);E.pr[k]=pts[k*7+6];}
  E.no=no>160?160:no;for(int k=0;k<E.no;k++){E.op[k]=v3(occ[k*4],occ[k*4+1],occ[k*4+2]);E.orad[k]=occ[k*4+3];}}
 static inline V3 skycol(V3 d){float t=sat(d.y*1.6f);V3 c=mix3(E.skyh,E.skyt,powf(t,.6f));if(E.clouds>0&&d.y>0){V3 q=v3(d.x/(d.y+.25f)*1.3f,0,d.z/(d.y+.25f)*1.3f);float n=fbm(q+v3(0,fbm(q*2.f,3,0)*.8f,0),5,.01f);float m=smooth(.52f,.78f,n)*E.clouds*smooth(0.f,.18f,d.y);c=mix3(c,v3(1.05f,1.0f,.95f),m);}
  float s=std::max(0.f,dot(d,E.sun));c=c+E.sunc*(powf(s,220.f)*.5f+powf(s,8.f)*.05f);return c;}
@@ -182,7 +182,7 @@ static void material(const Mat&m,V3 op,V3 wp,float u,float v,float seed,float fp
  case 5:{ // kim loai thiec
   float a=fbm(v3(q.x*2,q.y*30,q.z*2),3,f*20),b=fbm(q*3.f,4,f*3);s.alb=mix3(m.col2,m.col,sat((b-.45f)*2.5f+.6f))*(.85f+.3f*a);s.n=bumpn(s.n,op,sc*3,m.bump,3,fp);s.rough=sat(m.rough+(b-.5f)*.4f);}break;
  case 6:{ // anh UV (bien, nhan, to lich)
-  V3 c=m.tex>=0?texs(TX_[m.tex],u,v):m.col;float a=fbm(v3(u*40,v*40,seed),3,fp*40);s.alb=c*m.col*(.92f+.16f*a);s.n=bumpn(s.n,op,30,m.bump,2,fp);}break;
+  V3 c=m.tex>=0?texs(TX_[m.tex],u,v):m.col;float a=fbm(v3(u*40,v*40,seed),3,fp*40);s.alb=c*m.col*(.92f+.16f*a);s.n=bumpn(s.n,op,30,m.bump,2,fp);if(m.wrap>0)s.trans=m.wrap;}break;
  case 7:{ // hat gao
   float a=h31((int)(seed*97),(int)(seed*31),1);float b=fbm(q*2.f,2,f*2);s.alb=mix3(m.col2,m.col,sat(a*.8f+b*.5f));s.trans=.25f;}break;
  case 8:{ // vo mot
@@ -192,6 +192,17 @@ static void material(const Mat&m,V3 op,V3 wp,float u,float v,float seed,float fp
  case 10:{ // dat / bun
   float a=fbm(q*1.f,5,f),b=fbm(q*8.f,3,f*8);s.alb=mix3(m.col2,m.col,sat((a-.5f)*2+.5f))*(.75f+.5f*b);s.n=bumpn(s.n,op,sc*5,m.bump,4,fp);}break;
  case 12:{ s.alb=m.col;}break;
+case 17:{ // lua den long
+  float fib=fbm(v3(u*260.f,v*40.f,seed),3,fp*120);float slub=fbm(v3(u*30.f,v*130.f,seed+3),3,fp*90);s.alb=m.col2*(.8f+.4f*fib)*(.88f+.24f*slub);s.rough=m.rough;s.ao=1;}break;
+ case 18:{ // gach bat trang
+  float ts=1.f/sc;float rz=wp.z/ts;int iz=(int)floorf(rz);float rx=wp.x/ts+(iz&1)*.5f;int ix=(int)floorf(rx);float fx=rx-ix,fz=rz-iz;float tone=h31(ix,iz,7),tone2=h31(ix,iz,19);
+  float wob=(fbm(v3(wp.x*14,0,wp.z*14),3,fp*14)-.5f)*.035f;float edge=std::min(std::min(fx,1-fx),std::min(fz,1-fz))+wob;float g=1-smooth(.012f,.03f+fp/ts,edge);
+  float a=fbm(v3(wp.x*3.1f,1,wp.z*3.1f),5,fp*3.1f),b=fbm(v3(wp.x*23,2,wp.z*23),3,fp*23),sp=vnoise(v3(wp.x*70,3,wp.z*70));
+  V3 c=mix3(m.col2,m.col,sat((a-.5f)*1.6f+.35f+tone*.6f))*(.82f+.36f*b)*(.84f+.32f*tone2);c=c*(1-.35f*smooth(.78f,.9f,sp)*sat(1-fp*70));
+  float moss=smooth(.56f,.7f,fbm(v3(wp.x*1.7f,9,wp.z*1.7f),5,fp*1.7f));V3 grout=mix3(v3(.035f,.03f,.024f),v3(.02f,.045f,.014f),moss);
+  s.alb=mix3(c,grout,g);float chip=smooth(.0f,.09f,edge);s.n=bumpn(s.n,wp,18.f,m.bump*(1.f+2.f*(1-chip)),4,fp);
+  V3 tilt=v3((fx<.07f?-(.07f-fx):fx>.93f?(fx-.93f):0)*5,0,(fz<.07f?-(.07f-fz):fz>.93f?(fz-.93f):0)*5);s.n=norm(s.n+tilt*sat(1-fp*25)+v3((tone-.5f)*.03f,0,(tone2-.5f)*.03f));
+  s.rough=m.rough+(b-.5f)*.3f+g*.3f+moss*.2f;s.spec=m.spec*(1-g);}break;
 case 16:{ // go bong: van doc min
   V3 g=v3(op.x*9.f,op.y*.7f,op.z*9.f);float w=fbm(v3(op.x*2.2f,op.y*.9f,op.z*2.2f),3,f*2);float gr=sinf((op.x+op.z)*55.f+w*16.f);float k=sat(1.3f-fp*40.f);float fine=fbm(v3(op.x*70,op.y*4,op.z*70),3,fp*70);
   s.alb=mix3(m.col2,m.col,sat(.62f+gr*.18f*k+(fbm(g*.6f,3,f*5)-.5f)*.9f))*(.9f+.2f*fine);s.n=bumpn(s.n,v3(op.x*9,op.y,op.z*9),2.f,m.bump,2,fp);s.rough=m.rough+(fine-.5f)*.2f;}break;
@@ -246,6 +257,12 @@ static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,con
   // vien sang nguoc nhe
   float rim=powf(1-sat(dot(n,Vd)),3.f);col=col+E.fillc*(rim*.35f*ao2*sat(dot(n,E.filld)*.5f+.6f))*(s.alb*1.5f+v3(.05f,.05f,.05f));
   if(s.emis>0)col=col+s.alb*s.emis;
+  if(mt.type==17){ // lua sang tu trong: tam sang o giua, mep toi, nan tre hien bong
+   float lv=vc[3];col=col*(.24f+.76f*sat(lv*1.15f));float ndv=sat(dot(n,Vd));float nr=mt.scale;float rp=u*nr;float rd_=fabsf(rp-floorf(rp+.5f))/nr*6.2832f*.3f;float fw=fp*1.2f;
+   float rib=1-smooth(.004f,.012f+fw,rd_);float hz=(v-.43f)/.27f;float core=expf(-hz*hz)*powf(ndv,3.f);float body=.18f+.82f*powf(ndv,1.6f);float vg=.55f+.45f*expf(-hz*hz*.5f);
+   float thr=mixf(0.f,.5f*(sinf(u*2600.f)+sinf(v*760.f)),sat(1.f-fp*520.f));float weave=(1.f+.075f*thr)*(.74f+.52f*fbm(v3(u*190.f,v*70.f,seed),3,fp*110))+.16f*(fbm(v3(u*16.f,v*11.f,seed+2),3,fp*14)-.5f);
+   V3 g=mt.col2*(body*vg*weave*1.5f)+mt.col*(core*core*1.35f+core*.35f)*weave;
+   col=col+g*(lv*mt.bump)*(1-.55f*rib)+v3(0,0,0);}
   if(mt.type==11&&refl&&!mirror){ // nuoc: phan xa phang + gon
    float t=E.ript;V3 q=v3(wp.x*3.1f+t*.33f,t*.21f,wp.z*4.3f);float a=fbm(q,3,fp*4),bx=fbm(q+v3(.3f,0,0),3,fp*4),bz=fbm(q+v3(0,0,.3f),3,fp*4);V3 wn=norm(v3(-(bx-a)*.22f,1,-(bz-a)*.22f));
    float fr=.08f+.92f*powf(1-sat(dot(wn,Vd)),3.2f);float ox=wn.x*.09f*rw,oy=wn.z*.14f*rh/(1+dist*.15f);float rx=clampf((x+.5f)/W*rw+ox-.5f,0,rw-1.001f),ry=clampf((y+.5f)/H*rh+oy-.5f,0,rh-1.001f);int ix=(int)rx,iy=(int)ry;float ax=rx-ix,ay=ry-iy;
