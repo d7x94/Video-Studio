@@ -11,7 +11,7 @@ Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, go
   lap        cue.py + lap.py: lap tools/canh.js vao index.html, inject.py, kiem cu phap JS; roi khung_phu_de.py (khung nen toi, chu thuong nho, cum tu khoa to va bat len; tat bang chay.json "khung": false)
   kiem-dung  hyperframes check (chi dung neu 0 loi, hoac chi con loi content_overlap/contrast nhu da biet) + kiem_bo_cuc.py (0 LOI)
   chup       hyperframes snapshot giua moi canh (+ cac moc them trong chay.json) -> qa/snap/contact-sheet*.jpg de XEM TRUOC khi render
-  render     render.sh final (chay truc tiep, KHONG chay nen: shell thoat som thi render bi huy). Khoang 8 giay may cho 1 giay video
+  render     render.sh final (video dai: chay nen bang nohup setsid, cho bang cho.py, xem SKILL.md buoc 8). Khoang 8 giay may cho 1 giay video
   am         nhac_nen.py (nhac tu tao bang code) + chuan_am.sh (-14 LUFS) + check_output.py
   bia        anh_bia.py theo chay.json "bia"
   goi        tao_giao.py (metadata.md, credits.md tu scenes.json "meta" neu thieu) + package.py; metadata con dong "... (điền" thi dung lai

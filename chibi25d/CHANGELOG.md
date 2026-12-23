@@ -1,5 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.4.1] - 2026-12-23
+
+### Sửa
+- SKILL.md bước 8: render chạy nền bằng `setsid` và chờ bằng `cho.py` (bản cũ ghi không chạy nền, không làm được với video dài).
+
+### Thêm
+- SKILL.md: soát tư thế tay và vật cầm trên cả video trước khi render cuối; số đo RAM khi render (không cần tự chia đoạn); lệnh nén file giao.
+
+### Đã kiểm
+- Video mẫu `vi-du/phu-de-roi-dau`: `kiem` đến `chup`, rồi `render` đến `goi` bằng đúng lệnh chạy nền mới: `XONG 0`, `check_output.py` ĐẠT (-14,1 LUFS), render 596 giây (máy 2 nhân, đo một lần; chậm hơn số 413 giây đo trước).
+- Chạy lại trọn video mẫu trên máy 4 nhân, 15 GB: `XONG 0`, `check_output.py` ĐẠT (-14,2 LUFS), render 274 giây (đo một lần); `--start`/`--end` chạy được trên máy này.
+
 ## [0.4.0] - 2026-12-23
 
 ### Thêm
