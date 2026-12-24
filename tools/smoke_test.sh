@@ -9,6 +9,7 @@ T="$ROOT/video-studio/templates"
 P="$(mktemp -d)"; trap 'rm -rf "$P"' EXIT
 pass() { echo "[DAT] $*"; }
 loi()  { echo "[LOI] $*"; exit 1; }
+# Khong viet "lenh | grep -q": grep thoat som lam lenh gap ong dong, pipefail bao loi gia (chap chon). Gan vao RA roi grep.
 expect_fail() { if "$@" >/dev/null 2>&1; then loi "le ra phai that bai: $*"; fi; }
 
 # 1. Du an mau: 2 canh, co claim, co subtitle khac narration; tieng gia (sine) thay cho VieNeu
@@ -53,7 +54,7 @@ cp "$P/audio/s01.wav" "$P/voiceover.wav"
 # 1b. moc_tu.py --tim: khop dung dau truoc, lan thu n, chi trong mot canh, giay ket thuc; tts.rut_lang; package.py nguon
 [ "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn#2" 2>/dev/null)" = "$(python3 "$S/moc_tu.py" "$P" --tim "muỗi vằn" --canh s02 2>/dev/null)" ] \
   || loi "moc_tu --tim lan thu 2 phai la lan dau trong s02"
-python3 "$S/moc_tu.py" "$P" --tim "muoi van" 2>&1 >/dev/null | grep -q "chi khop khi bo dau" || loi "moc_tu go thieu dau phai canh bao"
+{ RA="$(python3 "$S/moc_tu.py" "$P" --tim "muoi van" 2>&1 >/dev/null)" && grep -q "chi khop khi bo dau" <<<"$RA"; } || loi "moc_tu go thieu dau phai canh bao"
 python3 -I - "$S" "$P" <<'PY' || loi "moc_tu cu phap \$ va +giay"
 import subprocess, sys
 S, P = sys.argv[1], sys.argv[2]
@@ -312,7 +313,7 @@ assert G.so_loi("Năm hai nghìn không trăm hai mươi sáu, hai mươi tư gi
 assert G.so_loi("Cô Út hẹn khách", "bậc mọc ngay chỗ đang đứng", 0.85)[2] is True
 PY
 echo '{"requests":2,"tokens":{"input":10,"cacheWrite":20,"cacheRead":30,"output":4}}' > "$P/u.json"
-python3 "$S/do_chi_phi.py" "$P/u.json" --ten thu --video 1 --so "$P/so.json" | grep -q "| 10 | 20 | 30 | 4 | 64 | 64 | 47% *$" || loi "do_chi_phi.py cong sai so token"
+{ RA="$(python3 "$S/do_chi_phi.py" "$P/u.json" --ten thu --video 1 --so "$P/so.json")" && grep -q "| 10 | 20 | 30 | 4 | 64 | 64 | 47% *$" <<<"$RA"; } || loi "do_chi_phi.py cong sai so token"
 pass "tao_du_an.py, kiem_giong.so_loi, do_chi_phi.py"
 
 # 3. Ma khang dinh va bang kiem chung
@@ -1189,8 +1190,8 @@ expect_fail "${SL[@]}" ghi "$P/so-loat.json" "$P/sl1"
 "${SL[@]}" kiem "$P/so-loat.json" "$P/sl4" >/dev/null || loi "so loat: ho so hanh-trinh phai duoc bo qua"
 "${SL[@]}" kiem "$P/so-loat.json" "$P/sl5" >/dev/null || loi "so loat: trung mot phan tu khong phai trung"
 expect_fail "${SL[@]}" kiem "$P/so-loat.json" "$P/sl6"
-"${SL[@]}" kiem "$P/so-loat.json" "$P/sl1" | grep -q "da co trong so" || loi "so loat: kiem tap da ghi phai canh bao"
-"${SL[@]}" xem "$P/so-loat.json" | grep -q "t01" || loi "so loat xem"
+{ RA="$("${SL[@]}" kiem "$P/so-loat.json" "$P/sl1")" && grep -q "da co trong so" <<<"$RA"; } || loi "so loat: kiem tap da ghi phai canh bao"
+{ RA="$("${SL[@]}" xem "$P/so-loat.json")" && grep -q "t01" <<<"$RA"; } || loi "so loat xem"
 pass "so loat: bat trung cu lat, cau mo, cau chot theo tu nguyen, nham so; bo qua hanh-trinh"
 
 # hanh_trinh che do ngay: so hanh trinh noi cac ngay (can ffmpeg de tao clip thu)
@@ -1244,7 +1245,7 @@ PY
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
   python3 -I "$HT" so-ghi "$D/so.json" "$D/n2" --tom-tat "ngay hai thu hoach xong vuon" >/dev/null || loi "hanh_trinh so-ghi ngay hai"
   expect_fail python3 -I "$HT" kiem "$D/n3" --so "$D/so.json"
-  python3 -I "$HT" so-xem "$D/so.json" | grep -q "da tra" || loi "hanh_trinh so-xem khong bao tuyen da tra"
+  { RA="$(python3 -I "$HT" so-xem "$D/so.json")" && grep -q "da tra" <<<"$RA"; } || loi "hanh_trinh so-xem khong bao tuyen da tra"
   # ghi de ngay mot: giu vi tri dau so, cau treo gan nhat van la cua ngay hai
   python3 -I "$HT" so-ghi "$D/so.json" "$D/n1" --tom-tat "ngay dau don vuon, ghi lai" --ghi-de >/dev/null || loi "hanh_trinh so-ghi --ghi-de"
   python3 -I -c 'import json,sys; n=json.load(open(sys.argv[1]))["ngay"]; assert [e["id"] for e in n] == ["n1", "n2"], n' "$D/so.json" \
