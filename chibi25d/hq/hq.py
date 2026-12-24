@@ -67,7 +67,7 @@ def ghep(fs, ra, cot, w):
 
 def moc_goc(v):
     """giua moi goc quay, de khong phai tu tinh giay"""
-    g = json.loads(node(v, "goc", capture_output=True, text=True).stdout.strip().splitlines()[-1])
+    g = json.loads(node(v, "goc", stdout=subprocess.PIPE, text=True).stdout.strip().splitlines()[-1])
     return [round(a + (b - a) * 0.6, 2) for a, b in g]
 
 def xem(v, ts=None):
@@ -105,7 +105,7 @@ def xuat(vs):
     for v in vs:
         node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", "4"); node(v, "cover")
         run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", f"{v}/final.mp4")
-        run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", capture_output=True)
+        run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", stdout=subprocess.DEVNULL)
         do_dong(f"{v}/final.mp4")
 
 def goi(f):

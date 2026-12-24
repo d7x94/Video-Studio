@@ -2,7 +2,7 @@
 
 Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ sâu, nhân vật khớp tay hai đoạn, phụ đề sáng từng tiếng. Đọc file này là đủ để viết `vN.js`: **không đọc `hq/*.js`**, cần chữ ký một hàm thì `grep` đúng tên.
 
-`H=SKILL/hq/hq.py`. Cài một lần: `bash SKILL/scripts/setup.sh`. Làm trong một thư mục rỗng, mỗi video có thư mục `vN/` và file `vN.js`.
+`H=SKILL/hq/hq.py` (mỗi lệnh Bash là shell mới: gán lại `H` ở đầu từng lệnh). Cài một lần: `bash SKILL/scripts/setup.sh`. Làm trong một thư mục rỗng, mỗi video có thư mục `vN/` và file `vN.js`.
 
 ## Ngân sách mỗi lô
 
@@ -23,8 +23,8 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 5. `python3 $H xem v1` (mỗi góc một khung), Read `v1/xem.jpg`, sửa. `python3 $H dong v1` báo đoạn đứng yên quá 1,8 giây.
 6. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần.
 7. Xuất và giao một lệnh chạy nền:
-   `HQ_OUT=DIR nohup setsid bash -c 'python3 $H giao kb.json; echo XONG $?' > giao.log 2>&1 &`
-   rồi `python3 SKILL/scripts/cho.py giao.log --loc 'GIAO|XONG|\[LOI\]|\[CANH'` (timeout 600000 ms).
+   `H=SKILL/hq/hq.py HQ_OUT=DIR nohup setsid bash -c 'python3 "$H" giao kb.json; echo XONG $?' > giao.log 2>&1 &`
+   rồi `python3 SKILL/scripts/cho.py giao.log --dau '^XONG' --loc 'GIAO|XONG|\[LOI\]|\[CANH'` (timeout 600000 ms).
 
 Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`), `HQ_SO` sổ video đã làm (chống trùng ý), `HQ_TIENG_DONG` thư mục `.wav` 48 kHz tùy chọn.
 
@@ -54,7 +54,7 @@ const VIDEO = {
 
 **Thời tiết, hạt**: `mua(g,t,n,seed) dom(g,C,t,n,box,seed) canhHoa(g,C,t,n,box,seed,màu) khoi(g,t,x,y,s,seed) tia bloom phu`.
 
-**Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', glasses, mustache:'#màu', stubble, seed})`.
+**Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
 
 `actor(g, C, A, {t, x, z, y, face:-1..1, expr, talk:0..1, walk: pha, run, hl:[dx,dy], hr, kl:'open'|'point', kr, tilt, nod, lean, sit, seat, crouch, view:'back', flip, rot, s}, L)` trả về `{hands, head, s, sx, sy}` theo tọa độ màn hình. `hl, hr` là vị trí bàn tay so với vai (khoảng -150..150, y âm là giơ lên). `L` (tùy chọn) là ánh sáng: `{amb:'#..', a, b, rim:'#..', ra, dir:-1|1}`.

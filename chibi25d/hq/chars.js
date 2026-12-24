@@ -6,7 +6,7 @@ const AGE = {
   old:   { r: 106, hy: -350, sy: -256, hy2: -122, sw: 116, hw: 112, a: 76, b: 70, aw: 31, lw: 35, hand: 22, foot: 31, stride: 120 },
   teen:  { r: 106, hy: -350, sy: -254, hy2: -118, sw: 106, hw: 104, a: 72, b: 68, aw: 29, lw: 34, hand: 21, foot: 29, stride: 140 }
 };
-function nv(spec) { const d = Object.assign({ age: 'adult', skin: '#ffd9bd', hair: '#4a2c2a', hairStyle: 'short', shirt: '#4d86d6', shirtType: 'tee', pants: '#3c4668', shoe: '#e8e4ee', iris: '#6b3b24', seed: 1 }, spec); d.D = Object.assign({}, AGE[d.age], spec.D || {}); return d; }
+function nv(spec) { const d = Object.assign({ age: 'adult', skin: '#ffd9bd', hair: '#4a2c2a', hairStyle: 'short', shirt: '#4d86d6', shirtType: 'tee', pants: '#3c4668', shoe: '#e8e4ee', iris: '#6b3b24', hatCol: '#e8503a', seed: 1 }, spec); d.D = Object.assign({}, AGE[d.age], spec.D || {}); return d; }
 
 const FACE = {
   n:       { e: 'o', b: 0, bl: 0, m: 'smile' },
@@ -320,7 +320,7 @@ function actor(g, C, ch, st, L) {
   const [sx, sy, s0] = proj(C, X, Y, Z); const s = s0 * (st.s || 1); let hands = {};
   lit(g, sx, sy, s, st.box || [-340, -720, 340, 60], L, c => { c.save(); if (st.rot) c.rotate(st.rot); if (st.flip) c.scale(-1, 1); hands = drawBody(c, ch, st) || {}; c.restore(); });
   const scr = {}; for (const k in hands) scr[k] = [sx + hands[k][0] * s * (st.flip ? -1 : 1), sy + hands[k][1] * s];
-  const headP = [sx + (st.face || 0) * 14 * s, sy + (ch.D.hy + (st.sit || 0) * (-ch.D.hy2 - 26)) * s];
+  const headP = [sx + (st.face || 0) * 14 * s, sy + (ch.D.hy + (st.sit || 0) * (-ch.D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -ch.D.hy2 * .55) * s];
   return { hands: scr, head: headP, s, sx, sy };
 }
 // di bo tu xa den xb trong [ta, tb]: tra x, walk, dang di

@@ -1,6 +1,6 @@
 // render.js  node render.js v1 stills 1.0,5,9  |  node render.js v1 video [workers] | node render.js v1 cover
 
-const fs = require('fs'); const path = require('path'); const os = require('os'); const { spawn, execSync } = require('child_process');
+const fs = require('fs'); const path = require('path'); const os = require('os'); const { spawn, execFileSync } = require('child_process');
 const TOOLS = process.env.STUDIO_TOOLS || path.join(os.homedir(), 'studio/.tools');
 const puppeteer = require(path.join(TOOLS, 'node_modules/puppeteer-core'));
 const ROOT = process.cwd(); const LIB = __dirname;
@@ -22,7 +22,7 @@ async function open() {
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
   const f = `${ROOT}/${V}/page-${process.pid}-${++NPAGE}.html`; fs.writeFileSync(f, html());
   await p.goto('file://' + f, { waitUntil: 'load' });
-  await p.waitForFunction('window.ready !== undefined', { timeout: 120000 }).catch(e => errs.push(e.message));
+  if (!errs.length) await p.waitForFunction('window.ready !== undefined', { timeout: 120000 }).catch(e => errs.push(e.message));
   try { await p.evaluate(() => window.ready); } catch (e) { errs.push(e.message); }
   fs.unlinkSync(f);
   if (errs.length) { console.error(errs.join('\n')); await b.close(); process.exit(1); }
@@ -57,8 +57,8 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
       for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await new Promise(r => ff.stdin.once('drain', r)); }
       ff.stdin.end(); await new Promise(r => ff.on('close', r)); if (errs.length) console.error(errs.slice(0, 5).join('\n')); await b.close();
     }));
-    fs.writeFileSync(`${ROOT}/${V}/parts.txt`, parts.map(f => `file '${f}'`).join('\n'));
-    execSync(`ffmpeg -v error -y -f concat -safe 0 -i ${ROOT}/${V}/parts.txt -c copy ${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`);
+    fs.writeFileSync(`${ROOT}/${V}/parts.txt`, parts.map(f => `file '${path.basename(f)}'`).join('\n'));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${ROOT}/${V}/parts.txt`, '-c', 'copy', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`], { stdio: 'inherit' });
     parts.forEach(f => fs.unlinkSync(f));
     console.log(V, N, 'frames', ((Date.now() - t0) / 1000).toFixed(0), 's');
   }
