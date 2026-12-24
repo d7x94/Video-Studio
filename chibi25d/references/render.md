@@ -1,0 +1,11 @@
+# Render: thời gian, RAM, file giao
+
+**Số worker** (`render.sh`): máy từ 4 nhân chạy `-w 2`, ít nhân hơn để HyperFrames tự chọn; đổi bằng `HF_WORKERS=N`. Đo trên video mẫu 60 giây, máy 4 nhân 15 GB, HyperFrames 0.9.38, mỗi số một lần: mặc định (1 worker) 264 giây, 2 worker 163 giây, 4 worker 157 giây; SSIM bản 2 worker so với bản mặc định 0,998. Một lần thử `-w 4` thoát sớm không ra file, chạy lại thì được (chưa rõ nguyên nhân).
+
+- **Chi phí render** (máy 2 nhân, không GPU, mỗi số đo một lần): cảnh thử 10 giây, 3 nhân vật: phẳng 75 giây, 2.5D 81 giây (khoảng +8%). Video mẫu `vi-du/phu-de-roi-dau` đủ quy trình, 60,5 giây, 2 giọng: render bản cuối 413 giây (khoảng 6,8 giây máy cho 1 giây video; chibi2dnew đo 6,2 với video tương tự), `check_output.py` ĐẠT (-14,1 LUFS).
+
+`XONG 0` là đạt, số khác là lỗi. Khoảng 7 đến 10 giây máy cho 1 giây video (máy 2 nhân, không GPU, video mẫu 60 giây đo hai lần: 413 và 596 giây; máy 4 nhân, 15 GB đo một lần: 274 giây); video 171,6 giây dựng cảnh riêng đo 2278 giây, tức khoảng 13. Gom mọi sửa trước khi render. `goi` tự tạo `metadata.md` và `credits.md` bằng `tao_giao.py` từ `meta` trong `scenes.json` nếu thiếu (không ghi đè file đã viết); còn dòng `... (điền` trong `metadata.md` thì dừng, vì mô tả và hashtag phải do người hoặc Claude viết (`meta.mo_ta`, `meta.hashtag`, `meta.kenh`; script không ghi sẵn tên kênh). `hu_cau` mặc định đúng khi mọi cảnh có `claims` rỗng; có claim thì ghi `nguon`.
+
+- **RAM**: không cần tự chia video thành nhiều đoạn để tránh tràn. Máy 2 nhân, 7,8 GB (hyperframes 0.9.38): một worker, khung đẩy thẳng vào ffmpeg (`streaming-encode`), RAM cả máy giữ 1,6 đến 1,9 GB từ khung đầu đến khung 1012/5148 (đo một lần, chỉ phần đầu). Máy trên 8 GB thì hyperframes không tự bật chế độ ít RAM, có thể chạy nhiều worker (chưa đo RAM); cần thì đặt `PRODUCER_LOW_MEMORY_MODE=true`. Cờ `--start`/`--end` của `hyperframes render` báo lỗi `assertSwiftShader` trên máy 2 nhân này nhưng chạy được trên máy 4 nhân khác (cùng bản 0.9.38): tùy trình duyệt của máy, quy trình không dựa vào nó.
+
+- **File giao quá nặng** (video 172 giây ra 238 MB): nén một lần, `-c:a copy` giữ âm thanh đã chuẩn hoá: `ffmpeg -i IN.mp4 -c:v libx264 -b:v 5M -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a copy -movflags +faststart OUT.mp4` (ra 115 MB, SSIM 0,990, đo một lần).

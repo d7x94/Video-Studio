@@ -1,5 +1,33 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.6.0] - 2026-12-24
+
+### Thêm
+- Bộ dựng canvas tùy chọn: `canvas/` (engine, `render.js`, `sfx.py`, `chay.py`, `setup.sh` ghim playwright 1.63.0 và @fontsource/baloo-2 5.3.1), `references/canvas.md`, mẫu `vi-du/canvas-ai-go-cua/`.
+
+### Sửa
+- `kiem_video.py --tai`: mốc nằm ngoài video (hay gặp khi soát nhiều video dài ngắn khác nhau) thì cảnh báo và bỏ qua, trước đó lệnh dừng giữa chừng.
+
+### Đã kiểm
+- Máy 4 nhân: `canvas/setup.sh`, mẫu chạy `canvas/chay.py` từ `tts` đến `goi`, `check_output.py` ĐẠT (-14,2 LUFS, 60,43 giây); `--tu video` mất 131 giây (đo một lần).
+- Chưa thử: máy không có sẵn Chromium của playwright hay Chrome.
+
+## [0.5.0] - 2026-12-24
+
+### Thêm
+- `chay.py --moc 12.3,14`: bước `chup` chỉ chụp các giây đã cho, dùng ở vòng sửa.
+- `kiem_video.py --tai 12.3,41`: một ảnh, mỗi hàng 6 khung liên tiếp tại mốc đã cho.
+- `references/canh-js.md` (cách viết `canh.js`, bảng hàm `K`) để không phải đọc mã nguồn; `references/render.md`.
+- SKILL.md: mục "Soát hình một lượt"; "Tiết kiệm chi phí" thêm quy tắc giữ ngữ cảnh nhỏ (không in mã nguồn, xong từng dự án, chia phiên khi lô lớn).
+
+### Sửa
+- `render.sh`: máy từ 4 nhân chạy 2 worker (`HF_WORKERS` để ép số khác).
+- SKILL.md gọn lại (23,7 KB còn khoảng 18 KB): phần hình 2.5D, `canh.js`, chi tiết render chuyển sang `references/`.
+
+### Đã kiểm
+- Video mẫu `vi-du/phu-de-roi-dau`, máy 4 nhân: `kiem` đến `chup`, `--moc 5,12.5`, `render` đến `goi` (322 giây, 1 worker), `check_output.py` ĐẠT (-14,1 LUFS), `kiem_video.py --tai 10,30`; `render.sh` 2 worker chạy lại video mẫu.
+- Chưa đo: mức giảm token thực tế của một phiên dùng bản này.
+
 ## [0.4.1] - 2026-12-23
 
 ### Sửa
