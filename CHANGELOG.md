@@ -6,6 +6,7 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 
 ### Thêm
 - Chế độ hành trình: `hanh_trinh.py soat` (3 khung nguồn mỗi cảnh đặt cạnh lời đọc) và `hanh_trinh.py moc` (xem dày quanh một sự kiện). Quy trình thêm bước bắt buộc soát lời khớp hình trước cổng duyệt 1.
+- `soat` và `moc` báo lỗi khi thiếu clip hoặc mốc ngoài clip (không để trang trắng); clip dọc tự thu khung và chia trang để còn đọc được.
 
 ### Vì sao
 - Video 330 cảnh (31,7 phút) qua `kiem` 0 lỗi nhưng nhiều cảnh hình lệch lời khoảng 5 đến 20 giây do `vao`, `ra` đoán từ ảnh khảo sát thưa; người dùng phát hiện ở cổng 2.

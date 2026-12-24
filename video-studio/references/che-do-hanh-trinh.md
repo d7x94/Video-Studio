@@ -89,14 +89,14 @@ python3 SKILL/scripts/hanh_trinh.py chuan-bi DU_AN CLIP --xoay trai --cham 0:340
 4. **Soát lời khớp hình** (bắt buộc, trước cổng 1; `kiem` chỉ bắt độ dài, không biết hình có đúng lời không):
 
 ```bash
-python3 SKILL/scripts/hanh_trinh.py soat DU_AN                       # mọi cảnh, 24 cảnh một trang
+python3 SKILL/scripts/hanh_trinh.py soat DU_AN                       # mọi cảnh, tối đa 24 cảnh một trang (clip dọc ít hơn)
 python3 SKILL/scripts/hanh_trinh.py moc DU_AN CLIP 64:80:4 1290:1330:5   # tìm mốc đúng cho cảnh lệch
 python3 SKILL/scripts/hanh_trinh.py soat DU_AN --canh s006,s007      # soát lại riêng cảnh đã sửa
 ```
 
    - Xem đủ mọi trang `qa/soat/`. Sự kiện lời nêu đích danh (thư, hội thoại, menu, nhặt đồ, giờ giấc) phải thấy trong 3 khung. Không thấy thì dùng `moc` lấy giây đúng; hình không có thì đổi lời.
    - Mốc `vao`, `ra` không đoán theo trang khảo sát thưa: khảo sát cách 10 giây có thể lệch cả chục giây so với sự kiện ngắn.
-   - Lỗi "đoạn ngắn hơn lời đọc" thì nới đúng cảnh đó; không chia lại mốc hàng loạt theo tỉ lệ.
+   - Lỗi "đoạn ngắn hơn lời đọc" (`kiem` ở bước 5) thì nới đúng cảnh đó rồi `soat --canh` lại; không chia lại mốc hàng loạt theo tỉ lệ.
    - Tiết kiệm: xem khảo sát một lượt, `moc` chỉ quanh sự kiện, soát lại chỉ cảnh đã đổi; không viết script tạm cho các việc này.
 
 5. `hanh_trinh.py kiem DU_AN` phải 0 lỗi. Cổng duyệt 1: bảng cảnh (mốc, đoạn nguồn, lời, tuyến). Duyệt xong khóa bằng `khoa_kich_ban.py khoa`.
