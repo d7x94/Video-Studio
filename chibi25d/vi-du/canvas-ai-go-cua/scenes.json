@@ -1,0 +1,110 @@
+{
+ "title": "Ai gõ cửa",
+ "voice": "Hải Đăng",
+ "speed": 0.98,
+ "scenes": [
+  {
+   "id": "s01",
+   "narration": "Đúng mười hai giờ đêm. Cộc. Cộc. Cộc. Có ai đó đang gõ cửa nhà tôi.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.3
+  },
+  {
+   "id": "s02",
+   "narration": "Tôi sống một mình, chỉ có con mèo tên Mướp. Nó đang ngủ trong chăn, ngay cuối giường.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.96
+  },
+  {
+   "id": "s03",
+   "narration": "Tôi rón rén nhìn qua mắt thần. Ngoài hành lang trống trơn, không một bóng người.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.45
+  },
+  {
+   "id": "s04",
+   "narration": "Vừa quay lưng thì: cộc, cộc, cộc. Lần này ở sát dưới đất.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.09
+  },
+  {
+   "id": "s05",
+   "narration": "Tim tôi đập thình thịch. Tôi vớ cái chảo, đếm một, hai, ba, rồi mở toang cửa.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.84
+  },
+  {
+   "id": "s06",
+   "narration": "Trước cửa, một cục lông ướt sũng đang ngồi run, ngước lên nhìn tôi, và kêu: Meo.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.45
+  },
+  {
+   "id": "s07",
+   "narration": "Là Mướp. Đúng là Mướp của tôi. Cái vòng cổ đỏ, cái tai bị sứt một miếng.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.96
+  },
+  {
+   "id": "s08",
+   "narration": "Tôi bế nó vào, lau khô, cười một mình. Chắc chiều nay nó lẻn ra mà tôi không biết.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.84
+  },
+  {
+   "id": "s09",
+   "narration": "Tôi khóa cửa thật kỹ, rồi quay vào phòng ngủ.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 0.96
+  },
+  {
+   "id": "s10",
+   "narration": "Thì cái chăn ở cuối giường... đang phập phồng.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.45
+  },
+  {
+   "id": "s11",
+   "narration": "Có tiếng gừ gừ rất khẽ. Rồi một cái đuôi thò ra.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.21
+  },
+  {
+   "id": "s12",
+   "narration": "Mướp trên tay tôi xù hết lông, nhìn chằm chằm vào đó.",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.09
+  },
+  {
+   "id": "s13",
+   "narration": "Nếu là bạn, bạn có lật chăn ra không?",
+   "claims": [],
+   "on_screen": {},
+   "pause_before": 1.5
+  }
+ ],
+ "meta": {
+  "tieu_de_dang": "Ai gõ cửa lúc nửa đêm?",
+  "mo_ta": "Tiếng gõ sát dưới đất, rồi cái chăn phập phồng. Nếu là bạn, bạn có lật chăn không?",
+  "hashtag": [
+   "chibi",
+   "hoathinh",
+   "hoihop",
+   "meo",
+   "kechuyen"
+  ],
+  "hu_cau": true
+ }
+}

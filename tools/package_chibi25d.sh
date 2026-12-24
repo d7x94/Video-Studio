@@ -10,7 +10,9 @@ VER="$(tr -d '[:space:]' < "$ROOT/chibi25d/VERSION")"
 grep -qF "Phiên bản skill: $VER " "$ROOT/chibi25d/SKILL.md" || { echo "SKILL.md khong co dong 'Phiên bản skill: $VER'"; exit 1; }
 grep -qF "## [$VER]" "$ROOT/chibi25d/CHANGELOG.md" || { echo "chibi25d/CHANGELOG.md thieu muc [$VER]"; exit 1; }
 for f in "$ROOT"/chibi25d/scripts/*.sh; do bash -n "$f"; done
-python3 -m py_compile "$ROOT"/chibi25d/scripts/*.py
+python3 -m py_compile "$ROOT"/chibi25d/scripts/*.py "$ROOT"/chibi25d/canvas/*.py
+for f in "$ROOT"/chibi25d/canvas/*.sh; do bash -n "$f"; done
+if command -v node >/dev/null; then for f in "$ROOT"/chibi25d/canvas/*.js "$ROOT"/chibi25d/canvas/engine/*.js "$ROOT"/chibi25d/vi-du/canvas-*/scene.js; do node --check "$f"; done; fi
 python3 -I - "$ROOT/chibi25d/SKILL.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()

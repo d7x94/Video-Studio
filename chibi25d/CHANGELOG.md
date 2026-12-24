@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.6.0] - 2026-12-24
+
+### Thêm
+- Bộ dựng canvas tùy chọn: `canvas/` (engine, `render.js`, `sfx.py`, `chay.py`, `setup.sh` ghim playwright 1.63.0 và @fontsource/baloo-2 5.3.1), `references/canvas.md`, mẫu `vi-du/canvas-ai-go-cua/`.
+
+### Đã kiểm
+- Máy 4 nhân: `canvas/setup.sh`, mẫu chạy `canvas/chay.py` từ `tts` đến `goi`, `check_output.py` ĐẠT (-14,2 LUFS, 60,43 giây); `--tu video` mất 131 giây (đo một lần).
+- Chưa thử: máy không có sẵn Chromium của playwright hay Chrome.
+
 ## [0.5.0] - 2026-12-24
 
 ### Thêm

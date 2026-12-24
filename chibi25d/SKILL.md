@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (thu ng
 
 # chibi25d
 
-Phiên bản skill: 0.5.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.6.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Bản **thử nghiệm 2.5D** của `chibi2dnew`, tách thành skill riêng để so sánh. Độc lập với `video-studio` và với `chibi2dnew`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`, cài song song với chibi2dnew được. Quy trình, kịch bản, `canh.js`, giọng đọc, lệnh chạy giống hệt chibi2dnew; khác ở phần hình (mục **2.5D** bên dưới). Bỏ casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`.
 
@@ -24,6 +24,10 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 ## 2.5D: khác chibi2dnew ở đâu
 
 Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để ra hình phẳng) và phông 4 lớp thị sai: đầu `canh.js` gọi `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });`, trong `__POST` gọi `nen.ve(c, t)`. Chi tiết và hàm `K`: `references/canh-js.md`.
+
+## Bộ dựng canvas (tùy chọn)
+
+Đường thứ hai, không dùng HyperFrames: mỗi video viết một `scene.js` vẽ bằng canvas 2D, chạy bằng `canvas/chay.py`. Diễn xuất tự do hơn, tốn token hơn. Chỉ dùng khi người dùng cần chất lượng diễn xuất cao hơn đường mặc định (hoặc yêu cầu canvas); nói rõ trong tin nhắn cuối đã dùng đường nào. Cách viết và lệnh: `references/canvas.md`.
 
 ## Tiết kiệm chi phí
 
