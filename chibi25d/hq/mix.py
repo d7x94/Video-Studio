@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""mix.py vN : giong + nhac tu sang tac + tieng nen + tieng dong -> vN/audio.wav"""
+import json, os, sys, subprocess, hashlib
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import nhac_nen as NN
+
+SR = 48000
+ROOT = Path.cwd()
+LIB = Path(os.environ.get("HQ_TIENG_DONG") or "tieng-dong")  # thu vien .wav 48 kHz tuy chon
+rng = np.random.default_rng(5)
+
+def t_(d): return np.arange(int(d * SR)) / SR
+def bp(x, lo, hi):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
+    g = 1 / (1 + (lo / np.maximum(f, 1e-3)) ** 4) / (1 + (f / hi) ** 4)
+    return np.fft.irfft(X * g, len(x))
+def fade(x, a=0.01, r=0.05):
+    n = len(x); na = min(n, int(a * SR)); nr = min(n, int(r * SR))
+    e = np.ones(n); e[:na] = np.linspace(0, 1, na); e[n - nr:] *= np.linspace(1, 0, nr)
+    return x * e
+def norm(x, peak=0.7): return x * peak / (np.abs(x).max() + 1e-9)
+def noise(d): return rng.standard_normal(int(d * SR))
+
+def horn(d=0.28):
+    t = t_(d); s = sum(np.sign(np.sin(2 * np.pi * f * t)) for f in (415, 523)); return fade(norm(bp(s, 200, 3500), 0.6), 0.008, 0.03)
+def beepbeep():
+    return np.concatenate([horn(0.16), np.zeros(int(0.09 * SR)), horn(0.26)])
+def rev(d=1.3):
+    t = t_(d); f = 55 + 120 * np.sin(np.pi * np.clip(t / d, 0, 1) * 0.75); ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.3 + noise(d) * 0.18; return fade(norm(bp(s, 60, 1600), 0.6), 0.15, 0.4)
+def engine(d):  # may xe nen
+    t = t_(d); f = 68 + 4 * np.sin(2 * np.pi * 0.7 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+    s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sign(np.sin(3 * ph))) * (0.7 + 0.3 * np.sin(ph / 2)); return fade(norm(bp(s, 40, 700), 0.5), 0.4, 0.4)
+def skid():
+    d = 0.6; t = t_(d); f = 1500 - 500 * t / d; s = np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 + 0.6 * bp(noise(d), 20, 90) * 8); s = s + bp(noise(d), 1800, 6000) * 0.8; return fade(norm(s, 0.45), 0.01, 0.2)
+def thud():
+    d = 0.7; t = t_(d); s = np.sin(2 * np.pi * (80 - 40 * t) * t) * np.exp(-t * 7) + bp(noise(d), 80, 900) * np.exp(-t * 14) * 0.7; return norm(s, 0.9)
+def splash():
+    d = 0.5; t = t_(d); return fade(norm(bp(noise(d), 700, 7000) * np.exp(-t * 8), 0.5), 0.02, 0.1)
+def thunder(d=2.6):
+    t = t_(d); s = bp(noise(d), 25, 190) * (np.exp(-((t - 0.25) / 0.2) ** 2) + 0.7 * np.exp(-((t - 0.9) / 0.6) ** 2) + 0.25 * np.exp(-t)); return fade(norm(s, 0.8), 0.05, 0.5)
+def rain_amb(d):
+    a = bp(noise(d), 900, 7500) * 0.5 + bp(noise(d), 150, 700) * 0.35
+    drops = np.zeros(int(d * SR))
+    for _ in range(int(d * 40)):
+        i = rng.integers(0, len(drops) - 600); f = rng.uniform(900, 3200); tt = t_(0.012); drops[i:i + len(tt)] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 400) * rng.uniform(0.2, 1)
+    return fade(norm(a + drops * 0.9, 0.5), 0.8, 1.0)
+def crickets(d):
+    t = t_(d); s = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 31 * t) > 0.2) * (np.sin(2 * np.pi * 1.7 * t) > 0.1) * 0.6
+    s += np.sin(2 * np.pi * 3700 * t + 1) * (np.sin(2 * np.pi * 26 * t) > 0.3) * (np.sin(2 * np.pi * 1.2 * t + 2) > 0.4) * 0.4
+    return fade(norm(s + bp(noise(d), 100, 500) * 0.8, 0.3), 0.8, 1.0)
+def chirp(k=0):
+    out = np.zeros(int(0.5 * SR))
+    for j in range(3 + k % 3):
+        tt = t_(0.07); f = 2600 + 1400 * np.sin(np.pi * tt / 0.07) + rng.uniform(-300, 300); s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.07) ** 2
+        i = int((j * 0.095 + rng.uniform(0, 0.02)) * SR); out[i:i + len(tt)] += s[:len(out) - i]
+    return norm(out, 0.4)
+def birds_amb(d):
+    out = bp(noise(d), 120, 900) * 0.04; t = 0.2
+    while t < d - 0.6:
+        c = chirp(int(rng.integers(0, 3))) * rng.uniform(0.25, 0.8); i = int(t * SR); out[i:i + len(c)] += c; t += rng.uniform(0.5, 1.9)
+    return fade(norm(out, 0.4), 0.6, 1.0)
+def wind_amb(d):
+    t = t_(d); s = bp(noise(d), 120, 800) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.19 * t)); return fade(norm(s, 0.4), 1.0, 1.0)
+def city_amb(d):
+    t = t_(d); s = bp(noise(d), 60, 420) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.11 * t)); return fade(norm(s, 0.35), 1.0, 1.0)
+def room_amb(d):
+    return fade(norm(bp(noise(d), 100, 600), 0.18), 0.6, 0.8)
+def kids_amb(d):  # xon xao
+    out = np.zeros(int(d * SR))
+    for _ in range(int(d * 9)):
+        dur = rng.uniform(0.08, 0.22); tt = t_(dur); f0 = rng.uniform(260, 620); f = f0 * (1 + 0.15 * np.sin(np.pi * tt / dur)); ph = 2 * np.pi * np.cumsum(f) / SR
+        s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)) * np.sin(np.pi * tt / dur); i = rng.integers(0, len(out) - len(tt)); out[i:i + len(tt)] += s * rng.uniform(0.2, 1)
+    return fade(norm(bp(out, 250, 2400), 0.35), 0.5, 0.8)
+def drums(d):  # trong lan
+    out = np.zeros(int(d * SR)); beat = 60 / 108; t = 0.0; k = 0
+    pat = [1, 0, 1, 1, 1, 0, 1, 0]
+    while t < d - 0.4:
+        if pat[k % 8]:
+            tt = t_(0.35); s = np.sin(2 * np.pi * (110 - 60 * tt) * tt) * np.exp(-tt * 13); i = int(t * SR); out[i:i + len(tt)] += s
+        t += beat / 2; k += 1
+    return fade(norm(out, 0.35), 0.8, 1.0)
+def waves_amb(d):
+    t = t_(d); base = bp(noise(d), 60, 900) * (0.35 + 0.65 * np.clip(np.sin(2 * np.pi * t / 4.3), 0, 1) ** 2)
+    foam = bp(noise(d), 1200, 6000) * np.clip(np.sin(2 * np.pi * (t - 0.55) / 4.3), 0, 1) ** 4 * 0.55
+    return fade(norm(base + foam, 0.45), 0.6, 1.0)
+def engine_bus(d):
+    t = t_(d); ph = 2 * np.pi * np.cumsum(46 + 3 * np.sin(2 * np.pi * 0.9 * t)) / SR
+    return fade(norm(bp((np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.3 * np.sign(np.sin(ph))) * (0.75 + 0.25 * np.sin(ph / 2)) + noise(d) * 0.2, 30, 600), 0.5), 0.3, 0.6)
+def click():
+    d = 0.08; t = t_(d); return norm(bp(noise(d), 1500, 6000) * np.exp(-t * 90) + np.sin(2 * np.pi * 900 * t) * np.exp(-t * 80), 0.7)
+def pop_():
+    d = 0.14; t = t_(d); return norm(np.sin(2 * np.pi * np.cumsum(300 + 900 * t / d) / SR) * np.exp(-t * 28), 0.55)
+def whoosh():
+    d = 0.45; t = t_(d); return norm(bp(noise(d), 500, 3500) * np.sin(np.pi * t / d) ** 2, 0.45)
+def sparkle_():
+    out = np.zeros(int(0.9 * SR))
+    for j, f in enumerate((1568, 2093, 2637, 3136, 3951)):
+        tt = t_(0.45); i = int(j * 0.075 * SR); s = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 9); out[i:i + len(tt)] += s[:len(out) - i]
+    return norm(out, 0.4)
+def meow(high=1.0):
+    d = 0.55; t = t_(d); f = (480 + 330 * np.sin(np.pi * np.clip(t / d, 0, 1) ** 0.7)) * high; ph = 2 * np.pi * np.cumsum(f) / SR
+    s = sum(np.sin(ph * k) / k ** 1.3 for k in range(1, 6)); return fade(norm(bp(s, 350, 3200) * np.sin(np.pi * t / d) ** 0.7, 0.45), 0.03, 0.1)
+def kitten():
+    return np.concatenate([meow(1.7)[: int(0.3 * SR)], np.zeros(int(0.12 * SR)), meow(1.9)[: int(0.28 * SR)]])
+def clink():
+    out = np.zeros(int(0.9 * SR))
+    for j in range(5):
+        tt = t_(0.18); i = int((j * 0.12 + rng.uniform(0, 0.04)) * SR); f = rng.uniform(1900, 3100)
+        s = (np.sin(2 * np.pi * f * tt) + 0.6 * np.sin(2 * np.pi * f * 2.31 * tt)) * np.exp(-tt * 28); out[i:i + len(tt)] += s[:len(out) - i]
+    return norm(out, 0.55)
+def snore():
+    d = 1.1; t = t_(d); return fade(norm(bp(noise(d), 90, 700) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 28 * t))) * np.sin(np.pi * t / d) ** 1.5, 0.5), 0.05, 0.2)
+def firework():
+    d = 1.6; t = t_(d); s = bp(noise(d), 60, 500) * np.exp(-((t - 0.05) / 0.09) ** 2) * 2 + bp(noise(d), 2000, 8000) * np.clip(t - 0.15, 0, 1) * np.exp(-t * 2.6) * 1.6 * (rng.random(len(t)) > 0.6)
+    return fade(norm(s, 0.6), 0.005, 0.3)
+def moo():
+    d = 1.3; t = t_(d); f = 108 - 18 * (t / d) + 3 * np.sin(2 * np.pi * 5 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+    s = sum(np.sin(ph * k) / k ** 0.8 for k in range(1, 9)); s = bp(s, 120, 900) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.6; return fade(norm(s, 0.7), 0.1, 0.3)
+def snort():
+    d = 0.45; t = t_(d); return fade(norm(bp(noise(d), 200, 1800) * np.abs(np.sin(2 * np.pi * 11 * t)) * np.exp(-t * 4), 0.6), 0.02, 0.1)
+def quack():
+    out = np.zeros(int(0.5 * SR))
+    for j in range(2):
+        tt = t_(0.16); f = 420 - 700 * tt; ph = 2 * np.pi * np.cumsum(f) / SR; s = np.sign(np.sin(ph)) * np.sin(np.pi * tt / 0.16) ** 0.5; i = int(j * 0.22 * SR); out[i:i + len(tt)] += s
+    return norm(bp(out, 600, 2600), 0.55)
+def bang():  # coc coc / ram
+    d = 0.35; t = t_(d); s = np.sin(2 * np.pi * 95 * t) * np.exp(-t * 16) + bp(noise(d), 200, 2200) * np.exp(-t * 45) * 0.8; return norm(s, 0.85)
+def knock():
+    d = 0.16; t = t_(d); s = np.sin(2 * np.pi * 210 * t) * np.exp(-t * 35) + bp(noise(d), 500, 3000) * np.exp(-t * 90); return norm(s, 0.8)
+def boing():
+    d = 0.5; t = t_(d); f = 190 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 4) + 150 * t; return fade(norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4), 0.55), 0.005, 0.05)
+def squeak():
+    d = 0.35; t = t_(d); f = 900 + 500 * t / d + 60 * np.sin(2 * np.pi * 30 * t); return fade(norm(np.sin(2 * np.pi * np.cumsum(f) / SR), 0.3), 0.02, 0.1)
+def laugh_kids():
+    out = np.zeros(int(1.4 * SR))
+    for v in range(7):
+        f0 = rng.uniform(330, 620); start = rng.uniform(0, 0.25)
+        for j in range(int(rng.integers(3, 6))):
+            tt = t_(0.11); ph = 2 * np.pi * np.cumsum(f0 * (1.12 - j * 0.04) * (1 - 0.6 * tt)) / SR; s = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * np.sin(np.pi * tt / 0.11)
+            i = int((start + j * 0.17) * SR)
+            if i + len(tt) < len(out): out[i:i + len(tt)] += s * rng.uniform(0.4, 1)
+    return fade(norm(bp(out, 250, 2800), 0.55), 0.01, 0.3)
+def heartbeat():
+    out = np.zeros(int(1.0 * SR))
+    for off, a in ((0, 1), (0.22, 0.7)):
+        tt = t_(0.18); s = np.sin(2 * np.pi * 58 * tt) * np.exp(-tt * 22) * a; i = int(off * SR); out[i:i + len(tt)] += s
+    return norm(out, 0.9)
+
+SYN = dict(click=click, pop=pop_, whoosh=whoosh, sparkle=sparkle_, meow=meow, kitten=kitten, clink=clink, snore=snore, firework=firework, horn=horn, beepbeep=beepbeep, rev=rev, skid=skid, thud=thud, splash=splash, thunder=thunder, moo=moo, snort=snort, quack=quack, bang=bang, knock=knock, boing=boing, squeak=squeak, laugh_kids=laugh_kids, heartbeat=heartbeat, chirp=chirp)
+AMB = dict(waves=waves_amb, bus=engine_bus, rain=rain_amb, engine=engine, crickets=crickets, birds=birds_amb, wind=wind_amb, city=city_amb, room=room_amb, kids=kids_amb, drums=drums)
+
+def lib(name):
+    x, sr = sf.read(LIB / f"{name}.wav", dtype="float32")
+    if x.ndim > 1: x = x.mean(1)
+    assert sr == SR
+    return norm(x, 0.6)
+
+def put(buf, x, at, gain):
+    i = int(max(0, at) * SR); n = min(len(x), len(buf) - i)
+    if n > 0: buf[i:i + n] += x[:n] * gain
+
+def main(v):
+    d = ROOT / v
+    tl = json.loads((d / "timeline.json").read_text())
+    ev = json.loads((d / "sfx.json").read_text())
+    total = ev["total"]
+    N = int(total * SR)
+    voice = np.zeros(N)
+    for s in tl["scenes"]:
+        x, sr = sf.read(d / s["audio"], dtype="float64")
+        if x.ndim > 1: x = x.mean(1)
+        assert sr == SR
+        put(voice, x, s["start"], 1.0)
+    voice *= 10 ** (-17 / 20) / (np.sqrt(np.mean(voice[np.abs(voice) > 0.01] ** 2)) + 1e-9)
+    # duong bao giong de ha nhac
+    hop = SR // 100
+    env = np.array([np.abs(voice[i:i + hop]).max() for i in range(0, N, hop)])
+    talking = (env > 0.04).astype(float)
+    k = np.ones(35) / 35
+    duck = np.clip(np.convolve(talking, k, "same") * 1.4, 0, 1)
+    duck = np.interp(np.arange(N), np.arange(len(duck)) * hop, duck)
+    seed = int(hashlib.sha256((v + ev.get("music", "")).encode()).hexdigest()[:6], 16)
+    mus, info = NN.compose(ev["music"], total, seed)
+    mus = mus[:, :N]
+    if mus.shape[1] < N: mus = np.pad(mus, ((0, 0), (0, N - mus.shape[1])))
+    mg = 10 ** (-9 / 20) * (1 - duck * 0.55)
+    for a, b in ev.get("silence", []):  # tat nhac truoc cu lat
+        t = np.arange(N) / SR
+        mg = mg * (1 - np.clip(np.minimum((t - a) / 0.15, (b - t) / 0.4), 0, 1))
+    fx = np.zeros(N)
+    for t0, t1, name, gain in ev.get("amb", []):
+        t1 = min(t1, total)
+        if t1 - t0 > 0.3: put(fx, AMB[name](t1 - t0), t0, gain)
+    cache = {}
+    for t, name, gain in ev.get("sfx", []):
+        if name in SYN: x = SYN[name]()
+        else:
+            if not (LIB / f"{name}.wav").exists():
+                print(f"[CANH BAO] khong co tieng dong '{name}' (ten co san: {', '.join(sorted(SYN))})"); continue
+            x = cache.setdefault(name, lib(name))
+        put(fx, x, t, gain)
+    fxg = 1 - duck * 0.4
+    out = np.stack([voice + mus[0] * mg + fx * fxg * 0.5, voice + mus[1] * mg + fx * fxg * 0.5], axis=1)
+    peak = np.abs(out).max()
+    if peak > 0.97: out *= 0.97 / peak
+    sf.write(d / "audio.wav", out.astype(np.float32), SR)
+    print(v, "am thanh", round(total, 2), "s", info["key"], info["bpm"])
+
+if __name__ == "__main__":
+    for v in sys.argv[1:]: main(v)

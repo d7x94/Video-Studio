@@ -1,5 +1,20 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.0] - 2026-12-24
+
+### Thêm
+- Bộ dựng "chất lượng cao" dùng lại được: `hq/` (máy quay phối cảnh, nhân vật, đạo cụ, đồ giải thích kiến thức, âm thanh, `hq.py`), `references/hq.md` (API và ngân sách mỗi lô), mẫu `vi-du/hq-mau/`. Trước đó mỗi lô tự viết hoặc chép thư viện riêng ngoài skill.
+- `hq.py xem vN` không cần mốc giây (mỗi góc một khung), `xem-lo` (một tấm cho cả lô), `giao kb.json` (xuất mọi video rồi gói, một lệnh).
+
+### Sửa
+- SKILL.md: đường "chất lượng cao" chỉ cần `references/hq.md`; ghi số đo về agent phụ trong "Tiết kiệm chi phí".
+- Rà trước khi phát hành: lệnh `giao` trong `references/hq.md` truyền được `H` vào shell con và chờ hết lô dù có video lỗi; `xem` in lỗi JS ngay thay vì đợi 120 giây rồi giấu; mũ `cap`, `helmet` có màu mặc định (`hatCol`); vị trí `head` trả về đúng khi ngồi có `seat` hoặc `crouch`; thư mục làm việc có khoảng trắng.
+
+### Đã kiểm
+- Máy 4 nhân, mẫu `vi-du/hq-mau`: `kich-ban`, `giong` (25 giây), `xem`, `xem-lo`, `dong`, `giao` (116 giây); `check_output.py` ĐẠT (-14,1 LUFS, 54,8 giây).
+- Bản cài mới bằng `scripts/setup.sh` (thư mục studio trống), thư mục làm việc có khoảng trắng: chạy trọn tới `giao`; mọi hàm, kiểu nhân vật và tiếng nêu trong `references/hq.md` gọi được.
+- Chưa đo: chi phí token của một lô thật dùng bản này; chất lượng hình của lô làm theo ngân sách mới chưa được người dùng chấm.
+
 ## [0.6.0] - 2026-12-24
 
 ### Thêm

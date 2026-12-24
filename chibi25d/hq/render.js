@@ -1,0 +1,65 @@
+// render.js  node render.js v1 stills 1.0,5,9  |  node render.js v1 video [workers] | node render.js v1 cover
+
+const fs = require('fs'); const path = require('path'); const os = require('os'); const { spawn, execFileSync } = require('child_process');
+const TOOLS = process.env.STUDIO_TOOLS || path.join(os.homedir(), 'studio/.tools');
+const puppeteer = require(path.join(TOOLS, 'node_modules/puppeteer-core'));
+const ROOT = process.cwd(); const LIB = __dirname;
+const [,, V, MODE = 'stills', ARG] = process.argv;
+const fontDir = path.join(TOOLS, 'node_modules/@fontsource/be-vietnam-pro/files');
+function html() {
+  const faces = [700, 800, 900].flatMap(w => ['vietnamese', 'latin-ext', 'latin'].map(sub => {
+    const f = `${fontDir}/be-vietnam-pro-${sub}-${w}-normal.woff2`; const range = sub === 'vietnamese' ? 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' : sub === 'latin' ? 'U+0000-00FF,U+2000-206F' : 'U+0100-02BA,U+1E00-1E9F';
+    return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
+  })).join('\n');
+  const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
+  const src = [...['e.js', 'chars.js', 'props.js', 'kt.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
+  return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
+}
+let NPAGE = 0;
+async function open() {
+  const b = await puppeteer.launch({ executablePath: process.env.HYPERFRAMES_BROWSER_PATH || '/usr/local/bin/google-chrome', headless: true, args: ['--no-sandbox', '--font-render-hinting=none', '--disable-gpu', '--js-flags=--max-old-space-size=4096'], protocolTimeout: 600000 });
+  const p = await b.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
+  const f = `${ROOT}/${V}/page-${process.pid}-${++NPAGE}.html`; fs.writeFileSync(f, html());
+  await p.goto('file://' + f, { waitUntil: 'load' });
+  if (!errs.length) await p.waitForFunction('window.ready !== undefined', { timeout: 120000 }).catch(e => errs.push(e.message));
+  try { await p.evaluate(() => window.ready); } catch (e) { errs.push(e.message); }
+  fs.unlinkSync(f);
+  if (errs.length) { console.error(errs.join('\n')); await b.close(); process.exit(1); }
+  return { b, p, errs };
+}
+const grab = (p, fn, arg, q) => p.evaluate((fn, arg, q) => { window[fn](arg); return document.getElementById('c').toDataURL('image/jpeg', q); }, fn, arg, q);
+const buf = u => Buffer.from(u.split(',')[1], 'base64');
+(async () => {
+  if (MODE === 'stills') {
+    const { b, p, errs } = await open(); const out = `${ROOT}/${V}/stills`; fs.mkdirSync(out, { recursive: true });
+    for (const t of ARG.split(',').map(Number)) fs.writeFileSync(`${out}/t${t.toFixed(2)}.jpg`, buf(await grab(p, 'renderAt', t, 0.92)));
+    if (errs.length) console.error(errs.join('\n'));
+    await b.close();
+  } else if (MODE === 'cover') {
+    const { b, p, errs } = await open(); fs.writeFileSync(`${ROOT}/${V}/cover.jpg`, buf(await grab(p, 'renderCover', 0, 0.95)));
+    if (errs.length) console.error(errs.join('\n'));
+    await b.close();
+  } else if (MODE === 'kiem') {
+    const { b, p } = await open(); console.log(await p.evaluate(() => kiemDung())); await b.close();
+  } else if (MODE === 'goc') {
+    const { b, p } = await open(); console.log(await p.evaluate(() => JSON.stringify(SHOTS.map(s => [s.t, s.end])))); await b.close();
+  } else if (MODE === 'audio') {
+    const { b, p } = await open(); fs.writeFileSync(`${ROOT}/${V}/sfx.json`, await p.evaluate(() => audioSpec())); await b.close();
+  } else if (MODE === 'video' || MODE === 'preview') {
+    const s0 = await open(); const total = await s0.p.evaluate(() => TOTAL); await s0.b.close(); const N = Math.round(total * 30); const K = Number(ARG || 4);
+    const draft = MODE === 'preview'; const step = draft ? 3 : 1;
+    const parts = []; const t0 = Date.now();
+    await Promise.all([...Array(K).keys()].map(async k => {
+      const a = Math.floor(N * k / K), z = Math.floor(N * (k + 1) / K); const { b, p, errs } = await open();
+      const out = `${ROOT}/${V}/part${k}.mp4`; parts[k] = out;
+      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', ...(draft ? ['-vf', 'scale=540:960'] : []), '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'fast', '-crf', draft ? '24' : '16', '-pix_fmt', 'yuv420p', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await new Promise(r => ff.stdin.once('drain', r)); }
+      ff.stdin.end(); await new Promise(r => ff.on('close', r)); if (errs.length) console.error(errs.slice(0, 5).join('\n')); await b.close();
+    }));
+    fs.writeFileSync(`${ROOT}/${V}/parts.txt`, parts.map(f => `file '${path.basename(f)}'`).join('\n'));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${ROOT}/${V}/parts.txt`, '-c', 'copy', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`], { stdio: 'inherit' });
+    parts.forEach(f => fs.unlinkSync(f));
+    console.log(V, N, 'frames', ((Date.now() - t0) / 1000).toFixed(0), 's');
+  }
+})();
