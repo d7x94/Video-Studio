@@ -1,5 +1,14 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.5.1] - 2026-12-24
+
+### Sửa
+- `chay.py nhap`, `cuoi`, `tron`: hình phải đủ khung theo lời đọc mới ghép tiếng, thiếu thì báo `[LOI]` kèm lệnh cần chạy lại. Trước đây `-shortest` cắt tiếng cho khớp hình thiếu (ví dụ đọc lại lời dài hơn rồi chỉ chạy `tron`).
+
+### Đã thử
+- `vi-du/bao-gao` (18 giây) trên máy 4 nhân: `tieng`, `nhap` (2 phút), `cuoi` (14,8 phút, 540/540 khung), `kiem` chạy trọn; còn `[XEM]` độ bão hòa 0,58 như 0.4.0.
+- Hình 480 khung cho lời đọc 540 khung: `tron` dừng và báo `[LOI]`.
+
 ## [0.5.0] - 2026-12-23
 Rút từ một video 109 giây làm bằng 0.4.0: phần lớn chi phí là đọc mã thư viện, tự viết script ghép khung và sửa lại các lỗi lặp.
 

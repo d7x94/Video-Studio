@@ -1253,4 +1253,29 @@ PY
   pass "hanh trinh che do ngay: so, cai/nhac/tra qua cac ngay, dung --so, ghi de giu thu tu"
 fi
 
+# check_output.py bat luong hinh thieu khung du tieng con du; ghep_loi_video_co_san.py giu du khung, khong cat tieng, dung khi ffmpeg loi
+if command -v ffmpeg >/dev/null; then
+  K="$P/khung"; mkdir -p "$K/audio" "$K/bin"
+  echo '{"total": 4.0, "scenes": [{"id": "s01", "start": 0.0, "end": 4.0}]}' > "$K/timeline.json"
+  tao() { ffmpeg -v error -y -f lavfi -i "testsrc=s=1080x1920:r=30:d=$1" -f lavfi -i sine=f=330:d=4 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac "$2"; }
+  tao 4 "$K/du.mp4"; tao 3 "$K/thieu.mp4"; tao 3.8 "$K/hoi.mp4"
+  RA="$(python3 -I "$S/check_output.py" "$K/timeline.json" "$K/du.mp4")" || loi "check_output bao loi video du khung"
+  if grep -Eq "So khung|Tieng dai" <<<"$RA"; then loi "check_output canh bao nham video du khung"; fi
+  RA="$(python3 -I "$S/check_output.py" "$K/timeline.json" "$K/thieu.mp4" || true)"
+  grep -q "Luong hinh dai 3.00s" <<<"$RA" || loi "check_output bo lot luong hinh thieu 1 giay"
+  RA="$(python3 -I "$S/check_output.py" "$K/timeline.json" "$K/hoi.mp4")" || loi "check_output coi lech 6 khung la loi"
+  grep -q "So khung 114, timeline can 120" <<<"$RA" || loi "check_output khong canh bao lech 6 khung"
+  echo '{"scenes": [{"id": "s01", "narration": "Xin chào."}]}' > "$K/scenes.json"
+  echo '{"video": "du.mp4", "cue": {"s01": 0.5}}' > "$K/ch.json"
+  python3 -I -c 'import sys, numpy as np, soundfile as sf; sf.write(sys.argv[1], np.full(48000, .1, np.float32), 48000)' "$K/audio/s01.wav"
+  python3 -I "$S/ghep_loi_video_co_san.py" "$K" "$K/ch.json" --ra "$K/ra.mp4" >/dev/null || loi "ghep_loi_video_co_san"
+  RA="$(python3 -I "$S/check_output.py" "$K/timeline.json" "$K/ra.mp4" --co-san)" || loi "ban ghep loi khong dat"
+  if grep -Eq "So khung|Tieng dai" <<<"$RA"; then loi "ban ghep loi lech khung hoac lech tieng"; fi
+  # ffmpeg gia: ma hoa xong nhung thoat ma 1 khi ghi video_giu_hinh.mp4
+  printf '#!/usr/bin/env bash\n"%s" "$@"; r=$?\ncase "${@: -1}" in *video_giu_hinh.mp4) exit 1;; esac\nexit $r\n' "$(command -v ffmpeg)" > "$K/bin/ffmpeg"; chmod +x "$K/bin/ffmpeg"
+  RA="$(PATH="$K/bin:$PATH" python3 -I "$S/ghep_loi_video_co_san.py" "$K" "$K/ch.json" --ra "$K/hong.mp4" 2>&1 || true)"
+  { grep -q "ffmpeg loi" <<<"$RA" && [ ! -e "$K/hong.mp4" ]; } || loi "ghep_loi_video_co_san nuot loi ffmpeg"
+  pass "check_output bat hinh thieu khung, ghep loi du khung va bao loi ffmpeg"
+fi
+
 echo "Tat ca dat."

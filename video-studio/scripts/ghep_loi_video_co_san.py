@@ -146,8 +146,8 @@ def main():
             n += 1
         i += 1
     enc.stdin.close()
-    enc.wait()
-    p.wait()
+    if enc.wait() or p.wait():
+        sys.exit(f"[LOI] ffmpeg loi khi doc hoac ma hoa lai hinh (ma {p.wait()}, {enc.returncode}): hinh co the thieu khung")
     total = n / fps
     kiem_het_video(start, dur, total, 0.0)
 
@@ -160,12 +160,12 @@ def main():
         k = int(s * SR)
         mix[k:k + len(x)] += x.astype(np.float32)
     wav_out = proj / "loi_doc_ghep.wav"
-    sf.write(str(wav_out), mix[:int(total * SR)], SR)
+    sf.write(str(wav_out), mix[:round(total * SR)], SR)
 
     ra = Path(a.ra) if a.ra else proj / "output" / "video.mp4"
     ra.parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_video), "-i", str(wav_out),
-                           "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(ra)])
+                           "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(ra)])
 
     order = sorted(start.items(), key=lambda kv: kv[1])
     for (k1, s1), (k2, s2) in zip(order, order[1:]):

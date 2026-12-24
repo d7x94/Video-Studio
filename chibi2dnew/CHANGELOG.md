@@ -1,5 +1,10 @@
 # Nhật ký thay đổi chibi2dnew
 
+## [0.4.1] - 2026-12-24
+
+### Sửa
+- `check_output.py`: đo riêng luồng hình. Trước đây hình thiếu khung mà tiếng còn đủ thì thời lượng tệp vẫn đúng nên không bị phát hiện; nay hình lệch timeline quá 0,5 giây là lỗi. Lệch quá 2 khung, hoặc tiếng và hình lệch nhau quá 0,15 giây, là cảnh báo. Đồng bộ từ `video-studio` 1.92.1.
+
 ## [0.4.0] - 2026-12-19
 
 ### Thêm

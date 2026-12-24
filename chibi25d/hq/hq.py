@@ -104,8 +104,9 @@ def dong(vs):
 def xuat(vs):
     for v in vs:
         node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", "4"); node(v, "cover")
-        run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", f"{v}/final.mp4")
+        run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
         run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", stdout=subprocess.DEVNULL)
+        run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
 
 def goi(f):

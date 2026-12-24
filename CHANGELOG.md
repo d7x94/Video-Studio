@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.92.1] - 2026-12-24
+
+### Sửa
+- `check_output.py`: đo riêng luồng hình. Trước đây hình thiếu khung mà tiếng còn đủ thì thời lượng tệp vẫn đúng nên không bị phát hiện; nay hình lệch timeline quá 0,5 giây là lỗi. Lệch quá 2 khung, hoặc tiếng và hình lệch nhau quá 0,15 giây, là cảnh báo.
+- `ghep_loi_video_co_san.py`: dừng khi ffmpeg đọc hoặc mã hóa lại hình bị lỗi (trước bỏ qua mã thoát); bỏ `-shortest` vì cờ này cắt tiếng để che hình thiếu.
+
+### Vì sao
+- Đối chiếu với nguyên tắc khớp đúng số khung và số mẫu tiếng của skill nano-code2video (NVlabs/nanolize, Apache-2.0). Chỉ học cách làm, không chép mã.
+
+### Đã thử
+- `tools/smoke_test.sh` thêm ca: hình thiếu 1 giây bị báo lỗi, lệch 6 khung chỉ cảnh báo, ghép lời giữ đủ khung, ffmpeg lỗi thì dừng.
+- Video mẫu chibi dọc 8,3 giây: `setup.sh`, `tts.py`, `lam_loat.py dung`, `lam_loat.py render` ĐẠT, không cảnh báo khung hay tiếng (-14,1 LUFS).
+
 ## [1.92.0] - 2026-12-24
 
 ### Thêm
