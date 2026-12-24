@@ -6,7 +6,8 @@ Dung:  python3 check_output.py PROJECT/timeline.json VIDEO.mp4 [--frames DIR] [-
 Kiem tra:
   - co luong hinh H.264 va luong tieng
   - do phan giai dung khung doc (1080x1920) hoac ngang (1920x1080); --co-san: chi canh bao (video co san khong phong to)
-  - thoi luong khop timeline (lech <= 0.5s)
+  - thoi luong khop timeline (lech <= 0.5s), tinh rieng ca luong hinh: hinh thieu khung ma tieng du thi thoi luong tep van dung
+  - so khung lech round(total * fps) qua 2 khung, hoac tieng dai ngan khac hinh qua 0,15 giay: CANH BAO
   - tieng khong bi cam: muc am trung binh > -45 dB
   - do on tich hop (LUFS) va true peak: luon in ra; voi --chuan-am thi ngoai -15..-13 LUFS hoac dinh > -1 dBTP la loi
   - file .srt (neu co): so thu tu lien tuc, moc thoi gian tang dan, khong vuot thoi luong video
@@ -147,6 +148,16 @@ def main():
     notes.append(f"Thoi luong: {dur:.2f}s (timeline {tl['total']:.2f}s)")
     if abs(dur - tl["total"]) > 0.5:
         errors.append(f"Thoi luong lech timeline {dur - tl['total']:+.2f}s")
+    if v:
+        dv = float(v[0].get("duration") or dur)
+        tu, mau = (int(x) for x in v[0]["r_frame_rate"].split("/"))
+        khung, can = int(v[0].get("nb_frames") or 0), round(tl["total"] * tu / mau)
+        if abs(dv - tl["total"]) > 0.5 and abs(dur - tl["total"]) <= 0.5:
+            errors.append(f"Luong hinh dai {dv:.2f}s, lech timeline {dv - tl['total']:+.2f}s (thieu hoac thua khung?)")
+        elif khung and abs(khung - can) > 2:
+            warns_khac.append(f"So khung {khung}, timeline can {can} (lech {khung - can:+d})")
+        if au and abs(float(au[0].get("duration") or dv) - dv) > 0.15:
+            warns_khac.append(f"Tieng dai {float(au[0]['duration']):.2f}s, hinh dai {dv:.2f}s")
 
     if au:
         mv = mean_volume(a.video)

@@ -53,13 +53,18 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
     await Promise.all([...Array(K).keys()].map(async k => {
       const a = Math.floor(N * k / K), z = Math.floor(N * (k + 1) / K); const { b, p, errs } = await open();
       const out = `${ROOT}/${V}/part${k}.mp4`; parts[k] = out;
-      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', ...(draft ? ['-vf', 'scale=540:960'] : []), '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'fast', '-crf', draft ? '24' : '16', '-pix_fmt', 'yuv420p', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-      for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await new Promise(r => ff.stdin.once('drain', r)); }
-      ff.stdin.end(); await new Promise(r => ff.on('close', r)); if (errs.length) console.error(errs.slice(0, 5).join('\n')); await b.close();
+      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', '-vf', `scale=${draft ? '540:960:' : ''}in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'fast', '-crf', draft ? '24' : '16', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const xong = new Promise((r, j) => { ff.on('error', j); ff.on('close', c => c ? j(new Error(`ffmpeg phan ${k} loi, ma ${c}`)) : r()); }); xong.catch(() => {}); ff.stdin.on('error', () => {});
+      for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), xong]); }
+      ff.stdin.end(); await xong; if (errs.length) console.error(errs.slice(0, 5).join('\n')); await b.close();
     }));
     fs.writeFileSync(`${ROOT}/${V}/parts.txt`, parts.map(f => `file '${path.basename(f)}'`).join('\n'));
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${ROOT}/${V}/parts.txt`, '-c', 'copy', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`], { stdio: 'inherit' });
     parts.forEach(f => fs.unlinkSync(f));
+    // du khung moi tinh la xong: thieu khung ma ghep tiep thi hinh ngan hon tieng
+    const can = parts.reduce((n, _, k) => n + Math.ceil((Math.floor(N * (k + 1) / K) - Math.floor(N * k / K)) / step), 0);
+    const co = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`]).toString().trim());
+    if (co !== can) throw new Error(`${V}: video co ${co} khung, can ${can}`);
     console.log(V, N, 'frames', ((Date.now() - t0) / 1000).toFixed(0), 's');
   }
-})();
+})().catch(e => { console.error('[LOI]', e.message || e); process.exit(1); });

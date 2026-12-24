@@ -66,7 +66,11 @@ def srt(P, N):
 def render(P, *a):
     chay("python3", SK / "engine/render.py", P, *a)
 def ghep(P, hinh, ra):
-    chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
+    # hinh phai du khung theo loi doc: khong dung -shortest vi no cat tieng de che hinh thieu
+    st = json.loads(sp.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets,r_frame_rate", "-of", "json", str(P / "build" / hinh)], capture_output=True, text=True, check=True).stdout)["streams"][0]
+    a, b = map(int, st["r_frame_rate"].split("/")); co, can = int(st["nb_read_packets"]), round(nhip(P)["dai"] * a / b)
+    if co != can: sys.exit(f"[LOI] {hinh} co {co} khung, loi doc can {can}: chay lai {'nhap' if hinh == 'nhap.mp4' else 'cuoi'} de dung lai hinh")
+    chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
 def thong_so(f, dai, b):
     """thong so tep cuoi: khung hinh, do dai, do to, dinh am"""
     j = json.loads(sp.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)

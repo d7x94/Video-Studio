@@ -1,5 +1,18 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.1] - 2026-12-24
+
+### Sửa
+- `hq/render.js`: ffmpeg của một phần bị lỗi thì dừng với mã 1. Trước đây lệnh vẫn báo xong: giả lập một trong bốn phần lỗi, video còn 200/240 khung mà mã thoát là 0. Sau khi nối còn đếm lại số khung.
+- `hq/render.js`: xuất màu bt709 như hai bộ dựng canvas và an-du-3d (trước là bt470bg, trình phát bỏ qua nhãn sẽ lệch màu).
+- `hq/hq.py`: bỏ `-shortest` khi ghép tiếng; `xuat` và `giao` chạy `check_output.py`, video không đạt thì không gói.
+- `hq/mix.py`: dừng khi âm thanh có NaN, Inf hoặc câm.
+- `check_output.py`: đo riêng luồng hình. Trước đây hình thiếu khung mà tiếng còn đủ thì thời lượng tệp vẫn đúng nên không bị phát hiện; nay hình lệch timeline quá 0,5 giây là lỗi. Lệch quá 2 khung, hoặc tiếng và hình lệch nhau quá 0,15 giây, là cảnh báo.
+
+### Đã thử
+- Mẫu `vi-du/hq-mau` 56 giây trên máy 4 nhân: `kich-ban`, `giong`, `giao` chạy trọn, `check_output.py` ĐẠT, đủ 1681 khung, -14,2 LUFS.
+- Giả lập ffmpeg thoát mã 1 ở cuối, chết ngay từ đầu, thiếu khung mà mã 0, lời câm, lời có NaN: cả năm đều dừng với mã 1.
+
 ## [0.7.0] - 2026-12-24
 
 ### Thêm

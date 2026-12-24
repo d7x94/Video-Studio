@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2D, nhan vat
 
 # chibi2dnew
 
-Phiên bản skill: 0.4.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.4.1 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Quy trình **độc lập** với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`. Sửa `video-studio` không làm đổi chibi2dnew; muốn lấy bản sửa mới thì chạy `bash tools/dong_bo_chibi2dnew.sh` trong repo rồi đóng gói lại.
 

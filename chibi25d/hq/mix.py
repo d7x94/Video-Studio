@@ -206,6 +206,7 @@ def main(v):
     fxg = 1 - duck * 0.4
     out = np.stack([voice + mus[0] * mg + fx * fxg * 0.5, voice + mus[1] * mg + fx * fxg * 0.5], axis=1)
     peak = np.abs(out).max()
+    if not np.isfinite(peak) or peak < 1e-3: sys.exit(f"[LOI] {v}: am thanh hong (NaN, Inf) hoac cam, dinh {peak}")
     if peak > 0.97: out *= 0.97 / peak
     sf.write(d / "audio.wav", out.astype(np.float32), SR)
     print(v, "am thanh", round(total, 2), "s", info["key"], info["bpm"])
