@@ -1228,10 +1228,16 @@ PY
   python3 -I "$HT" kiem "$D/n2" --so "$D/so.json" >/dev/null || loi "hanh_trinh kiem --so ngay hai"
   # ngay hai chi gan nhan tuyen khai o ngay truoc: dung phai co --so moi dat
   expect_fail python3 -I "$HT" dung "$D/n2" --kho doc --preview
+  expect_fail python3 -I "$HT" soat "$D/n2" --canh s99
+  expect_fail python3 -I "$HT" moc "$D/n2" "$D/khong-co.mp4" 0:4:2
   # nhan moc can Pillow va font du dau tieng Viet; CI khong co thi bo qua phan dung that
   if python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import hanh_trinh; hanh_trinh.font(10)' "$S" 2>/dev/null; then
     python3 -I "$HT" dung "$D/n2" --kho doc --preview --so "$D/so.json" >/dev/null || loi "hanh_trinh dung --so ngay hai"
     [ -s "$D/n2/renders/preview_portrait.mp4" ] || loi "hanh_trinh dung --so khong ra video"
+    python3 -I "$HT" soat "$D/n2" >/dev/null || loi "hanh_trinh soat"
+    [ -s "$D/n2/qa/soat/01.jpg" ] || loi "hanh_trinh soat khong ra trang"
+    python3 -I "$HT" moc "$D/n2" "$D/clip.mp4" 0:4:2 >/dev/null || loi "hanh_trinh moc"
+    expect_fail python3 -I "$HT" moc "$D/n2" "$D/clip.mp4" 30:32:1   # ngoai clip: khong duoc bao dat
   else
     echo "[BO QUA] hanh_trinh dung --so: may thieu Pillow hoac font tieng Viet"
   fi
