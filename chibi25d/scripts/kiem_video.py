@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""kiem_video.py VIDEO.mp4 [VIDEO2.mp4 ...] [--buoc 2.5] [--ra THU_MUC]: kiem hinh MP4 da render, re token.
+"""kiem_video.py VIDEO.mp4 [VIDEO2.mp4 ...] [--buoc 2.5] [--tai 12.3,41] [--ra THU_MUC]: kiem hinh MP4 da render, re token.
 
 In moi video mot dong (khung, giay) va cac moc nghi chop hinh (khung doi manh roi tro lai ngay khung sau).
+--tai: them <ten>-tai.jpg, moi hang 6 khung lien tiep tu moi giay da cho (soat tay, vat cam, chuyen canh).
 Xuat hai anh cho moi video: <ten>-luoi.jpg (mot khung moi --buoc giay) va, neu co moc nghi, <ten>-chop.jpg
 (moi hang 6 khung lien tiep quanh mot moc). Chi can mo hai anh nay, khong can trich tung khung.
 Rung may va chu bat co the bi bao nham: xem anh roi moi ket luan. Am luong va thong so do check_output.py lo.
@@ -42,11 +43,27 @@ def moc_chop(a, toi_da=6):
     return sorted(kq)
 
 
+def dai_khung(v, mocs, ra_anh):
+    """Moi moc mot hang 6 khung lien tiep, xep doc thanh mot anh."""
+    dai = []
+    for i, t in enumerate(mocs):
+        o = ra_anh.with_name(f"{ra_anh.stem}-{i}.jpg")
+        ffmpeg("-ss", max(0, t), "-i", v, "-vf", "scale=216:384,tile=6x1:padding=4", "-frames:v", "1", "-update", "1", o)
+        dai.append(o)
+    if len(dai) == 1:
+        dai[0].replace(ra_anh)
+        return
+    ffmpeg(*[x for o in dai for x in ("-i", o)], "-filter_complex", f"vstack={len(dai)}", "-frames:v", "1", "-update", "1", ra_anh)
+    for o in dai:
+        o.unlink()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video", nargs="+")
     ap.add_argument("--buoc", type=float, default=2.5)
     ap.add_argument("--ra", default=".")
+    ap.add_argument("--tai", default="", help="cac giay can xem 6 khung lien tiep, cach nhau dau phay")
     a = ap.parse_args()
     ra = Path(a.ra)
     ra.mkdir(parents=True, exist_ok=True)
@@ -60,18 +77,9 @@ def main():
         print(f"{v.name}: {len(k)} khung, {giay:.1f} giay, nghi chop: {', '.join(f'{t}s ({d})' for t, d in chop) or 'khong'}")
         if chop:
             loi = True
-            dai = []
-            for i, (t, _) in enumerate(chop):
-                o = ra / f"{v.stem}-chop-{i}.jpg"
-                ffmpeg("-ss", max(0, t - 3 / FPS), "-i", v, "-vf", "scale=216:384,tile=6x1:padding=4", "-frames:v", "1", "-update", "1", o)
-                dai.append(o)
-            gop = ra / f"{v.stem}-chop.jpg"
-            if len(dai) > 1:
-                ffmpeg(*[x for o in dai for x in ("-i", o)], "-filter_complex", f"vstack={len(dai)}", "-frames:v", "1", "-update", "1", gop)
-                for o in dai:
-                    o.unlink()
-            else:
-                dai[0].replace(gop)
+            dai_khung(v, [t - 3 / FPS for t, _ in chop], ra / f"{v.stem}-chop.jpg")
+        if a.tai:
+            dai_khung(v, [float(x) for x in a.tai.split(",")], ra / f"{v.stem}-tai.jpg")
     sys.exit(1 if loi else 0)
 
 

@@ -46,7 +46,10 @@ PART="$(dirname "$OUT")/.dang-render-$(basename "$OUT")"
 rm -f "$PART"
 trap 'rm -f "$PART"' EXIT
 START=$(date +%s)
-hyperframes render -o "$PART" -q "$QUALITY" --quiet
+# May tu 4 nhan: 2 worker (mac dinh "auto" chi chay 1 worker tren may 4 nhan da do). May it nhan giu auto. Ep so khac: HF_WORKERS=N.
+W="${HF_WORKERS:-}"
+[ -n "$W" ] || { [ "$(nproc 2>/dev/null || echo 1)" -ge 4 ] && W=2; }
+hyperframes render -o "$PART" -q "$QUALITY" --quiet ${W:+-w "$W"}
 [ -s "$PART" ] || { echo "[LOI] Render khong tao ra file: $PART"; exit 1; }
 mv -f "$PART" "$OUT"
 echo "Render $MODE xong sau $(( $(date +%s) - START ))s: $OUT"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """chay.py: chay quy trinh chibi25d tu kich ban den goi giao, moi buoc kiem dieu kien truoc khi di tiep.
 
-Dung:  python3 chay.py DU_AN [--tu BUOC] [--den BUOC] [--bo-qua BUOC,...]
+Dung:  python3 chay.py DU_AN [--tu BUOC] [--den BUOC] [--bo-qua BUOC,...] [--moc 12.3,14]
 Cac buoc (theo thu tu): kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, goi
   kiem       uoc_luong.py (am tiet -> thoi luong; chay.json "muc_tieu": 60 thi lech qua 10% la LOI) + kiem_trung.py (neu chay.json "so_video"
              tro toi ban sao so-video-da-lam.md) + ma_khang_dinh.py kiem + khoa_kich_ban.py kiem (chua co file khoa thi khoa luon: chay khong giam sat)
@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--tu", choices=BUOC, default="kiem")
     ap.add_argument("--den", choices=BUOC, default="goi")
     ap.add_argument("--bo-qua", default="")
+    ap.add_argument("--moc", default="", help="buoc chup: chi chup cac giay nay (vd 12.3,14) thay vi giua moi canh")
     ap.add_argument("--mo-khoa", action="store_true", help="xoa khoa-kich-ban.json (sau khi chu dong sua loi doc) de khoa lai")
     a = ap.parse_args()
     P = Path(a.du_an).expanduser().resolve()
@@ -107,6 +108,8 @@ def main():
                 d = s["visual_duration"]
                 for f in cfg.get("chup_them", {}).get(s["id"], []) + [0.6]:
                     mocs.append(round(s["visual_start"] + d * f, 2))
+            if a.moc:
+                mocs = [float(x) for x in a.moc.split(",")]
             mocs = sorted(set(mocs))
             sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && rm -rf ../../qa/snap && hyperframes snapshot --at {','.join(map(str, mocs))} --no-end -o ../../qa/snap", check=False, quiet=True)
             print(f"Anh chup {len(mocs)} moc: {P / 'qa/snap'}/contact-sheet*.jpg (xem truoc khi render)")
