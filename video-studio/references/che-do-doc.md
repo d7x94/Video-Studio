@@ -1,5 +1,9 @@
 # Chế độ đọc văn bản (truyện, tài liệu)
 
+## Tóm tắt
+
+Dùng khi người dùng gửi văn bản (PDF, .docx, .txt, .md hoặc dán) và nhờ đọc thành tiếng, trước mắt là đọc truyện cho chính người dùng nghe. Hồ sơ `profiles/doc-van-ban.md`. Không viết nội dung mới, không kiểm chứng, không dựng hình nên bỏ bước 2 đến 5 và 7. Giọng mặc định Hải Đăng, người dùng chọn giọng khác thì ghi vào brief. Chạy `scripts/doc_van_ban.py tach NGUON DU_AN --chuong 1-3` (tách chương, làm sạch, ghi `scenes.json` mỗi chương và `cach-doc.md`), rồi `doc_van_ban.py doc DU_AN --chuong 1-3` (gọi `tts.py` từng chương, ra MP3 và danh sách phát; `--srt` khi cần phụ đề). Cổng duyệt nhẹ, mặc định không dừng; cuối job báo chỗ đã tự quyết cách đọc. Quyển dài thì đọc theo khoảng chương.
+
 Dùng cho hồ sơ `profiles/doc-van-ban.md`: người dùng gửi văn bản, studio đọc thành tiếng bằng VieNeu. Không có kịch bản mới, không kiểm chứng nguồn, không dựng hình. Script: `scripts/doc_van_ban.py`; lồng tiếng dùng lại `scripts/tts.py`.
 
 ## Quy trình

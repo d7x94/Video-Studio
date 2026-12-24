@@ -28,10 +28,6 @@ Ra `audio/<id>.wav`, `voiceover.wav`, `timeline.json`. Có trường `sfx` trong
 
 **Lời đọc sát** (tùy chọn, rút từ quy trình Grok Bot và Claude Duet người dùng gửi): `"rut_lang": 0.3` ở đầu `scenes.json` (hoặc riêng từng cảnh, hoặc `tts.py --rut-lang 0.3`: cờ này ghi luôn giá trị vào đầu `scenes.json` và bỏ giá trị riêng từng cảnh, để lần chạy sau không lệch vân tay) cắt mọi khoảng lặng giữa hai cụm dài hơn 0,3 giây về đúng 0,3 giây (cắt giữa khoảng lặng, nối chéo 10 ms) và gọn lặng đầu file còn 0,02 giây, cuối file còn 0,08 giây; không đổi tốc độ, không đổi giọng. Cảnh đầu ghi thêm `"pause_before": 0` thì giọng vào ngay giây 0. Ngưỡng nằm trong vân tay nên đổi ngưỡng thì cảnh đó được đọc lại; nhận 0,25 đến 0,6. Hợp với clip TikTok nhịp nhanh; video sức khỏe, thủ tục cần người xem kịp nhớ thì để tắt hoặc dùng 0,4 trở lên. Đo trên video mẫu 3 cảnh (Hải Đăng 1.05, `rut_lang` 0,3): mỗi cảnh rút 0,09 đến 0,28 giây, khoảng lặng dài nhất còn lại 0,33 giây, giọng bắt đầu ở 0,02 giây; 55 tiếng trong 11,6 giây lời (khoảng 4,7 tiếng mỗi giây, một lần đo, câu ngắn). Chưa ai nghe lại bằng tai.
 
-## Chế độ dịch video: trình tự và phân vai
-
-Dùng khi người dùng gửi video nói tiếng nước ngoài và nhờ dịch sang tiếng Việt (phụ đề; thuyết minh chưa có script). Hồ sơ `profiles/dich.md`. Không dựng hình mới. Chạy `setup.sh --dich`, rồi `chep_loi_goc.py` (Whisper tự nhận dạng ngôn ngữ, chép lời có cờ nghi ngờ), với tiếng Trung, tiếng Anh thì kiểm chéo bằng `chep_loi_firered.py` (mặc định), đọc chữ trên hình bằng `chu_tren_hinh.py` (mọi ngôn ngữ), `phu_de_dich.py duyet-chep` (một bảng duyệt chép gộp ba nguồn), cổng duyệt bản chép gốc (áp lựa chọn bằng `sua`, `them`, gán người nói bằng `nguoi`), gộp mảnh câu trước khi dịch (`goi-y-gop`, `gop`), dịch rồi `nhap`, `phu_de_dich.py kiem`, lượt kiểm dịch ghi `dich/kiem-dich.md`, cổng duyệt bản dịch (`bang`), `phu_de_dich.py ghi` và xem bảng khung kiểm. Ngôn ngữ chưa chắc chắn (`[CAN HOI]`) thì hỏi người dùng trước khi dịch; muốn đối chiếu ngôn ngữ thêm thì `setup.sh --lid` và `chep_loi_goc.py --lid` (FireRedLID). Chép bổ sung bằng `--ban large-v3` là tùy chọn. Phân vai: agent chép lời haiku (chỉ chạy script), dịch sonnet, kiểm dịch và trọng tài sonnet (opus khi nội dung sức khỏe, thủ tục). **Đọc `references/che-do-dich.md` trước khi làm.**
-
 ## Thể loại: bảng hồ sơ đầy đủ (khung, thời lượng, giọng của từng biến thể)
 
 | Hồ sơ | Dùng cho |
@@ -110,6 +106,7 @@ Số mục giữ như bản cũ của `SKILL.md` (trong `SKILL.md` hiện tại,
 - `references/gsap.md`: quy tắc viết tween GSAP cho HyperFrames (tất định, hiệu năng, nhịp và ease), rút từ gsap-skills chính thức của GreenSock
 - `references/nen-tang.md`: thông số YouTube, TikTok đã kiểm chứng
 - `references/giong-doc.md`: danh sách giọng VieNeu và gợi ý theo thể loại
+- `references/che-do-nhanh.md`: chế độ nhanh cho clip ngắn, làm loạt bằng `tao_du_an.py`, `lam_loat.py`, `tu_dong.py`, đo chi phí
 - `references/che-do-dich.md`: dịch video: chép lời gốc bằng Whisper (small, medium, large-v3), chép bổ sung bằng FireRedASR2, đọc chữ trên hình, nhận dạng ngôn ngữ (Whisper, FireRedLID), cờ nghi ngờ, kiểm bản dịch, ghi phụ đề cứng, che phụ đề sẵn có, số đo và giới hạn
 - `references/che-do-doc.md`: đọc văn bản (truyện, tài liệu): tách chương, làm sạch, cách đọc, `cach-doc.txt`, MP3 mỗi chương, số đo và giới hạn
 - `references/che-do-hanh-trinh.md`: chế độ "nhật ký hành trình": `nhat-ky.json`, cách kể, quy trình, số đo và giới hạn

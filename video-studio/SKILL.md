@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.92.1 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.92.2 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi, chibipy hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -41,7 +41,7 @@ Brief: <PROJECT>/brief.md
 Trả về: tóm tắt ngắn những gì đã làm và vấn đề còn mở.
 ```
 
-Nếu phiên này không có công cụ tạo subagent, tự làm vai đó theo đúng thẻ nhiệm vụ. Ở **chế độ nhanh** (mục cùng tên) điều phối viên tự làm mọi vai trừ kiểm chứng mức cao. Model điều phối là model người dùng chọn cho cuộc chat; skill không đổi được, chỉ các vai con mới được gán model.
+Nếu phiên này không có công cụ tạo subagent, tự làm vai đó theo đúng thẻ nhiệm vụ. Ở **chế độ nhanh** (`references/che-do-nhanh.md`) điều phối viên tự làm mọi vai trừ kiểm chứng mức cao. Model điều phối là model người dùng chọn cho cuộc chat; skill không đổi được, chỉ các vai con mới được gán model.
 
 ## Thể loại
 
@@ -282,50 +282,31 @@ Gửi từng file trong `output/` bằng công cụ gửi file (không gửi th�
 - **Nhãn AI**: người dùng tự quyết khi đăng; metadata chỉ nhắc, không tự quyết thay.
 - **Không đăng tải**: studio không đăng, không gọi API của YouTube hay TikTok.
 
-## Chế độ lồng tiếng cho video có sẵn
+## Chế độ riêng
 
-Dùng khi người dùng gửi một video đã quay hoặc đã dựng và chỉ nhờ viết lời, lồng tiếng (có thể kèm làm mờ thông tin nhạy cảm, thêm thông tin cho các ảnh tĩnh). Không dựng hình mới nên bỏ bước 5 (HyperFrames). Giữ nguyên các cổng duyệt và quy tắc chung; thể loại thường là `unbox.md` hoặc `review.md`. **Đọc `references/che-do-video-co-san.md` trước khi làm** (quy trình chi tiết, quy tắc làm mờ, ghép, ghi chữ, giới hạn đã biết).
+Yêu cầu khớp một dòng dưới đây thì **đọc file ở cột cuối trước khi làm** và theo quy trình, cổng duyệt ghi trong đó. Mục "Quy tắc chung" luôn giữ nguyên.
 
-Chạy theo thứ tự, mỗi video một `job.json`: `scripts/phan_tich_dau_vao.py` (phân tích đầu vào, tạo `job.json`) → viết lời theo mốc → `scripts/so_khang_dinh.py kiem` (sổ khẳng định, chặn câu chưa xác nhận) → `tts.py` → `scripts/kiem_loi_doc.py` → `scripts/job.py lam-mo` rồi xem bảng khung `qa/lam-mo/` bằng mắt → `scripts/job.py dung` → `scripts/giao_co_san.py` → giao. Người dùng sửa lời bằng srt: `scripts/ap_sua_srt.py`; sửa thẳng `scenes.json` thì `scripts/so_khang_dinh.py dong-bo`. Nhạc chỉ ở đoạn ảnh tĩnh: `nhac.doan` trong `job.json`. Cần phụ đề từng từ ghi cứng: `"tung_tu": true` trong `job.json` hoặc `scripts/phu_de_tung_tu.py`. Các script chỉ gom việc cơ học và báo điểm nghi ngờ; viết lời, chọn nguồn thương hiệu và chọn vùng che vẫn do người duyệt quyết định.
+| Dùng khi | Hồ sơ | Đọc |
+|---|---|---|
+| Người dùng gửi video đã quay hoặc đã dựng, chỉ nhờ viết lời, lồng tiếng (có thể kèm làm mờ, thêm thông tin cho ảnh tĩnh) | thường `unbox.md`, `review.md` | `references/che-do-video-co-san.md` |
+| Gửi video nói tiếng nước ngoài, nhờ dịch sang tiếng Việt | `dich.md` | `references/che-do-dich.md` |
+| Gửi văn bản (PDF, .docx, .txt, .md hoặc dán), nhờ đọc thành tiếng | `doc-van-ban.md` | `references/che-do-doc.md` |
+| Có cảnh quay hàng vừa mua và hóa đơn thật, muốn thẻ giá bay vào ô tiền ("tiền bay") | `chi-tieu.md` | `references/che-do-tien-bay.md` |
+| Muốn bi nảy theo nhạc ("bi nhạc", "marble music"), hoặc gửi clip kiểu đó nhờ làm tương tự | `bi-nhac.md` | `references/che-do-bi-nhac.md` |
+| Gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn), muốn kể lại theo mốc | `hanh-trinh.md` | `references/che-do-hanh-trinh.md` |
 
-## Chế độ dịch video
+## Chế độ nhanh và làm loạt
 
-Dùng khi người dùng gửi video nói tiếng nước ngoài và nhờ dịch sang tiếng Việt (phụ đề; thuyết minh chưa có script). Hồ sơ `profiles/dich.md`. Không dựng hình mới. Chạy `setup.sh --dich`, rồi chép lời gốc, duyệt bản chép, dịch, kiểm dịch, duyệt bản dịch và ghi phụ đề; ngôn ngữ chưa chắc chắn (`[CAN HOI]`) thì hỏi người dùng trước khi dịch. Phân vai: agent chép lời haiku (chỉ chạy script), dịch sonnet, kiểm dịch và trọng tài sonnet (opus khi nội dung sức khỏe, thủ tục). Trình tự lệnh đầy đủ ở `references/chi-tiet-buoc.md` mục Chế độ dịch video. **Đọc `references/che-do-dich.md` trước khi làm.**
+**Đọc `references/che-do-nhanh.md` trước khi làm** khi gặp một trong ba trường hợp:
+- Người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "chạy gọn", hoặc đặt nhiều clip TikTok ngắn (khoảng 90 giây trở xuống) một lượt.
+- Chọn để `tu_dong.py` làm thay phần dựng và xuất một video chibi khổ dọc đã duyệt kịch bản và casting (phụ đề cụm ngắn). Làm theo 8 bước như thường thì không cần đọc.
+- Người dùng đưa số token của phiên để đo chi phí.
 
-## Chế độ đọc văn bản
+Chế độ nhanh gộp các cổng duyệt thành một, bớt subagent và không render bản xem trước. Không bỏ: mục "Quy tắc chung"; agent kiểm chứng cho hồ sơ mức cao (`suc-khoe`, `thu-tuc`, chuyện mang khuyến cáo sức khỏe) và nội dung có khuyến cáo an toàn; `ma_khang_dinh.py kiem` thoát 0 trước khi lồng tiếng.
 
-Dùng khi người dùng gửi văn bản (PDF, .docx, .txt, .md hoặc dán) và nhờ đọc thành tiếng, trước mắt là đọc truyện cho chính người dùng nghe. Hồ sơ `profiles/doc-van-ban.md`. Không viết nội dung mới, không kiểm chứng, không dựng hình nên bỏ bước 2 đến 5 và 7. Giọng mặc định Hải Đăng, người dùng chọn giọng khác thì ghi vào brief. Chạy `scripts/doc_van_ban.py tach NGUON DU_AN --chuong 1-3` (tách chương, làm sạch, ghi `scenes.json` mỗi chương và `cach-doc.md`), rồi `doc_van_ban.py doc DU_AN --chuong 1-3` (gọi `tts.py` từng chương, ra MP3 và danh sách phát; `--srt` khi cần phụ đề). Cổng duyệt nhẹ, mặc định không dừng; cuối job báo chỗ đã tự quyết cách đọc. Quyển dài thì đọc theo khoảng chương. **Đọc `references/che-do-doc.md` trước khi làm.**
+## Kiểm giọng bằng máy
 
-## Chế độ "tiền bay" (video chi tiêu theo hóa đơn)
-
-Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, muốn video thẻ giá bay vào ô tiền, số nhảy kèm tiếng máy tính tiền và biên lai in ra ở cuối. Hồ sơ `profiles/chi-tieu.md`. Không có lời đọc nên bỏ bước 2 đến 5 (kịch bản, lồng tiếng, HyperFrames); hình và tiếng hiệu ứng do `scripts/may_tinh_tien.py` tạo từ `tien-bay.json` (`kiem`, `khung`, `dung`), rồi ghép nhạc, chuẩn âm, kiểm như bước 6 và 7, giữ cổng duyệt bản xem trước. Tổng tiền do code cộng và phải khớp `tong_hoa_don` của hóa đơn thật; hóa đơn thiếu dòng thì hỏi lại trước khi dựng. **Đọc `references/che-do-tien-bay.md` trước khi làm** (mẫu người dùng khai báo, `tien-bay.json`, quy trình, giới hạn).
-
-## Chế độ "bi nhạc"
-
-Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble music") hoặc gửi clip kiểu đó nhờ làm tương tự. Hồ sơ `profiles/bi-nhac.md`. Không lời đọc, không HyperFrames; `scripts/bi_nhac.py` (`kiem`, `khung`, `dung`) đọc `bi-nhac.json`, dựng đường bi theo mốc nốt, tự tổng hợp tiếng gõ và vẽ hình. Giai điệu mặc định do studio soạn; không chép giai điệu của clip tham khảo hay bài còn bản quyền. Giữ cổng duyệt bản xem trước. **Đọc `references/che-do-bi-nhac.md` trước khi làm.**
-
-## Chế độ "nhật ký hành trình"
-
-Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Có **chế độ ngày**: mỗi ngày một clip, mỗi ngày một video, các ngày nối nhau qua `so-hanh-trinh.json` người dùng giữ và gửi lại (`hanh_trinh.py so-moi`, `so-xem`, `kiem --so`, `dung --so`, `so-ghi`). Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`chuan-bi`, `khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Bản quay màn hình điện thoại: chạy `chuan-bi` trước (xoay, gỡ chấm AssistiveTouch, soi đầu cuối). Giữ cổng duyệt kịch bản và bản xem trước. **Đọc `references/che-do-hanh-trinh.md` trước khi làm.**
-
-## Chế độ nhanh (clip ngắn, ít lượt)
-
-Dùng khi người dùng nói "làm nhanh", "tiết kiệm", "làm loạt", "chạy gọn", hoặc đặt nhiều clip TikTok ngắn (khoảng 90 giây trở xuống) một lượt. Rút từ quy trình Claude Duet và Grok Bot người dùng gửi (2026-12-14): nhật ký chi phí của Claude Duet ghi đợt giao việc cho subagent tốn hơn đợt tự làm trong phiên chính, vì mỗi subagent khởi động phải đọc lại tài liệu và bộ nhớ đệm của nó hết hạn khi chờ lệnh dài (họ đo, studio chưa đo lại). Khác quy trình 8 bước ở các điểm sau; mọi quy tắc ở mục "Quy tắc chung" vẫn giữ nguyên.
-
-1. **Một cổng duyệt**: gửi 3 phương án trong một tin, mỗi phương án có câu móc, dàn ý mỗi cảnh một dòng lời ngắn, kiểu hình và dàn nhân vật đề xuất (từ dàn đã khóa, theo quy tắc casting). Người dùng chọn phương án nào là duyệt kịch bản và casting của phương án đó: viết `scenes.json`, `casting.json`, chạy `khoa_kich_ban.py khoa`, rồi làm thẳng tới lúc giao; chỉ dừng lại khi người dùng sửa. Người dùng nói "chạy thẳng" thì bỏ cả cổng này (như mục "Khi người dùng không có mặt").
-2. **Tự làm trong phiên chính**: biên kịch, dựng cảnh, QA, metadata do điều phối viên làm theo đúng thẻ nhiệm vụ trong `agents/`, không tạo subagent. Ngoại lệ không bỏ: hồ sơ kiểm chứng mức cao (`suc-khoe`, `thu-tuc`, chuyện mang khuyến cáo sức khỏe) và nội dung có khuyến cáo an toàn vẫn giao agent kiểm chứng như bước 2, và `ma_khang_dinh.py kiem` phải thoát 0 trước khi lồng tiếng.
-3. **Lời sát**: `"rut_lang": 0.3`, `"pause_before": 0` ở cảnh đầu; chia ngân sách lời theo `references/giong-doc.md` mục Tốc độ đọc, lồng tiếng xong so tổng với mục tiêu rồi mới viết cảnh (mốc từ lấy bằng `moc_tu.py --tim ... --canh <id>`).
-4. **Không render bản xem trước**: kiểm trước render bằng `hyperframes check` (0 lỗi; đã thử: bắt được `Math.random()`, lỗi cú pháp và gọi hàm không có), `kiem_bo_cuc.py --json` (0 LỖI), và ảnh chụp giữa mỗi cảnh (bước 7 mục 0a) đọc hết trong một lượt; sửa cảnh nào làm lại cảnh đó (dựng từng cảnh thì `dung_tung_canh.py`, xem `references/dung-tung-canh.md`). Render bản cuối một lần.
-5. **Gom lượt**: các lệnh, đọc file, ghi trạng thái không phụ thuộc nhau thì gọi cùng một lượt; lệnh dài (render, lồng tiếng cả bài) chạy nền rồi chờ theo vòng như bước 6, không `sleep` mù rồi đọc log; in ngắn (`| tail`), không in lại tài liệu đã đọc.
-6. **Nhiều clip một lượt**: chạy `setup.sh` và đọc tài liệu một lần; gửi phương án của mọi clip trong cùng một tin; mỗi clip một thư mục dự án. Loạt chibi khổ dọc: viết cảnh bằng thư viện khai báo (`assets/boi-canh/canh-loat.js`, đọc đầu file), viết `scenes.json` và `tools/canh.js` cho mọi clip, chạy `python3 SKILL/scripts/lam_loat.py soat DU_AN... --giay <mục tiêu>` (bắt từ mốc, nhân vật, con vật sai và ước thời lượng trước khi tốn công đọc), lồng tiếng, rồi `python3 SKILL/scripts/lam_loat.py dung DU_AN...` (dựng, kiểm, chụp khung, ghép cảnh đã đổi thành trang ảnh trong `_xem/`), chỉ mở các trang đó và sửa; viết sẵn `metadata.md` và `bia.json` mỗi dự án (`{"canh": "s01", "tieu_de": "DÒNG 1|DÒNG 2", "phu": "câu móc"}`), rồi `lam_loat.py tron DU_AN... --giao THU_MUC` chạy nền một lần (render, nhạc, chuẩn âm, `check_output.py`, bìa, gói, bảng tổng kết). Đọc bảng tổng kết thay cho từng log; không gọi lặp `sleep` ngắn để xem tiến độ. Không chạy kiểm hay chụp ảnh trong lúc đang render: trên máy 2 nhân cả hai cùng chậm hẳn. Gói giao: viết `metadata.md` vào thư mục dự án, ảnh bìa từng clip bằng `python3 SKILL/scripts/anh_bia.py DU_AN --canh <cảnh đẹp> --tieu-de "DÒNG 1|DÒNG 2"` (xem `references/anh-bia-tiktok.md`), rồi `lam_loat.py goi DU_AN...` (tạo `credits.md` nếu chưa có và chạy `package.py`; thêm `--giao THU_MUC` để chép video và ảnh bìa với tên theo tiêu đề). Đã khóa kịch bản mà người dùng duyệt lại cả bài thì `khoa_kich_ban.py khoa DU_AN --ghi-de`, không xóa file khóa. Chạy nền bằng `setsid nohup ... &`; nếu shell gọi lệnh thoát sớm thì render đầu loạt bị huỷ (`render_cancelled_parent_exited`), `lam_loat.py render` tự thử lại một lần. Máy khởi động lại giữa chừng thì chạy lại đúng lệnh render: clip đã ĐẠT và `build/` không đổi được bỏ qua. Trước khi chọn tiền đề, so với các clip đã làm (thư mục `~/studio/*/kich-ban.md` và những gì người dùng đã kể); trùng tiền đề với clip đã làm thì báo người dùng. Vị trí cú lật ước lượng từ `soat_canh.py` lệch vài phần trăm so với `timeline.json`; kiểm lại bằng timeline thật sau khi lồng tiếng.
-7. **Giao**: như bước 8 (có `du-an-nguon.zip`), tin nhắn cuối ghi những gì đã tự quyết thay cổng duyệt bị gộp.
-
-## Việc máy làm thay
-
-- Một video chibi khổ dọc, sau khi người dùng đã duyệt kịch bản và casting (script tự khóa kịch bản): viết một file kịch bản gọn (dòng `ai:`, `nen:`, `bang:`, `bia:`, định dạng ở đầu `tao_du_an.py`) rồi `python3 SKILL/scripts/tu_dong.py KICH_BAN.txt`. Script tạo dự án, sinh `tools/canh.js` (bảng chữ tự xếp trên đầu nhân vật), lồng tiếng, dựng, chụp ảnh; xem ảnh xong chạy `tu_dong.py <PROJECT> --xuat`. Sửa file kịch bản sau khi đã tạo dự án thì thêm `--ghi-de` (mất chỉnh sửa tay), không thì script dừng và báo. Kịch bản có claim thì script dừng đến khi `kiem-chung.md` đạt. Phụ đề là cụm ngắn. Khổ ngang và kiểu hình khác vẫn theo quy trình 8 bước.
-- Loạt clip: viết một file kịch bản gọn rồi `python3 SKILL/scripts/tao_du_an.py KICH_BAN.txt` (định dạng ở đầu script), không viết tay `scenes.json`, `casting.json` từng dự án.
 - Sau khi lồng tiếng: `python3 SKILL/scripts/kiem_giong.py <PROJECT>...` chạy nền (cần `setup.sh --dich` và `lay_whisper.py medium`, tải khoảng 1,5 GB); nghe lại các cảnh bị báo. Đây chỉ là chỉ báo, tỉ lệ báo đúng chưa đo: Whisper vẫn nghe sai tên riêng, từ địa phương, và cảnh không bị báo vẫn có thể sai thanh điệu hay ngắt nhịp. Không thay việc người dùng nghe lại.
-- Đo chi phí: chỉ đo một lần ở cuối đợt, khi người dùng đưa số token của phiên (họ tự xem ở chỗ tài khoản cho xem mức dùng; studio không tự đọc được). Lưu số đó vào một file JSON theo mẫu đầu `do_chi_phi.py` rồi thêm `--so-lieu <file>` vào lệnh `lam_loat.py goi` hoặc `tron` (hoặc chạy lại `goi` sau khi có số). Bảng chỉ cộng token thô để so đợt với đợt, không quy ra tiền. Chi phí tăng theo số lượt gọi nhân với ngữ cảnh đọc lại: gộp lệnh, không xem tiến độ bằng nhiều lượt ngắn, mỗi đợt video một cuộc chat mới.
 
 ## Xem khung hình ít tốn
 
@@ -345,6 +326,6 @@ Mô tả đầy đủ từng tài liệu: `references/chi-tiet-buoc.md` mục Da
 - Quy trình: `chi-tiet-buoc.md` (chi tiết các bước), `casting.md` (cổng casting), `moi-truong.md` (mạng, trình duyệt, lỗi đã biết), `phu-de-tieng-dong-bo-cuc.md` (phụ đề từng từ, tiếng động, kiểm bố cục, nhịp hình), `dung-tung-canh.md` (dựng, sửa từng cảnh riêng), `anh-bia-tiktok.md` (vùng an toàn ảnh bìa), `nen-tang.md` (thông số YouTube, TikTok)
 - Âm thanh: `giong-doc.md` (giọng VieNeu), `nhac-nen.md` (nhạc nền bằng code), `am-thanh-kinh-di.md` (âm thanh kinh dị)
 - Kiểu hình: `gsap.md` (tween GSAP), `nhan-vat-line-art.md`, `nhan-vat-chibi.md`, `nhan-vat-chibi-py.md`, `ve-tay.md`, `ve-net.md`, `nhan-vat-3d.md` (3D kiểu The Sims), `canh-3d-ba-kieu.md` (diorama `dio`, người que trong thế giới 3D), `dien-xuat-3d.md` (truyện kể bằng cảnh 3D), `chuyen-lang-nhieu-tap.md` (truyện nhiều tập), `mot-boi-canh-mot-ngay.md` (mẹo chăm sóc một bối cảnh 3D)
-- Chế độ: `che-do-video-co-san.md`, `che-do-dich.md`, `che-do-doc.md`, `che-do-tien-bay.md`, `che-do-bi-nhac.md`, `che-do-hanh-trinh.md`
+- Chế độ: `che-do-nhanh.md` (clip ngắn, làm loạt, đo chi phí), `che-do-video-co-san.md`, `che-do-dich.md`, `che-do-doc.md`, `che-do-tien-bay.md`, `che-do-bi-nhac.md`, `che-do-hanh-trinh.md`
 
 Mọi file trên nằm trong `SKILL/references/`.

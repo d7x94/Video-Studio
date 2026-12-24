@@ -1,5 +1,9 @@
 # Chế độ "bi nhạc"
 
+## Tóm tắt
+
+Dùng khi người dùng muốn video bi nảy theo nhạc ("bi nhạc", "marble music") hoặc gửi clip kiểu đó nhờ làm tương tự. Hồ sơ `profiles/bi-nhac.md`. Không lời đọc, không HyperFrames; `scripts/bi_nhac.py` (`kiem`, `khung`, `dung`) đọc `bi-nhac.json`, dựng đường bi theo mốc nốt, tự tổng hợp tiếng gõ và vẽ hình. Giai điệu mặc định do studio soạn; không chép giai điệu của clip tham khảo hay bài còn bản quyền. Giữ cổng duyệt bản xem trước.
+
 Nguyên tắc: **nhạc trước, hình sau**. Mốc từng nốt có trước; script cho bi bay theo parabol giữa hai mốc, đặt ống đúng dưới điểm chạm theo pháp tuyến suy từ đổi vận tốc, ống nào chắn đường thì lùi lại chọn cú nảy khác. Vì vậy hình khớp tiếng theo cách dựng, không phải canh tay.
 
 ## Đầu vào: `PROJECT/bi-nhac.json`

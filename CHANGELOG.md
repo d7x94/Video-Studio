@@ -2,6 +2,23 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.92.2] - 2026-12-24
+
+Rút gọn `SKILL.md` từ khoảng 67 KB xuống khoảng 56 KB (đợt 1). Không đổi quy tắc, không đổi script của skill.
+
+### Đổi
+- Chế độ nhanh, làm loạt và đo chi phí chuyển nguyên văn sang `references/che-do-nhanh.md`; `SKILL.md` giữ điều kiện dùng và những thứ chế độ này không được bỏ.
+- Sáu chế độ riêng (video có sẵn, dịch, đọc văn bản, tiền bay, bi nhạc, hành trình): `SKILL.md` còn một bảng điều hướng, phần tóm tắt nằm ở đầu file `che-do-*.md` tương ứng. Trình tự chế độ dịch chuyển từ `chi-tiet-buoc.md` sang `che-do-dich.md`.
+
+### Thêm (công cụ của repo)
+- `tools/doi_chieu_skill.py`: so tài liệu với một commit cũ, liệt kê câu không còn nguyên văn ở đâu.
+- `tools/package_skill.sh`: dừng khi `SKILL.md` quá 57000 byte.
+- `tools/smoke_test.sh`: quy tắc cứng phải còn trong `SKILL.md`, file được trỏ tới phải có thật, mọi `che-do-*.md` phải có lời trỏ.
+
+### Đã thử
+- `doi_chieu_skill.py` trên 4991 câu: 13 câu không còn nguyên văn, đều là dòng phiên bản, lời trỏ tới chính file đã chuyển, hoặc tóm tắt chế độ dịch đã có bản đầy đủ hơn.
+- Diễn tập đọc tài liệu bằng phiên agent mới (không dựng video): job 8 bước, chế độ nhanh, chế độ dịch đều mở đúng file và dừng đúng cổng; chế độ nhanh bản cũ và bản mới cho cùng cổng duyệt, cùng điều kiện kiểm chứng.
+
 ## [1.92.1] - 2026-12-24
 
 ### Sửa

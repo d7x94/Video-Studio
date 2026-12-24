@@ -1,5 +1,9 @@
 # Chế độ "nhật ký hành trình"
 
+## Tóm tắt
+
+Dùng khi người dùng gửi cảnh quay dài của một quá trình (chơi game theo ngày, sửa nhà, trồng vườn) và muốn video kể lại theo mốc. Có **chế độ ngày**: mỗi ngày một clip, mỗi ngày một video, các ngày nối nhau qua `so-hanh-trinh.json` người dùng giữ và gửi lại (`hanh_trinh.py so-moi`, `so-xem`, `kiem --so`, `dung --so`, `so-ghi`). Hồ sơ `profiles/hanh-trinh.md`. Không HyperFrames; `scripts/hanh_trinh.py` (`chuan-bi`, `khao-sat`, `kiem`, `dung`) đọc `nhat-ky.json`, cắt và tua đoạn cho vừa lời, gắn nhãn mốc. Bản quay màn hình điện thoại: chạy `chuan-bi` trước (xoay, gỡ chấm AssistiveTouch, soi đầu cuối). Giữ cổng duyệt kịch bản và bản xem trước.
+
 Dùng khi người dùng có nhiều cảnh quay thật của một quá trình dài (chơi game theo ngày, sửa nhà, trồng vườn, học một kỹ năng, chuyến đi) và muốn một video kể lại: chọn đoạn đáng kể, tua cho vừa lời, gắn mốc ngày hoặc chặng.
 
 Khác "video có sẵn": chế độ đó giữ nguyên hình và chỉ thêm lời. Chế độ này cắt, chọn và tua.

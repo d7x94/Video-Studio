@@ -1,5 +1,9 @@
 # Chế độ dịch video (phụ đề, thuyết minh)
 
+## Trình tự và phân vai
+
+Dùng khi người dùng gửi video nói tiếng nước ngoài và nhờ dịch sang tiếng Việt (phụ đề; thuyết minh chưa có script). Hồ sơ `profiles/dich.md`. Không dựng hình mới. Chạy `setup.sh --dich`, rồi `chep_loi_goc.py` (Whisper tự nhận dạng ngôn ngữ, chép lời có cờ nghi ngờ), với tiếng Trung, tiếng Anh thì kiểm chéo bằng `chep_loi_firered.py` (mặc định), đọc chữ trên hình bằng `chu_tren_hinh.py` (mọi ngôn ngữ), `phu_de_dich.py duyet-chep` (một bảng duyệt chép gộp ba nguồn), cổng duyệt bản chép gốc (áp lựa chọn bằng `sua`, `them`, gán người nói bằng `nguoi`), gộp mảnh câu trước khi dịch (`goi-y-gop`, `gop`), dịch rồi `nhap`, `phu_de_dich.py kiem`, lượt kiểm dịch ghi `dich/kiem-dich.md`, cổng duyệt bản dịch (`bang`), `phu_de_dich.py ghi` và xem bảng khung kiểm. Ngôn ngữ chưa chắc chắn (`[CAN HOI]`) thì hỏi người dùng trước khi dịch; muốn đối chiếu ngôn ngữ thêm thì `setup.sh --lid` và `chep_loi_goc.py --lid` (FireRedLID). Chép bổ sung bằng `--ban large-v3` là tùy chọn. Phân vai: agent chép lời haiku (chỉ chạy script), dịch sonnet, kiểm dịch và trọng tài sonnet (opus khi nội dung sức khỏe, thủ tục).
+
 Tài liệu tham khảo của `SKILL.md`. Dùng khi người dùng gửi một video nói tiếng nước ngoài và nhờ dịch sang tiếng Việt: làm phụ đề, hoặc thuyết minh. Hồ sơ thể loại: `profiles/dich.md`. Không dựng hình mới.
 
 Bản hiện tại làm trọn được **phụ đề**. Thuyết minh (lồng tiếng Việt theo mốc, giữ tiếng gốc nhỏ lại) chưa có script: nếu brief cần thuyết minh, báo người dùng và chỉ làm phụ đề, hoặc dùng `ghep_loi_video_co_san.py` của chế độ video có sẵn với lời Việt đã dịch (tiếng gốc khi đó bị thay hẳn, chưa giữ nhỏ lại được).

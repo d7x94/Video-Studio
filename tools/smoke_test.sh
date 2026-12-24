@@ -1278,4 +1278,22 @@ if command -v ffmpeg >/dev/null; then
   pass "check_output bat hinh thieu khung, ghep loi du khung va bao loi ffmpeg"
 fi
 
+# SKILL.md: quy tac cung phai nam trong file loi (khong chi o references/), moi file duoc tro toi phai co that, moi che do phai co loi tro
+python3 -I - "$ROOT/video-studio" <<'PY' || loi "SKILL.md thieu quy tac cung hoac loi tro"
+import re, sys
+from pathlib import Path
+g = Path(sys.argv[1]); t = (g / "SKILL.md").read_text(encoding="utf-8"); sai = []
+for c in ("phải lần ra được nguồn trong `kiem-chung.md`", "Không bịa nguồn", "Không dùng làm nguồn: Wikipedia, blog",
+          "không dùng nhạc, hình, logo, nhân vật của người khác", "người dùng tự quyết khi đăng", "không đăng, không gọi API của YouTube hay TikTok",
+          "Line-art và chibi chỉ dùng dàn 12 nhân vật đã khóa", "### Bước 3. Cổng duyệt 1", "### Bước 3b. Cổng casting", "### Bước 6. Cổng duyệt 2",
+          "## Khi người dùng không có mặt", "`ma_khang_dinh.py kiem` thoát 0 trước khi lồng tiếng"):
+    if c not in t: sai.append(f"mat quy tac: {c}")
+for f in sorted(set(re.findall(r"`((?:references|agents|profiles)/[a-z0-9-]+\.md)`", t))):
+    if not (g / f).exists(): sai.append(f"tro toi file khong co: {f}")
+for f in sorted((g / "references").glob("che-do-*.md")):
+    if f"`references/{f.name}`" not in t: sai.append(f"khong tro toi {f.name}")
+print("\n".join(sai)); sys.exit(bool(sai))
+PY
+pass "SKILL.md giu quy tac cung, loi tro toi references, agents, profiles deu co that"
+
 echo "Tat ca dat."

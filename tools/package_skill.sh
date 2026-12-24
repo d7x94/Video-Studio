@@ -22,6 +22,10 @@ if n > 1024:
     sys.exit(f"SKILL.md: description dai {n} ky tu, vuot gioi han 1024 cua claude.ai")
 print(f"[{'CANH BAO' if n > 960 else 'OK'}] description {n}/1024 ky tu")
 PY
+# SKILL.md nap o moi job: chan phinh lai. Can them chu thi dua chi tiet sang references/ (doi chieu bang tools/doi_chieu_skill.py)
+KB_MAX=57000; KB="$(wc -c < "$ROOT/video-studio/SKILL.md")"
+[ "$KB" -le "$KB_MAX" ] || { echo "SKILL.md dai $KB byte, vuot muc $KB_MAX: chuyen bot chi tiet sang references/"; exit 1; }
+echo "[OK] SKILL.md $KB/$KB_MAX byte"
 bash "$ROOT/tools/build_lineart.sh" --check
 bash "$ROOT/tools/build_chibi.sh" --check
 python3 "$ROOT/tools/build_chibipy.py" --check

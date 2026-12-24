@@ -1,5 +1,11 @@
 # Chế độ lồng tiếng cho video có sẵn
 
+## Tóm tắt
+
+Dùng khi người dùng gửi một video đã quay hoặc đã dựng và chỉ nhờ viết lời, lồng tiếng (có thể kèm làm mờ thông tin nhạy cảm, thêm thông tin cho các ảnh tĩnh). Không dựng hình mới nên bỏ bước 5 (HyperFrames). Giữ nguyên các cổng duyệt và quy tắc chung; thể loại thường là `unbox.md` hoặc `review.md`.
+
+Chạy theo thứ tự, mỗi video một `job.json`: `scripts/phan_tich_dau_vao.py` (phân tích đầu vào, tạo `job.json`) → viết lời theo mốc → `scripts/so_khang_dinh.py kiem` (sổ khẳng định, chặn câu chưa xác nhận) → `tts.py` → `scripts/kiem_loi_doc.py` → `scripts/job.py lam-mo` rồi xem bảng khung `qa/lam-mo/` bằng mắt → `scripts/job.py dung` → `scripts/giao_co_san.py` → giao. Người dùng sửa lời bằng srt: `scripts/ap_sua_srt.py`; sửa thẳng `scenes.json` thì `scripts/so_khang_dinh.py dong-bo`. Nhạc chỉ ở đoạn ảnh tĩnh: `nhac.doan` trong `job.json`. Cần phụ đề từng từ ghi cứng: `"tung_tu": true` trong `job.json` hoặc `scripts/phu_de_tung_tu.py`. Các script chỉ gom việc cơ học và báo điểm nghi ngờ; viết lời, chọn nguồn thương hiệu và chọn vùng che vẫn do người duyệt quyết định.
+
 Tài liệu tham khảo của `SKILL.md`. Dùng khi người dùng gửi một video đã quay hoặc đã dựng và chỉ nhờ viết lời, lồng tiếng (có thể kèm làm mờ thông tin nhạy cảm, thêm thông tin cho các ảnh tĩnh). Không dựng hình mới nên bỏ bước 5 (HyperFrames) và render lại hình. Giữ nguyên các cổng duyệt và quy tắc chung; thể loại thường là `unbox.md` hoặc `review.md`.
 
 ## Job: một file `job.json` cho mỗi video

@@ -1,5 +1,9 @@
 # Chế độ "tiền bay" (video chi tiêu theo hóa đơn)
 
+## Tóm tắt
+
+Dùng khi người dùng có cảnh quay hàng vừa mua và hóa đơn thật, muốn video thẻ giá bay vào ô tiền, số nhảy kèm tiếng máy tính tiền và biên lai in ra ở cuối. Hồ sơ `profiles/chi-tieu.md`. Không có lời đọc nên bỏ bước 2 đến 5 (kịch bản, lồng tiếng, HyperFrames); hình và tiếng hiệu ứng do `scripts/may_tinh_tien.py` tạo từ `tien-bay.json` (`kiem`, `khung`, `dung`), rồi ghép nhạc, chuẩn âm, kiểm như bước 6 và 7, giữ cổng duyệt bản xem trước. Tổng tiền do code cộng và phải khớp `tong_hoa_don` của hóa đơn thật; hóa đơn thiếu dòng thì hỏi lại trước khi dựng.
+
 Dùng cùng hồ sơ `profiles/chi-tieu.md`. Không có lời đọc nên bỏ bước 2 đến 5 của `SKILL.md` (kịch bản, kiểm chứng câu chữ, lồng tiếng, HyperFrames); giữ cổng duyệt bản xem trước (bước 6), hoàn thiện (bước 7) và giao gói (bước 8). `scripts/may_tinh_tien.py` làm cả hình và tiếng hiệu ứng.
 
 ## Cách người dùng khai báo
