@@ -55,7 +55,7 @@ def cam_move(F, t, ks_pos, ks_tgt, fov=36, ap=.006, focus=None, shake=0., roll=0
     if shake:
         p = p + np.array([math.sin(t * 71), math.cos(t * 83), 0]) * shake; q = q + np.array([math.sin(t * 67 + 1), math.cos(t * 59), 0]) * shake
     F.camera(p, q, fov=fov(t) if callable(fov) else fov, ap=ap, focus=focus, roll=roll)
-def lia(F, t, g, ra=.2, vao=.2, goc=.9, huong=1):
+def lia(F, t, g, ra=.2, vao=.2, goc=.45, huong=1):
     """Chuyen canh lia nhoe (whip pan) qua diem cat: goi sau cam_move. Trong `ra` giay cuoi canh may quay ngoat
     sang mot phia va tang toc; canh sau goi lia(..., vao=...) cung `huong` thi bat dau lech phia nguoc lai va ham
     lai giua khung. Nhoe tu co vi bo dung lay may cua khung truoc. ra=0 hoac vao=0 de tat mot dau.

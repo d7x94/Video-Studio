@@ -5,7 +5,7 @@ description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) giải th�
 
 # an-du-3d
 
-Phiên bản skill: 0.4.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.5.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Biến một vấn đề khô (tiền, dân số, thói quen, công nghệ) thành **một thế giới ẩn dụ** và diễn số liệu bằng hành động của đồ vật. Hình dựng bằng bộ render C++ riêng chạy trên CPU (bóng mềm, sáng dội nướng sẵn, phản chiếu nước, nhòe chuyển động, xóa phông, hạt mềm cho lửa, khói, bụi, sương), cảnh viết bằng Python trên thư viện `thuvien/`. Giọng VieNeu, mốc từng tiếng và chuẩn hóa âm lượng lấy từ `video-studio` đang cài. Nhạc và tiếng động tổng hợp bằng code. Phông Be Vietnam Pro tải lần đầu từ google/fonts (ghim commit và sha256). Cần `g++` có OpenMP, ffmpeg, numpy, OpenCV, Pillow, scipy.
 
@@ -25,6 +25,16 @@ Dùng khi nội dung có cơ chế nhân quả và vài con số. Không dùng c
 
 Video trên 2 phút thêm ba điều (`references/phan-tich-mau-2.md`): nhân vật chính mang lý lịch nhìn thấy được (nhãn dán, thẻ); một thiết bị đo lặp lại cho con số chính (bảng LED, lịch lật); đổi bối cảnh theo hồi thì nối bằng lia nhòe và giữ nguyên hệ quy ước vật.
 
+## Tiết kiệm chi phí
+Phần tốn nhất là ngữ cảnh bị đọc lại ở mỗi lượt. Đo trên một video 109 giây làm bằng bản 0.4.0 (phiên chính): khoảng 70 lượt, đọc bộ nhớ đệm 15,9 triệu token, ghi 0,68 triệu, sinh 0,15 triệu; ngữ cảnh lên hơn 200 nghìn token ngay từ lúc mới đọc tài liệu và thư viện.
+
+- Xem thư viện bằng `chay.py DU_AN api` (hoặc `api assets props`), không đọc `thuvien/*.py`, `engine/`, `scripts/`. Cần chi tiết một hàm thì `grep -n -A20 "def ten"`. Ví dụ chỉ đọc `vi-du/bao-gao/canh.py`, chỉ đọc `den-long` khi cần cảnh đêm.
+- Viết file dài một lần, sau đó sửa đúng đoạn (công cụ sửa thay chuỗi); không viết script Python để vá file, không in lại cả file.
+- Soi ảnh theo thứ tự rẻ trước: `soi.py`, trang `thu`, `xem` / `lien`; chỉ mở khung cỡ thật cho vật mới dựng, khung 0, ảnh bìa và chỗ nghi ngờ. Đừng tự viết script ghép khung.
+- Gom lỗi rồi sửa một đợt, `thu s03,s07` để thử đúng cảnh đã sửa (ra `chon_N.jpg`), không dựng lại cả `thu` sau mỗi sửa. Sửa xong hết thì chạy `thu` một lần (cảnh đã thử lấy từ cache): các trang `thu_N.jpg` vẫn là hình cũ cho tới lúc đó.
+- Lệnh dài chạy nền và chờ thông báo, không hỏi thăm. Lọc log, chỉ lấy dòng `[LOI]`, `[XEM]`, `[OK]`.
+- Agent chấm chỉ nhận đường dẫn các trang `thu_N.jpg` và mục "Soi khung", dặn không đọc mã nguồn.
+
 ## Quy trình
 
 Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật hay bối cảnh mới đặt trong `DU_AN/thuvien/*.py` (được ưu tiên hơn `SKILL/thuvien`, vào khóa cache và gói nguồn): không sửa `SKILL/` cho một video riêng, vì gói nguồn không mang theo bản sửa đó. Tự làm trong phiên chính, không cần subagent trừ kiểm chứng và một lượt chấm khung.
@@ -34,11 +44,11 @@ Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật
    **Cổng duyệt 1:** gửi bảng ẩn dụ, lời, nguồn. Chờ duyệt, trừ khi người dùng nói "chạy thẳng".
 2. **Tiếng.** `python3 SKILL/scripts/chay.py DU_AN tieng`, xem tổng thời lượng, chỉnh lời hoặc `speed`.
 3. **Đọc lại câu lơ lớ.** Chạy `setup.sh --dich` và `lay_whisper.py medium` của video-studio một lần, rồi `python3 SKILL/scripts/giong.py DU_AN` và `chay.py DU_AN moc`. Máy chỉ so chữ chép lại: người dùng vẫn phải nghe.
-4. **Cảnh.** Đọc `references/ngu-phap-hinh.md` và `vi-du/bao-gao/canh.py` (bếp, ruộng) hoặc `vi-du/den-long/canh.py` (sân đêm, đèn lồng, thiêu thân), viết `canh.py`. Thư viện có gì thì xem bảng trong `ngu-phap-hinh.md` trước khi dựng vật mới. Số nhảy theo lời đặt trên `bang_led`, `lich_lat`; lý lịch nhân vật bằng `nhan_dan` (`thuvien/do_dem.py`). Đổi bối cảnh giữa hai cảnh: `lia(F, t, g, ...)` sau `cam_move`. Phụ đề nhỏ kiểu clip mẫu hai: `"phu_de": {"co": 46, "y": 0.79}` trong `scenes.json`.
-5. **Khung thử.** `chay.py DU_AN thu` ra `build/thu_1.jpg`, `thu_2.jpg`... (hai khung mỗi cảnh, 8 cảnh một trang; cảnh không đổi lấy lại từ cache). Đang sửa vài cảnh: `thu s03,s07`. Xem cỡ thật: `thu 3.2,5.1`. Rà theo danh sách "Soi khung" trong `ngu-phap-hinh.md`. `python3 SKILL/scripts/soi.py DU_AN` báo biển bị cắt, biển nằm dưới phụ đề, cảnh quá dài. Phóng to soi vật mới, nước, lửa, lá; vật nhìn giả sau vài lần sửa thì làm lại.
-6. **Bản nháp và chấm.** `chay.py DU_AN nhap` ra `renders/nhap.mp4`. Video từ 30 giây trở lên, hoặc người dùng đòi chất lượng cao: giao một agent mới chấm các trang `thu_N.jpg` như người làm nghề khó tính (đưa nó danh sách "Soi khung", yêu cầu ghi mã cảnh và cách sửa), sửa xong mới dựng bản cuối, vì chấm sau bản cuối thì phải dựng lại hàng giờ. **Cổng duyệt 2**, trừ "chạy thẳng".
+4. **Cảnh.** Đọc `references/ngu-phap-hinh.md` và `vi-du/bao-gao/canh.py` (bếp, ruộng; cần cảnh đêm thì đọc thêm `vi-du/den-long/canh.py`: sân đêm, đèn lồng, thiêu thân), rồi viết `canh.py`. Thư viện có gì thì xem `chay.py DU_AN api` và bảng trong `ngu-phap-hinh.md` trước khi dựng vật mới. Số nhảy theo lời đặt trên `bang_led`, `lich_lat`; lý lịch nhân vật bằng `nhan_dan` (`thuvien/do_dem.py`). Đổi bối cảnh giữa hai cảnh: `lia(F, t, g, ...)` sau `cam_move`. Phụ đề nhỏ kiểu clip mẫu hai: `"phu_de": {"co": 46, "y": 0.79}` trong `scenes.json`.
+5. **Khung thử.** `chay.py DU_AN thu` ra `build/thu_1.jpg`, `thu_2.jpg`... (hai khung mỗi cảnh, 8 cảnh một trang; cảnh không đổi lấy lại từ cache). Đang sửa vài cảnh: `thu s03,s07` (ra `chon_N.jpg`, giữ nguyên các trang `thu_N.jpg`). Xem cỡ thật: `thu 3.2,5.1`. Rà theo danh sách "Soi khung" trong `ngu-phap-hinh.md`. `python3 SKILL/scripts/soi.py DU_AN` báo biển bị cắt, biển nằm dưới phụ đề, cảnh quá dài. Phóng to soi vật mới, nước, lửa, lá; vật nhìn giả sau vài lần sửa thì làm lại.
+6. **Bản nháp và chấm.** `chay.py DU_AN nhap` ra `renders/nhap.mp4`. Video từ 30 giây trở lên, hoặc người dùng đòi chất lượng cao: chạy lại `thu` cho các trang khớp bản mới nhất, rồi giao một agent mới chấm các trang `thu_N.jpg` như người làm nghề khó tính (chỉ đưa nó các trang ảnh và danh sách "Soi khung", yêu cầu ghi mã cảnh và cách sửa, không đọc mã nguồn), sửa xong mới dựng bản cuối, vì chấm sau bản cuối thì phải dựng lại hàng giờ. **Cổng duyệt 2**, trừ "chạy thẳng".
 7. **Bản cuối.** `chay.py DU_AN cuoi`, chạy nền; mỗi cảnh một file nên dừng giữa chừng thì chạy lại sẽ làm tiếp, và chỉ cảnh đã đổi được dựng lại. Ép dựng lại: `cuoi s03,s07` (tên hàm trong `canh.py`). Chỉ đổi nhạc, tiếng động: `chay.py DU_AN tron`.
-8. **Kiểm.** `chay.py DU_AN kiem` (tốc độ lời, cụm phụ đề, nguồn, biển, thông số tệp cuối: cỡ khung, độ dài, độ to, đỉnh âm; gợi ý chỗ cần soi chớp hình, so số đo với clip mẫu). Trích khung cỡ thật từ bản cuối: khung 0, khung ảnh bìa, khung câu chốt, các giây được gợi ý; lỗi vật che biển chỉ thấy khi nhìn. `[XEM]` là cần sửa hoặc giải thích được.
+8. **Kiểm.** `chay.py DU_AN kiem` (tốc độ lời, cụm phụ đề, nguồn, biển, thông số tệp cuối: cỡ khung, độ dài, độ to, đỉnh âm; gợi ý chỗ cần soi chớp hình, so số đo với clip mẫu). Từ bản cuối: `xem` khung 0, khung ảnh bìa, khung câu chốt; `lien` các giây được gợi ý; lỗi vật che biển chỉ thấy khi nhìn. `[XEM]` là cần sửa hoặc giải thích được.
 9. **Giao.** Viết `metadata.md` và `credits.md` (VieNeu, font Be Vietnam Pro, hình và âm thanh tự tạo), rồi `chay.py DU_AN giao`. Ảnh bìa lấy tại giây `bia` trong `scenes.json`: mở ảnh ra xem trước khi gửi. `du-an-nguon.zip` không chứa video và bản dựng tạm, có ghi phiên bản skill. Nói rõ chỗ còn yếu và chỗ chưa kiểm được. Studio không tự đăng.
 
 ## Thời gian render (đo trên workspace 2 lõi, không GPU)

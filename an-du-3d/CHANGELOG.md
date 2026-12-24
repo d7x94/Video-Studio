@@ -1,5 +1,22 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.5.0] - 2026-12-23
+Rút từ một video 109 giây làm bằng 0.4.0: phần lớn chi phí là đọc mã thư viện, tự viết script ghép khung và sửa lại các lỗi lặp.
+
+### Thêm
+- `chay.py DU_AN api`: bảng hàm, hằng, chất liệu của thư viện và `DU_AN/thuvien`, kèm khóa của các bảng tra (dáng tay `ARM`, `A_`; ánh sáng `LIGHT`, `PADDY`). Gõ sai tên mô-đun hay thư mục dự án thì báo `[LOI]`.
+- `chay.py DU_AN xem`, `lien`: ghép khung từ video đã dựng. Giây ngoài video thì báo `[LOI]`; `lien` sát đầu hay cuối video vẫn đủ 10 khung khác nhau.
+- `SKILL.md` mục "Tiết kiệm chi phí"; ba lỗi mới trong "Soi khung".
+
+### Đổi
+- `soi.py` in một dòng mỗi cảnh thay vì một dòng mỗi biển.
+- `thu s03,s07` ra `chon_N.jpg`, không còn xóa các trang `thu_N.jpg`: chạy lại `thu` trước khi đưa các trang cho agent chấm.
+- `lia`: góc mặc định 0,9 còn 0,45 (0,9 để lại khung trống không có nhân vật). Dự án cũ dùng mặc định sẽ đổi hình ở điểm lia.
+
+### Đã thử
+- `vi-du/bao-gao` (18 giây) trên workspace 4 lõi: `tieng`, `thu`, `nhap`, `cuoi`, `kiem`, `giao` chạy trọn; còn `[XEM]` độ bão hòa 0,58 như 0.4.0. Bản cuối 821 khung, khoảng 17 phút. Soi `lien` quanh điểm lia: sau điểm cắt còn 2 khung chưa thấy nhân vật.
+- `api`, `xem`, `lien`, `soi.py` gọn và `thu` theo cảnh: chạy trên dự án video 109 giây. Chưa đo mức giảm token trên một video mới.
+
 ## [0.4.0] - 2026-12-23
 Rút từ clip mẫu thứ hai "chiếc ghế 38 tuổi" (215 giây), phân tích trong `references/phan-tich-mau-2.md`.
 

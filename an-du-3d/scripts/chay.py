@@ -10,6 +10,9 @@ Dung:
   python3 chay.py DU_AN tron               # chi tron lai nhac, tieng dong (khong dung hinh)
   python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh, thong so tep cuoi
   python3 chay.py DU_AN giao               # output/: mp4, srt, bia, nguon
+  python3 chay.py DU_AN api [mo_dun ...]   # bang ham, chat lieu cua thu vien: doc cai nay thay vi doc ma nguon
+  python3 chay.py DU_AN xem 0,0.9,12       # build/xem.jpg: moi giay mot khung, lay tu video da dung
+  python3 chay.py DU_AN lien 4.97,59.9     # build/lien.jpg: 10 khung lien tiep quanh moi giay
 
 DU_AN gom scenes.json va canh.py (xem vi-du/bao-gao). Can cai kem skill video-studio va da chay setup.sh cua no.
 """
@@ -97,7 +100,11 @@ def nguon(P, ra):
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v, x = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None
-    if v == "tieng": tieng(P)
+    if v == "api": chay("python3", SK / "scripts/api.py", P, *sys.argv[3:])
+    elif v in ("xem", "lien"):
+        if not x: sys.exit(__doc__)
+        chay("python3", SK / "scripts/xem.py", P, v, x)
+    elif v == "tieng": tieng(P)
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
     elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4")
