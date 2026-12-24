@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.92.0] - 2026-12-24
+
+### Thêm
+- Chế độ hành trình: `hanh_trinh.py soat` (3 khung nguồn mỗi cảnh đặt cạnh lời đọc) và `hanh_trinh.py moc` (xem dày quanh một sự kiện). Quy trình thêm bước bắt buộc soát lời khớp hình trước cổng duyệt 1.
+
+### Vì sao
+- Video 330 cảnh (31,7 phút) qua `kiem` 0 lỗi nhưng nhiều cảnh hình lệch lời khoảng 5 đến 20 giây do `vao`, `ra` đoán từ ảnh khảo sát thưa; người dùng phát hiện ở cổng 2.
+
 ## [1.91.0] - 2026-12-18
 
 ### Thêm

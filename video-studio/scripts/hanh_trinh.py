@@ -4,6 +4,8 @@
   python3 hanh_trinh.py chuan-bi DU_AN CLIP [--xoay trai|phai|khong] [--cham TU:DEN:X:Y ...]
   python3 hanh_trinh.py khao-sat DU_AN CLIP [CLIP ...] [--moi 10]
   python3 hanh_trinh.py kiem DU_AN [--so SO.json]
+  python3 hanh_trinh.py soat DU_AN [--canh s006,s007]   # 3 khung moi canh dat canh loi doc
+  python3 hanh_trinh.py moc DU_AN CLIP TU:DEN:BUOC ...   # xem day quanh su kien de lay moc chinh xac
   python3 hanh_trinh.py dung DU_AN [--kho ngang|doc] [--preview] [--tieng-goc -20] [--so SO.json]
   python3 hanh_trinh.py so-moi SO.json --ten TEN [--nhan-moc Ngay]     # che do ngay: tao so hanh trinh
   python3 hanh_trinh.py so-xem SO.json                                 # trang thai de viet ngay tiep theo
@@ -478,6 +480,90 @@ def kiem(du, in_ra=True, so=None):
     return loi
 
 
+def trang_khung(hang, ra, cot, moi_trang, rong=260):
+    """Ghep trang anh. hang: [(danh sach (nguon, giay), chu)]; moi muc mot hang anh kem toi da 3 dong chu."""
+    import io
+    import textwrap
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image, ImageDraw
+
+    def lay(x):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{x[1]:.3f}", "-i", str(x[0]), "-frames:v", "1",
+                            "-vf", f"scale={rong}:-2", "-f", "image2pipe", "-c:v", "mjpeg", "-"],
+                           capture_output=True)
+        return Image.open(io.BytesIO(r.stdout)).convert("RGB") if r.stdout else None
+
+    ra.mkdir(parents=True, exist_ok=True)
+    for cu in ra.glob("*.jpg"):
+        cu.unlink()
+    f = font(13)
+    so_cot = 2 if len(hang[0][0]) > 1 else 1
+    with ThreadPoolExecutor(2) as nhom:
+        for k in range(0, len(hang), moi_trang):
+            khoi = hang[k:k + moi_trang]
+            anh = [list(nhom.map(lay, h[0])) for h in khoi]
+            cao = max((a.height for ds in anh for a in ds if a), default=rong * 9 // 16)
+            o_rong, o_cao = rong * cot + 10, cao + (48 if any(h[1] for h in khoi) else 0)
+            so_hang = (len(khoi) + so_cot - 1) // so_cot
+            trang = Image.new("RGB", (o_rong * so_cot, o_cao * so_hang), "white")
+            d = ImageDraw.Draw(trang)
+            for j, (h, ds) in enumerate(zip(khoi, anh)):
+                x, y = (j // so_hang) * o_rong, (j % so_hang) * o_cao
+                for c, a in enumerate(ds):
+                    if a:
+                        trang.paste(a, (x + c * rong, y))
+                for n, dong in enumerate(textwrap.wrap(h[1], cot * rong // 7)[:3]):
+                    d.text((x + 3, y + cao + n * 15), dong, font=f, fill="black")
+            trang.save(ra / f"{k // moi_trang + 1:02d}.jpg", quality=80)
+    return len(list(ra.glob("*.jpg")))
+
+
+def soat(du, canh):
+    """Moi canh: 3 khung nguon (15, 50, 85%) canh loi doc, de bat loi noi mot dang hinh mot neo."""
+    nk, sc, _ = doc_du_an(du)
+    muc = {m["canh"]: m for m in nk["muc"]}
+    chon = set(canh.split(",")) if canh else None
+    la = chon - set(muc) if chon else None
+    if la:
+        sys.exit(f"[LOI] --canh: khong co canh {', '.join(sorted(la))}")
+    hang = []
+    for s in sc:
+        i = s["id"]
+        if (chon and i not in chon) or i not in muc:
+            continue
+        m = muc[i]
+        vao, ra = float(m["vao"]), float(m["ra"])
+        nguon = duong(du, nk["nguon"][m["nguon"]])
+        hang.append(([(nguon, vao + p * (ra - vao)) for p in (.15, .5, .85)],
+                     f"{i} [{vao:g}-{ra:g}] {s['narration']}"))
+    if not hang:
+        sys.exit("[LOI] khong co canh nao de soat")
+    so = trang_khung(hang, du / "qa" / "soat", 3, 24)
+    print(f"{len(hang)} canh -> {so} trang o qa/soat/")
+
+
+def moc(du, clip, khoang):
+    """Xem day quanh mot su kien: moi khung mot nhan giay."""
+    hang = []
+    for x in khoang:
+        try:
+            tu, den, buoc = (float(v) for v in x.split(":"))
+            assert buoc > 0 and 0 <= tu <= den
+        except (ValueError, AssertionError):
+            sys.exit(f"[LOI] '{x}': dang TU:DEN:BUOC (giay)")
+        k = 0
+        while tu + k * buoc <= den + 1e-6:
+            t = tu + k * buoc
+            hang.append(([(clip, t)], f"{t:g}s"))
+            k += 1
+    # 1 cot moi hang: xep nhieu khung tren mot trang bang cach gom 6 moc thanh mot hang
+    gom = [(sum((h[0] for h in hang[i:i + 6]), []), "   ".join(h[1] for h in hang[i:i + 6]))
+           for i in range(0, len(hang), 6)]
+    so = trang_khung(gom, du / "qa" / "moc", 6, 16)
+    print(f"{len(hang)} khung -> {so} trang o qa/moc/ (moc giay ghi duoi tung hang, trai sang phai)")
+
+
 def atempo(v):
     ds = []
     while v > 2.0:
@@ -617,6 +703,13 @@ def main():
     a2 = sub.add_parser("kiem")
     a2.add_argument("du_an", type=Path)
     a2.add_argument("--so", type=Path, help="so hanh trinh (che do ngay): doi chieu moc va tuyen voi cac ngay truoc")
+    c1 = sub.add_parser("soat")
+    c1.add_argument("du_an", type=Path)
+    c1.add_argument("--canh", help="chi soat cac canh nay, vd s006,s007")
+    c2 = sub.add_parser("moc")
+    c2.add_argument("du_an", type=Path)
+    c2.add_argument("clip", type=Path)
+    c2.add_argument("khoang", nargs="+", help="TU:DEN:BUOC (giay)")
     b1 = sub.add_parser("so-moi")
     b1.add_argument("so", type=Path)
     b1.add_argument("--ten", required=True)
@@ -641,6 +734,10 @@ def main():
         khao_sat(a.du_an, a.clip, a.moi)
     elif a.lenh == "kiem":
         sys.exit(1 if kiem(a.du_an, so=a.so) else 0)
+    elif a.lenh == "soat":
+        soat(a.du_an, a.canh)
+    elif a.lenh == "moc":
+        moc(a.du_an, a.clip, a.khoang)
     elif a.lenh == "so-moi":
         so_moi(a.so, a.ten, a.nhan_moc)
     elif a.lenh == "so-xem":

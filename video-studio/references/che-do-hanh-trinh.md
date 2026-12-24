@@ -86,10 +86,23 @@ python3 SKILL/scripts/hanh_trinh.py chuan-bi DU_AN CLIP --xoay trai --cham 0:340
    `"nhan_tua": true` chỉ khi người dùng muốn thấy nhãn tua.
 
    Mỗi cảnh một ý, lời khoảng 2 đến 8 giây (10 đến 30 tiếng). Ngân sách lời: giây đích x 3,5.
-4. `hanh_trinh.py kiem DU_AN` phải 0 lỗi. Cổng duyệt 1: bảng cảnh (mốc, đoạn nguồn, lời, tuyến). Duyệt xong khóa bằng `khoa_kich_ban.py khoa`.
-5. `tts.py scenes.json DU_AN`.
-6. `hanh_trinh.py dung DU_AN --kho ngang --preview`, gửi duyệt (cổng 2); duyệt xong bỏ `--preview`. TikTok dùng `--kho doc` (nền mờ, hình giữa).
-7. Như bước 7, 8 của `SKILL.md`: `nhac_nen.py` (tùy chọn), `chuan_am.sh`, `check_output.py ... --chuan-am`, `package.py`. Bản `--preview` nhỏ một nửa nên `check_output.py` sẽ báo sai độ phân giải.
+4. **Soát lời khớp hình** (bắt buộc, trước cổng 1; `kiem` chỉ bắt độ dài, không biết hình có đúng lời không):
+
+```bash
+python3 SKILL/scripts/hanh_trinh.py soat DU_AN                       # mọi cảnh, 24 cảnh một trang
+python3 SKILL/scripts/hanh_trinh.py moc DU_AN CLIP 64:80:4 1290:1330:5   # tìm mốc đúng cho cảnh lệch
+python3 SKILL/scripts/hanh_trinh.py soat DU_AN --canh s006,s007      # soát lại riêng cảnh đã sửa
+```
+
+   - Xem đủ mọi trang `qa/soat/`. Sự kiện lời nêu đích danh (thư, hội thoại, menu, nhặt đồ, giờ giấc) phải thấy trong 3 khung. Không thấy thì dùng `moc` lấy giây đúng; hình không có thì đổi lời.
+   - Mốc `vao`, `ra` không đoán theo trang khảo sát thưa: khảo sát cách 10 giây có thể lệch cả chục giây so với sự kiện ngắn.
+   - Lỗi "đoạn ngắn hơn lời đọc" thì nới đúng cảnh đó; không chia lại mốc hàng loạt theo tỉ lệ.
+   - Tiết kiệm: xem khảo sát một lượt, `moc` chỉ quanh sự kiện, soát lại chỉ cảnh đã đổi; không viết script tạm cho các việc này.
+
+5. `hanh_trinh.py kiem DU_AN` phải 0 lỗi. Cổng duyệt 1: bảng cảnh (mốc, đoạn nguồn, lời, tuyến). Duyệt xong khóa bằng `khoa_kich_ban.py khoa`.
+6. `tts.py scenes.json DU_AN`.
+7. `hanh_trinh.py dung DU_AN --kho ngang --preview`, gửi duyệt (cổng 2); duyệt xong bỏ `--preview`. TikTok dùng `--kho doc` (nền mờ, hình giữa).
+8. Như bước 7, 8 của `SKILL.md`: `nhac_nen.py` (tùy chọn), `chuan_am.sh`, `check_output.py ... --chuan-am`, `package.py`. Bản `--preview` nhỏ một nửa nên `check_output.py` sẽ báo sai độ phân giải. Video dài: bản xem trước gửi qua điện thoại nên nén thêm (`ffmpeg -i ... -vf scale=640:-2 -crf 31 -b:a 64k`; bản 31,7 phút còn khoảng 47 MB).
 
 Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựng lại.
 
@@ -101,7 +114,7 @@ Sửa một cảnh rồi chạy lại `dung`: chỉ cảnh đổi được dựn
 
 ## Chế độ ngày
 
-Dùng khi người dùng gửi clip từng ngày và muốn mỗi ngày một video (ví dụ chơi game rồi quay màn hình điện thoại). Các bước 0 đến 7 như trên, khác ở chỗ các ngày nối nhau qua **sổ hành trình** `so-hanh-trinh.json`. Workspace không giữ sang chat khác, nên người dùng giữ file này và gửi kèm clip mỗi ngày.
+Dùng khi người dùng gửi clip từng ngày và muốn mỗi ngày một video (ví dụ chơi game rồi quay màn hình điện thoại). Các bước 0 đến 8 như trên, khác ở chỗ các ngày nối nhau qua **sổ hành trình** `so-hanh-trinh.json`. Workspace không giữ sang chat khác, nên người dùng giữ file này và gửi kèm clip mỗi ngày.
 
 ```bash
 python3 SKILL/scripts/hanh_trinh.py so-moi so-hanh-trinh.json --ten "Tên hành trình" --nhan-moc Ngày   # ngày đầu
