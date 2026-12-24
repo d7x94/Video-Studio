@@ -1,0 +1,71 @@
+# Bộ dựng "chất lượng cao" (hq/)
+
+Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ sâu, nhân vật khớp tay hai đoạn, phụ đề sáng từng tiếng. Đọc file này là đủ để viết `vN.js`: **không đọc `hq/*.js`**, cần chữ ký một hàm thì `grep` đúng tên.
+
+`H=SKILL/hq/hq.py`. Cài một lần: `bash SKILL/scripts/setup.sh`. Làm trong một thư mục rỗng, mỗi video có thư mục `vN/` và file `vN.js`.
+
+## Ngân sách mỗi lô
+
+Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
+
+- Không gọi agent phụ để dựng hay sửa. Chỉ khi người dùng yêu cầu chấm: **một** agent chấm cho cả lô, đưa đúng tấm `xem-lo.jpg`, trả về tối đa 10 dòng lỗi; phiên chính tự sửa.
+- Không viết lại hay chép lại thư viện cho lô mới. Vật riêng của truyện (con vật, máy móc) viết ngay trong `vN.js`.
+- Mỗi `vN.js` khoảng 100 đến 250 dòng. Xong hẳn một video (dựng, xem, sửa) mới sang video sau, không mở lại.
+- Mỗi video: một lần `xem`, tối đa hai vòng sửa chỉ chụp đúng mốc vừa sửa (`xem vN 12.3,14`). Cả lô: một lần `xem-lo`.
+- Lô trên 2 video: đề nghị người dùng chia phiên (2 video một phiên).
+
+## Thứ tự
+
+1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem). Truyện có số liệu, khuyến cáo: theo mục "Luật không được bỏ" của SKILL.md, điền link đã đối chiếu vào `nguon`.
+2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
+3. `python3 $H giong v1 v2`
+4. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần).
+5. `python3 $H xem v1` (mỗi góc một khung), Read `v1/xem.jpg`, sửa. `python3 $H dong v1` báo đoạn đứng yên quá 1,8 giây.
+6. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần.
+7. Xuất và giao một lệnh chạy nền:
+   `HQ_OUT=DIR nohup setsid bash -c 'python3 $H giao kb.json; echo XONG $?' > giao.log 2>&1 &`
+   rồi `python3 SKILL/scripts/cho.py giao.log --loc 'GIAO|XONG|\[LOI\]|\[CANH'` (timeout 600000 ms).
+
+Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`), `HQ_SO` sổ video đã làm (chống trùng ý), `HQ_TIENG_DONG` thư mục `.wav` 48 kHz tùy chọn.
+
+## Khung vN.js
+
+```js
+const VIDEO = {
+  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1520, music: 'vui',
+  shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
+  audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]], silence: [] }),
+  cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
+};
+```
+
+- `u = {k: 0..1 tiến độ góc, s, e, d: độ dài, a: giây từ đầu góc}`. `in`: `cut whip dissolve fade flash iris`.
+- `Q(cảnh, 'tiếng', lần)` giây bắt đầu tiếng đó trong lời đọc, `QE` giây kết thúc, `SC(n)` đầu cảnh n, `noi(t, n)` độ mở miệng khi đọc câu trong “ ” của cảnh n.
+- Mọi thứ là hàm thuần của `t`: không `Math.random`, `Date.now`, không lưu trạng thái giữa các khung.
+- Luật hình: chủ thể chiếm 55..85% bề ngang; đổi góc mỗi 2..6 giây, không hai góc liền cùng cỡ cảnh; chừa y 1420..1640 cho phụ đề; 3 giây đầu có hành động mạnh.
+
+## Hàm vẽ
+
+**Máy quay**: `C = makeCam({x, y, z, eye?, roll?})` (y là độ cao nhìn, chân nhân vật ở Y=0), `camMix(a,b,k)`, `proj(C,X,Y,Z)` ra `[sx, sy, s]`, `at(g,C,X,Y,Z,fn)`, `layer(g,C,id,Z,[x0,y0,x1,y1],paint,{blur})` (nền nướng sẵn, `id` khác nhau cho nội dung khác nhau), `dat(g,C,màu_xa,màu_gần)`, `bong(g,C,X,Z,rx)`, `vignette(g)`.
+
+**Toán**: `clamp lerp seg(t,a,b) sm eio eout ein back bat(t,at,dài) nay rng(seed) hash noise mix toi sang rgba`.
+
+**Hình**: `E(g,x,y,rx,ry,fill,rot) R(g,x,y,w,h,r,fill) P(g,pts,fill) St(g,rộng,màu) line(g,pts,rộng,màu) curve glow(g,x,y,r,màu,a) chu(g,chữ,x,y,cỡ,{fill,stroke,lw,rot,s}) sfxChu(g,chữ,x,y,t,at,dài) camXuc(g,x,y,'!'|'?'|'gian'|'mohoi'|'tim',k)`.
+
+**Thời tiết, hạt**: `mua(g,t,n,seed) dom(g,C,t,n,box,seed) canhHoa(g,C,t,n,box,seed,màu) khoi(g,t,x,y,s,seed) tia bloom phu`.
+
+**Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', glasses, mustache:'#màu', stubble, seed})`.
+`hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
+
+`actor(g, C, A, {t, x, z, y, face:-1..1, expr, talk:0..1, walk: pha, run, hl:[dx,dy], hr, kl:'open'|'point', kr, tilt, nod, lean, sit, seat, crouch, view:'back', flip, rot, s}, L)` trả về `{hands, head, s, sx, sy}` theo tọa độ màn hình. `hl, hr` là vị trí bàn tay so với vai (khoảng -150..150, y âm là giơ lên). `L` (tùy chọn) là ánh sáng: `{amb:'#..', a, b, rim:'#..', ra, dir:-1|1}`.
+`expr`: `n happy smile laugh surprise awe sad cry angry grumpy worry scared sleep sleepy det smug calm shy tender flat`.
+
+**Cảnh (`props.js`)**: `troi(g,stops) saoTroi(g,t,n,y0,y1,seed) trang(g,x,y,r) may(g,x,y,s,seed) doi(g,y,biên,màu0,màu1,seed,x0,x1) la tanLa(g,cx,cy,rx,ry,[3 màu],seed) cayThan(g,x,y,cao,rộng,màu,seed) cayDua(g,x,y,cao,nghiêng,seed) bui(g,x,y,s,pal,seed) co(g,x,y,s,màu,t) nha(g,x,y,rộng,cao,o) cuaSo(g,x,y,w,h,sáng) raoTre(g,x0,x1,y,cao) bien(g,t,y0,y1,mx) song nhaPho(g,x,y,w,h) cotDien denDuong(g,x,y,h) tayTro meo(g,x,y,s,t,{pose,col,flip,blink,stripe}) banhBao hoaDao canhDao cayQuat longDen(g,x,y,r,t)`.
+
+**Giải thích kiến thức (`kt.js`)**: `nenToa(g,t,c0,c1) bongVat khoiTron matVat(g,x,y,r,t,{expr,look,talk}) nhanDan(g,chữ,x,y,k,{ax,ay,size,bg,fg}) soTo(g,chữ,x,y,cỡ,k) kinhSoi(g,x,y,r,fn) muiTen(g,x0,y0,x1,y1,k,màu)`.
+
+**Tiếng**: `amb`: `waves bus rain engine crickets birds wind city room kids drums`. `sfx`: `click pop whoosh sparkle meow kitten clink snore firework horn beepbeep rev skid thud splash thunder moo snort quack bang knock boing squeak laugh_kids heartbeat chirp`.
+
+## Chưa có
+
+Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.

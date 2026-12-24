@@ -1,0 +1,78 @@
+// main.js - dong thoi gian, phu de, chuyen canh, bia
+const CANVAS = document.getElementById('c');
+const CTX = CANVAS.getContext('2d');
+const MOC = DATA.moc.scenes, TL = DATA.timeline;
+const TOTAL = TL.total;
+const nz = w => w.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
+function W_(s, word, nth = 1) { let n = 0; const key = word.split(' ').map(nz); const ws = MOC[s - 1].words; for (let i = 0; i < ws.length; i++) { if (key.every((k, j) => ws[i + j] && nz(ws[i + j].w) === k) && ++n === nth) return [ws[i], ws[i + key.length - 1]]; } throw new Error(`khong thay tu "${word}" canh ${s}`); }
+const Q = (s, w, n) => W_(s, w, n)[0].s;
+const QE = (s, w, n) => W_(s, w, n)[1].e;
+const SC = s => s === 1 ? 0 : TL.scenes[s - 1].start - .3;
+// khau hinh khi noi cau trong ngoac cua canh s
+function noi(t, s) { let inq = false; for (const w of MOC[s - 1].words) { if (w.w.includes('“')) inq = true; if (inq && t >= w.s && t <= w.e + .03) { const d = Math.max(.12, w.e - w.s); return .25 + .75 * Math.abs(Math.sin((t - w.s) / d * Math.PI * Math.max(1, Math.round(d / .22)))); } if (w.w.includes('”')) inq = false; } return 0; }
+
+const SHOTS = VIDEO.shots(Q, QE, SC).sort((a, b) => a.t - b.t);
+SHOTS.forEach((s, i) => s.end = i + 1 < SHOTS.length ? SHOTS[i + 1].t : TOTAL);
+
+// ---------- phu de ----------
+const CUM = [];
+const _daiCum = a => a.map(x => x.w).join(' ').length;
+// chia mot ve cau thanh cac cum can bang (<= 22 ky tu), khong de 1 tieng mo coi, khong tach so khoi don vi
+function _chiaVe(ve) {
+  const n = Math.ceil(_daiCum(ve) / 22); if (n <= 1) return [ve];
+  let best = null;
+  const thu = (st, parts) => {
+    if (parts.length === n - 1) { const all = [...parts, ve.slice(st)]; let c = 0; for (const [i, p] of all.entries()) { const l = _daiCum(p); c += l * l; if (p.length < 2) c += 500; if (l > 24) c += (l - 24) * 200; if (i < all.length - 1 && /\d/.test(p[p.length - 1].w)) c += 800; } if (!best || c < best.c) best = { c, all }; return; }
+    for (let e = st + 1; e < ve.length; e++) thu(e, [...parts, ve.slice(st, e)]);
+  };
+  thu(0, []); return best ? best.all : [ve];
+}
+MOC.forEach(sc => { const ws = sc.sub || sc.words; let ve = []; const ves = [];
+  ws.forEach((w, i) => { ve.push(w); if (/[,.;:!?…][”"]?$/.test(w.w) && !(w.w === ':') && !/^\d+$/.test(ws[i + 1] ? ws[i + 1].w : '') || i === ws.length - 1) { ves.push(ve); ve = []; } });
+  // gop ve ngan voi ve sau neu chua ket cau
+  for (let i = 0; i < ves.length - 1; i++) if (ves[i].length < 3 && !/[.!?…][”"]?$/.test(ves[i][ves[i].length - 1].w) && _daiCum(ves[i]) + _daiCum(ves[i + 1]) <= 30) { ves.splice(i, 2, [...ves[i], ...ves[i + 1]]); i--; }
+  ves.forEach(v => _chiaVe(v).forEach(c => CUM.push({ w: c, s: c[0].s, e: c[c.length - 1].e })));
+});
+CUM.forEach((c, i) => c.hide = Math.min(CUM[i + 1] ? CUM[i + 1].s : TOTAL, c.e + .45));
+function phuDe(g, t) {
+  const c = CUM.find(c => t >= c.s - .06 && t < c.hide - .06); if (!c) return;
+  const size = 70, y0 = VIDEO.subY || 1520; g.save(); g.font = FONT(size, 900);
+  const words = c.w.map(w => ({ w: w.w, s: w.s, e: w.e, wd: g.measureText(w.w).width }));
+  const sp = 18, max = 860; const rows = [[]]; let x = 0;
+  for (const w of words) { if (x + w.wd > max && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(w); x += w.wd + sp; }
+  const pop = .86 + .14 * back(seg(t, c.s - .06, c.s + .14));
+  g.translate(W / 2, y0); g.scale(pop, pop);
+  const acc = VIDEO.accent || '#ffd84a';
+  rows.forEach((r, ri) => { const tw = r.reduce((a, w) => a + w.wd, 0) + sp * (r.length - 1); let x = -tw / 2; const y = (ri - (rows.length - 1) / 2) * 92;
+    for (const w of r) { const on = t >= w.s - .03 && t < (r.w_next ?? w.e + .05); const said = t >= w.s - .03; const k = on ? 1 + .09 * Math.sin(Math.PI * seg(t, w.s, w.s + .22)) : 1;
+      chu(g, w.w, x + w.wd / 2, y, size, { s: k, fill: on ? acc : said ? '#ffffff' : '#ece6f6', lw: 16, stroke: '#1d0f2e' }); x += w.wd + sp; } });
+  g.restore();
+}
+function tieuDe(g, t) {
+  if (t > 3.0) return; const out = seg(t, 2.65, 3.0); g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60);
+  const lines = VIDEO.title.split('|'), size = VIDEO.titleSize || 92, y0 = VIDEO.titleY || 300;
+  g.fillStyle = lg(g, 0, 0, 0, y0 + 300, ['rgba(16,6,30,.5)', 'rgba(16,6,30,.28)', 'rgba(16,6,30,0)']); g.fillRect(0, 0, W, y0 + 300);
+  lines.forEach((l, i) => { const k = back(seg(t, .02 + i * .12, .34 + i * .12)); chu(g, l, W / 2, y0 + i * size * 1.18, size, { s: .55 + .45 * k, rot: -.025, fill: i === lines.length - 1 ? (VIDEO.accent || '#ffd84a') : '#fff', lw: 20, stroke: '#24103c' }); });
+  g.restore();
+}
+
+let _prev;
+function drawShot(g, i, t) { const s = SHOTS[i]; g.save(); g.clearRect(0, 0, W, H); s.draw(g, t, { k: seg(t, s.t, s.end), s: s.t, e: s.end, d: s.end - s.t, a: t - s.t }); g.restore(); }
+function frame(t, subs = true) {
+  let i = SHOTS.length - 1; while (i > 0 && SHOTS[i].t > t) i--;
+  const s = SHOTS[i], a = t - s.t, tr = s.in || 'cut';
+  if (tr === 'dissolve' && a < .25 && i > 0) { drawShot(CTX, i - 1, t); if (!_prev) _prev = cv(W, H); const x = _prev.getContext('2d'); drawShot(x, i, t); CTX.save(); CTX.globalAlpha = sm(a / .25); CTX.drawImage(_prev, 0, 0); CTX.restore(); }
+  else if (tr === 'whip' && i > 0 && a < .2) { if (!_prev) _prev = cv(W, H); const x = _prev.getContext('2d'); const k = a / .2; drawShot(x, k < .5 ? i - 1 : i, k < .5 ? s.t - .001 : t); const off = k < .5 ? -ein(k * 2) * 520 : (1 - eout(k * 2 - 1)) * 520, sp = Math.sin(Math.PI * k); const ve3 = o => { CTX.drawImage(_prev, o, 0); for (const d of [-1, 1]) { CTX.save(); CTX.translate(o + W / 2 + d * W, 0); CTX.scale(-1, 1); CTX.drawImage(_prev, -W / 2, 0); CTX.restore(); } }; ve3(off); CTX.save(); for (let j = 1; j <= 14; j++) { CTX.globalAlpha = .16 * (1 - j / 16); ve3(off + j * 15 * sp * (k < .5 ? 1 : -1)); } CTX.restore(); }
+  else drawShot(CTX, i, t);
+  if (tr === 'fade' && a < .5) { CTX.fillStyle = rgba('#0c0618', 1 - a / .5); CTX.fillRect(0, 0, W, H); }
+  if (tr === 'flash' && a < .14) { CTX.fillStyle = rgba('#fff6e0', (1 - a / .14) * .35); CTX.fillRect(0, 0, W, H); }
+  if (tr === 'iris' && a < .55) { const r = eout(a / .55) * 1300; CTX.save(); CTX.fillStyle = '#0c0618'; CTX.beginPath(); CTX.rect(0, 0, W, H); CTX.arc(W / 2, H * .45, r, 0, TAU, true); CTX.fill(); CTX.restore(); }
+  hatFilm(CTX);
+  if (subs) { tieuDe(CTX, t); phuDe(CTX, t); }
+  if (t > TOTAL - .35) { CTX.fillStyle = rgba('#0c0618', seg(t, TOTAL - .35, TOTAL)); CTX.fillRect(0, 0, W, H); }
+}
+window.renderAt = t => frame(t);
+window.renderCover = () => { CTX.save(); CTX.clearRect(0, 0, W, H); VIDEO.cover(CTX); CTX.restore(); hatFilm(CTX); };
+window.audioSpec = () => { const a = VIDEO.audio(Q, QE, SC); return JSON.stringify(Object.assign({ total: TOTAL, music: VIDEO.music, sfx: [], amb: [], silence: [] }, a)); };
+window.kiemDung = () => `dung OK: ${SHOTS.length} goc, ${TOTAL.toFixed(1)} s, goc dai nhat ${Math.max(...SHOTS.map(s => s.end - s.t)).toFixed(1)} s`;
+window.ready = document.fonts.load('900 60px BVP', 'ẤỆử').then(() => document.fonts.load('900 60px BVP', 'abc')).then(() => true);

@@ -1,5 +1,19 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.0] - 2026-12-24
+
+### Thêm
+- Bộ dựng "chất lượng cao" dùng lại được: `hq/` (máy quay phối cảnh, nhân vật, đạo cụ, đồ giải thích kiến thức, âm thanh, `hq.py`), `references/hq.md` (API và ngân sách mỗi lô), mẫu `vi-du/hq-mau/`. Trước đó mỗi lô tự viết hoặc chép thư viện riêng ngoài skill.
+- `hq.py xem vN` không cần mốc giây (mỗi góc một khung), `xem-lo` (một tấm cho cả lô), `giao kb.json` (xuất mọi video rồi gói, một lệnh).
+
+### Sửa
+- SKILL.md: đường "chất lượng cao" chỉ cần `references/hq.md`; ghi số đo về agent phụ trong "Tiết kiệm chi phí".
+
+### Đã kiểm
+- Máy 4 nhân, mẫu `vi-du/hq-mau`: `kich-ban`, `giong` (25 giây), `xem`, `xem-lo`, `dong`, `giao` (116 giây); `check_output.py` ĐẠT (-14,1 LUFS, 54,8 giây).
+- Môi trường thử là bản cài studio có sẵn (`~/studio/studio.env`), chưa thử trên bản `scripts/setup.sh` mới của skill này.
+- Chưa đo: chi phí token của một lô thật dùng bản này; chất lượng hình của lô làm theo ngân sách mới chưa được người dùng chấm.
+
 ## [0.6.0] - 2026-12-24
 
 ### Thêm

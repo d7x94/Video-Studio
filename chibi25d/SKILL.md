@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (thu ng
 
 # chibi25d
 
-Phiên bản skill: 0.6.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.7.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Bản **thử nghiệm 2.5D** của `chibi2dnew`, tách thành skill riêng để so sánh. Độc lập với `video-studio` và với `chibi2dnew`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`, cài song song với chibi2dnew được. Quy trình, kịch bản, `canh.js`, giọng đọc, lệnh chạy giống hệt chibi2dnew; khác ở phần hình (mục **2.5D** bên dưới). Bỏ casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`.
 
@@ -25,9 +25,9 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 
 Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để ra hình phẳng) và phông 4 lớp thị sai: đầu `canh.js` gọi `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });`, trong `__POST` gọi `nen.ve(c, t)`. Chi tiết và hàm `K`: `references/canh-js.md`.
 
-## Bộ dựng canvas (tùy chọn)
+## Chất lượng cao
 
-Đường thứ hai, không dùng HyperFrames: mỗi video viết một `scene.js` vẽ bằng canvas 2D, chạy bằng `canvas/chay.py`. Diễn xuất tự do hơn, tốn token hơn. Chỉ dùng khi người dùng cần chất lượng diễn xuất cao hơn đường mặc định (hoặc yêu cầu canvas); nói rõ trong tin nhắn cuối đã dùng đường nào. Cách viết và lệnh: `references/canvas.md`.
+Khi người dùng xin chibi 2.5D "chất lượng cao" (hoặc mức hình của người làm nghề): dùng bộ `hq/`, đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới. `canvas/` (xem `references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
 
 ## Tiết kiệm chi phí
 
@@ -41,7 +41,7 @@ Token tốn nhất là ngữ cảnh phải mang theo ở mọi lượt gọi, r�
 - Xem hình: một tấm `anh_nho.py` cho mỗi vòng, chỉ mở khung lớn ở mốc nghi ngờ. Vòng sửa sau chỉ chụp lại mốc vừa sửa: `chay.py DU_AN --tu lap --den chup --moc 12.3,14`, rồi `anh_nho.py`. Trước khi render cũng xem khung giữa cú chuyển cảnh (`chup_them`).
 - Sau render: `python3 SKILL/scripts/kiem_video.py DU_AN/output/*.mp4 --ra DIR`, mở `*-luoi.jpg`, và `*-chop.jpg` nếu có. Soát chuyển động tay, vật cầm: thêm `--tai 12.3,41` (một ảnh, mỗi hàng 6 khung liên tiếp).
 - Chờ việc chạy nền: `python3 SKILL/scripts/cho.py LOG` (đặt timeout của lệnh 600000 ms), không `sleep` rồi đọc log nhiều lần.
-- Không gọi agent phụ trừ khi người dùng yêu cầu.
+- Không gọi agent phụ trừ khi người dùng yêu cầu. Đo trên ba lô 6 video (2026-12): lô dùng 8 đến 14 agent phụ để dựng và sửa tốn gấp khoảng 5 đến 7 lần lô chỉ dùng một agent chấm. Lời dặn kiểu "cứ làm kỹ, không giới hạn giờ" không phải yêu cầu chia việc cho agent phụ.
 
 ## Soát hình một lượt
 
