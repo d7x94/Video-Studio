@@ -76,15 +76,19 @@ def credits(P):
     if f.exists():
         return
     sc = json.loads((P / "scenes.json").read_text(encoding="utf-8"))
+    tl = json.loads((P / "timeline.json").read_text(encoding="utf-8"))
+    giong = ", ".join(tl.get("voices") or [tl["voice"]])   # canh co the co giong rieng
     nguon = sc.get("meta", {}).get("nguon") or []
     nguon = nguon if isinstance(nguon, str) else "; ".join(nguon)
-    ks = f"nguồn đã đối chiếu: {nguon}" if nguon else "truyện hư cấu, không có số liệu cần nguồn."
+    hu_cau = sc.get("meta", {}).get("hu_cau", True)
+    ks = (f"nguồn đã đối chiếu: {nguon}" if nguon else "truyện hư cấu, không có số liệu cần nguồn." if hu_cau
+          else "không có khẳng định cần nguồn.")
     if any(s.get("claims") for s in sc["scenes"]) and not nguon:
         sys.exit("[LOI] co claims nhung meta.nguon rong")
     f.write_text("# Ghi công\n\n"
                  f"- Kịch bản: do studio viết, {ks}\n"
                  "- Hình: tự vẽ bằng code (canvas 2D).\n"
-                 f"- Giọng đọc: VieNeu-TTS (giọng {sc.get('voice', 'Hải Đăng')}, giữ watermark âm thanh mặc định).\n"
+                 f"- Giọng đọc: VieNeu-TTS (giọng {giong}, giữ watermark âm thanh mặc định).\n"
                  "- Nhạc nền và tiếng động: tổng hợp bằng code.\n"
                  "- Phông chữ: Baloo 2 (SIL Open Font License 1.1).\n", encoding="utf-8")
 

@@ -5,6 +5,9 @@
 ### Thêm
 - Bộ dựng canvas tùy chọn: `canvas/` (engine, `render.js`, `sfx.py`, `chay.py`, `setup.sh` ghim playwright 1.63.0 và @fontsource/baloo-2 5.3.1), `references/canvas.md`, mẫu `vi-du/canvas-ai-go-cua/`.
 
+### Sửa
+- `kiem_video.py --tai`: mốc nằm ngoài video (hay gặp khi soát nhiều video dài ngắn khác nhau) thì cảnh báo và bỏ qua, trước đó lệnh dừng giữa chừng.
+
 ### Đã kiểm
 - Máy 4 nhân: `canvas/setup.sh`, mẫu chạy `canvas/chay.py` từ `tts` đến `goi`, `check_output.py` ĐẠT (-14,2 LUFS, 60,43 giây); `--tu video` mất 131 giây (đo một lần).
 - Chưa thử: máy không có sẵn Chromium của playwright hay Chrome.

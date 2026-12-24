@@ -79,7 +79,13 @@ def main():
             loi = True
             dai_khung(v, [t - 3 / FPS for t, _ in chop], ra / f"{v.stem}-chop.jpg")
         if a.tai:
-            dai_khung(v, [float(x) for x in a.tai.split(",")], ra / f"{v.stem}-tai.jpg")
+            mocs = [float(x) for x in a.tai.split(",") if x.strip()]
+            ngoai = [t for t in mocs if t > giay - 1 / FPS]   # ngoai video thi ffmpeg khong ra anh nao
+            if ngoai:
+                print(f"[CANH BAO] {v.name}: bo qua moc --tai ngoai video ({giay:.1f} giay): {', '.join(map(str, ngoai))}")
+            mocs = [t for t in mocs if t not in ngoai]
+            if mocs:
+                dai_khung(v, mocs, ra / f"{v.stem}-tai.jpg")
     sys.exit(1 if loi else 0)
 
 
