@@ -150,8 +150,34 @@ def heartbeat():
         tt = t_(0.18); s = np.sin(2 * np.pi * 58 * tt) * np.exp(-tt * 22) * a; i = int(off * SR); out[i:i + len(tt)] += s
     return norm(out, 0.9)
 
-SYN = dict(click=click, pop=pop_, whoosh=whoosh, sparkle=sparkle_, meow=meow, kitten=kitten, clink=clink, snore=snore, firework=firework, horn=horn, beepbeep=beepbeep, rev=rev, skid=skid, thud=thud, splash=splash, thunder=thunder, moo=moo, snort=snort, quack=quack, bang=bang, knock=knock, boing=boing, squeak=squeak, laugh_kids=laugh_kids, heartbeat=heartbeat, chirp=chirp)
-AMB = dict(waves=waves_amb, bus=engine_bus, rain=rain_amb, engine=engine, crickets=crickets, birds=birds_amb, wind=wind_amb, city=city_amb, room=room_amb, kids=kids_amb, drums=drums)
+def space_amb(d):
+    t = t_(d); s = sum(np.sin(2 * np.pi * f * t + p) * (0.6 + 0.4 * np.sin(2 * np.pi * m * t + p)) for f, m, p in ((55, .05, 0), (82.5, .07, 1), (110.3, .04, 2), (165, .09, 3), (220.6, .06, 4))); return fade(norm(s + bp(noise(d), 80, 400) * 0.6, 0.3), 1.0, 1.0)
+def rocket():
+    d = 3.2; t = t_(d); return fade(norm(bp(noise(d), 30, 700) * np.clip(t / 0.5, 0, 1) * np.exp(-np.clip(t - 1.6, 0, 9) * 0.9) + bp(noise(d), 700, 3500) * 0.35 * np.clip(t / 0.4, 0, 1) * np.exp(-t * 0.8), 0.8), 0.2, 0.8)
+def bip():
+    out = np.zeros(int(0.42 * SR))
+    for j, f in enumerate((1318, 1760)):
+        tt = t_(0.16); i = int(j * 0.15 * SR); out[i:i + len(tt)] += np.sin(2 * np.pi * f * tt) * np.minimum(1, (0.16 - tt) * 20) * np.minimum(1, tt * 200)
+    return norm(out, 0.5)
+def gong():
+    d = 2.4; t = t_(d); s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) * a for f, k, a in ((98, 1.3, 1), (147, 1.8, .6), (211, 2.4, .5), (316, 3.4, .35), (452, 4.4, .2))); return fade(norm(s, 0.7), 0.004, 0.5)
+def trong():
+    d = 0.7; t = t_(d); s = np.sin(2 * np.pi * (88 - 30 * t) * t) * np.exp(-t * 7) + bp(noise(d), 150, 1200) * np.exp(-t * 40) * 0.6; return norm(s, 0.95)
+def ket():
+    d = 0.5; t = t_(d); f = 170 + 60 * np.sin(2 * np.pi * 3 * t); s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 34 * t) > 0); return fade(norm(bp(s, 300, 2600), 0.4), 0.02, 0.1)
+def vu():
+    d = 0.32; t = t_(d); return fade(norm(bp(noise(d), 180, 1400) * np.sin(np.pi * t / d) ** 2, 0.4), 0.02, 0.05)
+def fanfare():
+    out = np.zeros(int(1.6 * SR))
+    for j, (f, st, dd) in enumerate(((392, 0, .2), (523, .2, .2), (659, .4, .2), (784, .6, .9))):
+        tt = t_(dd); s = sum(np.sin(2 * np.pi * f * k * tt) / k for k in (1, 2, 3, 4)) * np.minimum(1, tt * 40) * np.exp(-tt * 1.6); i = int(st * SR); out[i:i + len(tt)] += s
+    return norm(out, 0.4)
+def snap():
+    d = 0.2; t = t_(d); return norm(bp(noise(d), 900, 7000) * np.exp(-t * 60) + np.sin(2 * np.pi * 340 * t) * np.exp(-t * 40) * 0.6, 0.7)
+def gram():
+    d = 1.3; t = t_(d); f = 92 + 26 * np.sin(np.pi * t / d); ph = 2 * np.pi * np.cumsum(f) / SR; s = sum(np.sin(ph * k + 0.4 * np.sin(2 * np.pi * 27 * t)) / k ** 0.6 for k in range(1, 9)) * (0.65 + 0.35 * np.sin(2 * np.pi * 31 * t)) + noise(d) * 0.8; return fade(norm(bp(s, 80, 1500) * np.sin(np.pi * t / d) ** 0.6, 0.85), 0.05, 0.3)
+SYN = dict(snap=snap, gram=gram, rocket=rocket, bip=bip, gong=gong, trong=trong, ket=ket, vu=vu, fanfare=fanfare, click=click, pop=pop_, whoosh=whoosh, sparkle=sparkle_, meow=meow, kitten=kitten, clink=clink, snore=snore, firework=firework, horn=horn, beepbeep=beepbeep, rev=rev, skid=skid, thud=thud, splash=splash, thunder=thunder, moo=moo, snort=snort, quack=quack, bang=bang, knock=knock, boing=boing, squeak=squeak, laugh_kids=laugh_kids, heartbeat=heartbeat, chirp=chirp)
+AMB = dict(space=space_amb, waves=waves_amb, bus=engine_bus, rain=rain_amb, engine=engine, crickets=crickets, birds=birds_amb, wind=wind_amb, city=city_amb, room=room_amb, kids=kids_amb, drums=drums)
 
 def lib(name):
     x, sr = sf.read(LIB / f"{name}.wav", dtype="float32")

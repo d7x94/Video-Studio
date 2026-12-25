@@ -6,7 +6,15 @@
 - Tay cầm vật, chỉ bật khi `vN.js` khai: `nam` thêm ngón quấn quanh hoặc bàn tay ngửa đỡ vật vẽ bằng `ol`/`or`; `cam` vẽ theo lớp lòng bàn tay, vật, ngón tay (ôm sổ, hai tay cầm cán).
 - `tayToi()` đổi một điểm trên thân sang `hl`/`hr`.
 
-Không khai `nam`, `cam` thì hình như 0.7.4.
+- Nền shader `gl.js` (trời mây, mặt nước, mặt đất, biển mây, vũ trụ, hành tinh), Trái Đất `trai-dat.js`, hiệu ứng `them.js`.
+- Máy quay `cz`, `layer` nhận `co`, `a`; `tailFn`, `headFn`; thêm tiếng `space` và 9 `sfx`.
+- `kb.json` nhận `speed`, `nghi`, `hien_thi`.
+
+### Đổi
+- Video dựng theo đoạn khoảng 8 giây, mỗi đoạn một trình duyệt; `HQ_DOAN` dựng lại riêng đoạn; `HQ_LUONG` mặc định 2 (trước là 4 đoạn song song); `vN/part*.mp4` được giữ lại.
+- `render.js` thêm chế độ `loi`, `ram`.
+- Phụ đề: `subY` mặc định 1470 (trước 1520), dòng hơi quá bề ngang thì thu chữ.
+- Cỏ `co()`, bóng tóc mái, miệng khi có ria được vẽ lại, nên hình dự án cũ khác 0.7.4 ở các chỗ này.
 
 ## [0.7.4] - 2026-12-25
 

@@ -40,8 +40,12 @@ def kich_ban(f):
     for k, d in V.items():
         if not kiem_kich_ban(k, d): ok = False; continue
         Path(k).mkdir(exist_ok=True)
-        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": 0.87,
-            "scenes": [{"id": f"s{i+1:02d}", "narration": x, "on_screen": {}, "claims": [], "pause_before": 0 if i == 0 else 0.35} for i, x in enumerate(d["lines"])]},
+        ht = d.get("hien_thi") or {}
+        def sub(x):
+            for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
+            return x
+        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": d.get("speed", 0.87),
+            "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
 
@@ -103,7 +107,7 @@ def dong(vs):
 
 def xuat(vs):
     for v in vs:
-        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", "4"); node(v, "cover")
+        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
         run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
         run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", stdout=subprocess.DEVNULL)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")

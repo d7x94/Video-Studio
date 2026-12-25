@@ -38,7 +38,7 @@ MOC.forEach(sc => { const ws = sc.sub || sc.words; let ve = []; const ves = [];
 CUM.forEach((c, i) => c.hide = Math.min(CUM[i + 1] ? CUM[i + 1].s : TOTAL, c.e + .45));
 function phuDe(g, t) {
   const c = CUM.find(c => t >= c.s - .06 && t < c.hide - .06); if (!c) return;
-  const size = 70, y0 = VIDEO.subY || 1520; g.save(); g.font = FONT(size, 900);
+  let size = 70; const y0 = VIDEO.subY || 1470; g.save(); g.font = FONT(size, 900); { const tw = c.w.reduce((a, w) => a + g.measureText(w.w).width, 0) + 18 * (c.w.length - 1); if (tw > 860 && tw < 1060) { size = Math.floor(70 * 858 / tw); g.font = FONT(size, 900); } }
   const words = c.w.map(w => ({ w: w.w, s: w.s, e: w.e, wd: g.measureText(w.w).width }));
   const sp = 18, max = 860; const rows = [[]]; let x = 0;
   for (const w of words) { if (x + w.wd > max && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(w); x += w.wd + sp; }
@@ -77,4 +77,4 @@ window.renderAt = t => frame(t);
 window.renderCover = () => { CTX.save(); CTX.clearRect(0, 0, W, H); VIDEO.cover(CTX); CTX.restore(); hatFilm(CTX); };
 window.audioSpec = () => { const a = VIDEO.audio(Q, QE, SC); return JSON.stringify(Object.assign({ total: TOTAL, music: VIDEO.music, sfx: [], amb: [], silence: [] }, a)); };
 window.kiemDung = () => `dung OK: ${SHOTS.length} goc, ${TOTAL.toFixed(1)} s, goc dai nhat ${Math.max(...SHOTS.map(s => s.end - s.t)).toFixed(1)} s`;
-window.ready = document.fonts.load('900 60px BVP', 'ẤỆử').then(() => document.fonts.load('900 60px BVP', 'abc')).then(() => true);
+window.ready = Promise.all(['ẤỆử', 'abc', 'ąđ'].flatMap(c => [document.fonts.load('800 60px BVP', c), document.fonts.load('700 60px BVP', c)])).then(() => document.fonts.load('900 60px BVP', 'ẤỆử')).then(() => document.fonts.load('900 60px BVP', 'abc')).then(() => true);

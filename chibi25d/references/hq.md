@@ -72,6 +72,27 @@ const VIDEO = {
 
 **Tiếng**: `amb`: `waves bus rain engine crickets birds wind city room kids drums`. `sfx`: `click pop whoosh sparkle meow kitten clink snore firework horn beepbeep rev skid thud splash thunder moo snort quack bang knock boing squeak laugh_kids heartbeat chirp`.
 
+## Nền shader và hiệu ứng
+
+`render.js` nạp sẵn `gl.js`, `trai-dat.js`, `them.js`. `gl.js` cần WebGL2 (chạy bằng SwiftShader, không cần GPU). Màu viết `'#rrggbb'`.
+
+- Trời mây: `troiMay(g, t, { c: [đỉnh, giữa, chân], hy, sun: [x, y, r, a], may, mS, mT, sc, sao, id })`. `hy` là chân trời. Đặt `id` thì hai cảnh khác tham số không được trùng `id`.
+- Mặt nước, mặt đất, biển mây (theo máy quay `C`): `matNuoc(g, C, t, { y, line, y0, y1, xa, gan, dinh, nang, sunX, sunW })`, `matDat(g, C, t, { kind: 'dat'|'nut'|'co'|'hem'|'bun'|'gach', a, b, d, hz, wet, mua, sc, y0, line })`, `bienMay(g, C, t, { y, mS, mT, hz, sc })`. `matNuoc` và `matDat` có `wet` phản chiếu phần đã vẽ phía trên, nên vẽ trời và cảnh xa trước.
+- Vũ trụ: `vuTru(g, t, { a, b, d, x, y, zm })`, `hanhTinh(g, t, kind, x, y, r, { L, tilt, ro })` với `kind` 0 sao Mộc, 1 sao Thổ, 2 Trái Đất, 3 Mặt Trời.
+- Mây rời, nét cọ: `dMay(g, x, y, w, seed, { mS, mT })`, `netCo(canvas, r)`; `layer(..., { co: r, a: độ_đục })`.
+- Máy quay: `makeCam` có thêm `cz` (tiến máy theo chiều sâu); `cam(o, t, a)` thêm rung tay.
+- `them.js`: `tuong(g, C, c, X, Z0, Z1, Y0, Y1) suong(g,y,h,col,a,t) tiaNang(g,x,y,ang,xoe,len,col,a,t) chumDen hatBui(g,t,n,seed) phut(g,x,y,t,at,s) toe(g,x,y,t,at,s) bongNuoc tienCanh(g,C,id,ve) grade(g,tối,sáng,a) phaoHoa(g,x,y,t,at,r,col) damKhoi cayMai dua hoaMai chuT(g,txt,x,y,s,col,o) tx(id,w,h,ve) xepZ nhuom`. Cần chữ ký đầy đủ thì `grep` đúng tên.
+- Nhân vật: `nv()` nhận thêm `tailFn` (vẽ đuôi sau chân) và `headFn` (thay hàm vẽ đầu) để làm con vật.
+- Tiếng thêm: `amb` `space`; `sfx` `snap gram rocket bip gong trong ket vu fanfare`.
+
+## kb.json và dựng lại
+
+- `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
+- Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
+- `HQ_LUONG` số đoạn dựng song song (mặc định 2).
+- Trong thư mục làm việc: `node SKILL/hq/render.js v1 loi` quét khung ném lỗi; `... v1 ram t0,t1` đo RAM.
+- Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
+
 ## Chưa có
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.

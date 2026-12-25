@@ -47,7 +47,7 @@ function cayDua(g, x, y, h, lean, seed, col = '#1c3a3a', trunk = '#3a2c35') { co
     curve(g, tx, ty, mx, my, ex, ey, 5, col); }
   for (const [dx, dy] of [[-12, 12], [12, 16], [2, 26]]) E(g, tx + dx, ty + dy, 14, 16, rg(g, tx + dx - 4, ty + dy - 6, 0, 18, ['#8a7a3a', '#3f3a20'])); }
 function bui(g, x, y, s, pal, seed) { tanLa(g, x, y - 40 * s, 90 * s, 55 * s, pal, seed, { leaf: 20 * s, clumps: 7 }); }
-function co(g, x, y, s, col, t = 0, seed = 0) { for (let i = 0; i < 7; i++) { const a = (i - 3) * .16 + noise(t * 1.3 + i + seed, 5) * .08, l = (34 + hash(seed + i) * 30) * s; curve(g, x + (i - 3) * 5 * s, y, x + (i - 3) * 6 * s + Math.sin(a) * l * .4, y - l * .7, x + (i - 3) * 8 * s + Math.sin(a) * l, y - l, 3.4 * s, col); } }
+function co(g, x, y, s, col, t = 0, seed = 0) { const tm = toi(col, .28), sg = sang(col, .22); for (let j = 0; j < 9; j++) { const i = [0, 8, 2, 6, 4, 1, 7, 3, 5][j], b = (i - 4) / 4, a = b * .62 + (hash(seed * 3 + i) - .5) * .34 + noise(t * 1.3 + i + seed, 5) * .09, l = (38 + hash(seed + i) * 40) * s * (1 - Math.abs(b) * .28), x0 = x + b * 13 * s, w = (3.2 + hash(i + seed * 7) * 1.8) * s, ex = x0 + Math.sin(a) * l * 1.15, ey = y - Math.cos(a * 1.25) * l, mx = x0 + Math.sin(a) * l * .28, my = y - l * .62; g.beginPath(); g.moveTo(x0 - w, y + 2 * s); g.quadraticCurveTo(mx - w * .8, my, ex, ey); g.quadraticCurveTo(mx + w * .9, my + 6 * s, x0 + w, y + 2 * s); g.closePath(); g.fillStyle = j < 4 ? tm : j < 7 ? col : sg; g.fill(); } }
 // ---------- nha ----------
 // nha mai ngoi: goc duoi-giua (x, y); w, h than nha
 function nha(g, x, y, w, h, o = {}) {
