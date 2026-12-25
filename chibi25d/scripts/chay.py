@@ -23,6 +23,7 @@ Khong tu dang tai, khong tu ghi so video (so-video-da-lam.md): viec do lam bang 
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -96,6 +97,10 @@ def main():
                 sh(py("khung_phu_de.py", P))
         elif b == "kiem-dung":
             rc, out = sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && hyperframes check", check=False, quiet=True)
+            # chay het thi dong cuoi la "Check passed" hoac "Check failed"; thieu dong nay la cong cu sap, khong duoc tinh la dat
+            if not re.search(r"^◇\s+Check (passed|failed)\s*$", out, re.M) or (rc and "✗" not in out):
+                print(out[-1500:])
+                sys.exit(f"[LOI] hyperframes check khong chay het (ma {rc})")
             nghiem = [l for l in out.splitlines() if "✗" in l and not any(k in l for k in ("content_overlap", "contrast", "need 3:1", "composition_file"))]
             print("\n".join(nghiem[:8]) or "hyperframes check: khong co loi nghiem trong (chi con overlap/tuong phan nhu da biet)")
             if nghiem:
@@ -111,7 +116,10 @@ def main():
             if a.moc:
                 mocs = [float(x) for x in a.moc.split(",")]
             mocs = sorted(set(mocs))
-            sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && rm -rf ../../qa/snap && hyperframes snapshot --at {','.join(map(str, mocs))} --no-end -o ../../qa/snap", check=False, quiet=True)
+            rc, out = sh(f"cd {shlex.quote(str(P / 'build/portrait'))} && rm -rf ../../qa/snap && hyperframes snapshot --at {','.join(map(str, mocs))} --no-end -o ../../qa/snap", check=False, quiet=True)
+            if rc or not list((P / "qa/snap").glob("contact-sheet*.jpg")):
+                print(out[-1500:])
+                sys.exit(f"[LOI] hyperframes snapshot khong ra anh (ma {rc})")
             print(f"Anh chup {len(mocs)} moc: {P / 'qa/snap'}/contact-sheet*.jpg (xem truoc khi render)")
         elif b == "render":
             sh(f"bash {shlex.quote(str(SC / 'render.sh'))} {shlex.quote(str(P / 'build/portrait'))} final {shlex.quote(str(P / 'renders/final_portrait.mp4'))}", cwd=P)

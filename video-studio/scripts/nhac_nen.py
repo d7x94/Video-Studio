@@ -335,7 +335,8 @@ def main():
         tmp.replace(v)
         import os
         st = raw.stat()
-        os.utime(raw, (st.st_atime, v.stat().st_mtime))   # ban goc cung moc gio: chay lai khong coi la ban moi
+        # Ban co nhac giu gio cua ban render: chay lai khong coi la ban moi, va render.sh, package.py con biet hinh cu hon canh da sua
+        os.utime(v, (st.st_atime, st.st_mtime))
         print(f"Da ghep {'nhac' if wav else ''}{' va ' if wav and use_fx else ''}{' + '.join(f.stem for f in fx) if use_fx else ''}: {v} (ban goc: {raw.name})")
 
 

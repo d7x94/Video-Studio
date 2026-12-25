@@ -26,6 +26,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import da_xoay
+
 
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
@@ -42,7 +45,8 @@ def probe(path):
     au = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
     a, b = v["r_frame_rate"].split("/")
     dur = float(v.get("duration") or j["format"]["duration"])
-    return {"w": int(v["width"]), "h": int(v["height"]), "fps": float(a) / float(b), "dur": dur,
+    w, h = da_xoay(v)
+    return {"w": w, "h": h, "fps": float(a) / float(b), "dur": dur,
             "codec": v["codec_name"], "audio": au}
 
 

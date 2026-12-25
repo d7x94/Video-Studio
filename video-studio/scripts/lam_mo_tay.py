@@ -22,20 +22,13 @@ Chi xuat hinh (khong tieng). Yeu cau: ffmpeg, ffprobe, python3 co numpy va openc
 """
 import argparse
 import json
-import subprocess
 import sys
+from pathlib import Path
 
 import cv2
-import numpy as np
 
-
-def probe(path):
-    out = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,r_frame_rate", "-of", "json", path])
-    s = json.loads(out)["streams"][0]
-    a, b = s["r_frame_rate"].split("/")
-    return int(s["width"]), int(s["height"]), float(a) / float(b)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import GhiHinh, doc_khung, thong_so
 
 
 def khung_tai(moc, t):
@@ -60,33 +53,20 @@ def main():
     if len(moc) < 2 or any(len(m) != 5 for m in moc):
         sys.exit("[LOI] --khung can it nhat 2 moc, moi moc [giay,x0,y0,x1,y1]")
     moc.sort(key=lambda m: m[0])
-    w, h, fps = probe(a.vao)
+    w, h, fps = thong_so(a.vao)
 
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.vao, "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
-                           stdout=subprocess.PIPE)
-    enc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(fps),
-         "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf), "-pix_fmt", "yuv420p", a.ra],
-        stdin=subprocess.PIPE)
-    i = dem = 0
-    while True:
-        b = dec.stdout.read(w * h * 3)
-        if len(b) < w * h * 3:
-            break
-        fr = np.frombuffer(b, np.uint8).reshape(h, w, 3).copy()
-        bx = khung_tai(moc, i / fps)
-        if bx:
-            x0, y0, x1, y1 = max(0, bx[0]), max(0, bx[1]), min(w, bx[2]), min(h, bx[3])
-            if x1 > x0 and y1 > y0:
-                c = fr[y0:y1, x0:x1]
-                sm = cv2.resize(c, (max(1, c.shape[1] // 14), max(1, c.shape[0] // 14)), interpolation=cv2.INTER_AREA)
-                fr[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(sm, (c.shape[1], c.shape[0])), (0, 0), 12)
-                dem += 1
-        enc.stdin.write(fr.tobytes())
-        i += 1
-    enc.stdin.close()
-    enc.wait()
-    dec.wait()
+    dem = 0
+    with GhiHinh(a.ra, w, h, fps, a.crf) as g:
+        for i, fr in enumerate(doc_khung(a.vao, w, h)):
+            bx = khung_tai(moc, i / fps)
+            if bx:
+                x0, y0, x1, y1 = max(0, bx[0]), max(0, bx[1]), min(w, bx[2]), min(h, bx[3])
+                if x1 > x0 and y1 > y0:
+                    c = fr[y0:y1, x0:x1]
+                    sm = cv2.resize(c, (max(1, c.shape[1] // 14), max(1, c.shape[0] // 14)), interpolation=cv2.INTER_AREA)
+                    fr[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(sm, (c.shape[1], c.shape[0])), (0, 0), 12)
+                    dem += 1
+            g.ghi(fr)
     print(f"[OK] {a.ra}: lam mo {dem} khung hinh ({moc[0][0]} den {moc[-1][0]} giay)")
 
 

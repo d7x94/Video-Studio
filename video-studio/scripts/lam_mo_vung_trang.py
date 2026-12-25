@@ -22,39 +22,14 @@ Gioi han da biet (xem references/che-do-video-co-san.md):
 Yeu cau: ffmpeg, ffprobe, python3 co numpy va opencv-python.
 """
 import argparse
-import json
-import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-
-def probe(path):
-    out = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,r_frame_rate", "-of", "json", path])
-    s = json.loads(out)["streams"][0]
-    a, b = s["r_frame_rate"].split("/")
-    return int(s["width"]), int(s["height"]), float(a) / float(b)
-
-
-def read_frames(path, w, h, limit=None):
-    p = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-i", path, "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    n = 0
-    try:
-        while limit is None or n < limit:
-            b = p.stdout.read(w * h * 3)
-            if len(b) < w * h * 3:
-                break
-            yield np.frombuffer(b, np.uint8).reshape(h, w, 3).copy()
-            n += 1
-    finally:
-        p.stdout.close()
-        p.kill()
-        p.wait()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import GhiHinh, doc_khung, thong_so
 
 
 def mask_for(crop, a):
@@ -91,7 +66,7 @@ def main():
     ap.add_argument("--crf", type=int, default=14)
     a = ap.parse_args()
 
-    w, h, fps = probe(a.vao)
+    w, h, fps = thong_so(a.vao)
     y0, y1 = (0, h)
     if a.vung:
         y0, y1 = (int(x) for x in a.vung.split(":"))
@@ -100,7 +75,7 @@ def main():
         sys.exit("[LOI] --den phai lon hon --tu")
 
     masks = {}
-    for i, fr in enumerate(read_frames(a.vao, w, h, limit=f1)):
+    for i, fr in enumerate(doc_khung(a.vao, w, h, toi_da=f1)):
         if i >= f0:
             masks[i] = mask_for(fr[y0:y1], a)
     kernel = np.ones((a.no, a.no), np.uint8)
@@ -112,23 +87,18 @@ def main():
                 u = cv2.bitwise_or(u, masks[j])
         final[i] = cv2.GaussianBlur(cv2.dilate(u, kernel), (15, 15), 0)
 
-    enc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}",
-         "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf),
-         "-pix_fmt", "yuv420p", a.ra], stdin=subprocess.PIPE)
     dem = 0
-    for i, fr in enumerate(read_frames(a.vao, w, h)):
-        al = final.get(i)
-        if al is not None and al.max() > 0:
-            c = fr[y0:y1]
-            sm = cv2.resize(c, (max(1, c.shape[1] // 14), max(1, c.shape[0] // 14)), interpolation=cv2.INTER_AREA)
-            bl = cv2.GaussianBlur(cv2.resize(sm, (c.shape[1], c.shape[0]), interpolation=cv2.INTER_LINEAR), (0, 0), 12)
-            k = (al.astype(np.float32) / 255.0)[..., None]
-            fr[y0:y1] = (bl * k + c * (1 - k)).astype(np.uint8)
-            dem += 1
-        enc.stdin.write(fr.tobytes())
-    enc.stdin.close()
-    enc.wait()
+    with GhiHinh(a.ra, w, h, fps, a.crf) as g:
+        for i, fr in enumerate(doc_khung(a.vao, w, h)):
+            al = final.get(i)
+            if al is not None and al.max() > 0:
+                c = fr[y0:y1]
+                sm = cv2.resize(c, (max(1, c.shape[1] // 14), max(1, c.shape[0] // 14)), interpolation=cv2.INTER_AREA)
+                bl = cv2.GaussianBlur(cv2.resize(sm, (c.shape[1], c.shape[0]), interpolation=cv2.INTER_LINEAR), (0, 0), 12)
+                k = (al.astype(np.float32) / 255.0)[..., None]
+                fr[y0:y1] = (bl * k + c * (1 - k)).astype(np.uint8)
+                dem += 1
+            g.ghi(fr)
     print(f"[OK] {a.ra}: lam mo {dem} khung hinh trong {a.tu} den {a.den} giay")
 
 

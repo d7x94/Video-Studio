@@ -5,7 +5,7 @@ Lop nhac: drone tram lech am (nua cung + tritone), LFO cham, tieng tim dap tang 
 cum cao chot (shepard-like) tang dan theo thang leo, hop nhac lech tong thua thua, riser va hit o cac canh chi dinh,
 cat ngat ro (im lang) truoc canh chot. Mac dinh diem nhan lay theo nhip trong scenes.json (nhip 5 = leo thang, 6 = cu lat, 8 = chot).
 """
-import argparse, json, subprocess, sys
+import argparse, json, os, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 SK = Path(sys.argv[0]).resolve()
@@ -119,5 +119,7 @@ def main():
     if a.chi_tao or a.chi_tong_hop: return
     fx = [f for f in (P/"audio/hieu-ung.wav", P/"audio/tieng-dong.wav") if f.exists()]
     v = P/"renders/final_portrait.mp4"; raw = v.with_name(v.stem+".khong-nhac.mp4"); tmp = v.with_name(v.stem+".tmp.mp4")
-    NN.mix(raw, w, tmp, a.muc, fx, ()); tmp.replace(v); print("Da ghep:", v)
+    NN.mix(raw, w, tmp, a.muc, fx, ()); tmp.replace(v)
+    os.utime(v, (raw.stat().st_atime, raw.stat().st_mtime))   # giu gio ban render, nhu nhac_nen.py
+    print("Da ghep:", v)
 if __name__ == "__main__": main()

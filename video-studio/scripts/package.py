@@ -15,7 +15,10 @@ giong doc tung canh (audio/), script sinh canh (tools/), composition tung kho va
 da chep vao do, tranh cua ve-tay. Bo: output/, renders/, qa/, node_modules, file video (mp4, mov, mkv, webm) va file
 tren 50 MB. Workspace bi xoa khi het cuoc chat; co goi nay thi cuoc chat sau sua tiep duoc ma khong long tieng va
 viet lai canh (xem SKILL.md, muc "Sua video da giao o cuoc chat moi").
-Chan giao khi qa/bo-cuc-*.json (kiem_bo_cuc.py --json) con muc LOI; co y bo qua: --bo-qua-kiem.
+Chan giao khi (hai muc dau co y bo qua thi them --bo-qua-kiem):
+  - qa/bo-cuc-*.json (kiem_bo_cuc.py --json) con muc LOI, hoac khong doc duoc;
+  - renders/final_<kho>.mp4 cu hon build/<kho> (canh da sua ma chua render lai);
+  - scenes.json lech khoa-kich-ban.json (neu da khoa): khong bo qua duoc, phai cap-nhat hoac khoa lai bang khoa_kich_ban.py.
 In danh sach file de goi SendUserFile tung file.
 """
 import argparse
@@ -26,6 +29,9 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import khoa_kich_ban as KK
 
 BO_THU_MUC = {"output", "renders", "qa", "node_modules", ".git", "__pycache__", ".cache", ".hyperframes"}
 BO_DUOI = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
@@ -71,10 +77,32 @@ def loi_bo_cuc(p: Path):
     for f in sorted((p / "qa").glob("bo-cuc-*.json")):
         try:
             items = json.loads(f.read_text(encoding="utf-8")).get("items", [])
-        except (OSError, ValueError):
-            continue
-        out += [f"{f.name}: {it.get('t', 0):.2f}s {it.get('code')}" for it in items if it.get("level") == "LOI"]
+            out += [f"{f.name}: {it.get('t', 0):.2f}s {it.get('code')}" for it in items if it.get("level") == "LOI"]
+        except (OSError, ValueError, AttributeError, TypeError) as e:   # bao cao hong khong duoc tinh la dat
+            out.append(f"{f.name}: khong doc duoc bao cao ({type(e).__name__}), chay lai kiem_bo_cuc.py --json")
     return out
+
+
+def video_cu(p: Path):
+    """Cac ban cuoi cu hon composition cua no. Cung cach so voi render.sh; chuan_am.sh, nhac_nen.py giu moc gio ban render."""
+    out = []
+    for kho in ("landscape", "portrait"):
+        v, b = p / f"renders/final_{kho}.mp4", p / "build" / kho
+        if not v.exists() or not b.is_dir():
+            continue
+        moi = [f for f in b.rglob("*") if f.is_file() and f.relative_to(b).parts[0] not in (".hyperframes", "snaps")
+               and f.stat().st_mtime > v.stat().st_mtime + 1]
+        if moi:
+            f = max(moi, key=lambda x: x.stat().st_mtime)
+            out.append(f"renders/{v.name} cu hon {f.relative_to(p)}: render lai (render.sh final), ghep nhac va chuan am lai")
+    return out
+
+
+def lech_khoa(p: Path):
+    """Ma cac canh lech ban kich ban da khoa; rong neu khop hoac du an khong khoa."""
+    if not (p / KK.FILE).exists() or not (p / "scenes.json").exists():
+        return []
+    return sorted(set(sum(KK.so_sanh(KK.doc_scenes(p), KK.doc_khoa(p)), [])))
 
 
 def main():
@@ -82,15 +110,21 @@ def main():
     ap.add_argument("project")
     ap.add_argument("--thumb-at", type=float, default=1.5, help="Giay lay khung hinh lam thumbnail")
     ap.add_argument("--khong-nguon", action="store_true", help="Khong ghi du-an-nguon.zip")
-    ap.add_argument("--bo-qua-kiem", action="store_true", help="Van giao khi qa/bo-cuc-*.json con LOI (co y)")
+    ap.add_argument("--bo-qua-kiem", action="store_true", help="Van giao khi qa/bo-cuc-*.json con LOI hoac ban cuoi cu hon build/ (co y)")
     a = ap.parse_args()
 
     p = Path(a.project)
     slug = p.resolve().name   # goi voi "." thi p.name rong
-    con = loi_bo_cuc(p)
+    lech = lech_khoa(p)
+    if lech:
+        sys.exit(f"[LOI] CHAN-GIAO: kich ban khac ban da duyet va khoa, canh {', '.join(lech)}. Xem khoa_kich_ban.py kiem; "
+                 "sua co chu y thi kiem chung lai roi khoa_kich_ban.py cap-nhat")
+    con, cu = loi_bo_cuc(p), video_cu(p)
     if con and not a.bo_qua_kiem:
         sys.exit("[LOI] CHAN-GIAO: kiem_bo_cuc con LOI (sua, chay lai kiem_bo_cuc.py --json, hoac --bo-qua-kiem neu co y):\n  "
                  + "\n  ".join(con[:20]))
+    if cu and not a.bo_qua_kiem:
+        sys.exit("[LOI] CHAN-GIAO: ban cuoi cu hon composition (hoac --bo-qua-kiem neu co y):\n  " + "\n  ".join(cu))
     out = p / "output"
     out.mkdir(exist_ok=True)
     made = []
