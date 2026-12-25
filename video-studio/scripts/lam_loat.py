@@ -26,6 +26,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 S = Path(__file__).resolve().parent
@@ -158,11 +159,24 @@ def dau_van(p, nhac):
     return h.hexdigest()
 
 
+def con_dung(p, dau):
+    """True neu ban cuoi dang co ung voi dau van nay. Buoc dung ghi lai build/ voi gio moi du noi dung khong doi, nen dat lai gio ban
+    cuoi (va ban khong nhac, phai cung gio: xem nhac_nen.py) de package.py khong coi la ban cu."""
+    v, xong = p / "renders" / "final_portrait.mp4", p / "qa" / "loat-render.ok"
+    if not (v.exists() and xong.exists() and xong.read_text() == dau):
+        return False
+    gio = time.time()
+    for f in (v, v.with_name(v.stem + ".khong-nhac.mp4")):
+        if f.exists():
+            os.utime(f, (gio, gio))
+    return True
+
+
 def render(p, log, nhac, lai=False):
     out = "renders/final_portrait.mp4"
     xong = p / "qa" / "loat-render.ok"
     dau = dau_van(p, nhac)
-    if not lai and (p / out).exists() and xong.exists() and xong.read_text() == dau:
+    if not lai and con_dung(p, dau):
         log.write("[BO QUA] da render va dat voi dung dau vao nay (--lai de render lai)\n")
         return None
     xong.unlink(missing_ok=True)
@@ -208,6 +222,7 @@ def goi(p, log):
                       "- Bối cảnh và đạo cụ: đồ họa tự vẽ của studio (SVG).\n"
                       f"- Nhạc nền: {nhac}.\n"
                       "- Dựng hình: HyperFrames.\n", encoding="utf-8")
+    con_dung(p, dau_van(p, ok_nhac(p)))
     if not chay(log, p, py, S / "package.py", p):
         return "package.py"
     return None

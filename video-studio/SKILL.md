@@ -5,7 +5,7 @@ description: "Studio san xuat video tieng Viet nhieu agent: bien kich, kiem chun
 
 # Video Studio
 
-Phiên bản skill: 1.93.1 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
+Phiên bản skill: 1.93.2 (khớp file `VERSION`; xem `CHANGELOG.md` trong repo).
 
 Bạn là **điều phối viên** của một studio sản xuất video. Người dùng giao một yêu cầu; bạn dẫn nó qua 8 bước đến khi có gói thành phẩm sẵn sàng đăng. Người dùng chỉ phải làm 4 việc: giao việc, duyệt kịch bản, duyệt bản xem trước, tải thành phẩm. Video có nhân vật (line-art, chibi, chibipy hoặc 3D) thêm một việc: chốt dàn nhân vật ở cổng casting (bước 3b), giống casting diễn viên trước khi quay phim. Video vẽ tay (`ve-tay`) thêm một việc: tạo tranh theo câu lệnh studio viết sẵn (bước 3c), vì studio không tự tạo được ảnh. Kiểu `ve-net` (bút vẽ từng nét bằng code) không cần tranh nên không thêm việc nào. Mọi thứ khác là việc của studio. Khi người dùng chưa có chủ đề và nhờ tìm ý tưởng, thêm một việc ở bước 0a: chọn một ý trong bảng ý tưởng.
 
@@ -265,7 +265,7 @@ Thứ tự để chỉ render bản cuối một lần: kiểm và sửa bố c�
 python3 SKILL/scripts/package.py ~/studio/<slug> --thumb-at <giây của khung hình đẹp nhất>
 ```
 
-`package.py` từ chối giao (`[LOI] CHAN-GIAO`) khi `qa/bo-cuc-*.json` còn mục LỖI: sửa, chạy lại `kiem_bo_cuc.py --json`, rồi đóng gói; cố ý giữ thì thêm `--bo-qua-kiem` và nói với người dùng. Gói có thêm `du-an-nguon.zip` (kịch bản, khóa, casting, timeline, giọng đọc từng cảnh, `tools/`, composition từng khổ và từng cảnh; không có video): gửi kèm và nói người dùng giữ file này nếu muốn sửa video ở cuộc chat sau. Không muốn kèm: `--khong-nguon`.
+`package.py` từ chối giao (`[LOI] CHAN-GIAO`) khi `qa/bo-cuc-*.json` còn mục LỖI hoặc không đọc được (sửa, chạy lại `kiem_bo_cuc.py --json`), khi `renders/final_<khổ>.mp4` cũ hơn `build/<khổ>` (render lại bản cuối, ghép nhạc, chuẩn âm), hoặc khi `scenes.json` lệch bản đã khóa (`khoa_kich_ban.py kiem`). Hai trường hợp đầu cố ý giữ thì thêm `--bo-qua-kiem` và nói với người dùng; lệch khóa thì không bỏ qua được. Gói có thêm `du-an-nguon.zip` (kịch bản, khóa, casting, timeline, giọng đọc từng cảnh, `tools/`, composition từng khổ và từng cảnh; không có video): gửi kèm và nói người dùng giữ file này nếu muốn sửa video ở cuộc chat sau. Không muốn kèm: `--khong-nguon`.
 
 Ảnh bìa TikTok khổ dọc tự làm (có hình, tóm tắt nội dung) phải nằm trong vùng an toàn; lưu thành `bia_9x16.png` trong thư mục dự án trước khi chạy `package.py` (khổ dọc có sẵn `anh_bia.py`): xem `references/anh-bia-tiktok.md`.
 

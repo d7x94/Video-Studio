@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ghep am thanh kinh di: giong tram + vang + lop thi tham, nhac nen to hon, ep nhe theo loi doc.
 Dung: python3 mix_kinh_di.py PROJECT [--nhac-db -3] [--tonghop-db -9] [--giong-db -3]"""
-import argparse, subprocess
+import argparse, os, subprocess
 from pathlib import Path
 ap = argparse.ArgumentParser(); ap.add_argument("project")
 ap.add_argument("--nhac-db", type=float, default=-2); ap.add_argument("--tonghop-db", type=float, default=-9)
@@ -32,4 +32,6 @@ for j, f in enumerate(fxs):
 F.append("".join(labels)+f"amix=inputs={len(labels)}:duration=first:normalize=0[a]")
 tmp = out.with_name(out.stem+".tmp.mp4")
 subprocess.run(["ffmpeg","-v","error","-y",*ins,"-filter_complex",";".join(F),"-map","0:v","-c:v","copy","-map","[a]","-c:a","aac","-b:a","192k","-movflags","+faststart",str(tmp)],check=True)
-tmp.replace(out); print("Da ghep", out)
+tmp.replace(out)
+os.utime(out, (raw.stat().st_atime, raw.stat().st_mtime))   # giu gio ban render, nhu nhac_nen.py
+print("Da ghep", out)
