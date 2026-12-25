@@ -11,7 +11,7 @@ from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
 sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str(P)]
-os.environ['AN_DU_TIA'] = '1' if json.loads((P / 'nhip.json').read_text(encoding='utf-8')).get('do_tia') else '0'
+os.environ['AN_DU_TIA'] = sys.argv[3] if sys.argv[2] == 'uoc' else '1' if json.loads((P / 'nhip.json').read_text(encoding='utf-8')).get('do_tia') else '0'
 import numpy as np, cv2
 from lib import Frame, Renderer
 import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
@@ -92,6 +92,15 @@ def bia(ra, W=1080, ss=25):
     if not callable(getattr(canh, 'bia', None)): sys.exit('[LOI] canh.py chua co ham bia(t, g, F)')
     cv2.imwrite(ra, khung(Renderer(), canh.bia, 0., 0., W, W * 16 // 9, ss)[:, :, ::-1]); print('[OK]', ra)
 
-if sys.argv[2] == 'bia': bia(sys.argv[3])
+def uoc():
+    """giay/khung cua ban cuoi, do tren 3 canh trai deu (moi canh mot khung lam nong, mot khung tinh gio)"""
+    R = Renderer(); S = spans(); ts = []
+    for k in sorted({len(S) // 6, len(S) // 2, len(S) * 5 // 6}):
+        n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, 1080, 1920, 15)
+        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 15), g + 1 / 30); ts.append(time.time() - t0)
+    print(f'UOC {sum(ts) / len(ts):.2f}')
+
+if sys.argv[2] == 'uoc': uoc()
+elif sys.argv[2] == 'bia': bia(sys.argv[3])
 elif sys.argv[2] == 'thu': thu(sys.argv[3] if len(sys.argv) > 3 else None)
 else: video(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7], sys.argv[8:])
