@@ -2,6 +2,11 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.93.1] - 2026-12-25
+
+### Đổi
+- Gỡ skill `chibi2dnew` khỏi repo và khỏi Release: `chibi25d` làm được cùng việc, ra được cả hình phẳng (`CHIBI25D_KHOI=0`). Trong `video-studio` chỉ đổi tên skill nhắc tới ở `references/giong-doc.md`. Bản cuối 0.4.1 còn trong lịch sử git (commit `35aebf9`). Ai đã cài `chibi2dnew` thì tự gỡ trong claude.ai.
+
 ## [1.93.0] - 2026-12-25
 
 ### Đổi

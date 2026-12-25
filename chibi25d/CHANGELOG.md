@@ -1,5 +1,13 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.2] - 2026-12-25
+
+### Đổi
+- Thay cho skill `chibi2dnew` (đã gỡ khỏi repo). `SKILL.md` mô tả cả hình 2.5D và hình phẳng; `references/canh-js.md` thêm mục "Hình phẳng (và dự án chibi2dnew cũ)". Không đổi cách chạy.
+
+### Đã kiểm
+- Mẫu `phu-de-roi-dau` của `chibi2dnew` 0.4.1, giữ nguyên `canh.js`, chạy trọn `kiem` đến `goi` với `CHIBI25D_KHOI=0` trên máy 4 nhân: `XONG 0`, `check_output.py` ĐẠT (-14,2 LUFS, 61,1 giây), nhân vật phẳng, không mất hình.
+
 ## [0.7.1] - 2026-12-24
 
 ### Sửa

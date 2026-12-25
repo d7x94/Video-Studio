@@ -22,9 +22,15 @@
 | `K.yTheo(actor,fn,C)`, `K.trongKhung(c,xa,xb,ya,yb,W,H)` | ép y; kiểm hộp nằm trong khung |
 | `K.ball.them / ve / solveVx` | vật bay có nảy |
 
-## 2.5D: khác chibi2dnew ở đâu
+## Hình 2.5D
 
-- **Đổ khối nhân vật** (`scripts/chibipy_ve.py`, hằng `KHOI`, mặc định 2): đầu, tay, chân, thân, tóc, giày tô bằng gradient theo hộp bao (đầu và tay là cầu sáng trên-trái, tối dần về đỏ đào, không xám), thêm viền sáng cạnh trái thân, nếp áo, bóng cằm đổ lên ngực, bóng đổ dưới tóc mái, điểm sáng trán và tóc, bóng đổ hai lớp dưới chân (mềm lệch phải, tiếp đất đậm; ngồi và nằm vẫn hạ và tắt cả hai). Không dùng `filter` hay `clipPath`. `KHOI = 0` ra hình phẳng như chibi2dnew (để so sánh: đặt biến môi trường `CHIBI25D_KHOI=0` khi chạy `kho_ve.py` và build). Ánh sáng cố định ở trên-trái theo nhân vật, nên nhân vật quay trái thì bóng lật theo.
+- **Đổ khối nhân vật** (`scripts/chibipy_ve.py`, hằng `KHOI`, mặc định 2): đầu, tay, chân, thân, tóc, giày tô bằng gradient theo hộp bao (đầu và tay là cầu sáng trên-trái, tối dần về đỏ đào, không xám), thêm viền sáng cạnh trái thân, nếp áo, bóng cằm đổ lên ngực, bóng đổ dưới tóc mái, điểm sáng trán và tóc, bóng đổ hai lớp dưới chân (mềm lệch phải, tiếp đất đậm; ngồi và nằm vẫn hạ và tắt cả hai). Không dùng `filter` hay `clipPath`. Muốn hình phẳng: mục "Hình phẳng" bên dưới. Ánh sáng cố định ở trên-trái theo nhân vật, nên nhân vật quay trái thì bóng lật theo.
 - **Phông 4 lớp thị sai** (`scripts/kho_ve.py`, `assets/canh2d.js`): `bgXa` (trời, mây, đồi; k=0,2), `bgGiua` (dãy nhà; k=0,5), `bgGan` (cửa hàng, cờ, đèn lồng, vỉa hè; k=0,75), `tienCanh` (cành lá rũ phía trên, đứng trước nhân vật; k=1,35). Lớp xa phủ sương mờ thay vì làm mờ bằng filter. Dùng: `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });` ở đầu `canh.js` (thay cho `K.tiles(C.back, M.bg, 3)`), rồi `nen.ve(c, t)` trong `__POST` (thay cho `K.placeTiles(backTiles, M.bgW, c.cxb, 700)`). `tienCanh: false` tắt tiền cảnh; tiền cảnh mặc định chỉ hiện từ giây 2,5 để không che tiêu đề, và luôn bám mép trên khung (lùi máy thì cành lá nhỏ lại nhưng vẫn rủ từ mép trên). Dải gạch của mỗi lớp nới theo độ phóng nên lùi máy tới z 0,6 (mặc định `zmin` của `K.autoCam`) không hở mép. Phông cũ `M.bg` vẫn có (video cũ chạy như trước).
 - **Lớp tùy ý**: `C.lop(k, "xa" | "gan" | "truoc")` tạo thêm nhóm có hệ số thị sai `k` (k < 1 trôi chậm hơn nhân vật, k > 1 trôi nhanh hơn); `K.camera` tự áp dụng cho mọi lớp, và trả `c.cx(k)` là tâm máy quay của lớp đó để dùng với `K.placeTiles`. Mặt đất của lớp `k` ở máy quay mặc định (y 1125, z 1) nằm ở y = 1395 + 165k: đồ gắn đất của lớp gần phải dịch cho khớp (xem `GAN_DY` trong `kho_ve.py`).
 - **Đồ vật**: nhà có mặt phải tối, bóng dưới mái; cửa hàng có bóng dưới mái che, lòng tiệm tối, chân tường. Đồ vật khác (quầy, xe buýt, cổng) giữ nguyên hình phẳng.
+
+## Hình phẳng (và dự án chibi2dnew cũ)
+
+- Nhân vật phẳng: đặt `CHIBI25D_KHOI=0` trước lệnh, vd `CHIBI25D_KHOI=0 python3 SKILL/scripts/chay.py DU_AN`. Biến có tác dụng ở bước `ve` (`kho_ve.py`); quên đặt khi chạy lại `ve` thì nhân vật thành 2.5D.
+- Phông một lớp: `const nen = K.tiles(C.back, M.bg, 3);` ở đầu `canh.js`, `K.placeTiles(nen, M.bgW, c.cxb, 700);` trong `__POST`, thay cho `K.nenLop` và `nen.ve`. Nhà trong phông vẫn có mặt tối và bóng dưới mái.
+- `canh.js` viết cho `chibi2dnew` dùng đúng hai hàm này nên chạy được không cần sửa: tạo dự án bằng `tao_du_an.sh`, chép `scenes.json`, `cue.json`, `chay.json`, `vai-moi.json` và `tools/canh.js` sang.
