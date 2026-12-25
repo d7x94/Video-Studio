@@ -12,6 +12,8 @@
 ### Sửa
 - Chống trùng ý của `hq` bỏ lọt tiêu đề hai dòng (còn dấu `|`).
 - `hq` không chặn mở đầu "Ở thị trấn này".
+- `giao` kiểm `nguon`, `hu_cau` trước khi render: video thiếu bị bỏ qua, các video còn lại vẫn xuất và đóng gói (không thì render xong cả lô mới báo lỗi và không giao video nào).
+- Mẫu `hq-mau`: ghế, khăn, búa vẽ theo bàn tay (`or`, `cam`), không còn rời tay ở cảnh lau ghế, ôm ghế chạy mưa, đóng ghế.
 
 ### Thêm
 - Bài học của lô nền shader trong `references/hq.md`; ca kiểm cổng kịch bản trong `tools/kiem_chibi25d_hq.js`.

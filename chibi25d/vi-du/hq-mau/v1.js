@@ -31,10 +31,14 @@ function xuong(g, t) { // trong nha: tuong go, cua so, den dau
   glow(g, 540, 700, 520, '#ffb45c', .3 + .06 * Math.sin(t * 6));
 }
 // ---------- do vat ----------
-function ghe(g, C, X, s = 1, Y = 0, rot = 0) { at(g, C, X, Y, 0, x => { x.rotate(rot); x.scale(s, s); const go = '#d6803a', v = toi(go, .5);
+function ghe(g, C, X, s = 1, Y = 0, rot = 0) { at(g, C, X, Y, 0, x => veGhe(x, s, rot)); }
+function veGhe(x, s = 1, rot = 0) { x.save(); x.rotate(rot); x.scale(s, s); const go = '#d6803a', v = toi(go, .5);
   for (const px of [-70, 52]) { R(x, px, -120, 20, 120, 8, go); St(x, 6, v); }
-  R(x, -88, -148, 180, 40, 14, sang(go, .12)); St(x, 7, v); R(x, -84, -300, 22, 160, 8, go); St(x, 6, v); R(x, -84, -300, 130, 44, 14, go); St(x, 6, v); }); }
-function khan(g, C, X, Y) { at(g, C, X, Y, -5, x => { R(x, -34, -18, 68, 34, 12, '#f4f0e6'); St(x, 5, '#8a7f70'); line(x, [[-18, -4], [20, -4]], 4, '#e0564a'); }); }
+  R(x, -88, -148, 180, 40, 14, sang(go, .12)); St(x, 7, v); R(x, -84, -300, 22, 160, 8, go); St(x, 6, v); R(x, -84, -300, 130, 44, 14, go); St(x, 6, v); x.restore(); }
+// vat cam tren tay: ve bang `or` (bam theo ban tay) hoac `cam` (hai tay om), khong dat theo toa do canh
+const KHAN = { nam: { r: { truc: Math.PI / 2 } }, or: (x, hx, hy) => { x.save(); x.translate(hx, hy + 12); R(x, -36, -16, 72, 32, 12, '#f4f0e6'); St(x, 5, '#8a7f70'); line(x, [[-20, 2], [20, 2]], 4, '#e0564a'); x.restore(); } };
+const bua = goc => ({ nam: { r: { truc: goc } }, or: (x, hx, hy) => { x.save(); x.translate(hx, hy); x.rotate(goc); R(x, -6, -72, 12, 96, 4, '#b9773e'); R(x, -32, -96, 64, 30, 8, '#8e93a3'); St(x, 5, '#4a4d5a'); x.restore(); } });
+const omGhe = (face, dy = 0) => ({ hl: tayToi(ONG, -1, -56, -142 + dy, face), hr: tayToi(ONG, 1, 58, -142 + dy, face), armFront: [-1, 1], cam: { l: { truc: Math.PI / 2, m: -1 }, r: { truc: Math.PI / 2 }, ve: x => { x.save(); x.translate(0, -62 + dy); veGhe(x, .62); x.restore(); } } });
 function bui_(g, C, X, t, t0) { const k = seg(t, t0, t0 + .6); if (k <= 0 || k >= 1) return; for (let i = -3; i <= 3; i++) at(g, C, X + i * (30 + 90 * k), -20 - 30 * k * (3 - Math.abs(i)), -10, x => { x.globalAlpha = 1 - k; E(x, 0, 0, 26, 20, '#ecd2ac'); }); }
 function sao(g, C, t, X, Y, n = 6) { for (let i = 0; i < n; i++) { const a = i * TAU / n + t * 1.4, [sx, sy] = proj(C, X + Math.cos(a) * 150, Y + Math.sin(a) * 110, 0); glow(g, sx, sy, 34 + 20 * Math.sin(t * 6 + i), '#fff1a8', .8); } }
 
@@ -50,7 +54,7 @@ const VIDEO = {
       goc(0, may_(130, 10, -320, 1.35, 1.75), SAN, (g, C, t) => {
         const k = eio(seg(t, 0, 1.25)), x = lerp(420, -120, k), tha = seg(t, 1.25, 1.5);
         if (t < 1.5) { ghe(g, C, lerp(x + 110, 130, tha), 1, lerp(-170, 0, ein(tha)), lerp(-.18, 0, tha)); actor(g, C, ONG, { t, x, face: -.6, walk: t * 2.4, run: true, expr: 'happy', hl: [50, -30], hr: [95, -20] }); }
-        else { ghe(g, C, 130); actor(g, C, ONG, { t, x: -110, face: .6, expr: 'smile', lean: .16 + .05 * lau(t), crouch: .15, hr: [118 + 34 * lau(t), 34 + 14 * Math.cos(t * 11)], hl: [-10, 50] }); khan(g, C, 48 + 38 * lau(t), -168); }
+        else { ghe(g, C, 130); actor(g, C, ONG, { t, x: lerp(-120, -80, sm(seg(t, 1.5, 1.8))), face: .6, expr: 'smile', lean: .16 + .05 * lau(t), crouch: .15, hr: [112 + 26 * lau(t), 52], hl: [-10, 50], ...KHAN }); }
         bui_(g, C, 130, t, 1.5);
       }),
       goc(Q(1, 'lau', 2), may_(10, -20, -260, 2.0, 2.3), DUONG, (g, C, t, u) => { ghe(g, C, lerp(-40, 90, eout(seg(u.a, 0, 1))), 1, 0, .05 * Math.sin(t * 9) * (1 - seg(u.a, 1, 1.4))); actor(g, C, ONG, { t, x: -100 + 40 * seg(u.a, 0, 1), face: .7, expr: 'det', crouch: .3, hr: [105, 10 + 10 * Math.sin(t * 8)], nod: Math.sin(t * 4) * .5 }); }, { in: 'whip' }),
@@ -60,8 +64,8 @@ const VIDEO = {
         actor(g, C, BIN, { t, x: b.x, walk: b.walk, face: -.7, expr: u.a > 2.9 ? 'surprise' : 'awe', hl: u.a > 3 ? undefined : [-90, 0] }); }, { in: 'whip' }),
       goc(Q(2, 'Đứa'), may_(170, 190, -240, 2.5, 3.0), SAN, (g, C, t) => { ghe(g, C, 0); actor(g, C, BIN, { t, x: 190, face: -.6, expr: 'worry', tilt: .12 * Math.sin(t * 2.5), hr: [-10, -45] }); camXuc(g, ...proj(C, 260, -440, 0).slice(0, 2), '?', seg(t % 2, .1, 1.7)); }),
       // 3. mua rao: ong om ghe chay
-      goc(SC(3), may_(120, -40, -340, 1.5, 1.7), MUA, (g, C, t, u) => { const x = lerp(300, -80, seg(u.a, 0, u.d)); actor(g, C, ONG, { t, x, face: -.8, walk: t * 2.6, run: true, expr: 'worry', lean: -.12, hr: [70, -10], hl: [-70, -10] }); ghe(g, C, x - 10, .62, -55 + 8 * Math.sin(t * 16), -.12); }, { in: 'flash', mua: true }),
-      goc(Q(3, 'người'), may_(-60, -90, -300, 2.2, 2.5), MUA, (g, C, t) => { actor(g, C, ONG, { t, x: -80, face: .3, expr: 'happy', hr: [80, -5], hl: [-80, -5] }); ghe(g, C, -75, .6, -48 + 4 * Math.sin(t * 9)); }, { mua: true }),
+      goc(SC(3), may_(120, -40, -340, 1.5, 1.7), MUA, (g, C, t, u) => { const x = lerp(300, -80, seg(u.a, 0, u.d)); actor(g, C, ONG, { t, x, face: -.8, walk: t * 2.6, run: true, expr: 'worry', lean: -.12, ...omGhe(-.8, 5 * Math.sin(t * 16)) }); }, { in: 'flash', mua: true }),
+      goc(Q(3, 'người'), may_(-60, -90, -300, 2.2, 2.5), MUA, (g, C, t) => { actor(g, C, ONG, { t, x: -80, face: .3, expr: 'happy', ...omGhe(.3, 4 * Math.sin(t * 9)) }); }, { mua: true }),
       // 4. Bin gian doi, ong cuoi hien
       goc(SC(4), may_(110, 140, -250, 2.2, 2.7), DUONG, (g, C, t) => { ghe(g, C, -110); actor(g, C, BIN, { t, x: 140 + 10 * Math.sin(t * 13), y: -30 * Math.abs(Math.sin(t * 7)), face: -.5, expr: 'angry', talk: noi(t, 4), hl: [-70, -20 + 25 * Math.sin(t * 9)], hr: [70, -20 - 25 * Math.sin(t * 9)] }); camXuc(g, ...proj(C, 230, -450, 0).slice(0, 2), 'gian', seg(t % 1.6, .05, 1.5)); }, { in: 'whip' }),
       goc(Q(4, 'ông', 2), may_(-130, -90, -330, 1.9, 2.3), DUONG, (g, C, t, u) => { actor(g, C, ONG, { t, x: -110, face: .4, expr: 'tender', nod: Math.sin(t * 4) * .5, tilt: .06 * Math.sin(t * 2), hr: [20 + 60 * eio(seg(u.a, .4, 1.1)), 40 - 100 * eio(seg(u.a, .4, 1.1))] }); }),
@@ -72,12 +76,11 @@ const VIDEO = {
       goc(Q(5, 'lộ'), may_(10, 4, -150, 3.0, 3.8), SAN, (g, C, t, u) => { ghe(g, C, 0); at(g, C, 4, -128, 0, x => { R(x, -70, -16, 140, 32, 8, '#fff0d0'); chu(x, 'CHO BIN', 0, 1, 24, { fill: '#7a3b1f', lw: 0 }); }); const [sx, sy] = proj(C, 4, -128, 0); glow(g, sx, sy, 260, '#ffd84a', .35 * seg(u.a, 0, .6)); sao(g, C, t, 0, -170); }, { in: 'dissolve' }),
       // 6. hoi tuong: ong dong ghe trong nha
       goc(SC(6), may_(-60, 30, -300, 1.8, 2.15), XUONG, (g, C, t) => { ghe(g, C, 80, .9); const dap = Math.abs(Math.sin(t * 6));
-        actor(g, C, ONG, { t, x: -120, face: .6, expr: 'det', crouch: .45, hr: [105, -40 + 80 * (1 - dap)], hl: [50, 40] });
-          at(g, C, -5, -150 - 90 * dap, -10, x => { x.rotate(-.9 * dap); R(x, -6, -10, 12, 80, 4, '#b9773e'); R(x, -34, -32, 68, 30, 8, '#8e93a3'); St(x, 5, '#4a4d5a'); });
+        actor(g, C, ONG, { t, x: -120, face: .6, expr: 'det', crouch: .45, hr: [105, 40 - 90 * dap], hl: [50, 40], ...bua(1.7 - 1.3 * dap) });
         sfxChu(g, 'CỘC!', ...proj(C, 150, -300, 0).slice(0, 2), t, SC(6) + .5, 1); }, { in: 'fade' }),
       // 7. cho chau du lon
       goc(SC(7), may_(-30, 40, -310, 1.8, 2.2), XUONG, (g, C, t) => { actor(g, C, ONG, { t, x: -140, face: .7, expr: 'tender', hr: [110, -30 + 6 * Math.sin(t * 3)] }); actor(g, C, BIN, { t, x: 150, face: -.6, expr: 'awe', s: lerp(.72, 1, eio(seg(t, SC(7), SC(7) + 3))) }); }, { in: 'whip' }),
-      goc(Q(7, 'nên'), may_(-10, 0, -260, 2.0, 2.3), DUONG, (g, C, t) => { ghe(g, C, 70); actor(g, C, ONG, { t, x: -110, face: .6, expr: 'happy', crouch: .35, hr: [120 + 32 * lau(t), 25] }); khan(g, C, 0 + 36 * lau(t), -168); sao(g, C, t, 70, -200, 4); }),
+      goc(Q(7, 'nên'), may_(-10, 0, -260, 2.0, 2.3), DUONG, (g, C, t) => { ghe(g, C, 70); actor(g, C, ONG, { t, x: -110, face: .6, expr: 'happy', crouch: .35, hr: [115 + 26 * lau(t), 40], ...KHAN }); sao(g, C, t, 70, -200, 4); }),
       // 8. hai chiec ghe duoi nang chieu
       goc(SC(8), may_(200, 20, -320, 1.5, 1.7), CHIEU, (g, C, t, u) => { ghe(g, C, -130, 1.3); ghe(g, C, 130); const b = diBo(t, u.s, u.s + 2, 480, 140, 90);
         actor(g, C, ONG, { t, x: -120, face: .3, sit: 1, seat: 150, expr: 'happy', nod: Math.sin(t * 2) * .4 }); actor(g, C, BIN, { t, x: b.x, walk: b.walk, face: -.5, sit: seg(u.a, 2, 2.5), expr: 'laugh' }); }, { in: 'dissolve' }),

@@ -165,6 +165,7 @@ def giao(f):
     """xuat tat ca video trong kb.json roi goi; video loi thi bo qua, cac video con lai van chay"""
     V = json.loads(Path(f).read_text()); xong, loi = {}, []
     for v, m in V.items():
+        if kiem_nguon(m): loi.append(v); print(f"[LOI] {v} " + "; ".join(kiem_nguon(m))); continue  # chan truoc khi render
         try: xuat([v]); xong[v] = m
         except subprocess.CalledProcessError as e: loi.append(v); print(f"[LOI] {v} xuat: ma {e.returncode}")
     tam = Path(f).with_suffix(".xong.json"); tam.write_text(json.dumps(xong, ensure_ascii=False))

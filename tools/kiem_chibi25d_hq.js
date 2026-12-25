@@ -57,6 +57,15 @@ assert not chay(hu_cau=False)
 assert not chay(hu_cau=False, nguon=['https://vi.wikipedia.org/wiki/x'])
 assert not chay(hu_cau=False, nguon=['sách giáo khoa'])
 assert chay(hu_cau=False, nguon=['https://www.usgs.gov/x'])
+# giao: video thieu nguon bi bo qua truoc khi render, video dat van duoc xuat va goi
+xuat, goi = [], []
+hq.xuat = lambda v: xuat.extend(v)
+hq.goi = lambda f: goi.extend(json.loads(f.read_text()))
+with tempfile.TemporaryDirectory() as td:
+    f = os.path.join(td, 'kb.json'); json.dump({'v1': {}, 'v2': {'hu_cau': True}}, open(f, 'w'))
+    try: hq.giao(f); assert False, 'giao phai thoat ma loi'
+    except SystemExit as e: assert e.code == 1
+assert xuat == ['v2'] and goi == ['v2'], (xuat, goi)
 `;
 require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(HQ, '..', 'vi-du', 'hq-mau', 'kb.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
 console.log('kiem chibi25d hq: DAT');
