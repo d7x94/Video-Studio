@@ -18,7 +18,7 @@ Chưa đo video 60 đến 90 giây. `check_output.py` ĐẠT cả hai khổ, -14
 | 4. Tiếng đầu trong 1,5 giây | đạt | lời 0,25 giây, tiếng động 0,16 giây |
 | 5. Trung vị cảnh 2 đến 3,5 giây, lặng trước lật | đạt | 2,44 giây; bốn đoạn dưới -38 dB |
 | 6. Đổi tông, đồ vật Việt Nam có nguồn | đạt một phần | tông đo được; nguồn mới đọc qua trích đoạn tìm kiếm, gạch bông chưa có nguồn |
-| 7. Hiệu ứng trùng tiếng, lệch tối đa 0,1 giây | đạt trên phần đo được | 11/16 cặp, lớn nhất 0,098 giây; 5 cặp bị tiếng khác lấn |
+| 7. Hiệu ứng trùng tiếng, lệch tối đa 0,1 giây | đạt trên phần đo được | 11/15 cặp, lớn nhất 0,039 giây; 4 cặp bị tiếng khác lấn (đo lại trên bản dựng 20,1 giây) |
 
 ## Giới hạn
 

@@ -121,7 +121,9 @@ def soat_loi(da):
             cb.append(f"{i}: chua khai \"mat\" (bieu cam nguoi noi)")
         if not s.get("phan_ung"):
             cb.append(f"{i}: chua ai phan ung (\"phan_ung\")")
-        if s.get("cum") and tieng_viet(" ".join(s["cum"])) != tieng_viet(s.get("subtitle") or s["narration"]):
+        if s.get("cum") and not all(tieng_viet(c) for c in s["cum"]):
+            loi.append(f"{i}: \"cum\" co cum rong")
+        elif s.get("cum") and tieng_viet(" ".join(s["cum"])) != tieng_viet(s.get("subtitle") or s["narration"]):
             loi.append(f"{i}: \"cum\" khong ghep lai dung loi")
         if re.search(r"\d", s.get("narration", "")):
             cb.append(f"{i}: co chu so trong loi doc; viet thanh chu, dang so de o \"subtitle\"")
@@ -162,12 +164,15 @@ def lam_giong(da):
     vs = tim_vs()
     f = da / "scenes.json"
     K = doc(f)
-    for s in K["scenes"]:  # moi vai mot giong; pause_before chi de tts.py nhan, moc that tinh lai ben duoi
+    # ban cho tts.py ghi rieng, khong dien vao scenes.json: dien vao thi lan sau doi toc_do cua vai khong con tac dung
+    # moi vai mot giong; pause_before chi de tts.py nhan, moc that tinh lai ben duoi
+    for s in K["scenes"]:
         v = K["vai"][s["vai"]]
         s["voice"] = v["giong"]
         s["speed"] = float(s.get("speed", v.get("toc_do", 1.0)))
         s["pause_before"] = round(min(1.5, float(s.get("nghi", .35))), 3)
-    K.setdefault("voice", K["scenes"][0]["voice"])
+    K["voice"] = K["scenes"][0]["voice"]
+    f = da / "audio" / "kich-ban-giong.json"
     ghi(f, K)
     if (da / "khoa-kich-ban.json").exists():
         chay(sys.executable, vs / "scripts/khoa_kich_ban.py", "kiem", da)
@@ -237,7 +242,7 @@ def phu_de(da, K, TL):
         if s.get("cum"):
             nhom, i = [], 0
             for c in s["cum"]:
-                n = len(c.split())
+                n = len(tieng_viet(c))
                 nhom.append(w[i:i + n])
                 i += n
         else:
@@ -355,7 +360,9 @@ def tron(da):
         x, sr = sf.read(tep, dtype="float64", always_2d=True)
         if sr != SR:
             dung("audio/nhac.wav phai 48 kHz")
-        nhac = np.resize(x.T if x.shape[1] == 2 else np.vstack([x.T, x.T]), (2, N))
+        if not len(x):
+            dung("audio/nhac.wav rong")
+        nhac = x[np.arange(N) % len(x)][:, [0, min(1, x.shape[1] - 1)]].T  # lap cho du dai, tung kenh rieng
     else:
         nhac, _ = NN.compose(T["nhac"], TL["total"] + 3, int(hashlib.sha256(da.name.encode()).hexdigest()[:6], 16))
         nhac = np.pad(nhac, ((0, 0), (0, max(0, N - nhac.shape[1]))))[:, :N]
@@ -368,7 +375,7 @@ def tron(da):
             dung(f"khong co tieng '{s['ten']}'. Co: {', '.join(TG.TIENG)}")
         x = TG.TIENG[s["ten"]]()
         dat(dong, x, s["t"], s["muc"])
-        if s.get("hieu"):  # giu lai de cham do lech tren ban cuoi (tieng co nhieu ngau nhien nen khong tao lai duoc y het)
+        if s.get("hieu") and s["muc"] > 0:  # giu lai de cham do lech tren ban cuoi (tieng co nhieu ngau nhien nen khong tao lai duoc y het)
             mau_tieng.append((s["t"], s["ten"], x[:int(.35 * SR)].astype("float32")))
     np.savez(da / "audio" / "hieu.npz", t=[m[0] for m in mau_tieng], ten=[m[1] for m in mau_tieng], **{f"x{i}": m[2] for i, m in enumerate(mau_tieng)})
     ket = np.clip((TL["total"] - tt) / .25, 0, 1)
@@ -520,8 +527,13 @@ def giao(da):
             if not a.get("nguon") or not a.get("quyen"):
                 dung(f"anh/{a.get('tep')}: thieu nguon hoac quyen su dung trong anh/nguon.json")
     for k in TEN:
-        if not (da / "renders" / f"final_{TEN[k]}.mp4").exists():
+        v = da / "renders" / f"final_{TEN[k]}.mp4"
+        if not v.exists():
             print(f"[CANH BAO] chua co ban {k}")
+            continue
+        cu = [f for f in ("phim-canh.js", "timeline.json", "phu-de.json") if (da / f).stat().st_mtime > v.stat().st_mtime]
+        if cu:
+            dung(f"renders/{v.name} cu hon {', '.join(cu)}: chay lai dung {k} truoc khi giao")
     chay(sys.executable, tim_vs() / "scripts/package.py", da)
     if (da / "bia_16x9.png").exists():
         shutil.copy(da / "bia_16x9.png", da / "output" / "thumbnail_16x9.png")

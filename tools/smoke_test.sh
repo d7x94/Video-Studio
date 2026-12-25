@@ -1433,6 +1433,13 @@ hong(lambda k: k["lat"].pop())
 hong(lambda k: k["scenes"][1].update(narration="tiếng " * 17))
 hong(lambda k: k["scenes"][1].update(vai="la"))
 hong(lambda k: k["scenes"][0].update(cum=["Mất một"]))
+hong(lambda k: k["scenes"][1].update(cum=["Thằng Tí đó má!", "..."]))
+# dau gach dung rieng trong "cum" khong duoc tinh la mot tieng (moc_tu.py bo no)
+k = {"scenes": [{"id": "a", "vai": "x", "narration": "Ủa - gì vậy?", "cum": ["Ủa -", "gì vậy?"]}]}
+ws = [{"w": x, "s": i, "e": i + 1} for i, x in enumerate(["Ủa", "gì", "vậy?"])]
+(da / "moc-tu.json").write_text(json.dumps({"scenes": [{"id": "a", "words": ws}]}), encoding="utf-8")
+TP.phu_de(da, k, {"total": 4})
+assert [c["chu"] for c in json.loads((da / "phu-de.json").read_text(encoding="utf-8"))] == ["Ủa", "gì vậy?"]
 PY
 pass "tieu-pham-viet: soat kich ban, cat cum phu de, tieng dong"
 

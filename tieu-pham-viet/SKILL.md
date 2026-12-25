@@ -50,7 +50,7 @@ T="python3 SKILL/scripts/tieu_pham.py"; DA=~/studio/<slug>      # đặt lại �
 10. `$T xem $DA`: bản xem trước nửa độ phân giải, có tiếng, cả hai khổ. Gửi người dùng. **CỔNG 2.**
 11. `$T dung $DA`: render bản cuối, trộn âm, chuẩn âm -14 LUFS, `check_output.py` phải ĐẠT. `$T bia $DA`: ảnh bìa.
 12. **QA**: `$T cham $DA` chấm 7 yếu tố, ghi `qa/cham.md` và `qa/bang-khung.jpg`. Mở ảnh xem lại. Yếu tố chưa đạt thì sửa rồi dựng lại, hoặc nói rõ lý do giữ.
-13. **Gói giao**: viết `metadata.md`, `credits.md`, `kiem-chung.md`, rồi `$T giao $DA` (MP4 từng khổ, `.srt`, ảnh bìa, metadata, credits, bảng phân cảnh, dự án nguồn). Gửi từng file.
+13. **Gói giao**: viết `metadata.md`, `credits.md`, `kiem-chung.md`, rồi `$T giao $DA` (MP4 từng khổ, `.srt`, ảnh bìa, metadata, credits, bảng phân cảnh, dự án nguồn). Sửa cảnh hay giọng sau khi dựng thì `giao` chặn, phải `dung` lại. Gửi từng file.
 
 ## scenes.json
 
