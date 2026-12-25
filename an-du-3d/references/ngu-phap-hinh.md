@@ -45,6 +45,10 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 ## Bố cục khổ dọc
 Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Đặt `phu_de.y` khác thì vùng trống dời theo (`soi.py` đọc cùng giá trị). Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
 
+## Dò tia và chất liệu mới
+`"do_tia": true` trong `scenes.json` đổi ánh sáng dội nướng sẵn thành dò tia mỗi khung (Embree): khe kẹt, chân vật tối tự nhiên, vật bóng phản chiếu vật quanh nó; tường, sứ và vật bóng dùng vân khác một chút. Bỏ cờ thì hình như bản không dò tia. Bối cảnh ngoài trời tự dựng phải đặt `F.env['ngoai'] = 1` để vật phản chiếu trời; không đặt thì phản chiếu một cửa sổ trong nhà.
+Chất liệu theo số trong `mat(tên, số, ...)`, dùng được cả khi không dò tia: `20` mặt cắt bánh tét (nếp, đậu, thịt; mặt cắt là mặt xy của vật, `scale` là bán kính), `21` lá chuối, `22` lạt tre (thớ chạy theo v của UV), `23` chiếu cói (nằm trên mặt xz).
+
 ## Thiết bị đếm và nhãn (`do_dem.py`)
 `from do_dem import *` sau `from kit import *`. `bang_led(F, m, khóa, '38', w, h, mau='do'|'xanh'|'vang')` bảng số tự sáng (tầng, số thứ tự); số nhảy thì truyền chuỗi đổi theo `t`, mỗi số một vật liệu. `lich_lat(F, m, (trên, số, dưới) cũ, (trên, số, dưới) mới, k)` lịch bloc lật tờ, `k` từ 0 tới 1. `nhan_dan(F, m, khóa, ['THÂM NIÊN', '13 NĂM'], w, h, bg, fg, xoay=)` nhãn mỏng dán trên thân nhân vật: đặt sát mặt vật, mỗi nhãn một màu, lệch vài độ. Mặt các vật này hướng +z của `m`.
 
@@ -78,7 +82,15 @@ Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 7
 14. Vật xếp trên bục, sân khấu phải đặt từ mặt trên của bục: để mặc định `y = 0` thì chúng nằm chìm bên trong.
 15. Vật bay ngang trước một mảng màu phẳng để bóng thành đốm như vết bẩn: `cast=False` cho vật đang bay.
 16. Ẩn biển bằng tỷ lệ 0 thì cọc và dây treo tự dựng phải co theo, không thì còn lại những que lơ lửng.
+17. Phụ đề đang hiện và chữ, hình trên màn không ghép thành nghĩa xấu ngoài ý: từng có "LÀ XẤU" nằm dưới màn hình "Đang gọi MẸ". Hình của câu sau chỉ hiện khi lời câu sau bắt đầu.
+18. Tay, ngón không chọc xuyên lá, giấy, biển: xem cỡ thật khung 0, ảnh bìa và mọi cảnh nhân vật chạm vào vật mỏng.
+19. Vật nhảy, đi nhún: bóng rời chân quá nửa thời gian thì trông như lơ lửng. Giảm độ cao, để vật chạm đất lâu hơn.
+20. Xem khung đầu mỗi cảnh, không chỉ khung giữa: nhân vật nhảy lên hay máy còn gần thì hay cụt đầu.
+21. Mặt phẳng lộ nét thẳng sáng tối vô cớ khi cận cảnh thường do mặt trời lọt qua vật lưới, lá: đổi sang đèn điểm (`F.pts`) và nắng yếu cho cảnh đó.
+22. Vật cong nhìn cận mà viền gãy khúc: tăng số cạnh của `lathe`, `ellipsoid`; vật ở xa giữ ít cạnh.
 
 ## Âm thanh
-`tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt; `ding` chuông hai nốt (cửa thang máy, thông báo); `tich` lật số, lịch. Cú chạm nhìn thấy phải có tiếng; số nhảy thì mỗi lần nhảy một `tich`.
+`tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt; `ding` chuông hai nốt (cửa thang máy, thông báo); `tich` lật số, lịch; `chat` dao xuống thớt; `kien` chân côn trùng lách tách (có độ dài); `la` lá, vải sột soạt; `lat` rút dây rồi khít; `giay` xé giấy; `reng` điện thoại rung; `pip` thông báo ngắn; `dia` chạm đĩa sứ; `lenday` thang âm đi lên. Cú chạm nhìn thấy phải có tiếng; số nhảy thì mỗi lần nhảy một `tich`.
 `nhac.cat`: tắt hẳn nhạc 0,4 đến 0,6 giây ngay trước cú lật; 60 giây nên hai đến ba lần, video 3 đến 4 phút khoảng một lần mỗi 25 đến 30 giây (clip mẫu hai: khoảng tám lần trong 215 giây).
+`nhac.doan`: `[["cụm từ", "tuoi"], ["cụm từ", "cang"], ...]` đổi nhạc theo hồi (dàn tranh, gõ, trống cơm, nền dây): `tuoi`, `len` (rón rén), `cang`, `am`, `nghi`; đoạn đầu luôn tính từ giây 0. `nhac.het` là giây vào hợp âm kết, mặc định trước khi hết 2,2 giây. Không có `doan` thì dùng nhạc nền một kiểu như trước.
+`DU_AN/am-them.json` (tùy chọn, tính theo giây của cả video): `{"tieng": [{"k": "cop", "t": 3.2, "g": 0.8, "pan": -0.3, "d": 0.5}], "cat": [[12.1, 12.7]], "doan": [[0, "tuoi"]], "het": 94.6}`, cộng thêm vào `scenes.json`.

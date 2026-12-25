@@ -3,7 +3,8 @@ import chuan_bi
 from PIL import ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = lambda s, w='ExtraBold': ImageFont.truetype(str(chuan_bi.FONT_DIR / f'BeVietnamPro-{w}.ttf'), s)
-lib = C.CDLL(str(chuan_bi.thu_vien()))
+TIA = os.environ.get('AN_DU_TIA') == '1'  # do tia (Embree): render.py dat theo "do_tia" trong scenes.json
+lib = C.CDLL(str(chuan_bi.thu_vien(TIA)))
 fp = lambda a: a.ctypes.data_as(C.POINTER(C.c_float)) if a is not None else None
 ip = lambda a: a.ctypes.data_as(C.POINTER(C.c_int))
 
@@ -193,7 +194,7 @@ class Frame:
         s.cam = np.array([*pos, *tgt, fov, roll, focus, ap, .32, 0], np.float32)
 
 ENV = dict(sun=(-.5, .72, .45), sunc=(3.1, 2.55, 1.85), sky=(.42, .50, .66), gnd=(.30, .19, .11), filld=(.7, .35, -.55), fillc=(.45, .55, .8), fogc=(.55, .6, .65), fog=0.,
-           soft=.10, exposure=.95, sat=1.04, vig=.34, bloom=.16, warm=.015, skyt=(.12, .30, .62), skyh=(.62, .72, .82), clouds=.8, water_y=0., ript=0., refl=0, contrast=.14, lift=.012)
+           soft=.10, exposure=.95, sat=1.04, vig=.34, bloom=.16, warm=.015, skyt=(.12, .30, .62), skyh=(.62, .72, .82), clouds=.8, water_y=0., ript=0., refl=0, contrast=.14, lift=.012, ngoai=0)
 
 class Renderer:
     def __init__(s): s.reg = {}; s.dynP = {}; s.baked = False
@@ -204,6 +205,7 @@ class Renderer:
         rows = np.zeros((len(F.it), 28), np.float32)
         for k, (mesh, mi, fl, seed, m) in enumerate(F.it):
             pm, pM = (Fp.it[k][0], Fp.it[k][4]) if Fp is not None and len(Fp.it) == len(F.it) else (mesh, m)
+            if pM is not m and abs(np.linalg.det(pM[:3, :3])) < 1e-9: pM = m  # khung truoc con an (ty le 0): khong nhoe tu mot diem ra
             if mesh.dyn:
                 i = 16000 + k; PP = pm.P if pm.P.shape == mesh.P.shape else None; s._mesh(i, mesh, PP)
             else:
@@ -215,12 +217,12 @@ class Renderer:
         return rows
     def render(s, F, Fp, W, H, ss=15, shres=2560):
         e = dict(ENV); e.update(F.env)
-        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'], e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift']], np.float32)
+        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'], e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
         pts = np.array(F.pts or [[0] * 7], np.float32).ravel(); occ = np.array(F.occ or [[0] * 4], np.float32).ravel()
         lib.r_env(fp(ev), fp(pts), len(F.pts), fp(occ), len(F.occ))
         rows = s.items(F, Fp)
         mem = np.array(F.mem or [[0] * 11], np.float32); lib.r_soft(len(F.mem), fp(mem))
-        if not s.baked:
+        if not TIA and not s.baked:
             sun = np.array(nz(np.array(e['sun'], float)), np.float32); lib.r_bake(fp(rows), len(rows), fp(sun), fp(np.array(e['sunc'], np.float32)), fp(np.array(e['sky'], np.float32)), 96, C.c_float(.7)); s.baked = True
         out = np.zeros((H, W, 3), np.uint8); shc = np.array(F.shadow, np.float32)
         cam = F.cam; camp = Fp.cam if Fp is not None else F.cam

@@ -3,13 +3,15 @@
   render.py DU_AN thu [t1,t2 | s01,s07]  build/thu_N.jpg (2 khung moi canh, 8 canh mot trang; canh khong doi lay lai tu cache; ten canh thi ra chon_N.jpg),
                                          hoac PNG co that tai cac giay, hoac chi cac canh neu ten
 Vat rieng cua du an dat trong DU_AN/thuvien/*.py (duoc uu tien hon thuvien cua skill, vao khoa cache va goi nguon).
+  render.py DU_AN bia RA.png              ham bia(t, g, F) trong canh.py, 1080x1920
   render.py DU_AN video W H fps ss TEN [ma canh...]   build/TEN/<canh>.mp4 roi noi thanh build/TEN.mp4
 Canh chi dung lai khi ma nguon cua canh, phan dung chung, loi doc hoac thong so doi (file .khoa)."""
-import hashlib, inspect, os, re, subprocess as sp, sys, time
+import hashlib, inspect, json, os, re, subprocess as sp, sys, time
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
 sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str(P)]
+os.environ['AN_DU_TIA'] = '1' if json.loads((P / 'nhip.json').read_text(encoding='utf-8')).get('do_tia') else '0'
 import numpy as np, cv2
 from lib import Frame, Renderer
 import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
@@ -20,6 +22,9 @@ def spans():
     # canh dau luon phu tu giay 0, khong thi hinh ngan hon tieng va lech het
     return [(n, s if i else 0., S[i + 1][1] if i + 1 < len(S) else kit.DUR, fn) for i, (n, s, fn) in enumerate(S)]
 
+def khoa_het(extra):
+    """khoa moi canh, tinh mot luot truoc khi dung: ma da nap tu dau, sua canh.py luc dang dung ma tinh khoa sau thi hinh cu mang khoa moi"""
+    return {n: khoa(fn, st, en, extra) for n, st, en, fn in spans()}
 def khung(R, fn, st, g, W, H, ss):
     F = Frame(); fn(g - st, g, F); Fp = Frame(); fn(g - st - 1 / 30, g - 1 / 30, Fp)
     return np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss))
@@ -27,7 +32,8 @@ def khung(R, fn, st, g, W, H, ss):
 def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
-    h = hashlib.sha256((goc + src + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}').encode())
+    tia = 'tia' if os.environ['AN_DU_TIA'] == '1' else ''
+    h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}').encode())
     for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py'), *(P / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
     for c in kit.N['cum']:
         if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())
@@ -44,10 +50,10 @@ def thu(arg):
     if arg:
         only = arg.split(','); la = set(only) - {x[0] for x in spans()}
         if la: sys.exit(f'[LOI] khong co canh {sorted(la)}')
-    cache = P / 'build/thu'; cache.mkdir(exist_ok=True); tiles = []
+    cache = P / 'build/thu'; cache.mkdir(exist_ok=True); tiles = []; K = khoa_het('thu')
     for n, st, en, fn in spans():
         if only and n not in only: continue
-        f, fk = cache / f'{n}.png', cache / f'{n}.khoa'; k = khoa(fn, st, en, 'thu')
+        f, fk = cache / f'{n}.png', cache / f'{n}.khoa'; k = K[n]
         if not only and f.exists() and fk.exists() and fk.read_text() == k: tiles.append(cv2.imread(str(f))); continue
         R.reset(); hai = []
         for q in (.3, .85):
@@ -63,12 +69,13 @@ def thu(arg):
 
 def video(W, H, fps, ss, ten, only):
     out = P / 'build' / ten; out.mkdir(exist_ok=True); R = Renderer()
+    K = khoa_het((W, H, fps, ss))
     for n, st, en, fn in spans():
-        a, b = round(st * fps), round(en * fps); f_mp4 = out / f'{n}.mp4'; f_k = out / f'{n}.khoa'; k = khoa(fn, st, en, (W, H, fps, ss))
+        a, b = round(st * fps), round(en * fps); f_mp4 = out / f'{n}.mp4'; f_k = out / f'{n}.khoa'; k = K[n]
         if n not in only and f_mp4.exists() and f_k.exists() and f_k.read_text() == k: continue
         R.reset(); t0 = time.time(); tmp = out / f'{n}.tmp.mp4'
         p = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
-                      '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
+                      '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', *(('-preset', 'medium', '-crf', '16') if W >= 1080 else ('-preset', 'veryfast', '-crf', '19')),
                       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', str(tmp)], stdin=sp.PIPE)
         for i in range(a, b):
             g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss), g).tobytes())
@@ -78,5 +85,11 @@ def video(W, H, fps, ss, ten, only):
     (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
 
-if sys.argv[2] == 'thu': thu(sys.argv[3] if len(sys.argv) > 3 else None)
+def bia(ra, W=1080, ss=25):
+    """ham bia(t, g, F) trong canh.py: khung dung rieng cho anh bia, khong phu de"""
+    if not callable(getattr(canh, 'bia', None)): sys.exit('[LOI] canh.py chua co ham bia(t, g, F)')
+    cv2.imwrite(ra, khung(Renderer(), canh.bia, 0., 0., W, W * 16 // 9, ss)[:, :, ::-1]); print('[OK]', ra)
+
+if sys.argv[2] == 'bia': bia(sys.argv[3])
+elif sys.argv[2] == 'thu': thu(sys.argv[3] if len(sys.argv) > 3 else None)
 else: video(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]), sys.argv[7], sys.argv[8:])

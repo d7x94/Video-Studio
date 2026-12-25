@@ -11,8 +11,11 @@ Dung:
   python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh, thong so tep cuoi
   python3 chay.py DU_AN giao               # output/: mp4, srt, bia, nguon
   python3 chay.py DU_AN api [mo_dun ...]   # bang ham, chat lieu cua thu vien: doc cai nay thay vi doc ma nguon
-  python3 chay.py DU_AN xem 0,0.9,12       # build/xem.jpg: moi giay mot khung, lay tu video da dung
-  python3 chay.py DU_AN lien 4.97,59.9     # build/lien.jpg: 10 khung lien tiep quanh moi giay
+  python3 chay.py DU_AN bia                # bia.png 1080x1920 tu ham bia(t, g, F) trong canh.py; giao se lay anh nay
+  python3 chay.py DU_AN xem 0,0.9,s07:.5   # build/xem.jpg: moi moc mot khung, lay tu video da dung (ma canh: ca khi cuoi dang chay)
+  python3 chay.py DU_AN lien 4.97,s07:.5   # build/lien.jpg: 10 khung lien tiep quanh moi moc
+  python3 chay.py DU_AN dai [s01,s07]      # build/dai_N.jpg: moi canh mot hang 7 khung, xem ca video trong vai trang
+  python3 chay.py DU_AN nhay [s01,s07]     # build/nhay.jpg: 8 cho khung lech manh nhat, moi cho 10 khung lien tiep
 
 DU_AN gom scenes.json va canh.py (xem vi-du/bao-gao). Can cai kem skill video-studio va da chay setup.sh cua no.
 """
@@ -59,6 +62,15 @@ def nhip(P):
     dai = round(tu[-1]["e"] + float(D.get("giu_cuoi", 1.3)), 3); t = lambda c: tim(tu, *(c if isinstance(c, list) else [c]))[0] if c else 0
     kq = {"dai": dai, "tu": tu, "cum": cum, "seed": D.get("seed", 8), "nhac": D.get("nhac", {}), "phu_de": D.get("phu_de", {}), "cat": [[t(c) + a, t(c) + a + b] for c, a, b in D.get("nhac", {}).get("cat", [])],
           "tieng": [{"k": x[0], "t": round(t(x[1]) + x[2], 3), "g": x[3], **({"d": x[4]} if len(x) > 4 else {})} for x in D.get("tieng", [])]}
+    if (P / "am-them.json").exists():  # tieng sinh bang script cua du an (theo giay): {"tieng": [{"k","t","g","pan","d"}], "cat": [[tu, den]]}
+        them = json.loads((P / "am-them.json").read_text(encoding="utf-8")); kq["tieng"] += them.get("tieng", []); kq["cat"] += them.get("cat", [])
+        for k in ("doan", "het"):
+            if k in them: kq["nhac"] = {**kq["nhac"], k: them[k]}
+    if D.get("nhac", {}).get("doan"):
+        kq["nhac"] = {**kq["nhac"], "doan": [[max(0., t(c) - .1) if isinstance(c, (str, list)) and c else float(c or 0), k] for c, k in D["nhac"]["doan"]]}
+        kq["nhac"]["doan"][0][0] = 0.; la = {k for _, k in kq["nhac"]["doan"]} - {"tuoi", "len", "cang", "am", "nghi"}
+        if la: sys.exit(f"[LOI] nhac.doan: khong co kieu {sorted(la)} (co: tuoi, len, cang, am, nghi)")
+    if D.get("do_tia"): kq["do_tia"] = True
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq
 def srt(P, N):
     f = lambda t: f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"; C = N["cum"]
@@ -105,9 +117,8 @@ def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v, x = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None
     if v == "api": chay("python3", SK / "scripts/api.py", P, *sys.argv[3:])
-    elif v in ("xem", "lien"):
-        if not x: sys.exit(__doc__)
-        chay("python3", SK / "scripts/xem.py", P, v, x)
+    elif v in ("xem", "lien", "dai", "nhay"): chay("python3", SK / "scripts/xem.py", P, v, *([x] if x else []))
+    elif v == "bia": nhip(P); render(P, "bia", P / "bia.png")
     elif v == "tieng": tieng(P)
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
@@ -116,7 +127,9 @@ def main():
     elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "kiem": sys.exit(1 if kiem(P) else 0)
     elif v == "giao":
-        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text()).get("bia", 1.0); chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
+        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text(encoding="utf-8")).get("bia", 1.0)
+        if (P / "bia.png").exists(): shutil.copy(P / "bia.png", O / "bia_9x16.png")
+        else: chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
         for f in ("phu-de.srt", "metadata.md", "kiem-chung.md", "credits.md"): (P / f).exists() and shutil.copy(P / f, O)
         nguon(P, O / "du-an-nguon.zip")
         print("[OK]", *[f.name for f in sorted(O.iterdir())])

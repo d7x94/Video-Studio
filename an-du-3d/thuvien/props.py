@@ -228,7 +228,7 @@ def bamboo(F, x, z, k, t, s=1., yaw=0.):
 PADDY = dict(sang=dict(sun=(-.55, .62, .56), sunc=(3.1, 2.55, 1.8), sky=(.40, .52, .78), gnd=(.20, .20, .10), fillc=(.45, .58, .9), exposure=.88, fog=.009, fogc=(.56, .66, .76), skyt=(.10, .27, .62), skyh=(.62, .73, .85), clouds=.95, refl=1, water_y=0., vig=.28, warm=.008, soft=.08),
              bao=dict(sun=(-.3, .8, .45), sunc=(.75, .8, .92), sky=(.20, .24, .30), gnd=(.09, .09, .07), fillc=(.3, .38, .55), exposure=.98, fog=.06, fogc=(.17, .20, .25), skyt=(.06, .08, .12), skyh=(.20, .23, .28), clouds=.55, refl=1, sat=.82, warm=-.035, vig=.45, soft=.3))
 def paddy(F, t, weather='sang', grow=1., gold=0., flat=0., rows=None, seeds=True):
-    F.env = dict(PADDY[weather]); F.env['ript'] = t * (1.0 if weather == 'sang' else 3.5)
+    F.env = dict(PADDY[weather], ngoai=1); F.env['ript'] = t * (1.0 if weather == 'sang' else 3.5)
     F.add(WATER, 'water', cast=False, noreflect=True)
     F.add(BUND, 'mud', static=True); F.add(BUND2, 'soilgrass', static=True); F.add(BUND3, 'soilgrass', static=True); F.add(FARLAND, 'soilgrass', static=True, cast=False)
     wind = 1 if weather == 'sang' else 3.5

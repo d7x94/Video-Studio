@@ -535,7 +535,7 @@ NIGHT = dict(sun=(-.42, .72, .56), sunc=(.20, .40, 1.00), sky=(.050, .075, .20),
              exposure=1.00, sat=1.02, vig=.46, bloom=.34, warm=.0, soft=.09, contrast=.16, lift=.014, skyt=(.008, .014, .050), skyh=(.045, .070, .17), clouds=.35, fog=0., refl=0)
 
 def court(F, g, side=True, bench=True, strings=True, plants=True, light=1., fireflies=1.):
-    F.env = dict(NIGHT)
+    F.env = dict(NIGHT, ngoai=1)
     F.add(FLOORN, 'tile', static=True, cast=False)
     F.add(WALLN, 'ochre', static=True, cast=False); F.add(WALLLO, 'ochrelow', static=True, cast=False)
     F.add(LEDGE, 'ochrelow', T(0, .50, WZ + .02), static=True, cast=False)

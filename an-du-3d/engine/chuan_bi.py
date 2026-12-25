@@ -1,5 +1,5 @@
-"""Bien dich bo dung hinh va tai phong chu (ghim commit, kich thuoc, sha256). Chay mot lan, lan sau dung lai."""
-import hashlib, os, subprocess as sp, sys, urllib.request
+"""Bien dich bo dung hinh (hai ban: thuong, do tia) va tai phong chu (ghim commit, kich thuoc, sha256). Chay mot lan, lan sau dung lai."""
+import hashlib, os, platform, shutil, subprocess as sp, sys, tarfile, urllib.request
 from pathlib import Path
 HOME = Path(os.environ.get("STUDIO_HOME", Path.home() / "studio")) / ".tools" / "an-du-3d"
 FONT_DIR = HOME / "font"
@@ -17,14 +17,29 @@ def phong():
         d = urllib.request.urlopen(GOC + ten, timeout=60).read()
         if len(d) != n or hashlib.sha256(d).hexdigest() != h: sys.exit(f"[LOI] {ten}: sai kich thuoc hoac sha256")
         f.write_bytes(d)
-def thu_vien():
+EMBREE = ("4.4.0", 75535331, "cb3d4402537fc9165c76c3316b8953dcfea523cd1eaf588e2de7639864ee3c57")
+def embree():
+    """Embree (Apache 2.0) cho ban do tia: tai mot lan tu GitHub Release cua RenderKit, chi co ban Linux x86_64."""
+    v, n, h = EMBREE; D = HOME / f"embree-{v}"
+    if (D / "lib/libembree4.so.4").exists(): return D
+    if (platform.system(), platform.machine()) != ("Linux", "x86_64"): sys.exit(f"[LOI] do_tia chi chay tren Linux x86_64, may nay la {platform.system()} {platform.machine()}: bo \"do_tia\" trong scenes.json")
+    HOME.mkdir(parents=True, exist_ok=True); tep, tam = HOME / "embree.tgz.tmp", HOME / f"embree-{v}.tmp"; shutil.rmtree(tam, ignore_errors=True)
+    print(f"[..] tai Embree {v} ({n // 1000000} MB)", flush=True); m = hashlib.sha256()
+    with urllib.request.urlopen(f"https://github.com/RenderKit/embree/releases/download/v{v}/embree-{v}.x86_64.linux.tar.gz", timeout=120) as r, open(tep, "wb") as f:
+        while b := r.read(1 << 20): f.write(b); m.update(b)
+    if tep.stat().st_size != n or m.hexdigest() != h: tep.unlink(); sys.exit(f"[LOI] Embree {v}: sai kich thuoc hoac sha256")
+    with tarfile.open(tep) as z: z.extractall(tam, members=[x for x in z if x.name.split("/")[0] in ("include", "lib", "doc")], filter="data")
+    tep.unlink(); os.replace(tam, D); return D
+def thu_vien(tia=False):
     src = Path(__file__).with_name("r.cpp")
     # -march=native: moi loai CPU mot ban, de may khac dung lai STUDIO_HOME khong bi loi lenh la
     cpu = Path("/proc/cpuinfo"); co = next((d for d in cpu.read_text().splitlines() if d.startswith(("flags", "Features"))), "") if cpu.exists() else ""
-    so = HOME / f"r_{hashlib.sha256(src.read_bytes() + co.encode()).hexdigest()[:12]}.so"
+    so = HOME / f"r_{hashlib.sha256(src.read_bytes() + co.encode()).hexdigest()[:12]}{'_tia' if tia else ''}.so"
     if not so.exists():
         HOME.mkdir(parents=True, exist_ok=True)
-        sp.run(["g++", "-O3", "-march=native", "-ffast-math", "-fopenmp", "-shared", "-fPIC", str(src), "-o", str(so) + ".tmp"], check=True)
+        them = []
+        if tia: E = embree(); them = ["-DTIA", f"-I{E}/include", f"-L{E}/lib", "-lembree4", f"-Wl,-rpath,{E}/lib"]
+        sp.run(["g++", "-O3", "-march=native", "-ffast-math", "-fopenmp", "-shared", "-fPIC", str(src), "-o", str(so) + ".tmp", *them], check=True)
         os.replace(str(so) + ".tmp", so)
     return so
 phong()

@@ -1,5 +1,30 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.6.0] - 2026-12-24
+Rút từ một video 97 giây, 49 cảnh làm bằng 0.5.1.
+
+### Thêm
+- Dò tia tùy chọn: `"do_tia": true` trong `scenes.json`. Sáng dội và phản chiếu tính bằng Intel Embree 4.4.0 (Apache 2.0, chỉ Linux x86_64, tải 75 MB lần đầu, ghim kích thước và sha256).
+- `chay.py DU_AN bia`: ảnh bìa dựng riêng từ hàm `bia(t, g, F)` trong `canh.py`, không dính phụ đề; `giao` ưu tiên `bia.png`.
+- `chay.py DU_AN dai` (mỗi cảnh một hàng 7 khung) và `nhay` (chỗ khung lệch mạnh nhất). `xem`, `lien` nhận mã cảnh (`s07:.5`) và đọc được cảnh đã xong khi `cuoi` còn chạy.
+- Chất liệu 20 đến 23: mặt cắt bánh tét, lá chuối, lạt tre, chiếu cói.
+- Tiếng `chat`, `kien`, `la`, `lat`, `giay`, `reng`, `pip`, `dia`, `lenday`; nhạc nhiều đoạn (`nhac.doan`, `nhac.het`); `am-them.json` cho tiếng tính theo giây, có trái phải.
+- Sáu lỗi mới trong "Soi khung", bước soi `dai`, `nhay` sau khi sửa theo chấm và soi cảnh khi `cuoi` đang chạy.
+
+### Sửa
+- Sửa `canh.py` lúc `thu`, `nhap` hay `cuoi` đang chạy: hình cũ từng được ghi khóa mới nên lần sau không dựng lại. Nay khóa tính một lượt trước khi dựng.
+- Vật vừa hiện ra từ tỷ lệ 0 không còn vệt nhòe từ một điểm.
+
+### Đổi
+- Bản cuối nén x264 `medium` crf 16 thay cho `veryfast` crf 19.
+- Trộn âm: đỉnh tiếng động có trần, giới hạn đỉnh nhìn trước thay cho bẻ méo `tanh`; in mức lời, nhạc, tiếng động. Dự án cũ trộn lại sẽ nghe khác.
+
+### Đã thử
+- `vi-du/bao-gao` (18 giây, 535 khung) trên máy 4 nhân, có lệnh kiểm khác chạy cùng một phần thời gian: không dò tia `nhap` 2,6 phút, `cuoi` 17,6 phút; có dò tia `nhap` 4,5 phút, `cuoi` 45,8 phút (khoảng 5,1 giây/khung). `bia`, `kiem`, `giao` chạy trọn cả hai; còn `[XEM]` độ bão hòa 0,58 và 0,56.
+- Không bật `do_tia`: so 100 khung (270x480) của hai ví dụ với 0.5.1, 99 khung giống hệt hoặc lệch tối đa 1/255; khung còn lại đổi do sửa vệt nhòe.
+- Sửa `canh.py` lúc đang dựng: 0.5.1 chỉ dựng lại 2 trên 10 cảnh ở lần sau, bản này dựng lại đủ 10, lần tiếp theo 0 (cả `video` lẫn `thu`).
+- Chưa kiểm: nghe âm thanh bằng tai (chỉ đo mức), `do_tia` trên máy 2 nhân. Mã sha256 của Embree tính từ tệp phát hành trên GitHub, chưa đối chiếu với nguồn thứ hai.
+
 ## [0.5.1] - 2026-12-24
 
 ### Sửa
