@@ -134,6 +134,18 @@ function hand(g, x, y, ang, r, skin, kind, side) { g.save(); g.translate(x, y); 
   if (kind === 'open') { for (const k of [-.3, .12, .5]) line(g, [[r * k, r * .72], [r * k * 1.1, r * 1.05]], 2.5, edge); }
   curve(g, -side * r * .66, -r * .02, -side * r * 1.2, r * .34, -side * r * .48, r * .62, r * .34 + 4, edge); curve(g, -side * r * .66, -r * .02, -side * r * 1.2, r * .34, -side * r * .48, r * .62, r * .34, skin);
   g.restore(); }
+// ngonCam: ngon tay om do vat (ve sau do vat). truc = goc cua can/canh dang cam (0 = dung dung), m = phia ngon cai (-1|1)
+function ngonCam(g, x, y, truc, r, skin, m, kep) { g.save(); g.translate(x, y); g.rotate(truc); g.scale(m, 1); const edge = toi(skin, .4);
+  const ngon = (cx, cy, w, h, a) => { g.save(); g.translate(cx, cy); g.rotate(a); R(g, -w / 2, -h / 2, w, h, h / 2, skin); St(g, 3.5, edge); g.restore(); };
+  const w = r * (kep ? .9 : 1.22), h = r * .47;
+  for (let i = 0; i < 3; i++) ngon(kep ? r * .05 : -r * .04, r * (-.4 + i * .42), w, h, 0);
+  ngon(-r * (kep ? .1 : .48), -r * (kep ? .8 : .68), r * (kep ? 1.12 : .86), r * .5, kep ? -.15 : -.75);
+  g.restore(); }
+// ngonDo: ban tay ngua do day do vat (ve sau do vat). m = phia ngoai (-1|1)
+function ngonDo(g, x, y, r, skin, m) { g.save(); g.translate(x, y); g.scale(m, 1); const edge = toi(skin, .4);
+  g.beginPath(); g.moveTo(-r * 1.0, r * .02); g.quadraticCurveTo(-r * .7, r * .72, r * .2, r * .66); g.quadraticCurveTo(r * .98, r * .55, r * 1.04, -r * .12); g.quadraticCurveTo(0, r * .3, -r * 1.0, r * .02); g.closePath(); g.fillStyle = skin; g.fill(); St(g, 3.5, edge);
+  for (let i = 0; i < 3; i++) { g.save(); g.translate(r * (.98 - i * .34), -r * (.2 - i * .1)); g.rotate(-1.25); R(g, -r * .34, -r * .18, r * .68, r * .36, r * .18, skin); St(g, 3, edge); g.restore(); }
+  g.save(); g.translate(-r * .96, -r * .12); g.rotate(1.1); R(g, -r * .38, -r * .2, r * .76, r * .4, r * .2, skin); St(g, 3, edge); g.restore(); g.restore(); }
 // khuyu tay: (1) dich gan thi doan tay co ngan (tay dua ve phia nguoi xem), khong choi khuyu thanh chu C
 // (2) khuyu uu tien ra ngoai va xuong duoi; chuyen lien tuc, khong giat khi tay di qua vung giua
 function khopTay(S0, T, a, b, side, o) {
@@ -143,7 +155,7 @@ function khopTay(S0, T, a, b, side, o) {
   const duoi = sm((dy / d - .1) / .6), sat = duoi * (1 - sm((dx * side / d - .3) / .3));
   // dich duoi vai ma qua gan vai thi dua ban tay ra xa them, khong thu thanh nam dam duoi cam. Sat than (chong hong, chap tay
   // truoc nguc) thi chi day it, ban tay toi dung dich
-  const toiThieu = o.buong ? 0 : full * lerp(.76, .46, sat) * duoi;
+  const toiThieu = o.buong || o.chinh ? 0 : full * lerp(.76, .46, sat) * duoi;
   if (d < toiThieu) { dx *= toiThieu / d; dy *= toiThieu / d; d = toiThieu; }
   // sat than thi giu doan tay gan du dai de khuyu gap ra ngoai; cho khac dich gan thi co ngan. Tay buong (o.buong) thi gan thang:
   // khuyu be ra hai ben nhin nhu gu lung
@@ -315,7 +327,10 @@ function drawBody(g, ch, st) {
     let x = S0[0] + sd * 10 + turn * 10, y = S0[1] + Math.min(D.hy2 - D.sy - 4, D.a + D.b - 6) + br * 2;
     if (walk != null) { const sw = Math.sin(walk * TAU) * sd; x += sw * (Math.abs(turn) > .3 ? 46 * (st.run ? 1.6 : 1) : 8); y -= Math.abs(sw) * 14 + (st.run ? 30 : 0); }
     return [x, y]; };
-  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: !(sd < 0 ? st.hl : st.hr) && !st.run }; hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
+  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: !(sd < 0 ? st.hl : st.hr) && !st.run };
+    const c = st.cam && st.cam[sd < 0 ? 'l' : 'r']; if (c) { o.chinh = 1; o.kind = 'cam'; o.over = null; o.buong = 0; }
+    // st.nam = { l|r: { truc, kep, do, m, luon } }: ngon tay om len do vat ve bang ol/or (do vat van bam theo tay)
+    const n = st.nam && st.nam[sd < 0 ? 'l' : 'r']; if (n && (o.over || n.luon)) { const goc = o.over; o.kind = 'cam'; o.over = (gg, x, y, a) => { if (goc) goc(gg, x, y, a); if (n.do) ngonDo(gg, x, y, ch.D.hand, ch.skin, n.m || sd); else ngonCam(gg, x, y, n.truc || 0, ch.D.hand, ch.skin, n.m || sd, n.kep); }; } hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
   const behind = st.behind || (Math.abs(turn) > .55 ? [turn > 0 ? -1 : 1] : []);
   drawLegs();
   g.save(); g.translate(0, hipY); g.rotate(lean); g.translate(0, -hipY);
@@ -333,6 +348,7 @@ function drawBody(g, ch, st) {
   head(g, ch, st, f, D.r, turn); g.restore();
   front.forEach(sd => { if (!behind.includes(sd)) doArm(sd); });
   if (st.front) st.front(g, ch, sy, hands);
+  if (st.cam) { st.cam.ve(g, sy); for (const k of ['l', 'r']) { const c = st.cam[k]; if (c && hands[k]) ngonCam(g, hands[k][0], hands[k][1], c.truc || 0, D.hand, ch.skin, c.m || 1, c.kep); } }
   g.restore(); g.restore();
   return hands;
 }
@@ -372,3 +388,7 @@ function actor(g, C, ch, st, L) {
 }
 // di bo tu xa den xb trong [ta, tb]: tra x, walk, dang di
 function diBo(t, ta, tb, xa, xb, stride) { const k = seg(t, ta, tb), x = lerp(xa, xb, k), moving = t > ta && t < tb; return { x, walk: moving ? Math.abs(x - xa) / stride : null, moving }; }
+
+// tayToi: diem (X, Y) theo toa do than nhan vat -> gia tri hl/hr (dung khi diem cam nam tren do vat)
+function tayToi(ch, sd, X, Y, face = 0) { const D = ch.D, turn = clamp(face, -1, 1), sx = sd * D.sw * .47 * (1 - Math.abs(turn) * .3) + turn * 6, k = 150 / (D.a + D.b);
+  return [(X - sx) * k, (Y - (D.sy + 14)) * k]; }

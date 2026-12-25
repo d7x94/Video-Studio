@@ -1,5 +1,13 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.8.0] - 2026-12-25
+
+### Thêm (bộ `hq/`)
+- Tay cầm vật, chỉ bật khi `vN.js` khai: `nam` thêm ngón quấn quanh hoặc bàn tay ngửa đỡ vật vẽ bằng `ol`/`or`; `cam` vẽ theo lớp lòng bàn tay, vật, ngón tay (ôm sổ, hai tay cầm cán).
+- `tayToi()` đổi một điểm trên thân sang `hl`/`hr`.
+
+Không khai `nam`, `cam` thì hình như 0.7.4.
+
 ## [0.7.4] - 2026-12-25
 
 ### Sửa (bộ `hq/`)
