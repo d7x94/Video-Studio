@@ -1,8 +1,10 @@
 # Quy tắc khi sửa repo này
 
-Repo có nhiều skill, mỗi skill một thư mục và một zip: `video-studio/` (quy trình đầy đủ), `chibi25d/` (độc lập, chỉ khổ dọc chibipy, nhân vật mới vẽ bằng Python), `hanh-trinh/`, `an-du-3d/`, `kinh-di-pov-3d/` (ba skill này cần cài kèm `video-studio`). `chibi25d/` có bản chụp riêng các script nền, không đồng bộ từ `video-studio`: sửa lỗi ở script nền thì xem `chibi25d/scripts/` có cùng lỗi không và sửa thẳng ở đó. Đổi `chibi25d/scripts/chibipy_ve.py` hay `tools/chibi25d/player.js` thì chạy `python3 tools/build_chibi25d.py`, commit cả file build. Đóng gói bằng `bash tools/package_chibi25d.sh`.
+Repo có nhiều skill, mỗi skill một thư mục và một zip: `video-studio/` (quy trình đầy đủ), `chibi25d/` (độc lập, chỉ khổ dọc chibipy, nhân vật mới vẽ bằng Python), `hanh-trinh/`, `an-du-3d/`, `kinh-di-pov-3d/`, `tieu-pham-viet/` (bốn skill này cần cài kèm `video-studio`). `chibi25d/` có bản chụp riêng các script nền, không đồng bộ từ `video-studio`: sửa lỗi ở script nền thì xem `chibi25d/scripts/` có cùng lỗi không và sửa thẳng ở đó. Đổi `chibi25d/scripts/chibipy_ve.py` hay `tools/chibi25d/player.js` thì chạy `python3 tools/build_chibi25d.py`, commit cả file build. Đóng gói bằng `bash tools/package_chibi25d.sh`.
 
 `hanh-trinh/` là skill riêng, cần cài kèm `video-studio` (gọi `tts.py`, `khoa_kich_ban.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py`, `package.py` của nó, không chép lại): đổi cách gọi các script này thì sửa cả `hanh-trinh/SKILL.md`. Đóng gói bằng `bash tools/package_hanh_trinh.sh`.
+
+`tieu-pham-viet/` gọi `tts.py`, `moc_tu.py`, `khoa_kich_ban.py`, `nhac_nen.py` (hàm `compose`), `chuan_am.sh`, `check_output.py`, `package.py` của `video-studio`, không chép lại: đổi cách gọi hay định dạng `timeline.json`, `moc-tu.json` thì sửa cả `tieu-pham-viet/scripts/tieu_pham.py`. Đổi `tieu-pham-viet/ve/` thì dựng lại `vi-du/mieng-thit-kho` cả hai khổ và nhìn khung hình. Đóng gói bằng `bash tools/package_tieu_pham_viet.sh`.
 
 Repo là bản gốc của skill `video-studio`. Thư mục `video-studio/` phải luôn đúng như sẽ cài vào claude.ai.
 

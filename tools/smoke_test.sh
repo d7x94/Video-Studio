@@ -1405,4 +1405,42 @@ gia 'while [ $# -gt 0 ]; do [ "$1" = -o ] && O="$2"; shift; done; mkdir -p "$O";
 buoc chup >/dev/null || loi "chay.py chup chan nham khi co anh"
 pass "chibi25d chay.py dung khi HyperFrames sap, khong chan nham loi da biet"
 
+# tieu-pham-viet: soat kich ban mau, bat loi khi thieu cu lat, cau qua dai, vai chua khai; cat cum, srt, tieng dong (khong can mo hinh, trinh duyet)
+TP="$ROOT/tieu-pham-viet"
+mkdir -p "$P/tp"; cp "$TP"/vi-du/mieng-thit-kho/* "$P/tp/"
+python3 -I "$TP/scripts/tieu_pham.py" loi "$P/tp" >/dev/null || loi "tieu_pham loi: kich ban mau khong qua"
+expect_fail python3 -I "$TP/scripts/tieu_pham.py" moi "$P/tp"   # khong ghi de du an da co
+python3 -I - "$TP" "$P/tp" <<'PY' || loi "tieu_pham: ham cat cum, tieng dong"
+import copy, json, subprocess, sys
+from pathlib import Path
+sk, da = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(sk / "scripts"))
+import tieng, tieu_pham as TP
+import numpy as np
+w = [{"w": x, "s": i, "e": i + 1} for i, x in enumerate("Ủa, còn hai cái hột vịt đâu mất tiêu rồi ta?".split())]
+c = TP.cat_cum(w)
+assert sum(c, []) == w and all(1 <= len(x) <= 5 for x in c), c
+for f in tieng.TIENG.values():
+    x = f()
+    assert np.isfinite(x).all() and .1 < np.abs(x).max() <= 1, f.__name__
+goc = json.loads((da / "scenes.json").read_text(encoding="utf-8"))
+def hong(sua):
+    k = copy.deepcopy(goc); sua(k)
+    (da / "scenes.json").write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(sk / "scripts/tieu_pham.py"), "loi", str(da)], capture_output=True, text=True)
+    assert r.returncode == 1 and "[LOI]" in r.stdout, (r.returncode, r.stdout, r.stderr)
+hong(lambda k: k["lat"].pop())
+hong(lambda k: k["scenes"][1].update(narration="tiếng " * 17))
+hong(lambda k: k["scenes"][1].update(vai="la"))
+hong(lambda k: k["scenes"][0].update(cum=["Mất một"]))
+hong(lambda k: k["scenes"][1].update(cum=["Thằng Tí đó má!", "..."]))
+# dau gach dung rieng trong "cum" khong duoc tinh la mot tieng (moc_tu.py bo no)
+k = {"scenes": [{"id": "a", "vai": "x", "narration": "Ủa - gì vậy?", "cum": ["Ủa -", "gì vậy?"]}]}
+ws = [{"w": x, "s": i, "e": i + 1} for i, x in enumerate(["Ủa", "gì", "vậy?"])]
+(da / "moc-tu.json").write_text(json.dumps({"scenes": [{"id": "a", "words": ws}]}), encoding="utf-8")
+TP.phu_de(da, k, {"total": 4})
+assert [c["chu"] for c in json.loads((da / "phu-de.json").read_text(encoding="utf-8"))] == ["Ủa", "gì vậy?"]
+PY
+pass "tieu-pham-viet: soat kich ban, cat cum phu de, tieng dong"
+
 echo "Tat ca dat."
