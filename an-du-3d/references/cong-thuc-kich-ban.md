@@ -15,7 +15,7 @@ Chọn một thế giới quen với người Việt, nhìn là hiểu, và có 
 1. Vật chính là gì, có tay chân thì trông ra sao?
 2. Khi vấn đề nặng lên, vật chính *bị làm sao* nhìn thấy được?
 3. Mỗi số liệu diễn bằng hành động nào?
-4. Hai lựa chọn cuối bài là hai vật gì? Hoặc, nếu kết bằng câu tự soi: vật nào ở khung đầu sẽ trở lại ở khung cuối?
+4. Kết bài thuộc kiểu nào (bảng ở mục "Kiểu kết"), và trên hình còn lại vật gì?
 
 Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không thêm vật mà bảng không có. Video dài được đổi bối cảnh theo hồi (văn phòng, thang máy, phòng khách), miễn là mọi bối cảnh dùng chung một hệ quy ước vật đã định nghĩa. Không dùng vườn cây, bầu ươm, đòn gánh dân số của clip mẫu. Đối chiếu `claude/so-video-da-lam.md` của dự án.
 
@@ -32,9 +32,37 @@ Một ẩn dụ cho cả bài. Không đổi ẩn dụ giữa chừng, không th
 | Hệ quả tăng dần | 7 đến 14 | 32 đến 45 | 50 đến 78 | ba cỡ: chung, một người, một nhà |
 | Đối chiếu, công bằng | bỏ | 45 đến 50 | 78 đến 112 | nơi khác, phía đang làm |
 | Khép vòng | 14 đến 16 | 50 đến 55 | 112 đến 118 | nhắc câu mở |
-| Chọn A hay B | 16 đến 20 | 55 đến 60 | 118 đến 122 | hai vế cân bằng, không gài sẵn đáp án |
+| Kết mở | 16 đến 20 | 55 đến 60 | 118 đến 122 | chọn một kiểu ở mục "Kiểu kết" |
 
-Kết kiểu thứ hai (clip mẫu hai): câu tự soi ("Thử tự hỏi xem: ... mình còn gì trong tay?") và máy quay về đúng vật của khung đầu. Dùng khi chủ đề là lựa chọn cá nhân, không có hai phe rõ ràng. Không biến câu tự soi thành lời khuyên tài chính hay nghề nghiệp cá nhân.
+### Kiểu kết
+Đổi kiểu giữa các video: không dùng lại kiểu của hai video gần nhất. Người xem đã gặp "A hay B?" liên tiếp thì mất hứng (phản hồi của người dùng, ngày 25/12/2026).
+
+| Kiểu | Cách làm | Hợp khi |
+|---|---|---|
+| Khép vòng không hỏi | về đúng bố cục khung đầu nhưng một thứ đã khác; câu cuối là một câu kể ngắn | có nhân vật mang theo cả bài |
+| Để lửng | một chi tiết nhỏ chưa được giải quyết trên hình (một ngọn đèn chưa tắt), lời dừng trước đó | cơ chế đã rõ, không cần tổng kết |
+| Lật góc cuối | một sự thật nhỏ làm đổi cách hiểu câu mở; là số liệu thì phải có nguồn | còn một chi tiết đáng bất ngờ chưa dùng |
+| Hỏi chuyện của bạn | một câu hỏi về trải nghiệm riêng, không có phe ("Ly cuối của bạn lúc mấy giờ?") | chủ đề là thói quen |
+| Tự soi | "Thử tự hỏi xem: ..." và máy về vật khung đầu (clip mẫu hai) | lựa chọn cá nhân |
+| A hay B | hai vế cân bằng, hai vật trong hình | hai phe có thật và đều có lý; nhiều nhất một trong bốn video |
+
+Ghi kiểu kết vào `an_du` trong `scenes.json` (khóa `kiểu kết`) và vào sổ video đã làm. Không có sổ thì hỏi người dùng, không hỏi được thì tránh "A hay B". Không kiểu nào được thành lời khuyên tài chính, y tế cá nhân. Không hứa phần sau khi chưa định làm.
+
+## Chủ đề cơ thể và thói quen
+Người xem đang sống trong chủ đề, nên mở bằng khoảnh khắc của họ rồi mới đến cơ chế.
+
+| Nhịp | Việc | Ví dụ (video cà phê) |
+|---|---|---|
+| Khoảnh khắc | giờ cụ thể, cảm giác cụ thể, một điều vô lý | mười một giờ đêm, người mệt mà mắt cứ mở |
+| Thủ phạm bất ngờ | một việc đã làm từ nhiều giờ trước | ly cà phê ba giờ chiều vẫn chưa về |
+| Vào trong người | "Hình dung trong đó...", ba vật trở xuống | ghế, đèn, gối |
+| Kẻ chen ngang | nó làm gì và **không** làm gì | ngồi vừa ghế nhưng không tắt đèn |
+| Đếm ngược | cùng một đám vật vơi dần theo giờ | tám hạt, bốn, gần ba, hai |
+| Người hoài nghi | nói hộ câu cãi rồi trả lời bằng nghiên cứu | "tôi uống buổi tối vẫn ngủ ngon" |
+| Bớt hù | khác nhau giữa người với người, một mốc đơn giản | có người hai tiếng, có người tám |
+| Kết mở | theo bảng trên | |
+
+Cơ chế trong người diễn bằng hành động của vật: ngồi vào chỗ, chen, quét, xếp hàng. Số chính nên đọc được từ **số lượng vật** trước khi đọc biển.
 
 ## Bước 2b. Video 3 đến 4 phút
 Clip mẫu hai (215 giây) chia bảy hồi; mỗi hồi một bối cảnh và một ánh sáng, nối bằng lia nhòe:
@@ -62,7 +90,7 @@ Khoảng 2,5 giây một cảnh, cảnh dài chỉ khi máy có hành trình. Cl
 - **Giữa bài có một cú lật** người xem không đoán trước, đặt sau khoảng lặng.
 - **Tối đa 4 con số chính mỗi 60 giây.** Mỗi số diễn một kiểu khác nhau. Cảnh đếm lưới (100 ô nhìn từ trên) dùng nhiều nhất hai lần.
 - **Một chi tiết đời thường** người Việt nhận ra (tô phở, tiền chợ, học phí), có nguồn nếu kèm số.
-- **Câu kết** mời bình luận: hai vế đều có lý; hoặc câu tự soi khép vòng hình.
+- **Câu kết** mở, theo mục "Kiểu kết"; không tóm tắt lại bài.
 - **Nói hộ người hoài nghi** trước khi đưa số ("Nghe tưởng nói quá"), rồi đưa số có nơi và kỳ báo cáo ngay trong lời.
 - **Đổi vai**: cho người xem đứng ở chỗ của phía đối diện và tự làm phép tính. Phép tính phải đơn giản (cộng, nhân với một tỷ lệ) và hiện trên vật (cuộn giấy máy tính tiền, cân).
 - **Công bằng cho phía thứ ba** trước khi kết luận, để bài không thành đổ lỗi một phía.
