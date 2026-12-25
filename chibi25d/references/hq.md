@@ -32,7 +32,7 @@ Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`),
 
 ```js
 const VIDEO = {
-  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1520, music: 'vui',
+  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
   shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
   audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]], silence: [] }),
   cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
@@ -74,6 +74,8 @@ const VIDEO = {
 
 ## Nền shader và hiệu ứng
 
+Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là tên chung: `vN.js` khai `const` hoặc `let` trùng tên ở ngoài cùng thì trang không nạp (`has already been declared`), dự án viết trước 0.8.0 gặp lỗi này thì đổi tên biến.
+
 `render.js` nạp sẵn `gl.js`, `trai-dat.js`, `them.js`. `gl.js` cần WebGL2 (chạy bằng SwiftShader, không cần GPU). Màu viết `'#rrggbb'`.
 
 - Trời mây: `troiMay(g, t, { c: [đỉnh, giữa, chân], hy, sun: [x, y, r, a], may, mS, mT, sc, sao, id })`. `hy` là chân trời. Đặt `id` thì hai cảnh khác tham số không được trùng `id`.
@@ -87,8 +89,8 @@ const VIDEO = {
 
 ## kb.json và dựng lại
 
-- `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
-- Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
+- `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87, trong khoảng 0.85 đến 1.15), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3, tối đa 1.5), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
+- Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
 - `HQ_LUONG` số đoạn dựng song song (mặc định 2).
 - Trong thư mục làm việc: `node SKILL/hq/render.js v1 loi` quét khung ném lỗi; `... v1 ram t0,t1` đo RAM.
 - Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.

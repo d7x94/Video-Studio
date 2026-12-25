@@ -19,7 +19,7 @@ let NPAGE = 0;
 async function open() {
   const b = await puppeteer.launch({ executablePath: process.env.HYPERFRAMES_BROWSER_PATH || '/usr/local/bin/google-chrome', headless: true, args: ['--no-sandbox', '--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=4096'], protocolTimeout: 600000 });
   const p = await b.newPage(); const errs = [];
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/GPU stall due to ReadPixels/.test(m.text())) return; /* loi nhac hieu nang cua WebGL phan mem, khong phai loi */ if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
   const f = `${ROOT}/${V}/page-${process.pid}-${++NPAGE}.html`; fs.writeFileSync(f, html());
   await p.goto('file://' + f, { waitUntil: 'load' });
   if (!errs.length) await p.waitForFunction('window.ready !== undefined', { timeout: 120000 }).catch(e => errs.push(e.message));
@@ -29,6 +29,8 @@ async function open() {
   return { b, p, errs };
 }
 const grab = (p, fn, arg, q) => p.evaluate((fn, arg, q) => { window[fn](arg); return document.getElementById('c').toDataURL('image/jpeg', q); }, fn, arg, q);
+// so khung cua mot tep hinh; tep thieu hoac hong thi -1
+const demKhung = f => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || -1); } catch (e) { return -1; } };
 const buf = u => Buffer.from(u.split(',')[1], 'base64');
 (async () => {
   if (MODE === 'stills') {
@@ -53,24 +55,28 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
   } else if (MODE === 'audio') {
     const { b, p } = await open(); fs.writeFileSync(`${ROOT}/${V}/sfx.json`, await p.evaluate(() => audioSpec())); await b.close();
   } else if (MODE === 'video' || MODE === 'preview') {
-    const s0 = await open(); const total = await s0.p.evaluate(() => TOTAL); await s0.b.close(); const N = Math.round(total * 30); const LUONG = Number(ARG || 4); const K = Math.max(LUONG, Math.ceil(total / 8)); // moi doan 8 s mo trinh duyet moi: bo dem hinh nen khong don RAM
+    const s0 = await open(); const total = await s0.p.evaluate(() => TOTAL); await s0.b.close(); const N = Math.round(total * 30); const LUONG = Math.max(1, Number(ARG) || 4); const K = Math.max(LUONG, Math.ceil(total / 8)); // moi doan 8 s mo trinh duyet moi: bo dem hinh nen khong don RAM
     const draft = MODE === 'preview'; const step = draft ? 3 : 1;
     const parts = []; const t0 = Date.now();
-    let ke = 0; const CHI = process.env.HQ_DOAN ? process.env.HQ_DOAN.split(',').map(Number) : null; // chi lam lai mot so doan
+    let ke = 0; const CHI = !draft && process.env.HQ_DOAN ? process.env.HQ_DOAN.split(',').map(Number) : null; // chi lam lai mot so doan
+    const tep = k => `${ROOT}/${V}/${draft ? 'nhap' : 'part'}${k}.mp4`; // ban nhap ten rieng, khong de len part*.mp4 ma HQ_DOAN dung lai
+    const soKhung = k => Math.ceil((Math.floor(N * (k + 1) / K) - Math.floor(N * k / K)) / step);
     const doan = async k => {
       const a = Math.floor(N * k / K), z = Math.floor(N * (k + 1) / K); const { b, p, errs } = await open();
-      const out = `${ROOT}/${V}/part${k}.mp4`; parts[k] = out;
+      const out = tep(k); parts[k] = out;
       const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', '-vf', `scale=${draft ? '540:960:' : ''}in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'fast', '-crf', draft ? '24' : '16', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       const xong = new Promise((r, j) => { ff.on('error', j); ff.on('close', c => c ? j(new Error(`ffmpeg phan ${k} loi, ma ${c}`)) : r()); }); xong.catch(() => {}); ff.stdin.on('error', () => {});
+      try {
       for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), xong]); }
-      ff.stdin.end(); await xong; if (errs.length) console.error(errs.slice(0, 5).join('\n')); await b.close();
+      ff.stdin.end(); await xong; if (errs.length) console.error(errs.slice(0, 5).join('\n'));
+      } finally { ff.kill('SIGKILL'); await xong.catch(() => {}); await b.close().catch(() => {}); } // loi giua chung: khong de ffmpeg, trinh duyet cu treo tien trinh hay ghi de len ban lam lai
     };
-    await Promise.all([...Array(LUONG).keys()].map(async () => { while (ke < K) { const k = ke++; if (CHI && !CHI.includes(k) && fs.existsSync(`${ROOT}/${V}/part${k}.mp4`)) { parts[k] = `${ROOT}/${V}/part${k}.mp4`; continue; } try { await doan(k); } catch (e) { console.error(`doan ${k} loi (${e.message}), lam lai`); await doan(k); } } }));
+    await Promise.all([...Array(LUONG).keys()].map(async () => { while (ke < K) { const k = ke++; if (CHI && !CHI.includes(k) && demKhung(tep(k)) === soKhung(k)) { parts[k] = tep(k); continue; } try { await doan(k); } catch (e) { console.error(`doan ${k} loi (${e.message}), lam lai`); await doan(k); } } }));
     fs.writeFileSync(`${ROOT}/${V}/parts.txt`, parts.map(f => `file '${path.basename(f)}'`).join('\n'));
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${ROOT}/${V}/parts.txt`, '-c', 'copy', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`], { stdio: 'inherit' });
     // du khung moi tinh la xong: thieu khung ma ghep tiep thi hinh ngan hon tieng
-    const can = parts.reduce((n, _, k) => n + Math.ceil((Math.floor(N * (k + 1) / K) - Math.floor(N * k / K)) / step), 0);
-    const co = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', `${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`]).toString().trim());
+    const can = parts.reduce((n, _, k) => n + soKhung(k), 0);
+    const co = demKhung(`${ROOT}/${V}/${draft ? 'preview' : 'silent'}.mp4`); if (draft) parts.forEach(f => fs.unlinkSync(f));
     if (co !== can) throw new Error(`${V}: video co ${co} khung, can ${can}`);
     console.log(V, N, 'frames', ((Date.now() - t0) / 1000).toFixed(0), 's');
   }

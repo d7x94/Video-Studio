@@ -55,7 +55,7 @@ const _layers = new Map();
 // box = [x0, y0, x1, y1] toa do the gioi cua lop; paint(g) ve bang toa do the gioi
 function layer(g, C, id, Z, box, paint, o = {}) {
   const blur = o.blur || 0, res = o.res || clamp(1.35 * F / (F + Z), .3, 1.6);
-  const key = id + '|' + blur + '|' + res;
+  const key = id + '|' + blur + '|' + res + '|' + (o.co || 0);
   let L = _layers.get(key);
   if (!L) {
     const [x0, y0, x1, y1] = box; const c = cv((x1 - x0) * res, (y1 - y0) * res); const x = c.getContext('2d');

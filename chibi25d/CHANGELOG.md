@@ -14,6 +14,7 @@
 - Video dựng theo đoạn khoảng 8 giây, mỗi đoạn một trình duyệt; `HQ_DOAN` dựng lại riêng đoạn; `HQ_LUONG` mặc định 2 (trước là 4 đoạn song song); `vN/part*.mp4` được giữ lại.
 - `render.js` thêm chế độ `loi`, `ram`.
 - Phụ đề: `subY` mặc định 1470 (trước 1520), dòng hơi quá bề ngang thì thu chữ.
+- `dong` ghi phần nháp ra `nhap*.mp4` và tự xóa, không đè `part*.mp4`; đoạn lỗi giữa chừng đóng hẳn ffmpeg và trình duyệt cũ trước khi dựng lại.
 - Cỏ `co()`, bóng tóc mái, miệng khi có ria được vẽ lại, nên hình dự án cũ khác 0.7.4 ở các chỗ này.
 
 ## [0.7.4] - 2026-12-25
