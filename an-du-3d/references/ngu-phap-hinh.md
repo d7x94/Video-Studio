@@ -47,10 +47,14 @@ Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 7
 
 ## Dò tia và chất liệu mới
 `"do_tia": true` trong `scenes.json` đổi ánh sáng dội nướng sẵn thành dò tia mỗi khung (Embree): khe kẹt, chân vật tối tự nhiên, vật bóng phản chiếu vật quanh nó; tường, sứ và vật bóng dùng vân khác một chút. Bỏ cờ thì hình như bản không dò tia. Bối cảnh ngoài trời tự dựng phải đặt `F.env['ngoai'] = 1` để vật phản chiếu trời; không đặt thì phản chiếu một cửa sổ trong nhà.
+Chỉ chất liệu `6` hiện ảnh `tex`; `12` (tự phát sáng) chỉ lấy màu, nên vật có hoa văn không dùng `12`.
 Chất liệu theo số trong `mat(tên, số, ...)`, dùng được cả khi không dò tia: `20` mặt cắt bánh tét (nếp, đậu, thịt; mặt cắt là mặt xy của vật, `scale` là bán kính), `21` lá chuối, `22` lạt tre (thớ chạy theo v của UV), `23` chiếu cói (nằm trên mặt xz).
 
 ## Thiết bị đếm và nhãn (`do_dem.py`)
 `from do_dem import *` sau `from kit import *`. `bang_led(F, m, khóa, '38', w, h, mau='do'|'xanh'|'vang')` bảng số tự sáng (tầng, số thứ tự); số nhảy thì truyền chuỗi đổi theo `t`, mỗi số một vật liệu. `lich_lat(F, m, (trên, số, dưới) cũ, (trên, số, dưới) mới, k)` lịch bloc lật tờ, `k` từ 0 tới 1. `nhan_dan(F, m, khóa, ['THÂM NIÊN', '13 NĂM'], w, h, bg, fg, xoay=)` nhãn mỏng dán trên thân nhân vật: đặt sát mặt vật, mỗi nhãn một màu, lệch vài độ. Mặt các vật này hướng +z của `m`.
+
+## Giao thông (`mu_bh.py`, `pho.py`, `dong_xe.py`, `xe.py`, `hud.py`)
+Ví dụ: `vi-du/ket-xe/`. `city(F, g, env, cam_az=)` bùng binh và phố (`cam_az` là phương vị máy để bỏ cây, đèn che đường). `mu(F, m, i=, walk=, run=, brake=, pose=, chinh=)` mũ bảo hiểm có tay chân, `label(F, r['body'], khóa, 'BẠN')` nhãn trên vỏ. `dong_xe.Run(t0, t1, amp, w0, tw)` mô phỏng 22 xe trên vòng với sóng kẹt lùi (`pos`, `vel`, `brake` theo giây), `Deu` chạy đều; đây là mô hình để diễn hình, không phải số liệu giao thông. `bien_hud`, `led_hud` (`hud.py`) đặt biển theo tọa độ màn hình: truyền đúng `pos, tgt, fov` của máy quay. `xe.py` có `toycar`, `sign`, `round_sign`, `traffic_light`, `butterfly`.
 
 ## Sân đêm và đèn lồng (`den.py`)
 `court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay: các khóa của `A_` trong `chay.py DU_AN api den`. Dùng `from den import *` sau `from kit import *`.

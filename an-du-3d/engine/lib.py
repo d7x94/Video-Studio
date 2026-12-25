@@ -180,13 +180,16 @@ def texture(key_, img):
 
 # ---------------- khung va may ----------------
 class Frame:
-    def __init__(s): s.it = []; s.occ = []; s.pts = []; s.cam = None; s.shadow = (0, .5, 0, 4.5); s.env = {}; s.mem = []; s.bien = []
+    def __init__(s): s.it = []; s.occ = []; s.pts = []; s.cam = None; s.shadow = (0, .5, 0, 4.5); s.env = {}; s.mem = []; s.bien = []; s.chinh = []
     def soft(s, pos, r, color, a=.5, add=False, noise=.6, seed=0.):
         """hat mem (lua, khoi, bui, hoi nuoc): dom tron mo co nhieu, bi vat gan hon che. add=True: cong sang"""
         if a > 0 and r > 0: s.mem.append((*pos, r, *rgb(color), a, 1. if add else 0., noise, seed))
     def add(s, mesh, mat_, m=None, cast=True, static=False, two=False, noshadow=False, recv=True, seed=0., shadow_only=False, noreflect=False, tag=None):
         fl = (1 if cast else 0) | (2 if two else 0) | (4 if noshadow else 0) | (16 if static else 0) | (0 if recv else 64) | (128 if shadow_only else 0) | (32 if noreflect else 0)
         s.it.append((mesh, MATS[mat_], fl, seed, np.eye(4) if m is None else m))
+    def nhan_vat(s, ten, tam):
+        """danh dau nhan vat chinh (tam the gioi) de soi.py bao khi tam nam duoi phu de; khong anh huong hinh"""
+        s.chinh.append((ten, np.asarray(tam, float)))
     def camera(s, pos, tgt, fov=36, focus=None, ap=.0, roll=0.):
         pos = np.asarray(pos, float); tgt = np.asarray(tgt, float)
         if focus is None: focus = np.linalg.norm(tgt - pos)

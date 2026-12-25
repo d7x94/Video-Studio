@@ -5,6 +5,7 @@ Dung:
   python3 chay.py DU_AN tieng              # long tieng (VieNeu cua video-studio), tinh moc tung tieng, ghi nhip.json
   python3 chay.py DU_AN moc                # tinh lai moc tu tieng da co (sau giong.py hoac sua scenes.json phan phu de, am thanh)
   python3 chay.py DU_AN thu [1.2,3.4|s03]  # khong tham so: build/thu_N.jpg hai khung moi canh (co cache); giay: PNG co that; ma canh: chi canh do
+  python3 chay.py DU_AN uoc                # do giay/khung co va khong do tia, uoc gio dung ban cuoi
   python3 chay.py DU_AN nhap               # ban xem truoc ve 360x640, 15 khung/giay, co tieng
   python3 chay.py DU_AN cuoi [s01,s07]     # ban cuoi 1080x1920, 30 khung/giay; chi dung lai canh da doi. Co ma canh thi ep dung lai
   python3 chay.py DU_AN tron               # chi tron lai nhac, tieng dong (khong dung hinh)
@@ -83,6 +84,22 @@ def ghep(P, hinh, ra):
     a, b = map(int, st["r_frame_rate"].split("/")); co, can = int(st["nb_read_packets"]), round(nhip(P)["dai"] * a / b)
     if co != can: sys.exit(f"[LOI] {hinh} co {co} khung, loi doc can {can}: chay lai {'nhap' if hinh == 'nhap.mp4' else 'cuoi'} de dung lai hinh")
     chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
+def gon(f, ra, tran=12):
+    """ban giao: nen lai khi tep qua nang (moi truong ep ffmpeg sang veryfast crf thap, 97 giay ra hon 200 MB). -maxrate giu nguyen lenh nen"""
+    br = float(sp.run(["ffprobe", "-v", "error", "-show_entries", "format=bit_rate", "-of", "csv=p=0", str(f)], capture_output=True, text=True, check=True).stdout)
+    if br <= (tran + 2) * 1e6: shutil.copy(f, ra); return
+    chay("ffmpeg", "-v", "error", "-y", "-i", f, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-maxrate", f"{tran}M", "-bufsize", f"{2 * tran}M", "-pix_fmt", "yuv420p",
+         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "copy", "-movflags", "+faststart", ra)
+    print(f"[OK] nen lai ban giao: {f.stat().st_size / 1e6:.0f} MB -> {ra.stat().st_size / 1e6:.0f} MB")
+def uoc(P):
+    """dung thu vai khung co that, khong do tia va co do tia, de bao gio du kien truoc khi chon"""
+    khung = round(nhip(P)["dai"] * 30); da = bool(nhip(P).get("do_tia"))
+    for tia, ten in (("0", "khong do tia"), ("1", "do tia")):
+        r = sp.run(["python3", str(SK / "engine/render.py"), str(P), "uoc", tia], capture_output=True, text=True)
+        m = re.search(r"UOC ([\d.]+)", r.stdout)
+        if not m: print(f"[XEM] {ten}: khong do duoc ({(r.stderr.strip().splitlines() or ['?'])[-1][:200]})"); continue
+        s = float(m[1]); g = s * khung / 3600
+        print(f"[OK] {ten}: {s:.1f} giay/khung, ban cuoi {khung} khung khoang {g:.1f} gio" + (" (dang chon)" if (tia == "1") == da else ""))
 def thong_so(f, dai, b):
     """thong so tep cuoi: khung hinh, do dai, do to, dinh am"""
     j = json.loads(sp.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)
@@ -115,7 +132,8 @@ def nguon(P, ra):
         z.writestr("phien-ban-an-du-3d.txt", (SK / "VERSION").read_text())
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
-    P, v, x = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None
+    P, v = Path(sys.argv[1]).resolve(), sys.argv[2]
+    x = ",".join(sys.argv[3:]).replace(",,", ",") or None  # nhan ca "a,b" va "a b"
     if v == "api": chay("python3", SK / "scripts/api.py", P, *sys.argv[3:])
     elif v in ("xem", "lien", "dai", "nhay"): chay("python3", SK / "scripts/xem.py", P, v, *([x] if x else []))
     elif v == "bia": nhip(P); render(P, "bia", P / "bia.png")
@@ -125,9 +143,10 @@ def main():
     elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4")
     elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "15", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
+    elif v == "uoc": nhip(P); uoc(P)
     elif v == "kiem": sys.exit(1 if kiem(P) else 0)
     elif v == "giao":
-        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; shutil.copy(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text(encoding="utf-8")).get("bia", 1.0)
+        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; gon(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text(encoding="utf-8")).get("bia", 1.0)
         if (P / "bia.png").exists(): shutil.copy(P / "bia.png", O / "bia_9x16.png")
         else: chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
         for f in ("phu-de.srt", "metadata.md", "kiem-chung.md", "credits.md"): (P / f).exists() and shutil.copy(P / f, O)

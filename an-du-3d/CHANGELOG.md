@@ -1,5 +1,21 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.7.0] - 2026-12-25
+Rút từ một video 97 giây, 38 cảnh làm bằng 0.6.1.
+
+### Thêm
+- `chay.py DU_AN uoc`: đo giây/khung bản cuối khi có và không dò tia, ước giờ dựng.
+- Thư viện giao thông: `mu_bh.py`, `pho.py`, `dong_xe.py`, `xe.py`, `hud.py`; ví dụ `vi-du/ket-xe/`.
+- `soi.py`: báo phụ đề đè lên nhân vật đã đánh dấu (`F.nhan_vat`, hoặc `mu(..., chinh=)`) và báo nhiều cảnh cùng cỡ cảnh, góc cúi.
+
+### Đổi
+- `giao` nén lại tệp video trên 14 Mbps (crf 18, trần 12 Mbps).
+- Các lệnh nhận danh sách (`xem`, `lien`, `dai`, `nhay`, `thu`, `cuoi`) nhận cả dấu cách lẫn dấu phẩy.
+- `ngu-phap-hinh.md`: ghi chất liệu nào hiện ảnh.
+
+### Đã thử
+- Máy 2 lõi: `vi-du/ket-xe` chạy trọn `tieng`, `uoc`, `thu`, `nhap`, `cuoi`, `bia`, `kiem`, `giao` (bản giao nén từ 20 MB còn 12 MB); `vi-du/bao-gao` chạy `tieng`, `thu`, `soi.py`.
+
 ## [0.6.1] - 2026-12-25
 
 ### Sửa

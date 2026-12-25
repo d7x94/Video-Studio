@@ -1,0 +1,56 @@
+{
+ "title": "Sóng kẹt xe (mẫu ngắn)",
+ "voice": "Hải Đăng",
+ "speed": 1.0,
+ "rut_lang": 0.25,
+ "giu_cuoi": 1.2,
+ "seed": 31,
+ "an_du": {
+  "người lái và xe": "mũ bảo hiểm có tay chân",
+  "đạp phanh": "đèn đỏ sau gáy"
+ },
+ "phu_de": {
+  "co": 62,
+  "y": 0.775
+ },
+ "scenes": [
+  {
+   "id": "a",
+   "narration": "Không tai nạn, đường vẫn kẹt cứng.",
+   "cum": "!Không tai nạn!, | đường vẫn !kẹt cứng!.",
+   "pause_before": 0,
+   "claims": [
+    {
+     "text": "kẹt xảy ra không cần nút cổ chai",
+     "nguon": "https://iopscience.iop.org/article/10.1088/1367-2630/10/3/033001"
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "narration": "Chỉ cần một người chậm lại một chút.",
+   "cum": "Chỉ cần một người | *chậm lại* một chút.",
+   "pause_before": 0.2,
+   "claims": []
+  },
+  {
+   "id": "c",
+   "narration": "Cục kẹt lùi về sau khoảng hai mươi cây số một giờ.",
+   "cum": "Cục kẹt lùi về sau | khoảng *hai mươi cây số* một giờ.",
+   "pause_before": 0.2,
+   "claims": [
+    {
+     "text": "sóng kẹt lùi khoảng 20 km/h",
+     "nguon": "https://ir.library.osaka-u.ac.jp/repo/ouka/all/93261/NewJPhys_15_103034.pdf"
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "narration": "Bạn đang truyền sóng đi, hay đỡ nó lại?",
+   "cum": "Bạn đang truyền sóng đi, | hay *đỡ nó lại*?",
+   "pause_before": 0.35,
+   "claims": []
+  }
+ ]
+}
