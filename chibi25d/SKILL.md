@@ -1,11 +1,11 @@
 ---
 name: "chibi25d"
-description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (hoac phang): nhan vat, con vat, do vat va boi canh deu moi, ve bang Python, co do khoi (do mau chuyen dan, sang toi, bong tiep dat), phong 4 lop thi sai va tien canh, dung bang HyperFrames, giong VieNeu. Chay mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata). Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
+description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat va boi canh deu moi, ve bang ma. Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata). Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang, nhieu giong doc hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
 ---
 
 # chibi25d
 
-Phiên bản skill: 0.8.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.9.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 
@@ -25,9 +25,11 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 
 Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để ra hình phẳng, đặt trước mọi lệnh `chay.py`) và phông 4 lớp thị sai: đầu `canh.js` gọi `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });`, trong `__POST` gọi `nen.ve(c, t)`. Chi tiết và hàm `K`: `references/canh-js.md`.
 
-## Chất lượng cao
+## Bộ dựng mặc định: hq
 
-Khi người dùng xin chibi 2.5D "chất lượng cao" (hoặc mức hình của người làm nghề): dùng bộ `hq/`, đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới. `canvas/` (xem `references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
+Mọi video mới dùng bộ `hq/` (không cần người dùng xin "chất lượng cao"): đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới.
+
+Chỉ dùng luồng SVG + HyperFrames ở các mục dưới khi: mở lại dự án đã có `tools/canh.js`; người dùng xin hình phẳng; cần nhiều giọng đọc trong một video; series nhiều tập chung nhân vật; video dài hơn hẳn 60 giây (cổng kịch bản của hq chỉ nhận 195 đến 245 tiếng). `canvas/` (`references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
 
 ## Tiết kiệm chi phí
 
@@ -47,7 +49,7 @@ Token tốn nhất là ngữ cảnh phải mang theo ở mọi lượt gọi, r�
 
 Xem tấm ảnh nhỏ theo danh sách này rồi sửa gộp: nhân vật hay đồ vật bị mép khung cắt; chữ, tiêu đề, phụ đề che mặt; đồ vật đọc ra thành vật khác; tay rời thân, vật cầm lệch tay; cảnh tối sáng nhấp nháy; hai cảnh liền nhau giống hệt khung; dấu tiếng Việt hai dòng chữ lớn chạm nhau (ảnh bìa); số liệu trên hình khác lời đọc.
 
-## Dòng chạy
+## Dòng chạy (luồng SVG + HyperFrames)
 
 `python3 SKILL/scripts/chay.py DU_AN [--tu BUOC] [--den BUOC]`, các bước: `kiem, tts, ve, lap, kiem-dung, chup, render, am, bia, goi` (mô tả đầy đủ ở đầu `chay.py`). Lệnh dừng ở bước lỗi và nói rõ vì sao.
 

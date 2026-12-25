@@ -40,4 +40,23 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   const T = [side * 10, (a + b) * .8], [El, Hd] = ctx.khopTay(S0, T, a, b, side, { buong: true });
   assert(xa(Hd, T) < 1 && Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay buong bi be khuyu');
 }
+// cong kich ban: trung tieu de 2 dong, mo dau cam, nguon
+const py = `
+import sys, json, os, tempfile; sys.path.insert(0, sys.argv[1]); import hq
+d = json.load(open(sys.argv[2], encoding='utf-8'))['v1']
+def chay(so=None, **doi):
+    os.environ.pop('HQ_SO', None)
+    if so is not None:
+        f = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); f.write(so); f.close(); os.environ['HQ_SO'] = f.name
+    return hq.kiem_kich_ban('v1', {**d, **doi})
+assert chay()
+assert not chay(so='| 25/12 | Chiếc ghế để phần | x |', title='Chiếc ghế|để phần', slug='khac')
+assert chay(so='| Chiếc ghế để phần thưởng |', title='Ghế|đỏ', slug='khac')
+assert not chay(lines=['Ở thị trấn này, ' + d['lines'][0]] + d['lines'][1:])
+assert not chay(hu_cau=False)
+assert not chay(hu_cau=False, nguon=['https://vi.wikipedia.org/wiki/x'])
+assert not chay(hu_cau=False, nguon=['sách giáo khoa'])
+assert chay(hu_cau=False, nguon=['https://www.usgs.gov/x'])
+`;
+require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(HQ, '..', 'vi-du', 'hq-mau', 'kb.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
 console.log('kiem chibi25d hq: DAT');

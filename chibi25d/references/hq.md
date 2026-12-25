@@ -1,4 +1,4 @@
-# Bộ dựng "chất lượng cao" (hq/)
+# Bộ dựng hq/ (mặc định)
 
 Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ sâu, nhân vật khớp tay hai đoạn, phụ đề sáng từng tiếng. Đọc file này là đủ để viết `vN.js`: **không đọc `hq/*.js`**, cần chữ ký một hàm thì `grep` đúng tên.
 
@@ -16,7 +16,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 
 ## Thứ tự
 
-1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem). Truyện có số liệu, khuyến cáo: theo mục "Luật không được bỏ" của SKILL.md, điền link đã đối chiếu vào `nguon`.
+1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
 3. `python3 $H giong v1 v2`
 4. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần).
@@ -44,6 +44,15 @@ const VIDEO = {
 - Hiệu ứng theo danh sách (bảng luật, đếm 1 2 3): mỗi mục bám đúng tiếng mở mục đó, và `xem` một khung ngay sau từng mốc để soi ô nào đang sáng.
 - Mọi thứ là hàm thuần của `t`: không `Math.random`, `Date.now`, không lưu trạng thái giữa các khung.
 - Luật hình: chủ thể chiếm 55..85% bề ngang; đổi góc mỗi 2..6 giây, không hai góc liền cùng cỡ cảnh; chừa y 1420..1640 cho phụ đề; 3 giây đầu có hành động mạnh.
+
+## Lỗi đã gặp ở lô dùng nền shader
+
+- Nhân vật xoay người hoặc nằm: mở rộng `box` trong `actor` (`[x0, y0, x1, y1]`, mặc định `[-340, -720, 340, 60]`), không thì hình bị cắt vuông.
+- Nhịp cánh, nhịp chân dùng thời gian của cảnh, không nhân thời gian video với tốc độ thay đổi.
+- Chữ viết dần: xem khung cuối, dễ tràn mép giấy.
+- Cảnh hành động: xem các khung liên tiếp (`xem vN 12.0,12.1,12.2`); mỗi giây một khung không thấy lỗi cắt, lỗi nháy.
+- Bộ đệm trời tự viết: khóa theo khoảng cách tới chân trời, không theo tọa độ tuyệt đối (mỗi khung nướng lại một lần thì tràn RAM).
+- Cận cảnh: người đứng cách tâm máy quá `540/z` là bị mép khung cắt; vật đang ôm không được che mặt.
 
 ## Hàm vẽ
 
