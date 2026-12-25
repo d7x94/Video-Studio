@@ -12,6 +12,7 @@
  },
  "seed": 31,
  "phu_de": {"co": 62, "y": 0.795},
+ "nhac": {"cat": [["Còn cái ly", -0.55, 0.5]]},
  "scenes": [
   {"id": "a1", "narration": "Mười một giờ đêm, ly cà phê lúc ba giờ chiều vẫn chưa về.", "cum": "*Mười một giờ đêm*, | ly cà phê | lúc ba giờ chiều | !vẫn chưa về!.", "pause_before": 0,
    "claims": [{"text": "nửa đời caffeine trung bình khoảng 5 giờ: sau 8 giờ còn khoảng một phần ba", "nguon": "https://www.ncbi.nlm.nih.gov/books/NBK223808/"}]},
