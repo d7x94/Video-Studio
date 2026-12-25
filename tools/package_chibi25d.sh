@@ -12,7 +12,7 @@ grep -qF "## [$VER]" "$ROOT/chibi25d/CHANGELOG.md" || { echo "chibi25d/CHANGELOG
 for f in "$ROOT"/chibi25d/scripts/*.sh; do bash -n "$f"; done
 python3 -m py_compile "$ROOT"/chibi25d/scripts/*.py "$ROOT"/chibi25d/canvas/*.py "$ROOT"/chibi25d/hq/*.py
 for f in "$ROOT"/chibi25d/canvas/*.sh; do bash -n "$f"; done
-if command -v node >/dev/null; then for f in "$ROOT"/chibi25d/canvas/*.js "$ROOT"/chibi25d/canvas/engine/*.js "$ROOT"/chibi25d/vi-du/canvas-*/scene.js "$ROOT"/chibi25d/hq/*.js "$ROOT"/chibi25d/vi-du/hq-mau/v1.js; do node --check "$f"; done; fi
+if command -v node >/dev/null; then for f in "$ROOT"/chibi25d/canvas/*.js "$ROOT"/chibi25d/canvas/engine/*.js "$ROOT"/chibi25d/vi-du/canvas-*/scene.js "$ROOT"/chibi25d/hq/*.js "$ROOT"/chibi25d/vi-du/hq-mau/v1.js; do node --check "$f"; done; node "$ROOT/tools/kiem_chibi25d_hq.js"; fi
 python3 -I - "$ROOT/chibi25d/SKILL.md" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()

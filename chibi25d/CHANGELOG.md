@@ -1,5 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.4] - 2026-12-25
+
+### Sửa (bộ `hq/`)
+- Tay nhân vật hết cong như ống và rời vai: hai đoạn thẳng thuôn dần, bo tròn ở khuỷu; đích gần thì co đoạn tay hoặc đưa bàn tay ra xa hơn; khuỷu chuyển hướng liên tục; viền tay bắt đầu dưới vai nên liền với thân.
+- Dáng buông tay hết gù: tay duỗi gần thẳng, bàn tay ngang hông ở mọi lứa tuổi (trước dài theo tay, em bé chạm gần gối), vai cao và rộng hơn chút, đầu nhấc 8 px để lộ cổ. Áp dụng cho cả đứng, đi, ngồi, quay lưng.
+- Chống hông, chắp tay trước ngực: bàn tay tới đúng chỗ, khuỷu gập ra ngoài.
+- `Q`/`QE`: tiếng xuất hiện nhiều lần trong cảnh mà không ghi lần thì báo lỗi. Trước đây lấy chỗ đầu tiên không phân biệt hoa thường, `Q(2,'Ba')` bắt nhầm "thứ ba" nên bảng luật sáng ô 3 khi đang đọc luật 1 và ô 2 không bao giờ sáng.
+- Dự án cũ mở lại bị báo lỗi này thì thêm số lần vào lời gọi được nêu.
+
+### Thêm
+- `tools/kiem_chibi25d_hq.js` kiểm các lỗi trên, chạy cùng `tools/package_chibi25d.sh`.
+
 ## [0.7.3] - 2026-12-25
 
 ### Sửa

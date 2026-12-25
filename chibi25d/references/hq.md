@@ -40,7 +40,8 @@ const VIDEO = {
 ```
 
 - `u = {k: 0..1 tiến độ góc, s, e, d: độ dài, a: giây từ đầu góc}`. `in`: `cut whip dissolve fade flash iris`.
-- `Q(cảnh, 'tiếng', lần)` giây bắt đầu tiếng đó trong lời đọc, `QE` giây kết thúc, `SC(n)` đầu cảnh n, `noi(t, n)` độ mở miệng khi đọc câu trong “ ” của cảnh n.
+- `Q(cảnh, 'tiếng', lần)` giây bắt đầu tiếng đó trong lời đọc, `QE` giây kết thúc, `SC(n)` đầu cảnh n, `noi(t, n)` độ mở miệng khi đọc câu trong “ ” của cảnh n. Không phân biệt hoa thường và dấu câu: tiếng (hoặc cụm) xuất hiện nhiều lần trong cảnh mà không ghi `lần` thì dựng báo lỗi kèm giây từng chỗ; chọn đúng chỗ, đừng ghi `1` cho qua.
+- Hiệu ứng theo danh sách (bảng luật, đếm 1 2 3): mỗi mục bám đúng tiếng mở mục đó, và `xem` một khung ngay sau từng mốc để soi ô nào đang sáng.
 - Mọi thứ là hàm thuần của `t`: không `Math.random`, `Date.now`, không lưu trạng thái giữa các khung.
 - Luật hình: chủ thể chiếm 55..85% bề ngang; đổi góc mỗi 2..6 giây, không hai góc liền cùng cỡ cảnh; chừa y 1420..1640 cho phụ đề; 3 giây đầu có hành động mạnh.
 
@@ -57,7 +58,7 @@ const VIDEO = {
 **Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
 
-`actor(g, C, A, {t, x, z, y, face:-1..1, expr, talk:0..1, walk: pha, run, hl:[dx,dy], hr, kl:'open'|'point', kr, tilt, nod, lean, sit, seat, crouch, view:'back', flip, rot, s}, L)` trả về `{hands, head, s, sx, sy}` theo tọa độ màn hình. `hl, hr` là vị trí bàn tay so với vai (khoảng -150..150, y âm là giơ lên). `L` (tùy chọn) là ánh sáng: `{amb:'#..', a, b, rim:'#..', ra, dir:-1|1}`.
+`actor(g, C, A, {t, x, z, y, face:-1..1, expr, talk:0..1, walk: pha, run, hl:[dx,dy], hr, kl:'open'|'point', kr, tilt, nod, lean, sit, seat, crouch, view:'back', flip, rot, s}, L)` trả về `{hands, head, s, sx, sy}` theo tọa độ màn hình. `hl, hr` là vị trí bàn tay so với vai (khoảng -150..150, y âm là giơ lên). Không cho `hl, hr` thì tay buông thẳng, bàn tay ngang hông. Chống hông: `hl:[-20,60], hr:[20,60]`; chắp tay trước ngực: `hl:[40,40], hr:[-40,40]`. Đích dưới vai mà chếch ra ngoài và quá gần thì tay tự đưa ra xa hơn; đích gần ở ngang hoặc trên vai thì đoạn tay tự co ngắn, khuỷu không chìa. Vẫn soi phóng to tư thế tay gần mặt, ôm, cầm đồ. `L` (tùy chọn) là ánh sáng: `{amb:'#..', a, b, rim:'#..', ra, dir:-1|1}`.
 `expr`: `n happy smile laugh surprise awe sad cry angry grumpy worry scared sleep sleepy det smug calm shy tender flat`.
 
 **Cảnh (`props.js`)**: `troi(g,stops) saoTroi(g,t,n,y0,y1,seed) trang(g,x,y,r) may(g,x,y,s,seed) doi(g,y,biên,màu0,màu1,seed,x0,x1) la tanLa(g,cx,cy,rx,ry,[3 màu],seed) cayThan(g,x,y,cao,rộng,màu,seed) cayDua(g,x,y,cao,nghiêng,seed) bui(g,x,y,s,pal,seed) co(g,x,y,s,màu,t) nha(g,x,y,rộng,cao,o) cuaSo(g,x,y,w,h,sáng) raoTre(g,x0,x1,y,cao) bien(g,t,y0,y1,mx) song nhaPho(g,x,y,w,h) cotDien denDuong(g,x,y,h) tayTro meo(g,x,y,s,t,{pose,col,flip,blink,stripe}) banhBao hoaDao canhDao cayQuat longDen(g,x,y,r,t)`.
