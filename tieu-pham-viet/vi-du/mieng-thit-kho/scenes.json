@@ -1,0 +1,144 @@
+{
+ "title": "Ai ăn miếng thịt kho?",
+ "vung": "nam",
+ "rut_lang": 0.25,
+ "vai": {
+  "ngoai": {
+   "ten": "Bà ngoại",
+   "giong": "Kim Thanh",
+   "mau": "#ffd23f",
+   "cao_do": -1.5,
+   "toc_do": 1.08
+  },
+  "ba": {
+   "ten": "Ba",
+   "giong": "Minh Triết",
+   "mau": "#7fd4ff",
+   "cao_do": -1,
+   "toc_do": 1.0
+  },
+  "ti": {
+   "ten": "Tí",
+   "giong": "Thục Đoan",
+   "mau": "#9dff7a",
+   "cao_do": 3.5,
+   "toc_do": 1.12
+  }
+ },
+ "lat": [
+  {
+   "vat": "khăn rằn của ngoại phồng một cục",
+   "cai": "c01, ngoại chấm khăn lên miệng",
+   "tra": "miếng thịt rớt khỏi khăn khi mèo chỉ đúng ngoại"
+  },
+  {
+   "vat": "hai má con Mướp phồng to",
+   "cai": "c02, cận mặt mèo tỉnh bơ",
+   "tra": "mèo ợ, nhả ra hai cái hột vịt"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "c01",
+   "vai": "ngoai",
+   "narration": "Mất một miếng thịt kho! Đứa nào ăn vụng?",
+   "cum": [
+    "Mất một miếng",
+    "thịt kho!",
+    "Đứa nào",
+    "ăn vụng?"
+   ],
+   "het": true,
+   "mat": "gao",
+   "nghi": 0.25,
+   "phan_ung": {
+    "ba": "so",
+    "ti": "soc"
+   }
+  },
+  {
+   "id": "c02",
+   "vai": "ba",
+   "narration": "Thằng Tí đó má!",
+   "mat": "gian",
+   "nghi": 0.4,
+   "phan_ung": {
+    "ti": "soc",
+    "ngoai": "nghi"
+   }
+  },
+  {
+   "id": "c03",
+   "vai": "ti",
+   "narration": "Ba ăn á! Con Mướp thấy nè!",
+   "cum": [
+    "Ba ăn á!",
+    "Con Mướp",
+    "thấy nè!"
+   ],
+   "mat": "gian",
+   "nghi": 0.2,
+   "phan_ung": {
+    "ba": "so",
+    "ngoai": "nghi"
+   }
+  },
+  {
+   "id": "c04",
+   "vai": "ngoai",
+   "narration": "Mướp! Chỉ mặt nó coi!",
+   "mat": "gian",
+   "nghi": 0.42,
+   "phan_ung": {
+    "ba": "so",
+    "ti": "so"
+   }
+  },
+  {
+   "id": "c05",
+   "vai": "ngoai",
+   "narration": "Ngoại, ngoại nếm thử thôi mà!",
+   "mat": "guong",
+   "nghi": 3.55,
+   "speed": 1.0,
+   "phan_ung": {
+    "ba": "khinh",
+    "ti": "khinh"
+   }
+  },
+  {
+   "id": "c06",
+   "vai": "ti",
+   "narration": "Ủa, còn hai cái hột vịt đâu?",
+   "cum": [
+    "Ủa,",
+    "còn hai cái",
+    "hột vịt đâu?"
+   ],
+   "mat": "nghi",
+   "nghi": 0.35,
+   "phan_ung": {
+    "ngoai": "soc",
+    "ba": "nghi"
+   }
+  },
+  {
+   "id": "c07",
+   "vai": "ngoai",
+   "narration": "Mướp! Đứng lại đó!",
+   "het": true,
+   "mat": "gao",
+   "nghi": 1.7,
+   "phan_ung": {
+    "muop": "soc",
+    "ti": "cuoi",
+    "ba": "cuoi"
+   },
+   "cum": [
+    "Mướp!",
+    "Đứng lại đó!"
+   ]
+  }
+ ],
+ "duoi": 0.8
+}
