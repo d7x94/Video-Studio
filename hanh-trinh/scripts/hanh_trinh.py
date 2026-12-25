@@ -305,6 +305,7 @@ def so_moi(p, ten, nhan_moc):
     p = Path(p)
     if p.exists():
         sys.exit(f"[LOI] {p} da co; khong ghi de so cu")
+    p.parent.mkdir(parents=True, exist_ok=True)  # ngay dau: thu muc du an co the chua co
     p.write_text(json.dumps({"ver": 1, "ten": ten, "nhan_moc": nhan_moc, "tuyen": {}, "ngay": []},
                             ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Da tao {p}. Giu file nay, gui kem clip moi moi ngay.")

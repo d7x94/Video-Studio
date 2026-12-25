@@ -1222,6 +1222,7 @@ PY
   HT="$SH/hanh_trinh.py"
   python3 -I "$HT" so-moi "$D/so.json" --ten thu >/dev/null || loi "hanh_trinh so-moi"
   expect_fail python3 -I "$HT" so-moi "$D/so.json" --ten thu
+  python3 -I "$HT" so-moi "$D/chua-co/so.json" --ten thu >/dev/null || loi "hanh_trinh so-moi khi chua co thu muc du an"
   expect_fail python3 -I "$HT" kiem "$D/n2" --so "$D/so.json"
   python3 -I "$HT" kiem "$D/n1" --so "$D/so.json" >/dev/null || loi "hanh_trinh kiem --so ngay dau"
   expect_fail python3 -I "$HT" so-ghi "$D/so.json" "$D/n1"
