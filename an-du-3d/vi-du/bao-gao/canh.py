@@ -159,3 +159,13 @@ def s31(t, g, F):
     walker(F, t, lambda u: (-.58 + .07 * min(u, 3.4), 1.02), s=.8, speed=5)
     cam_move(F, t, [(0, (.0, 1.5, 3.7)), (L, (-.12, 1.5, 4.6), 'ra'), (R_ + .2, (.1, 1.5, 4.6)), (3.82, (0, 1.45, 4.3))], [(0, (0, .85, 0)), (L, (0, 1.0, 0), 'ra')], fov=40, ap=.005, focus=(0, .9, .4))
     F.shadow = (0, .7, -.2, 3.0)
+
+def bia(t, g, F):
+    """Anh bia (chay.py DU_AN bia): khung dung rieng, khong phu de. Mot bien chu lon va hai vat doi chieu"""
+    kit(F, 0, cal=None, clean=True)
+    SACK.draw(F, x=-.05, z=-.35, f=.72, yaw=-.12, arms=pose(1, [(0, 'panic')]), sq=.03)
+    F.add(FLAGPOLE, 'bamboo', M(T(0, 0, -.80), Sc(1.6, 2.1, 1.6)))
+    board(F, M(T(0, 2.02, -.75), Rz(-.03)), 'bia', ['100 TRIỆU', 'CÒN 72?'], 1.75, .78, weights=[.5, .5])
+    for i, (x, z, hx) in enumerate(((-.62, .62, .6), (.60, .70, -.7), (.02, 1.0, .2))): weevil_at(F, x, z, hx, .6, walk=i * .7, s=1.55, carry=i != 1)
+    cam_move(F, 0, [(0, (.12, 1.35, 4.9))], [(0, (0, 1.05, -.1))], fov=41, ap=.006, focus=(0, .8, 0))
+    F.shadow = (0, .9, -.1, 2.8)
