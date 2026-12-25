@@ -32,7 +32,7 @@ Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`),
 
 ```js
 const VIDEO = {
-  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1520, music: 'vui',
+  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
   shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
   audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]], silence: [] }),
   cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
@@ -59,6 +59,11 @@ const VIDEO = {
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
 
 `actor(g, C, A, {t, x, z, y, face:-1..1, expr, talk:0..1, walk: pha, run, hl:[dx,dy], hr, kl:'open'|'point', kr, tilt, nod, lean, sit, seat, crouch, view:'back', flip, rot, s}, L)` trả về `{hands, head, s, sx, sy}` theo tọa độ màn hình. `hl, hr` là vị trí bàn tay so với vai (khoảng -150..150, y âm là giơ lên). Không cho `hl, hr` thì tay buông thẳng, bàn tay ngang hông. Chống hông: `hl:[-20,60], hr:[20,60]`; chắp tay trước ngực: `hl:[40,40], hr:[-40,40]`. Đích dưới vai mà chếch ra ngoài và quá gần thì tay tự đưa ra xa hơn; đích gần ở ngang hoặc trên vai thì đoạn tay tự co ngắn, khuỷu không chìa. Vẫn soi phóng to tư thế tay gần mặt, ôm, cầm đồ. `L` (tùy chọn) là ánh sáng: `{amb:'#..', a, b, rim:'#..', ra, dir:-1|1}`.
+**Tay cầm vật** (không khai thì bàn tay như thường; chỉ `l` là tay `hl`, `r` là tay `hr`):
+- `nam: { r: { truc, kep, do, m, luon } }`: thêm ngón lên vật vẽ bằng `ol`/`or` (`(g, x, y) => ...`). `truc` là góc cán, cạnh đang nắm (radian, 0 là đứng); `kep` kẹp vật nhỏ; `do` ngửa tay đỡ đáy; `m` (-1|1) đổi phía ngón cái; `luon` thêm ngón dù không có `ol`/`or` (vật vẽ ở `front`).
+- `cam: { l: { truc, m, kep }, r, ve: (g, sy) => ... }`: vẽ lòng bàn tay, rồi `ve` (vật, tọa độ thân, `sy` là vai), rồi ngón đè lên. Lấy vị trí tay bằng `tayToi(A, -1|1, X, Y, face)`, thêm `armFront: [-1, 1]` để tay nằm trước thân.
+- Vật đặt trên ghế, bàn: kiểm xem có bị người đứng trước che không.
+
 `expr`: `n happy smile laugh surprise awe sad cry angry grumpy worry scared sleep sleepy det smug calm shy tender flat`.
 
 **Cảnh (`props.js`)**: `troi(g,stops) saoTroi(g,t,n,y0,y1,seed) trang(g,x,y,r) may(g,x,y,s,seed) doi(g,y,biên,màu0,màu1,seed,x0,x1) la tanLa(g,cx,cy,rx,ry,[3 màu],seed) cayThan(g,x,y,cao,rộng,màu,seed) cayDua(g,x,y,cao,nghiêng,seed) bui(g,x,y,s,pal,seed) co(g,x,y,s,màu,t) nha(g,x,y,rộng,cao,o) cuaSo(g,x,y,w,h,sáng) raoTre(g,x0,x1,y,cao) bien(g,t,y0,y1,mx) song nhaPho(g,x,y,w,h) cotDien denDuong(g,x,y,h) tayTro meo(g,x,y,s,t,{pose,col,flip,blink,stripe}) banhBao hoaDao canhDao cayQuat longDen(g,x,y,r,t)`.
@@ -66,6 +71,29 @@ const VIDEO = {
 **Giải thích kiến thức (`kt.js`)**: `nenToa(g,t,c0,c1) bongVat khoiTron matVat(g,x,y,r,t,{expr,look,talk}) nhanDan(g,chữ,x,y,k,{ax,ay,size,bg,fg}) soTo(g,chữ,x,y,cỡ,k) kinhSoi(g,x,y,r,fn) muiTen(g,x0,y0,x1,y1,k,màu)`.
 
 **Tiếng**: `amb`: `waves bus rain engine crickets birds wind city room kids drums`. `sfx`: `click pop whoosh sparkle meow kitten clink snore firework horn beepbeep rev skid thud splash thunder moo snort quack bang knock boing squeak laugh_kids heartbeat chirp`.
+
+## Nền shader và hiệu ứng
+
+Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là tên chung: `vN.js` khai `const` hoặc `let` trùng tên ở ngoài cùng thì trang không nạp (`has already been declared`), dự án viết trước 0.8.0 gặp lỗi này thì đổi tên biến.
+
+`render.js` nạp sẵn `gl.js`, `trai-dat.js`, `them.js`. `gl.js` cần WebGL2 (chạy bằng SwiftShader, không cần GPU). Màu viết `'#rrggbb'`.
+
+- Trời mây: `troiMay(g, t, { c: [đỉnh, giữa, chân], hy, sun: [x, y, r, a], may, mS, mT, sc, sao, id })`. `hy` là chân trời. Đặt `id` thì hai cảnh khác tham số không được trùng `id`.
+- Mặt nước, mặt đất, biển mây (theo máy quay `C`): `matNuoc(g, C, t, { y, line, y0, y1, xa, gan, dinh, nang, sunX, sunW })`, `matDat(g, C, t, { kind: 'dat'|'nut'|'co'|'hem'|'bun'|'gach', a, b, d, hz, wet, mua, sc, y0, line })`, `bienMay(g, C, t, { y, mS, mT, hz, sc })`. `matNuoc` và `matDat` có `wet` phản chiếu phần đã vẽ phía trên, nên vẽ trời và cảnh xa trước.
+- Vũ trụ: `vuTru(g, t, { a, b, d, x, y, zm })`, `hanhTinh(g, t, kind, x, y, r, { L, tilt, ro })` với `kind` 0 sao Mộc, 1 sao Thổ, 2 Trái Đất, 3 Mặt Trời.
+- Mây rời, nét cọ: `dMay(g, x, y, w, seed, { mS, mT })`, `netCo(canvas, r)`; `layer(..., { co: r, a: độ_đục })`.
+- Máy quay: `makeCam` có thêm `cz` (tiến máy theo chiều sâu); `cam(o, t, a)` thêm rung tay.
+- `them.js`: `tuong(g, C, c, X, Z0, Z1, Y0, Y1) suong(g,y,h,col,a,t) tiaNang(g,x,y,ang,xoe,len,col,a,t) chumDen hatBui(g,t,n,seed) phut(g,x,y,t,at,s) toe(g,x,y,t,at,s) bongNuoc tienCanh(g,C,id,ve) grade(g,tối,sáng,a) phaoHoa(g,x,y,t,at,r,col) damKhoi cayMai dua hoaMai chuT(g,txt,x,y,s,col,o) tx(id,w,h,ve) xepZ nhuom`. Cần chữ ký đầy đủ thì `grep` đúng tên.
+- Nhân vật: `nv()` nhận thêm `tailFn` (vẽ đuôi sau chân) và `headFn` (thay hàm vẽ đầu) để làm con vật.
+- Tiếng thêm: `amb` `space`; `sfx` `snap gram rocket bip gong trong ket vu fanfare`.
+
+## kb.json và dựng lại
+
+- `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87, trong khoảng 0.85 đến 1.15), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3, tối đa 1.5), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
+- Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
+- `HQ_LUONG` số đoạn dựng song song (mặc định 2).
+- Trong thư mục làm việc: `node SKILL/hq/render.js v1 loi` quét khung ném lỗi; `... v1 ram t0,t1` đo RAM.
+- Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
 
 ## Chưa có
 

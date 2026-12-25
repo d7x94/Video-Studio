@@ -17,7 +17,7 @@ const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s
 const noise = (x, s = 0) => { const i = Math.floor(x), f = x - i; return lerp(hash(i + s * 57), hash(i + 1 + s * 57), f * f * (3 - 2 * f)) * 2 - 1; };
 
 // ---------- mau ----------
-const rgb = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
+const rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
 const hex = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
 const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => lerp(v, y[i], k))); };
 const toi = (c, k) => mix(c, '#2a1638', k);   // toi theo huong tim am, khong xam
@@ -45,27 +45,27 @@ function dabs(g, x, y, w, h, cols, n, rmin, rmax, seed, a = .35) { const r = rng
 // ---------- may quay ----------
 const SY0 = 900;
 // cam: {x, y: diem the gioi (Z=0) nam giua khung; z: do phong; eye: do cao mat may (am)}
-function makeCam(c) { const eye = c.eye ?? -430; const HY = SY0 - (c.y - eye) * c.z; return { x: c.x, y: c.y, z: c.z, eye, HY, roll: c.roll || 0 }; }
-function proj(C, X, Y, Z = 0) { const s = C.z * F / (F + Z); return [W / 2 + (X - C.x) * s, C.HY + (Y - C.eye) * s, s]; }
-function at(g, C, X, Y, Z, fn) { const [sx, sy, s] = proj(C, X, Y, Z); if (s <= 0) return; g.save(); g.translate(sx, sy); g.scale(s, s); fn(g, s); g.restore(); }
-function camMix(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), eye: lerp(a.eye ?? -430, b.eye ?? -430, k), roll: lerp(a.roll || 0, b.roll || 0, k) }; }
+function makeCam(c) { const eye = c.eye ?? -430; const HY = SY0 - (c.y - eye) * c.z; return { x: c.x, y: c.y, z: c.z, eye, HY, roll: c.roll || 0, cz: c.cz || 0 }; }
+function proj(C, X, Y, Z = 0) { const s = C.z * F / Math.max(1e-3, F + Z - C.cz); return [W / 2 + (X - C.x) * s, C.HY + (Y - C.eye) * s, s]; }
+function at(g, C, X, Y, Z, fn) { if (F + Z - C.cz < 60) return; const [sx, sy, s] = proj(C, X, Y, Z); g.save(); g.translate(sx, sy); g.scale(s, s); fn(g, s); g.restore(); }
+function camMix(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), eye: lerp(a.eye ?? -430, b.eye ?? -430, k), roll: lerp(a.roll || 0, b.roll || 0, k), cz: lerp(a.cz || 0, b.cz || 0, k) }; }
 
 // ---------- lop nen co do sau (nuong san 1 lan, lam mo theo do sau) ----------
 const _layers = new Map();
 // box = [x0, y0, x1, y1] toa do the gioi cua lop; paint(g) ve bang toa do the gioi
 function layer(g, C, id, Z, box, paint, o = {}) {
   const blur = o.blur || 0, res = o.res || clamp(1.35 * F / (F + Z), .3, 1.6);
-  const key = id + '|' + blur + '|' + res;
+  const key = id + '|' + blur + '|' + res + '|' + (o.co || 0);
   let L = _layers.get(key);
   if (!L) {
     const [x0, y0, x1, y1] = box; const c = cv((x1 - x0) * res, (y1 - y0) * res); const x = c.getContext('2d');
     x.scale(res, res); x.translate(-x0, -y0); paint(x);
-    let out = c;
-    if (blur) { out = cv(c.width, c.height); const y = out.getContext('2d'); y.filter = `blur(${blur * res}px)`; y.drawImage(c, 0, 0); }
+    let out = o.co ? netCo(c, o.co) : c;
+    if (blur) { out = cv(c.width, c.height); const y = out.getContext('2d'); y.filter = `blur(${blur * res}px)`; y.drawImage(o.co ? netCo(c, o.co) : c, 0, 0); }
     L = { c: out }; _layers.set(key, L);
   }
-  const [sx, sy, s] = proj(C, box[0], box[1], Z);
-  g.drawImage(L.c, sx, sy, (box[2] - box[0]) * s, (box[3] - box[1]) * s);
+  if (F + Z - C.cz < 60) return; const [sx, sy, s] = proj(C, box[0], box[1], Z); if (o.a != null) { g.save(); g.globalAlpha *= o.a; }
+  g.drawImage(L.c, sx, sy, (box[2] - box[0]) * s, (box[3] - box[1]) * s); if (o.a != null) g.restore();
 }
 
 // ---------- mat dat phoi canh ----------
