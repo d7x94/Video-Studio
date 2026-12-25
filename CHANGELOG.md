@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.93.0] - 2026-12-25
+
+### Đổi
+- Chế độ "nhật ký hành trình" tách thành skill riêng `hanh-trinh` (zip riêng, cần cài kèm `video-studio`). `video-studio` không còn `scripts/hanh_trinh.py`, `profiles/hanh-trinh.md`, `references/che-do-hanh-trinh.md`; `SKILL.md` chỉ sang skill mới. Muốn làm tiếp loại video này phải cài thêm `hanh-trinh.zip`.
+- Giữ nguyên: định dạng `nhat-ky.json`, `so-hanh-trinh.json`; `package.py` vẫn chép sổ hành trình vào gói; `soat_canh.py loat` vẫn bỏ qua hồ sơ `hanh-trinh`.
+
+### Vì sao
+- Chế độ ngày thường mở cuộc chat mới cho mỗi clip, mỗi lần phải nạp cả `SKILL.md` của `video-studio` (67 KB) dù quy trình gần như không dùng tới.
+
 ## [1.92.1] - 2026-12-24
 
 ### Sửa

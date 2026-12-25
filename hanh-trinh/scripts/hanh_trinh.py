@@ -14,7 +14,7 @@
 Doc DU_AN/nhat-ky.json, scenes.json va (khi dung) timeline.json, voiceover.wav cua tts.py.
 Moi muc nhat ky ung mot canh: lay doan [vao, ra] cua clip nguon, tua cho vua loi doc,
 ghi nhan moc (vd "Ngay 3"); nhan "TUA xN" chi khi nhat ky co "nhan_tua": true. Co "nhac_goc" thi
-nhac nen lay tu clip goc o toc do that, chay suot video. Xem references/che-do-hanh-trinh.md.
+nhac nen lay tu clip goc o toc do that, chay suot video. Xem SKILL.md.
 """
 import argparse
 import hashlib
@@ -305,6 +305,7 @@ def so_moi(p, ten, nhan_moc):
     p = Path(p)
     if p.exists():
         sys.exit(f"[LOI] {p} da co; khong ghi de so cu")
+    p.parent.mkdir(parents=True, exist_ok=True)  # ngay dau: thu muc du an co the chua co
     p.write_text(json.dumps({"ver": 1, "ten": ten, "nhan_moc": nhan_moc, "tuyen": {}, "ngay": []},
                             ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Da tao {p}. Giu file nay, gui kem clip moi moi ngay.")

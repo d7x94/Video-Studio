@@ -2,6 +2,8 @@
 
 Repo có hai skill độc lập: `video-studio/` (quy trình đầy đủ) và `chibi2dnew/` (quy trình riêng, chỉ khổ dọc chibipy, nhân vật mới vẽ bằng Python). `chibi2dnew/scripts/` chứa bản chụp các script nền chép từ `video-studio/` bằng `bash tools/dong_bo_chibi2dnew.sh`: sửa script nền ở `video-studio/` rồi đồng bộ, không sửa tay các file đã chép (trừ các file chỉ có ở `chibi2dnew/`: `kho_ve.py`, `cue.py`, `lap.py`, `chay.py`, `khung_phu_de.py`, `tao_giao.py`, `tao_du_an.sh`, `assets/canh2d.js`, `vi-du/`, `SKILL.md`). Đóng gói bằng `bash tools/package_chibi2dnew.sh`.
 
+`hanh-trinh/` là skill riêng, cần cài kèm `video-studio` (gọi `tts.py`, `khoa_kich_ban.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py`, `package.py` của nó, không chép lại): đổi cách gọi các script này thì sửa cả `hanh-trinh/SKILL.md`. Đóng gói bằng `bash tools/package_hanh_trinh.sh`.
+
 Repo là bản gốc của skill `video-studio`. Thư mục `video-studio/` phải luôn đúng như sẽ cài vào claude.ai.
 
 - Trao đổi và viết tài liệu bằng tiếng Việt. Ghi chú trong script viết không dấu (giữ như các file hiện có).

@@ -45,7 +45,6 @@ Dùng khi người dùng gửi video nói tiếng nước ngoài và nhờ dịc
 | `dich.md` | Dịch video tiếng nước ngoài sang tiếng Việt (phụ đề), trên video người dùng gửi |
 | `doc-van-ban.md` | Đọc văn bản (truyện, tài liệu) người dùng gửi thành tiếng, mỗi chương một MP3 |
 | `chi-tieu.md` | Video "tiền bay" theo hóa đơn thật (đi chợ, mua sắm): thẻ giá bay vào ô tiền, biên lai ở cuối, không lời đọc |
-| `hanh-trinh.md` | Kể lại một quá trình dài từ cảnh quay thật ("100 ngày...") |
 | `bi-nhac.md` | Video "bi nhạc" không lời: viên bi nảy, mỗi lần chạm ống hay thanh gỗ là một nốt (marble music) |
 
 ## Bước 0: chọn kiểu hình (bản đầy đủ)
@@ -112,7 +111,6 @@ Số mục giữ như bản cũ của `SKILL.md` (trong `SKILL.md` hiện tại,
 - `references/giong-doc.md`: danh sách giọng VieNeu và gợi ý theo thể loại
 - `references/che-do-dich.md`: dịch video: chép lời gốc bằng Whisper (small, medium, large-v3), chép bổ sung bằng FireRedASR2, đọc chữ trên hình, nhận dạng ngôn ngữ (Whisper, FireRedLID), cờ nghi ngờ, kiểm bản dịch, ghi phụ đề cứng, che phụ đề sẵn có, số đo và giới hạn
 - `references/che-do-doc.md`: đọc văn bản (truyện, tài liệu): tách chương, làm sạch, cách đọc, `cach-doc.txt`, MP3 mỗi chương, số đo và giới hạn
-- `references/che-do-hanh-trinh.md`: chế độ "nhật ký hành trình": `nhat-ky.json`, cách kể, quy trình, số đo và giới hạn
 - `references/che-do-bi-nhac.md`: video "bi nhạc": `bi-nhac.json`, quy trình, số đo và giới hạn
 - `references/che-do-tien-bay.md`: video "tiền bay" theo hóa đơn: mẫu khai báo, `tien-bay.json`, quy trình, số đo và giới hạn
 - `references/che-do-video-co-san.md`: lồng tiếng cho video có sẵn: `job.json`, phân tích đầu vào, sổ khẳng định, kiểm lời, làm mờ và bảng khung kiểm, ghép, chữ ghi trên hình
