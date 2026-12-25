@@ -133,7 +133,7 @@ def nguon(P, ra):
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v = Path(sys.argv[1]).resolve(), sys.argv[2]
-    x = ",".join(sys.argv[3:]).replace(",,", ",") or None  # nhan ca "a,b" va "a b"
+    x = ",".join(re.findall(r"[^,\s]+", " ".join(sys.argv[3:]))) or None  # nhan ca "a,b", "a b", "a, b"
     if v == "api": chay("python3", SK / "scripts/api.py", P, *sys.argv[3:])
     elif v in ("xem", "lien", "dai", "nhay"): chay("python3", SK / "scripts/xem.py", P, v, *([x] if x else []))
     elif v == "bia": nhip(P); render(P, "bia", P / "bia.png")
