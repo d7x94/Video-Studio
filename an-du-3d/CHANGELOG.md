@@ -23,7 +23,7 @@ Rút từ một video 97 giây, 49 cảnh làm bằng 0.5.1.
 - Trộn âm: đỉnh tiếng động có trần, giới hạn đỉnh nhìn trước thay cho bẻ méo `tanh`; in mức lời, nhạc, tiếng động. Dự án cũ trộn lại sẽ nghe khác.
 
 ### Đã thử
-- `vi-du/bao-gao` (18 giây, 535 khung) trên máy 4 nhân, có lệnh kiểm khác chạy cùng một phần thời gian: không dò tia `nhap` 2,6 phút, `cuoi` 17,6 phút; có dò tia `nhap` 4,5 phút, `cuoi` 45,8 phút (khoảng 5,1 giây/khung). `bia`, `kiem`, `giao` chạy trọn cả hai; còn `[XEM]` độ bão hòa 0,58 và 0,56.
+- `vi-du/bao-gao` (18 giây, 535 khung) trên máy 4 nhân, có lệnh kiểm khác chạy cùng một phần thời gian: không dò tia `nhap` 2,6 phút, `cuoi` 17,6 phút; có dò tia, sau khi sửa mặt nạ tia (556 khung) `nhap` 4,3 phút, `cuoi` 38,6 phút (khoảng 4,2 giây/khung). `bia`, `kiem`, `giao` chạy trọn cả hai; còn `[XEM]` độ bão hòa 0,58 và 0,64 (ánh sáng dội mang màu gỗ, tường nên ảnh đậm màu và tối hơn bản thử trước).
 - Không bật `do_tia`: so 100 khung (270x480) của hai ví dụ với 0.5.1, 99 khung giống hệt hoặc lệch tối đa 1/255; khung còn lại đổi do sửa vệt nhòe.
 - Sửa `canh.py` lúc đang dựng: 0.5.1 chỉ dựng lại 2 trên 10 cảnh ở lần sau, bản này dựng lại đủ 10, lần tiếp theo 0 (cả `video` lẫn `thu`).
 - Chưa kiểm: nghe âm thanh bằng tai (chỉ đo mức), `do_tia` trên máy 2 nhân. Mã sha256 của Embree tính từ tệp phát hành trên GitHub, chưa đối chiếu với nguồn thứ hai.

@@ -62,7 +62,7 @@ Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật
 
 Đo ngày 23/12/2026 trên workspace 4 lõi (bản 0.4.0, video mẫu 18 giây): `thu` cộng `nhap` 3 phút, bản cuối 15,3 phút (khoảng 1,5 giây/khung; cảnh ruộng có nước 2,4 giây/khung).
 
-Đo ngày 24/12/2026 trên máy 4 lõi (bản 0.6.0, video mẫu 18 giây, máy có chạy việc khác một phần thời gian): không dò tia `nhap` 2,6 phút, `cuoi` 17,6 phút; bật `do_tia` `nhap` 4,5 phút, `cuoi` 45,8 phút (khoảng 5,1 giây/khung). Một video 97 giây có dò tia dựng bản cuối 4,2 giờ (đo bằng bản thử trước 0.6.0, `ss` 18).
+Đo ngày 24/12/2026 trên máy 4 lõi (bản 0.6.0, video mẫu 18 giây, máy có chạy việc khác một phần thời gian): không dò tia `nhap` 2,6 phút, `cuoi` 17,6 phút; bật `do_tia` `nhap` 4,3 phút, `cuoi` 38,6 phút (khoảng 4,2 giây/khung, đo ngày 25/12/2026). Một video 97 giây có dò tia dựng bản cuối 4,2 giờ (đo bằng bản thử trước 0.6.0, `ss` 18).
 
 Video 3 đến 4 phút (như clip mẫu hai) suy ra từ các số trên, chưa đo thật: máy 2 lõi nháp khoảng 36 đến 48 phút, bản cuối 4,5 đến 12 giờ; máy 4 lõi bản cuối khoảng 2,5 đến 3,5 giờ. Báo người dùng trước và chạy `cuoi` nền nhiều lượt.
 
