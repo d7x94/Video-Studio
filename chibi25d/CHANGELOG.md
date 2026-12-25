@@ -1,5 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.7.3] - 2026-12-25
+
+### Sửa
+- `chay.py`: `kiem-dung` dừng khi `hyperframes check` không chạy hết, `chup` dừng khi `hyperframes snapshot` lỗi hoặc không ra ảnh. Trước đây HyperFrames sập (giả lập mã 7) vẫn báo "khong co loi nghiem trong" và "Anh chup 1 moc". Lỗi overlap, tương phản đã biết vẫn cho qua như cũ.
+- `check_output.py`: file không giải mã được đến hết là lỗi (trước đây file cắt còn 60% vẫn ĐẠT).
+- `package.py` không giao khi bản cuối cũ hơn `build/portrait`, khi báo cáo `qa/bo-cuc-*.json` không đọc được (hai trường hợp này bỏ qua được bằng `--bo-qua-kiem`), và khi `scenes.json` lệch `khoa-kich-ban.json` (không bỏ qua được).
+- `nhac_nen.py`: bản có nhạc giữ giờ của bản render. Trước đây ghép lại nhạc sau khi sửa cảnh làm bản cuối trông mới hơn cảnh, nên `render.sh` bỏ qua lần render cần thiết.
+
+### Đã thử
+- Mẫu `con-cho-cap-vi` 57 giây từ zip, máy 4 nhân: `chay.py` chạy trọn `kiem` đến `goi`, `check_output.py` ĐẠT (-14,2 LUFS). Lần chạy này dùng lại bản giọng đã có; một lần đọc mới ra nhịp khác làm nhân vật bị cắt ở giây 12,84 và `kiem_bo_cuc.py` chặn đúng.
+- Các ca giả lập HyperFrames sập, không ra ảnh, video cắt, bản cuối cũ, lệch khóa: nằm trong `tools/smoke_test.sh`.
+
 ## [0.7.2] - 2026-12-25
 
 ### Đổi

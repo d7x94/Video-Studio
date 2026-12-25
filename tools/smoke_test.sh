@@ -6,6 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 S="$ROOT/video-studio/scripts"
 SH="$ROOT/hanh-trinh/scripts"
+SC="$ROOT/chibi25d/scripts"
 T="$ROOT/video-studio/templates"
 P="$(mktemp -d)"; trap 'rm -rf "$P"' EXIT
 pass() { echo "[DAT] $*"; }
@@ -104,6 +105,8 @@ f.unlink()
 (P / "qa").mkdir(exist_ok=True)
 (P / "qa/bo-cuc-portrait.json").write_text(json.dumps({"items": [{"level": "LOI", "t": 1.0, "code": "CHU-RA-NGOAI"}]}))
 assert package.loi_bo_cuc(P) == ["bo-cuc-portrait.json: 1.00s CHU-RA-NGOAI"]
+(P / "qa/bo-cuc-portrait.json").write_text('{"items": [{"lev')   # bao cao ghi do dang: khong duoc tinh la dat
+assert len(package.loi_bo_cuc(P)) == 1 and "khong doc duoc" in package.loi_bo_cuc(P)[0]
 (P / "qa/bo-cuc-portrait.json").unlink()
 out = P.parent / "nguon-thu.zip"
 n, _ = package.dong_goi_nguon(P, out)
@@ -792,6 +795,13 @@ if command -v ffmpeg >/dev/null 2>&1; then
     -c:v libx264 -pix_fmt yuv420p -c:a aac "$V8/renders/final_t.mp4"
   python3 "$S/nhac_nen.py" "$V8" --kieu nhe-nhang --doan 6,9 "$V8/renders/final_t.mp4" > /dev/null || loi "nhac_nen --doan that bai"
   expect_fail python3 "$S/nhac_nen.py" "$V8" --kieu nhe-nhang --doan 9,6 "$V8/renders/final_t.mp4"
+  # ghep nhac khong lam ban render cu thanh moi; chay lai van ghep tu ban khong nhac
+  touch -d "2 hours ago" "$V8/gio" "$V8/renders/final_t.mp4" "$V8/renders/final_t.khong-nhac.mp4"
+  for s in "$S" "$SC"; do
+    python3 "$s/nhac_nen.py" "$V8" --kieu nhe-nhang --doan 6,9 "$V8/renders/final_t.mp4" > /dev/null || loi "nhac_nen chay lai: $s"
+    python3 -I -c 'import os,sys; a,b=(os.stat(x).st_mtime for x in sys.argv[1:]); assert abs(a-b) < 2, (a, b)' \
+      "$V8/gio" "$V8/renders/final_t.mp4" || loi "nhac_nen doi moc gio ban render: $s"
+  done
   ffmpeg -v error -y -i "$V8/renders/final_t.mp4" -f f32le -ac 1 -ar 8000 "$V8/a.f32"
   python3 -I - "$V8/a.f32" <<'PY' || loi "nhac_nen --doan: nhac nghe ngoai doan hoac khong nghe trong doan"
 import sys, numpy as np
@@ -1279,5 +1289,120 @@ if command -v ffmpeg >/dev/null; then
   { grep -q "ffmpeg loi" <<<"$RA" && [ ! -e "$K/hong.mp4" ]; } || loi "ghep_loi_video_co_san nuot loi ffmpeg"
   pass "check_output bat hinh thieu khung, ghep loi du khung va bao loi ffmpeg"
 fi
+
+# Video quay doc (the xoay) va video hong giua chung: doc dung khung da xoay; hong thi dung, khong de lai file ra
+if command -v ffmpeg >/dev/null && python3 -I -c 'import cv2' 2>/dev/null; then
+  D="$P/vao"; mkdir -p "$D/pj/audio"
+  # nua trai do, nua phai xanh la, luu khung ngang 640x360; the xoay 90 do: hien thi 360x640, hai mau nam tren va duoi
+  ffmpeg -v error -y -f lavfi -i color=red:s=320x360:r=30:d=3 -f lavfi -i color=green:s=320x360:r=30:d=3 -f lavfi -i sine=f=330:d=3 \
+    -filter_complex "[0][1]hstack,noise=alls=12:allf=t[v]" -map "[v]" -map 2:a -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart "$D/ngang.mp4"
+  ffmpeg -v error -y -display_rotation 90 -i "$D/ngang.mp4" -c copy -movflags +faststart "$D/doc.mp4"
+  head -c "$(($(stat -c %s "$D/ngang.mp4") / 2))" "$D/ngang.mp4" > "$D/cut.mp4"
+  echo '[[0, 10, 10, 60, 60], [1, 10, 10, 60, 60]]' > "$D/k.json"
+  echo '{"scenes": [{"id": "s01", "narration": "Xin chào."}]}' > "$D/pj/scenes.json"
+  python3 -I -c 'import sys, numpy as np, soundfile as sf; sf.write(sys.argv[1], np.full(24000, .1, np.float32), 48000)' "$D/pj/audio/s01.wav"
+  for v in doc cut; do echo "{\"video\": \"../$v.mp4\", \"cue\": {\"s01\": 0.2}}" > "$D/pj/$v.json"; done
+  lam() {   # lam SCRIPT VAO RA
+    case "$1" in
+      tay)   python3 -I "$S/lam_mo_tay.py" "$D/$2.mp4" "$3" --khung "$D/k.json" ;;
+      trang) python3 -I "$S/lam_mo_vung_trang.py" "$D/$2.mp4" "$3" --den 1 ;;
+      phieu) python3 -I "$S/lam_mo_phieu_chat.py" "$D/$2.mp4" "$3" --den 1 ;;
+      ghep)  python3 -I "$S/ghep_loi_video_co_san.py" "$D/pj" "$D/pj/$2.json" --ra "$3" ;;
+    esac
+  }
+  for x in tay trang phieu ghep; do
+    lam $x doc "$D/$x.mp4" >/dev/null || loi "$x: video co the xoay"
+    python3 -I - "$D/$x.mp4" "$D/doc.mp4" <<'PY' || loi "$x: video co the xoay ra sai kho hoac vo hinh"
+import sys, cv2, numpy as np
+a, b = (cv2.VideoCapture(f).read()[1] for f in sys.argv[1:])
+assert a.shape == b.shape == (640, 360, 3), (a.shape, b.shape)
+assert np.abs(a[100:].astype(int) - b[100:]).mean() < 8, "hinh khac ban goc"
+PY
+    RA="$(lam $x cut "$D/$x-cut.mp4" 2>&1)" && loi "$x: video hong giua chung van bao xong"
+    { grep -q "hong giua chung" <<<"$RA" && [ ! -e "$D/$x-cut.mp4" ]; } || loi "$x: video hong khong bao ro hoac con file ra: $RA"
+  done
+  [ -z "$(find "$D" -name '.dang-ghi-*')" ] || loi "lam mo: con file tam"
+  python3 -I "$S/kiem_khung_lam_mo.py" "$D/doc.mp4" "$D/tay.mp4" "$D/kiem" --den 1 >/dev/null || loi "kiem_khung_lam_mo: video co the xoay"
+  expect_fail python3 -I "$S/kiem_khung_lam_mo.py" "$D/cut.mp4" "$D/ngang.mp4" "$D/kiem2"
+  python3 -I - "$S" "$D/doc.mp4" <<'PY' || loi "phan_tich_dau_vao, phu_de_dich: kich thuoc video co the xoay"
+import sys
+sys.path.insert(0, sys.argv[1])
+import phan_tich_dau_vao, phu_de_dich
+i = phan_tich_dau_vao.probe(sys.argv[2])
+assert (i["w"], i["h"]) == phu_de_dich.kich_thuoc(sys.argv[2])[:2] == (360, 640)
+PY
+  pass "video co the xoay doc dung khung, video hong giua chung thi dung va khong de lai file ra"
+else
+  echo "[BO QUA] video co the xoay, video hong: may khong co ffmpeg hoac opencv"
+fi
+
+# check_output.py (ca hai skill) bat file cut giua chung: muc luc faststart van ghi du thoi luong va so khung
+if command -v ffmpeg >/dev/null; then
+  ffmpeg -v error -y -i "$K/du.mp4" -c copy -movflags +faststart "$K/fs.mp4"
+  head -c "$(($(stat -c %s "$K/fs.mp4") * 6 / 10))" "$K/fs.mp4" > "$K/cut.mp4"
+  for s in "$S" "$SC"; do
+    RA="$(python3 -I "$s/check_output.py" "$K/timeline.json" "$K/cut.mp4")" && loi "check_output bo lot file cut giua chung: $s"
+    grep -q "Luong hinh hong giua chung" <<<"$RA" || loi "check_output khong noi ro file hong: $s"
+  done
+  pass "check_output bat file cut giua chung (video-studio, chibi25d)"
+
+  # lam_loat.py: dung lai ma noi dung khong doi thi giu ban render cu, package.py khong duoc chan nham; noi dung doi thi van chan
+  L="$P/loat-cu"; mkdir -p "$L/build/portrait" "$L/renders" "$L/qa"; echo x > "$L/build/portrait/index.html"
+  for f in final_portrait.mp4 final_portrait.khong-nhac.mp4; do cp "$K/du.mp4" "$L/renders/$f"; touch -d "2 hours ago" "$L/renders/$f"; done
+  python3 -I - "$S" "$L" <<'PY' || loi "lam_loat giu ban render cu"
+import io, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1]); p = Path(sys.argv[2])
+import lam_loat, package
+(p / "qa/loat-render.ok").write_text(lam_loat.dau_van(p, "vui"))
+assert package.video_cu(p)
+assert lam_loat.render(p, io.StringIO(), "vui") is None and not package.video_cu(p)
+a, b = ((p / "renders" / f).stat().st_mtime for f in ("final_portrait.mp4", "final_portrait.khong-nhac.mp4"))
+assert a == b, "nhac_nen.py se coi ban co nhac la ban moi render"
+(p / "build/portrait/index.html").write_text("y")
+assert not lam_loat.con_dung(p, lam_loat.dau_van(p, "vui"))
+PY
+
+  # package.py (ca hai skill): khong giao ban cu hon composition, kich ban lech khoa
+  for s in "$S" "$SC"; do
+    G="$P/giao"; rm -rf "$G"; mkdir -p "$G/build/portrait/.hyperframes" "$G/renders"
+    cp "$K/scenes.json" "$G/"; cp "$K/du.mp4" "$G/renders/final_portrait.mp4"; echo x > "$G/build/portrait/index.html"
+    python3 -I "$s/khoa_kich_ban.py" khoa "$G" >/dev/null || loi "khoa_kich_ban cho du an giao: $s"
+    touch -d "2 hours ago" "$G/build/portrait/index.html" "$G/renders/final_portrait.mp4"
+    touch "$G/build/portrait/.hyperframes/x"   # file phu cua HyperFrames sinh sau render: khong tinh la composition moi
+    python3 -I "$s/package.py" "$G" --khong-nguon >/dev/null || loi "package.py chan nham du an hop le: $s"
+    touch "$G/build/portrait/index.html"
+    RA="$(python3 -I "$s/package.py" "$G" --khong-nguon 2>&1)" && loi "package.py giao ban cu hon composition: $s"
+    grep -q "CHAN-GIAO: ban cuoi cu hon" <<<"$RA" || loi "package.py khong noi ro ban cuoi cu: $s"
+    python3 -I "$s/package.py" "$G" --khong-nguon --bo-qua-kiem >/dev/null || loi "package.py --bo-qua-kiem: $s"
+    echo '{"scenes": [{"id": "s01", "narration": "Lời khác."}]}' > "$G/scenes.json"
+    RA="$(python3 -I "$s/package.py" "$G" --khong-nguon --bo-qua-kiem 2>&1)" && loi "package.py giao kich ban lech khoa: $s"
+    grep -q "canh s01" <<<"$RA" || loi "package.py khong noi canh lech khoa: $s"
+  done
+  pass "package.py chan ban cuoi cu, kich ban lech khoa (video-studio, chibi25d)"
+fi
+
+# chibi25d chay.py: HyperFrames sap thi dung; loi overlap, tuong phan da biet van cho qua
+H="$P/hf"; mkdir -p "$H/bin" "$H/du-an/build/portrait" "$H/du-an/qa"
+echo "export PATH=\"$H/bin:\$PATH\"" > "$H/chibi25d.env"
+echo '{"total": 2.0, "scenes": [{"id": "s01", "start": 0.0, "end": 2.0, "visual_start": 0.0, "visual_duration": 2.0}]}' > "$H/du-an/timeline.json"
+echo '{"scenes": [{"id": "s01", "narration": "Xin chào."}]}' > "$H/du-an/scenes.json"
+gia() { printf '#!/usr/bin/env bash\n%s\n' "$1" > "$H/bin/hyperframes"; chmod +x "$H/bin/hyperframes"; }
+buoc() { STUDIO_HOME="$H" python3 -I "$SC/chay.py" "$H/du-an" --tu "$1" --den "$1" 2>&1; }
+gia 'echo "Error: browser khong mo duoc"; exit 7'
+RA="$(buoc kiem-dung)" && loi "chay.py kiem-dung: HyperFrames sap ma van qua"
+{ grep -q "khong chay het (ma 7)" <<<"$RA" && ! grep -q "khong co loi nghiem trong" <<<"$RA"; } || loi "chay.py kiem-dung khong bao ro HyperFrames sap: $RA"
+RA="$(buoc chup)" && loi "chay.py chup: HyperFrames sap ma van qua"
+grep -q "khong ra anh (ma 7)" <<<"$RA" || loi "chay.py chup khong bao ro: $RA"
+gia 'exit 0'
+expect_fail buoc chup    # ma 0 nhung khong co anh
+gia 'printf "  ✗ t=0.3s content_overlap #a\n◇  Check failed\n"; exit 1'
+RA="$(buoc kiem-dung || true)"   # buoc kiem_bo_cuc sau do can trinh duyet, khong xet o day
+grep -q "khong co loi nghiem trong" <<<"$RA" || loi "chay.py kiem-dung chan nham loi overlap da biet: $RA"
+gia 'printf "  ✗ page_error: a is not defined\n◇  Check failed\n"; exit 1'
+RA="$(buoc kiem-dung)" && loi "chay.py kiem-dung bo lot page_error"
+gia 'while [ $# -gt 0 ]; do [ "$1" = -o ] && O="$2"; shift; done; mkdir -p "$O"; echo x > "$O/contact-sheet.jpg"'
+buoc chup >/dev/null || loi "chay.py chup chan nham khi co anh"
+pass "chibi25d chay.py dung khi HyperFrames sap, khong chan nham loi da biet"
 
 echo "Tat ca dat."

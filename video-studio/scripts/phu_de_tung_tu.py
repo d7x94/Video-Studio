@@ -27,6 +27,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import thong_so
+
 
 def chon_font(yeu_cau):
     if yeu_cau:
@@ -48,13 +51,6 @@ def tg(x):
     h = int(x // 3600)
     m = int(x % 3600 // 60)
     return f"{h}:{m:02d}:{x % 60:05.2f}"
-
-
-def kich_thuoc(video):
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                        "-of", "csv=p=0:s=x", str(video)], capture_output=True, text=True)
-    w, h = r.stdout.strip().split("x")
-    return int(w), int(h)
 
 
 def dung_ass(proj, font, mau, mep, co_chu, rong, cao):
@@ -144,7 +140,7 @@ def main():
         sys.exit("[LOI] --mau-nhan la RRGGBB, vi du FFD166")
     rong, cao = (720, 1280)
     if a.ghi:
-        rong, cao = kich_thuoc(a.ghi[0])
+        rong, cao, _ = thong_so(a.ghi[0])
     font = chon_font(a.font)
     nd, n = dung_ass(proj, font, a.mau_nhan, a.mep_duoi, a.co_chu, rong, cao)
     loi = kiem_dinh_dang(nd)

@@ -57,6 +57,9 @@ import sys
 import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import MUC_XOAY, da_xoay
+
 
 def nap(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
@@ -121,11 +124,10 @@ def ngat_dong(text, toi_da):
 
 def kich_thuoc(video):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                          "stream=width,height:format=duration", "-of", "json", str(video)],
+                          f"stream=width,height:format=duration:{MUC_XOAY}", "-of", "json", str(video)],
                          capture_output=True, text=True, check=True)
     d = json.loads(out.stdout)
-    st = d["streams"][0]
-    return st["width"], st["height"], float(d["format"]["duration"])
+    return *da_xoay(d["streams"][0]), float(d["format"]["duration"])
 
 
 def bo_cuc(w, h):

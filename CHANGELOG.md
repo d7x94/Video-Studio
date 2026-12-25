@@ -2,6 +2,21 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.93.2] - 2026-12-25
+
+### Sửa
+- Video có thẻ xoay (quay dọc bằng điện thoại): `lam_mo_tay.py`, `lam_mo_vung_trang.py`, `lam_mo_phieu_chat.py`, `ghep_loi_video_co_san.py`, `kiem_khung_lam_mo.py` lấy kích thước khung đã xoay. Trước đây hình ra vỡ nát mà vẫn báo `[OK]`. `phan_tich_dau_vao.py`, `phu_de_dich.py`, `phu_de_tung_tu.py` cũng ghi nhầm khổ ngang, nay đúng khổ dọc. Phần đọc và ghi dùng chung nằm ở `scripts/video_vao.py`.
+- Video đầu vào hỏng giữa chừng: năm script làm mờ, ghép lời, kiểm khung dừng với mã 1 và nói rõ. Trước đây file cắt nửa cho video ra còn 88/180 khung mà mã thoát là 0. Ba script làm mờ ghi ra file tạm, xong hết mới đổi tên.
+- `check_output.py`: file không giải mã được đến hết là lỗi. Trước đây file cắt còn 60% vẫn ĐẠT, vì mục lục đầu file vẫn ghi đủ thời lượng và số khung.
+- `package.py` không giao khi bản cuối cũ hơn `build/<khổ>`, khi báo cáo `qa/bo-cuc-*.json` không đọc được (hai trường hợp này bỏ qua được bằng `--bo-qua-kiem`), và khi `scenes.json` lệch `khoa-kich-ban.json` (không bỏ qua được).
+- `nhac_nen.py`, `nhac_kinh_di.py`, `mix_kinh_di.py`: bản có nhạc giữ giờ của bản render. Trước đây ghép lại nhạc sau khi sửa cảnh làm bản cuối trông mới hơn cảnh, nên `render.sh` bỏ qua lần render cần thiết.
+- `lam_loat.py`: dựng lại mà nội dung không đổi thì bản render cũ được giữ và đặt lại giờ, để `package.py` không chặn nhầm.
+
+### Đã thử
+- `smoke_test.sh` thêm ca cho từng lỗi trên; các ca này báo lỗi với script 1.93.1.
+- Chạy trọn từ zip: video 2D 2 cảnh 6,9 giây, hai khổ, giọng VieNeu, nhạc `vui`: `setup.sh`, `tts.py`, `new_project.sh`, `inject.py`, `hyperframes check` 0 lỗi, `render.sh` 23 và 21 giây, `check_output.py --chuan-am` ĐẠT cả hai (-14,2 LUFS), `package.py` xong. Với mức nhạc mặc định mẫu này chỉ đạt -15,8 LUFS, phải ghép lại bằng `--muc -20`.
+- Video có sẵn: clip 9 giây có thẻ xoay, `phan_tich_dau_vao.py`, `job.py lam-mo`, `job.py dung` ra khổ 720x1280, chữ và phụ đề đúng chỗ.
+
 ## [1.93.1] - 2026-12-25
 
 ### Đổi

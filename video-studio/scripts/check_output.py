@@ -8,6 +8,7 @@ Kiem tra:
   - do phan giai dung khung doc (1080x1920) hoac ngang (1920x1080); --co-san: chi canh bao (video co san khong phong to)
   - thoi luong khop timeline (lech <= 0.5s), tinh rieng ca luong hinh: hinh thieu khung ma tieng du thi thoi luong tep van dung
   - so khung lech round(total * fps) qua 2 khung, hoac tieng dai ngan khac hinh qua 0,15 giay: CANH BAO
+  - hinh va tieng giai ma het duoc: file cut hay hong giua chung van co du thoi luong, so khung trong muc luc, nen phai doc that
   - tieng khong bi cam: muc am trung binh > -45 dB
   - do on tich hop (LUFS) va true peak: luon in ra; voi --chuan-am thi ngoai -15..-13 LUFS hoac dinh > -1 dBTP la loi
   - file .srt (neu co): so thu tu lien tuc, moc thoi gian tang dan, khong vuot thoi luong video
@@ -43,13 +44,13 @@ def mean_volume(path):
 
 
 def loudness(path):
-    """Tra ve (LUFS tich hop, true peak dBTP) hoac (None, None) neu khong do duoc."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
+    """Tra ve (LUFS tich hop, true peak dBTP, ma thoat ffmpeg); hai so dau la None neu khong do duoc."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-xerror", "-i", str(path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
                        capture_output=True, text=True)
     tail = r.stderr.split("Summary:")[-1]
     i = re.search(r"\bI:\s+(-?[\d.]+) LUFS", tail)
     p = re.search(r"\bPeak:\s+(-?[\d.]+) dBFS", tail)
-    return (float(i.group(1)) if i else None, float(p.group(1)) if p else None)
+    return (float(i.group(1)) if i else None, float(p.group(1)) if p else None, r.returncode)
 
 
 def scene_of(tl, t0, t1):
@@ -60,15 +61,15 @@ def scene_of(tl, t0, t1):
 
 
 def quet_hinh(path, dung_min):
-    """Tra ve (doan den [(bat dau, ket thuc)], doan dung yen [(bat dau, ket thuc)]) bang mot lan giai ma."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-an", "-vf",
+    """Tra ve (doan den [(bat dau, ket thuc)], doan dung yen [(bat dau, ket thuc)], ma thoat ffmpeg) bang mot lan giai ma."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-xerror", "-i", str(path), "-an", "-vf",
                         f"blackdetect=d=0.5:pic_th=0.98:pix_th=0.02,freezedetect=n=-60dB:d={dung_min}",
                         "-f", "null", "-"], capture_output=True, text=True)
     den = [(float(a), float(b)) for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", r.stderr)]
     bat_dau = [float(x) for x in re.findall(r"freeze_start:\s*([\d.]+)", r.stderr)]
     ket = [float(x) for x in re.findall(r"freeze_end:\s*([\d.]+)", r.stderr)]
     dung = [(b, ket[i] if i < len(ket) else None) for i, b in enumerate(bat_dau)]   # None: dung den het video
-    return den, dung
+    return den, dung, r.returncode
 
 
 # Ky tu hay gap khi chu tieng Viet go bang ma cu TCVN3 (ABC) roi doc nhu Unicode
@@ -164,13 +165,17 @@ def main():
         notes.append(f"Muc am trung binh: {mv} dB")
         if mv is None or mv < -45:
             errors.append("Tieng qua nho hoac cam")
-        lufs, peak = loudness(a.video)
+        lufs, peak, ma = loudness(a.video)
+        if ma:
+            errors.append(f"Luong tieng hong giua chung, ffmpeg khong giai ma het (ma {ma}): render hoac ghep lai")
         notes.append(f"Do on tich hop: {lufs} LUFS, true peak: {peak} dBTP")
         if a.chuan_am and (lufs is None or peak is None or lufs < -15 or lufs > -13 or peak > -1):
             errors.append("Am luong chua chuan (can -14 LUFS +-1, dinh <= -1 dBTP): chay chuan_am.sh")
 
     if v:
-        den, dung = quet_hinh(a.video, a.dung_hinh)
+        den, dung, ma = quet_hinh(a.video, a.dung_hinh)
+        if ma:
+            errors.append(f"Luong hinh hong giua chung, ffmpeg khong giai ma het (ma {ma}): render hoac ghep lai")
         for b0, b1 in den:
             errors.append(f"Hinh den {b0:.1f}s den {b1:.1f}s ({b1 - b0:.1f}s), canh {scene_of(tl, b0, b1)}: canh khong len hinh?")
         for f0, f1 in dung:

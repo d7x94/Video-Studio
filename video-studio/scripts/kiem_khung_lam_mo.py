@@ -34,26 +34,31 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import HONG, MUC_XOAY, da_xoay
+
 
 def probe(path):
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,duration:format=duration", "-of", "json", path])
+         f"stream=width,height,duration:format=duration:{MUC_XOAY}", "-of", "json", path])
     j = json.loads(out)
     s = j["streams"][0]
     dur = float(s.get("duration") or j["format"]["duration"])
-    return int(s["width"]), int(s["height"]), dur
+    return (*da_xoay(s), dur)
 
 
 def frames(path, w, h, tu, den, buoc):
     """Doc cac khung o moc tu, tu+buoc, ... (bo loc fps) tu khoang [tu, den)."""
-    cmd = ["ffmpeg", "-v", "error", "-ss", f"{tu:.3f}", "-t", f"{den - tu:.3f}", "-i", path, "-an",
+    cmd = ["ffmpeg", "-v", "error", "-xerror", "-ss", f"{tu:.3f}", "-t", f"{den - tu:.3f}", "-i", path, "-an",
            "-vf", f"fps=1/{buoc}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     try:
         while True:
             b = p.stdout.read(w * h * 3)
             if len(b) < w * h * 3:
+                if p.wait():   # khong bao OK khi moi so duoc mot phan video
+                    sys.exit(f"[LOI] {path}: {HONG}")
                 break
             yield np.frombuffer(b, np.uint8).reshape(h, w, 3).copy()
     finally:

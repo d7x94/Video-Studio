@@ -39,16 +39,10 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from video_vao import HONG, thong_so
+
 SR = 48000
-
-
-def probe(path):
-    out = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,r_frame_rate", "-of", "json", path])
-    s = json.loads(out)["streams"][0]
-    a, b = s["r_frame_rate"].split("/")
-    return int(s["width"]), int(s["height"]), float(a) / float(b)
 
 
 def srt_time(x):
@@ -77,7 +71,7 @@ def main():
     cfg = json.loads(Path(a.cau_hinh).read_text(encoding="utf-8"))
     scenes = {s["id"]: s for s in json.loads((proj / "scenes.json").read_text(encoding="utf-8"))["scenes"]}
     video = str(proj / cfg["video"])
-    w, h, fps = probe(video)
+    w, h, fps = thong_so(video)
     gap_truoc = cfg.get("khoang_truoc", 0.15)
     gap_sau = cfg.get("khoang_sau", 0.35)
 
@@ -127,7 +121,7 @@ def main():
     # video: nhan khung hinh o cac moc dong bang
     tmp_video = proj / "video_giu_hinh.mp4"
     fz = dict(freeze)
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", video, "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-xerror", "-i", video, "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                          stdout=subprocess.PIPE)
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(fps),
@@ -146,8 +140,10 @@ def main():
             n += 1
         i += 1
     enc.stdin.close()
-    if enc.wait() or p.wait():
-        sys.exit(f"[LOI] ffmpeg loi khi doc hoac ma hoa lai hinh (ma {p.wait()}, {enc.returncode}): hinh co the thieu khung")
+    if p.wait():
+        sys.exit(f"[LOI] {video}: ffmpeg loi khi doc hinh, dung sau {i} khung: {HONG}")
+    if enc.wait():
+        sys.exit(f"[LOI] ffmpeg loi khi ma hoa lai hinh (ma {enc.returncode}): hinh co the thieu khung")
     total = n / fps
     kiem_het_video(start, dur, total, 0.0)
 
