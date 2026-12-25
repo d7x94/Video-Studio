@@ -64,11 +64,11 @@ def nhip(P):
           "tieng": [{"k": x[0], "t": round(t(x[1]) + x[2], 3), "g": x[3], **({"d": x[4]} if len(x) > 4 else {})} for x in D.get("tieng", [])]}
     if (P / "am-them.json").exists():  # tieng sinh bang script cua du an (theo giay): {"tieng": [{"k","t","g","pan","d"}], "cat": [[tu, den]]}
         them = json.loads((P / "am-them.json").read_text(encoding="utf-8")); kq["tieng"] += them.get("tieng", []); kq["cat"] += them.get("cat", [])
-        for k in ("doan", "het"):
-            if k in them: kq["nhac"] = {**kq["nhac"], k: them[k]}
-    if D.get("nhac", {}).get("doan"):
-        kq["nhac"] = {**kq["nhac"], "doan": [[max(0., t(c) - .1) if isinstance(c, (str, list)) and c else float(c or 0), k] for c, k in D["nhac"]["doan"]]}
-        kq["nhac"]["doan"][0][0] = 0.; la = {k for _, k in kq["nhac"]["doan"]} - {"tuoi", "len", "cang", "am", "nghi"}
+        if "het" in them: kq["nhac"] = {**kq["nhac"], "het": them["het"]}
+    else: them = {}
+    doan = [[max(0., t(c) - .1) if isinstance(c, (str, list)) and c else float(c or 0), k] for c, k in [*D.get("nhac", {}).get("doan", []), *them.get("doan", [])]]
+    if doan:
+        doan.sort(key=lambda x: x[0]); doan[0][0] = 0.; kq["nhac"] = {**kq["nhac"], "doan": doan}; la = {k for _, k in kq["nhac"]["doan"]} - {"tuoi", "len", "cang", "am", "nghi"}
         if la: sys.exit(f"[LOI] nhac.doan: khong co kieu {sorted(la)} (co: tuoi, len, cang, am, nghi)")
     if D.get("do_tia"): kq["do_tia"] = True
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq

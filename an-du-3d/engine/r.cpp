@@ -267,6 +267,7 @@ static RTCScene TL=nullptr;static const float*RI=nullptr;static float RTQ=1;stat
 EX void r_quality(int n){RTN=n;}
 static RTCScene blas(int id,bool dyn){if(BL[id])return BL[id];Mesh&m=M_[id];if(m.nt<1)return nullptr;RTCGeometry g=rtcNewGeometry(DEV,RTC_GEOMETRY_TYPE_TRIANGLE);
  float*v=(float*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,12,m.nv);memcpy(v,m.P.data(),m.nv*12);unsigned*t=(unsigned*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,12,m.nt);for(int i=0;i<m.nt*3;i++)t[i]=m.T[i];
+ rtcSetGeometryMask(g,7); // mac dinh cua Embree 4 la 1: khong mo thi tia mask 2 (sang doi), 4 (phan chieu) khong trung vat nao
  rtcCommitGeometry(g);RTCScene sc=rtcNewScene(DEV);rtcSetSceneBuildQuality(sc,dyn?RTC_BUILD_QUALITY_LOW:RTC_BUILD_QUALITY_MEDIUM);rtcAttachGeometry(sc,g);rtcReleaseGeometry(g);rtcCommitScene(sc);BL[id]=sc;return sc;}
 static void tlas(const float*items,int n){if(!DEV)DEV=rtcNewDevice(nullptr);if(TL)rtcReleaseScene(TL);TL=rtcNewScene(DEV);rtcSetSceneBuildQuality(TL,RTC_BUILD_QUALITY_LOW);RI=items;
  for(int k=0;k<n;k++){const float*it=items+k*NI;const float*X=it+4;float d=X[0]*(X[5]*X[10]-X[6]*X[9])-X[1]*(X[4]*X[10]-X[6]*X[8])+X[2]*(X[4]*X[9]-X[5]*X[8]);if(fabsf(d)<1e-14f)continue;int fl=(int)it[2];

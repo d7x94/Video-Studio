@@ -14,6 +14,9 @@ Rút từ một video 97 giây, 49 cảnh làm bằng 0.5.1.
 ### Sửa
 - Sửa `canh.py` lúc `thu`, `nhap` hay `cuoi` đang chạy: hình cũ từng được ghi khóa mới nên lần sau không dựng lại. Nay khóa tính một lượt trước khi dựng.
 - Vật vừa hiện ra từ tỷ lệ 0 không còn vệt nhòe từ một điểm.
+- Dò tia: lưới tam giác nhận đủ mặt nạ tia. Bản thử trước để mặt nạ mặc định của Embree 4 (1) nên tia sáng dội và phản chiếu không trúng vật nào, chỉ lấy màu trời: khe kẹt sáng xám, vật bóng không soi vật quanh nó.
+- Sửa hàm `bia()` không còn làm mọi cảnh phải dựng lại.
+- `am-them.json` có `doan` thì ghép với `nhac.doan` theo thời gian (trước đó một bên bị bỏ), kiểm tên kiểu, đoạn đầu luôn tính từ giây 0.
 
 ### Đổi
 - Bản cuối nén x264 `medium` crf 16 thay cho `veryfast` crf 19.

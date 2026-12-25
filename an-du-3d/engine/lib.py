@@ -205,7 +205,7 @@ class Renderer:
         rows = np.zeros((len(F.it), 28), np.float32)
         for k, (mesh, mi, fl, seed, m) in enumerate(F.it):
             pm, pM = (Fp.it[k][0], Fp.it[k][4]) if Fp is not None and len(Fp.it) == len(F.it) else (mesh, m)
-            if pM is not m and abs(np.linalg.det(pM[:3, :3])) < 1e-9: pM = m  # khung truoc con an (ty le 0): khong nhoe tu mot diem ra
+            if pM is not m and abs(np.linalg.det(pM[:3, :3])) < 1e-6 * abs(np.linalg.det(m[:3, :3])): pM = m  # khung truoc con an (ty le 0): khong nhoe tu mot diem ra
             if mesh.dyn:
                 i = 16000 + k; PP = pm.P if pm.P.shape == mesh.P.shape else None; s._mesh(i, mesh, PP)
             else:

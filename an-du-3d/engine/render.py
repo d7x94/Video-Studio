@@ -31,6 +31,8 @@ def khung(R, fn, st, g, W, H, ss):
 
 def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
+    b = getattr(canh, 'bia', None)  # anh bia dung rieng: sua bia() khong duoc lam moi canh phai dung lai, tru khi ma khac co goi no
+    if inspect.isfunction(b) and not re.search(r'\bbia\s*\(', goc.replace(inspect.getsource(b), '')): goc = goc.replace(inspect.getsource(b), '')
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
     tia = 'tia' if os.environ['AN_DU_TIA'] == '1' else ''
     h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}').encode())
