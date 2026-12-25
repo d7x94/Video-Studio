@@ -1,6 +1,6 @@
 # Quy tắc khi sửa repo này
 
-Repo có hai skill độc lập: `video-studio/` (quy trình đầy đủ) và `chibi2dnew/` (quy trình riêng, chỉ khổ dọc chibipy, nhân vật mới vẽ bằng Python). `chibi2dnew/scripts/` chứa bản chụp các script nền chép từ `video-studio/` bằng `bash tools/dong_bo_chibi2dnew.sh`: sửa script nền ở `video-studio/` rồi đồng bộ, không sửa tay các file đã chép (trừ các file chỉ có ở `chibi2dnew/`: `kho_ve.py`, `cue.py`, `lap.py`, `chay.py`, `khung_phu_de.py`, `tao_giao.py`, `tao_du_an.sh`, `assets/canh2d.js`, `vi-du/`, `SKILL.md`). Đóng gói bằng `bash tools/package_chibi2dnew.sh`.
+Repo có nhiều skill, mỗi skill một thư mục và một zip: `video-studio/` (quy trình đầy đủ), `chibi25d/` (độc lập, chỉ khổ dọc chibipy, nhân vật mới vẽ bằng Python), `hanh-trinh/`, `an-du-3d/`, `kinh-di-pov-3d/` (ba skill này cần cài kèm `video-studio`). `chibi25d/` có bản chụp riêng các script nền, không đồng bộ từ `video-studio`: sửa lỗi ở script nền thì xem `chibi25d/scripts/` có cùng lỗi không và sửa thẳng ở đó. Đổi `chibi25d/scripts/chibipy_ve.py` hay `tools/chibi25d/player.js` thì chạy `python3 tools/build_chibi25d.py`, commit cả file build. Đóng gói bằng `bash tools/package_chibi25d.sh`.
 
 `hanh-trinh/` là skill riêng, cần cài kèm `video-studio` (gọi `tts.py`, `khoa_kich_ban.py`, `nhac_nen.py`, `chuan_am.sh`, `check_output.py`, `package.py` của nó, không chép lại): đổi cách gọi các script này thì sửa cả `hanh-trinh/SKILL.md`. Đóng gói bằng `bash tools/package_hanh_trinh.sh`.
 

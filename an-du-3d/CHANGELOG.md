@@ -1,5 +1,10 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.6.1] - 2026-12-25
+
+### Sửa
+- `SKILL.md`: bỏ chỉ dẫn sang `chibi2dnew` (skill đã gỡ khỏi repo, dùng `chibi25d`).
+
 ## [0.6.0] - 2026-12-24
 Rút từ một video 97 giây, 49 cảnh làm bằng 0.5.1.
 

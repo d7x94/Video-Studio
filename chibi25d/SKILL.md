@@ -1,13 +1,13 @@
 ---
 name: "chibi25d"
-description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (thu nghiem): nhan vat, con vat, do vat va boi canh deu moi, ve bang Python, co do khoi (do mau chuyen dan, sang toi, bong tiep dat), phong 4 lop thi sai va tien canh, dung bang HyperFrames, giong VieNeu. Chay mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata). Dung khi nguoi dung goi chibi25d hoac muon video chibi chat luong hinh anh 2.5D, canh co hanh dong va may quay bam theo. Khong thay chibi2dnew (ban phang)."
+description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D (hoac phang): nhan vat, con vat, do vat va boi canh deu moi, ve bang Python, co do khoi (do mau chuyen dan, sang toi, bong tiep dat), phong 4 lop thi sai va tien canh, dung bang HyperFrames, giong VieNeu. Chay mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata). Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
 ---
 
 # chibi25d
 
-Phiên bản skill: 0.7.1 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.7.2 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
-Bản **thử nghiệm 2.5D** của `chibi2dnew`, tách thành skill riêng để so sánh. Độc lập với `video-studio` và với `chibi2dnew`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`, cài song song với chibi2dnew được. Quy trình, kịch bản, `canh.js`, giọng đọc, lệnh chạy giống hệt chibi2dnew; khác ở phần hình (mục **2.5D** bên dưới). Bỏ casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`.
+Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 
 Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vật, bối cảnh **mới** (vẽ bằng Python), một người dẫn chuyện, phụ đề cụm ngắn, nhạc nền tự tạo bằng code. Không làm: khổ ngang, YouTube, các kiểu hình khác, dịch, đọc văn bản. Những việc đó dùng `video-studio`.
 
@@ -21,9 +21,9 @@ Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vậ
 - Nhân vật đã chốt thì không tự đổi giữa chừng. Nhân vật mới khai trong `vai-moi.json` của video đó.
 - Tiêu đề chỉ hiện khoảng 2 giây đầu rồi mờ (`lap.py` làm sẵn). Cảnh có nhân vật nào cũng phải có hành động rõ; hành động lớn dành cho mở đầu, cú lật, cao trào; máy quay bám theo hành động.
 
-## 2.5D: khác chibi2dnew ở đâu
+## Hình 2.5D và hình phẳng
 
-Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để ra hình phẳng) và phông 4 lớp thị sai: đầu `canh.js` gọi `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });`, trong `__POST` gọi `nen.ve(c, t)`. Chi tiết và hàm `K`: `references/canh-js.md`.
+Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để ra hình phẳng, đặt trước mọi lệnh `chay.py`) và phông 4 lớp thị sai: đầu `canh.js` gọi `const nen = K.nenLop(C, M, { tienCanh: true, tienCanhTu: 2.5 });`, trong `__POST` gọi `nen.ve(c, t)`. Chi tiết và hàm `K`: `references/canh-js.md`.
 
 ## Chất lượng cao
 

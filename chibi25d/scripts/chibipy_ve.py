@@ -2,7 +2,7 @@
 
 Dung boi tools/build_chibipy.py de ghi video-studio/assets/chibipy/chibipy.js (khong sua tay file build) va boi
 chibipy_ve.py (chay truc tiep: python3 chibipy_ve.py DU_AN) de ve them bien the luc lam video (cung nhan vat, doi tuoi va trang phuc).
-chibi25d: ban sua cua chibipy_ve.py de them do khoi 2.5D (KHOI = 2: tô màu bằng gradient theo hộp bao, sáng tối cel, bóng tiếp đất hai lớp; KHOI = 0 ra hình phẳng như chibi2dnew). Không dùng filter hay clipPath.
+chibi25d: ban sua cua chibipy_ve.py de them do khoi 2.5D (KHOI = 2: tô màu bằng gradient theo hộp bao, sáng tối cel, bóng tiếp đất hai lớp; KHOI = 0 ra hình phẳng). Không dùng filter hay clipPath.
 Toa do cuc bo: chan o (0,0), huong len la y am, nguoi lon cao khoang 260 don vi, dau o (0,-190).
 Bo phan quay duoc (data-p) co nhom ngoai dat tai khop va nhom trong ".r" ma player.js xoay.
 Mat (data-e) va mieng (data-m) la cac bien the hien/an. Dan nhan vat va mau da toc theo roster.ts va LOOKS cua rig.ts.
@@ -33,7 +33,7 @@ def lite(color, amount=0.2):
     return "#%02x%02x%02x" % tuple(int(v + (255 - v) * amount) for v in (r, g, b))
 
 
-KHOI = int(os.environ.get("CHIBI25D_KHOI", "2"))   # (bien moi truong chi de so sanh A/B luc thu; mac dinh 2) 0 = phang (nhu chibi2dnew); 2 = 2.5D. Doi gia tri nay roi build lai (python3 tools/build_chibi25d.py) de so sanh.
+KHOI = int(os.environ.get("CHIBI25D_KHOI", "2"))   # (bien moi truong CHIBI25D_KHOI, mac dinh 2) 0 = phang; 2 = 2.5D. Doi gia tri nay roi build lai (python3 tools/build_chibi25d.py) de so sanh.
 _GR, _USED = {}, set()
 
 

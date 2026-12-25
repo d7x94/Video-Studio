@@ -1,8 +1,0 @@
-{
-  "ghi_chu": "Thu vien tai su dung cua kieu chibipy. trang_phuc: bo do lap len bat ky nhan vat nao. bien_the: nhan vat da dung o video truoc (goc + tuoi + trang phuc), dung lai bang ma. Them muc moi qua PR de video sau dung lai; khong doi nhan vat goc trong roster.",
-  "trang_phuc": {
-    "ao-thun-do-quan-ngan-den": {"ten": "Ao thun do, quan ngan den", "top": "tee", "topColor": "#d6322e", "sleeve": "short", "bottom": "shorts", "bottomColor": "#25272b", "shoeColor": "#f2f0ea", "hat": null, "extras": []},
-    "ao-thun-xanh-quan-dai-xam": {"ten": "Ao thun xanh, quan dai xam", "top": "tee", "topColor": "#4f86c6", "sleeve": "short", "bottom": "trousers", "bottomColor": "#5a5f66", "shoeColor": "#3b2a22", "hat": null, "extras": []}
-  },
-  "bien_the": {}
-}

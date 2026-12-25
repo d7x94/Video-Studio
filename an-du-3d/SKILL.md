@@ -5,11 +5,11 @@ description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) giải th�
 
 # an-du-3d
 
-Phiên bản skill: 0.6.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.6.1 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Biến một vấn đề khô (tiền, dân số, thói quen, công nghệ) thành **một thế giới ẩn dụ** và diễn số liệu bằng hành động của đồ vật. Hình dựng bằng bộ render C++ riêng chạy trên CPU (bóng mềm, sáng dội nướng sẵn, phản chiếu nước, nhòe chuyển động, xóa phông, hạt mềm cho lửa, khói, bụi, sương), cảnh viết bằng Python trên thư viện `thuvien/`. Giọng VieNeu, mốc từng tiếng và chuẩn hóa âm lượng lấy từ `video-studio` đang cài. Nhạc và tiếng động tổng hợp bằng code. Phông Be Vietnam Pro tải lần đầu từ google/fonts (ghim commit và sha256). Cần `g++` có OpenMP, ffmpeg, numpy, OpenCV, Pillow, scipy.
 
-Dùng khi nội dung có cơ chế nhân quả và vài con số. Không dùng cho truyện có đối thoại hoặc cần diễn mặt (dùng chibi25d, chibi2dnew), kinh dị (kinh-di-pov-3d), hướng dẫn thao tác từng bước (video-studio).
+Dùng khi nội dung có cơ chế nhân quả và vài con số. Không dùng cho truyện có đối thoại hoặc cần diễn mặt (dùng chibi25d), kinh dị (kinh-di-pov-3d), hướng dẫn thao tác từng bước (video-studio).
 
 ## Mười điều làm nên kiểu này
 1. Một ẩn dụ cho cả bài; mỗi khái niệm một vật, dạy bằng "Hình dung X là Y".
