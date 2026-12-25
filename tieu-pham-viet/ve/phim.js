@@ -13,7 +13,7 @@ function mayLuc(c, t) { const ds = c.may[KHO]; let S = { x: 0, y: -430, z: 1, mo
 // ---- dien xuat ----
 const TT0 = { x: 0, y: 0, s: 1, quay: 0, gat: 0, ngoeo: 0, nghieng: 0, nen: 0, nhay: 0, phong: 0, tai: 0, duoi: 0, dauX: 0 };
 const quayGoc = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return a + d * k; };
-const tronTay = (a, b, k) => { if (!a || !b || Array.isArray(a) || Array.isArray(b)) { if (Array.isArray(a) && Array.isArray(b)) return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), k < .5 ? a[2] : b[2]]; return k < .5 ? a : b; } const ex = a.ex != null && b.ex != null; return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), k: k < .45 ? a.k : b.k, a: quayGoc(a.a, b.a, k), ex: ex ? lerp(a.ex, b.ex, k) : k > .7 ? b.ex : null, ey: ex ? lerp(a.ey, b.ey, k) : k > .7 ? b.ey : null }; };
+const tronTay = (a, b, k) => { if (!a || !b || Array.isArray(a) || Array.isArray(b)) { if (Array.isArray(a) && Array.isArray(b)) return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), k < .5 ? a[2] : b[2]]; return k < .5 ? a : b; } return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), k: k < .45 ? a.k : b.k, a: quayGoc(a.a, b.a, k), b: lerp(a.b, b.b, clamp(k)) }; };
 const RAY = {};
 function chuanBi() {
   for (const id in PHIM.vai) { const v = PHIM.vai[id], N = v.nv, meo = N.loai === 'meo'; const keys = (v.dien || []).map((k, i) => ({ t: k[0], p: k[1], o: k[2] || {}, i: 100 + i }));

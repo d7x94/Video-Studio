@@ -24,6 +24,7 @@ Máy quay: `may: {vi, doc: [[0, {x, y, z, mo}], [giây, {...}, dài, 'giat']], n
 
 Tư thế: `x y s quay(-1..1) gat ngoeo nghieng nen nhay mat tayT tayP chanT chanP dauX`. Tùy chọn: `d` dài, `da` lấy đà, `nay` độ nảy, `em` chuyển mềm, `deu` đều, `nhay` nhảy cao bao nhiêu.
 Tay đặt sẵn: `buong hong gio chiPhai chiTrai chiLen chiXuong chongCam omMa thuTruoc xoeNgang tuVe ban chamKhan`, hoặc `[x, y, 'nam|xoe|chi|cam', góc]`. `cam: {tay: 'P', ve: g => VAT.va(g)}` để cầm đồ.
+Tầm tay: vai ở `(±88, -343)`, tay với tối đa 232; điểm xa hơn tự kéo về trên cùng hướng. Khuỷu tự chọn bên gập theo hướng bàn tay, cổ tay gập tối đa khoảng 55 độ. Bàn tay cao hơn `y = -365` vẽ trước đầu, nên giơ tay thì đặt `|x|` từ 200 trở lên cho khỏi che mặt. Người chỉ vào người đứng cạnh thì thêm `thu: 1` trong tư thế để tay nằm trước người kia.
 Biểu cảm: `thuong vui cuoi gian gao so soc nghi khinh guong dacy buon khoc nham tinh laodao`; chỉnh riêng `{goc: 'soc', lx: 1}`.
 Mèo: `tayT/tayP: [x, y, 'nam|dem']` hoặc `null`, thêm `phong` (phồng má), `tai` (cụp tai), `duoi`.
 

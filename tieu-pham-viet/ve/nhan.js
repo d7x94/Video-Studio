@@ -57,17 +57,32 @@ function ganGian(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); for (
 function xamMat(g, p, a, x, y0, y1) { g.save(); g.clip(p); g.globalAlpha *= a; g.globalCompositeOperation = 'multiply'; g.fillStyle = lg(g, 0, y0, 0, y1, ['#54607f', '#7e88a6', '#ffffff']); g.fillRect(x - 320, y0 - 50, 640, y1 - y0 + 50); g.globalCompositeOperation = 'source-over'; for (let i = -7; i <= 7; i++) { const d = (.45 + .5 * hash(i + 40)) * (y1 - y0); net(g, dt(`M${x + i * 26} ${y0} v${d}`), 4, 'rgba(40,40,74,.55)'); } g.restore(); }
 
 // ---- ban tay ----
-function banTay(g, x, y, kieu, goc, c, s = 1, side = 1) { g.save(); g.translate(x, y); g.rotate(goc); g.scale(s, s * side); const f = lg(g, -30, -30, 30, 34, [sang(c, .2), c, toi(c, .16)]), ng = (a, d, r = 11, ox = 0, oy = 0) => { const p = new Path2D(); p.moveTo(0, 0); const q = new Path2D(); q.roundRect(-r, -r, d + r * 2, r * 2, r); p.addPath(q, new DOMMatrix().translate(ox, oy).rotate(a * 180 / Math.PI)); return p; };
-  if (kieu === 'chi') { gop(g, [el(12, 4, 30, 28), ng(0, 58, 12, 18, -8), ng(-1.15, 22, 11, 4, -10)], f); for (let i = 0; i < 3; i++) net(g, dt(`M34 ${2 + i * 9} q-14 -3 -18 3`), 3.5); }
-  else if (kieu === 'xoe') { gop(g, [el(12, 0, 31, 30), ng(-.52, 34, 10, 22, -12), ng(-.16, 40, 10, 26, -5), ng(.18, 39, 10, 26, 5), ng(.54, 32, 9.5, 21, 14), ng(-1.5, 24, 11, 4, -12)], f); }
-  else if (kieu === 'cam') { gop(g, [el(14, 0, 32, 30)], f); for (let i = 0; i < 4; i++) net(g, dt(`M${42} ${-15 + i * 10} q-15 -2 -20 3`), 3.5); khoi(g, ng(-1.9, 18, 11, 18, -6), f, { vien: 5 }); }
-  else { gop(g, [el(12, 0, 31, 29), ng(-1.1, 14, 11, 4, -14)], f); for (let i = 0; i < 3; i++) net(g, dt(`M40 ${-9 + i * 10} q-13 -2 -17 3`), 3.5); }
+// goc (0,0) la co tay, truc x chi ra dau ngon, ngon cai o phia y am. Rieng 'cam': truc x la can do vat, cac ngon quan ngang can.
+function banTay(g, x, y, kieu, goc, c, s = 1, side = 1) {
+  g.save(); g.translate(x, y); g.rotate(goc); g.scale(s, s * side); const f = lg(g, -10, -30, 20, 34, [sang(c, .16), c, toi(c, .14)]);
+  const ng = (x, y, a, d, r) => { const p = new Path2D(), q = new Path2D(); q.roundRect(-r, -r, d + r * 2, r * 2, r); p.addPath(q, new DOMMatrix().translate(x, y).rotate(a * 180 / Math.PI)); return p; };
+  if (kieu === 'xoe') { gop(g, [hop(-10, -25, 52, 50, 20), ng(34, -18, -.3, 24, 8.5), ng(38, -6, -.09, 31, 9), ng(38, 7, .12, 28, 9), ng(33, 18, .36, 19, 8), ng(10, -16, -.95, 27, 9.5)], f); net(g, dt('M14 -14 Q24 0 14 16'), 3, rgba(toi(c, .5), .55)); }
+  else if (kieu === 'cam') { gop(g, [hop(-27, -26, 54, 52, 20)], f); for (let i = 0; i < 4; i++) khoi(g, hop(-27 + i * 13.5, -9 - (i === 1 || i === 2 ? 3 : 0), 13.5, 36, 6.7), f, { vien: 1.8 }); khoi(g, ng(-8, -17, .12, 24, 8.5), f, { vien: 2 }); }
+  else { const chi = kieu === 'chi', n = chi ? 3 : 4; gop(g, [hop(-10, -25, 50, 50, 19), ...(chi ? [ng(26, -14, -.03, 47, 9.5)] : [])], f); for (let i = 0; i < n; i++) khoi(g, hop(22, (chi ? -5 : -25) + i * (chi ? 10.5 : 12.5), 21, chi ? 10.5 : 12.5, 5.4), f, { vien: 1.8 }); khoi(g, ng(6, -12, .42, 23, 8), f, { vien: 2 }); }
   g.restore(); }
-// vi tri tay dat san: [x, y, kieu ban tay, goc]; s = -1 tay ben trai man hinh, 1 ben phai
-const TAY = { buong: s => [s * 150, -205, 'nam', Math.PI / 2 - s * .15], hong: s => [s * 118, -235, 'nam', Math.PI / 2 + s * .9, s * 225, -330], gio: s => [s * 235, -560, 'xoe', -Math.PI / 2 + s * .35], chiPhai: s => [265 + (s < 0 ? -60 : 0), -372, 'chi', -.05], chiTrai: s => [-265 + (s > 0 ? 60 : 0), -372, 'chi', Math.PI + .05],
-  chiLen: s => [s * 205, -590, 'chi', -Math.PI / 2 + s * .12], chiXuong: s => [s * 215, -210, 'chi', Math.PI / 2 - s * .55], chongCam: s => [s * 60, -372, 'nam', -Math.PI / 2 - s * .4], omMa: s => [s * 168, -500, 'xoe', -Math.PI / 2 - s * .45], thuTruoc: s => [s * 62, -270, 'nam', Math.PI / 2 + s * 1.2], xoeNgang: s => [s * 262, -330, 'xoe', s > 0 ? -.45 : Math.PI + .45], tuVe: s => [s * 95, -395, 'xoe', -Math.PI / 2 + s * .2], ban: s => [s * 175, -262, 'xoe', Math.PI / 2 - s * .5], chamKhan: s => [s * 30, -372, 'nam', -Math.PI / 2 - s * .9] };
-const layTay = (v, s) => { if (!v) v = 'buong'; if (v.x !== undefined) return v; const r = typeof v === 'string' ? (TAY[v] || (() => { throw new Error('khong co tu the tay ' + v); })())(s) : v; return { x: r[0], y: r[1], k: r[2] || 'nam', a: r[3] ?? 0, ex: r[4] ?? null, ey: r[5] ?? null }; };
-function khuyu(sx, sy, h, side) { if (h.ex != null) return [h.ex, h.ey]; const dx = h.x - sx, dy = h.y - sy, d = Math.hypot(dx, dy) || 1, L = 250, b = Math.sqrt(Math.max(0, (L * L - d * d))) * .62 + 14, nx = -dy / d, ny = dx / d, k = (nx * side + ny * .55) > 0 ? 1 : -1; return [sx + dx / 2 + nx * b * k, sy + dy / 2 + ny * b * k]; }
+// ---- canh tay: hai doan xuong, khuyu that ----
+const TREN = 116, DUOI = 112, VOI = 232;                      // dai canh tay tren, cang tay, tam voi toi da tinh tu vai
+// b: khuyu gap ve ben nao (-1..1). Chon mot lan cho moi tu the roi noi suy, nen khuyu khong nhay ben giua chung
+function xuong(sx, sy, hx, hy, b) { let dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy) || 1; if (d > VOI) { dx *= VOI / d; dy *= VOI / d; d = VOI; } const m = clamp((TREN * TREN - DUOI * DUOI + d * d) / (2 * d), -TREN, TREN), h = Math.min(Math.sqrt(Math.max(0, TREN * TREN - m * m)), 92) * b, ux = dx / d, uy = dy / d, tr = Math.min(m, d * .75); return { e: [sx + ux * tr - uy * h, sy + uy * tr + ux * h], h: [sx + dx, sy + dy] }; }
+function chonKhuyu(r, s) { const sx = s * 88, sy = -343; let tot = -1e9, kq = 1; for (const b of [-1, 1]) { const { e, h } = xuong(sx, sy, r.x, r.y, b), f = Math.atan2(h[1] - e[1], h[0] - e[0]), d = (r.k === 'cam' ? 0 : Math.cos(r.a - f)) + (e[0] - sx) * s * .009 + (e[1] - sy) * .004; if (d > tot) { tot = d; kq = b; } } return kq; }
+function duongTay(v, e, h) { const c = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], p = c(v, e, .5), q = c(e, h, .5), r = []; for (let i = 0; i < 7; i++) r.push(c(v, p, i / 7)); for (let i = 0; i <= 10; i++) r.push(duong([p, e, q], i / 10)); for (let i = 1; i <= 7; i++) r.push(c(q, h, i / 7)); return r; }
+const lechGoc = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+// tay ao: ong vai co gau phang, khong phai vien thuoc
+function ongAo(g, pts, w0, w1, den, c, o = {}) {
+  const n = 18, q = []; for (let i = 0; i <= n; i++) q.push(duong(pts, lerp(o.tu || 0, den, i / n))); const p = cong(q, false), w = (w0 + w1) / 2, [x1, y1] = q[n], [x0, y0] = q[n - 2], a = Math.atan2(y1 - y0, x1 - x0);
+  const ve = (m, W, dx = 0, dy = 0, cap = 'butt') => { g.save(); g.translate(dx, dy); g.lineWidth = W; g.strokeStyle = m; g.lineCap = cap; g.lineJoin = 'round'; g.stroke(p); g.restore(); };
+  ve(NET, w + VIEN * 2); to(g, el(...q[0], w / 2 + VIEN, w / 2 + VIEN), NET); to(g, el(...q[0], w / 2, w / 2), c); ve(toi(c, .24), w); ve(c, w * .78, -w * .1, -w * .07); ve(sang(c, .16), w * .16, -w * .25, -w * .14);
+  if (o.hoa) o.hoa(g, u => duong(pts, u), den);
+  if (o.khongGau) return; g.save(); g.translate(x1, y1); g.rotate(a); khoi(g, hop(-9, -w * .54, 17, w * 1.08, 6), toi(c, .08), { bong: [0, -10, .4] }); g.restore(); }
+// vi tri tay dat san: [x, y, kieu ban tay, goc]; s = -1 tay ben trai man hinh, 1 ben phai. Vai o (s*88, -343), voi toi da 232
+const TAY = { buong: s => [s * 142, -140, 'nam', Math.PI / 2 - s * .02], hong: s => [s * 122, -222, 'nam', Math.PI / 2 + s * .75], gio: s => [s * 238, -505, 'xoe', -Math.PI / 2 + s * .3], chiPhai: s => [265 + (s < 0 ? -60 : 0), -372, 'chi', -.05], chiTrai: s => [-265 + (s > 0 ? 60 : 0), -372, 'chi', Math.PI + .05],
+  chiLen: s => [s * 236, -500, 'chi', -Math.PI / 2 + s * .08], chiXuong: s => [s * 205, -195, 'chi', Math.PI / 2 - s * .4], chongCam: s => [s * 92, -372, 'nam', -Math.PI / 2 - s * .5], omMa: s => [s * 172, -468, 'xoe', -Math.PI / 2 - s * .4], thuTruoc: s => [s * 74, -262, 'nam', Math.PI / 2 + s * 1.3], xoeNgang: s => [s * 258, -330, 'xoe', s > 0 ? -.4 : Math.PI + .4], tuVe: s => [s * 122, -372, 'xoe', -Math.PI / 2 + s * .12], ban: s => [s * 172, -232, 'xoe', Math.PI / 2 - s * .35], chamKhan: s => [s * 84, -386, 'nam', -Math.PI / 2 - s * .85] };
+const layTay = (v, s) => { if (!v) v = 'buong'; if (v.x !== undefined) return v; const r = typeof v === 'string' ? (TAY[v] || (() => { throw new Error('khong co tu the tay ' + v); })())(s) : v, h = { x: r[0], y: r[1], k: r[2] || 'nam', a: r[3] ?? 0 }; h.b = chonKhuyu(h, s); return h; };
 
 // ---- hoa van vai ----
 function hoaVan(g, seed, c, c2, box, n = 26, r = 13) { const q = rng(seed); for (let i = 0; i < n; i++) { const x = box[0] + q() * (box[2] - box[0]), y = box[1] + q() * (box[3] - box[1]), a = q() * 6, k = r * (.75 + q() * .5); for (let j = 0; j < 5; j++) to(g, el(x + Math.cos(a + j * TAU / 5) * k * .62, y + Math.sin(a + j * TAU / 5) * k * .62, k * .42, k * .42), c); to(g, el(x, y, k * .3, k * .3), c2); } }
@@ -85,8 +100,18 @@ function veNguoi(g, N, T, t) {
   const B = N.nguoi, q = clamp(T.quay || 0, -1, 1), bx = q * 14, yC = -185, yV = -385, tl = layTay(T.tayT, -1), tr = layTay(T.tayP, 1), bong = [L * 26, -16, .55], ria = [-L * 9, 7, .5];
   const S = { q, M, bong, ria, L, tre: T.tre || 0, treY: T.treY || 0, t, T };
   const vai = si => [si * (B.vai || 88) + bx, yV + 42];
-  const tay = (h, si) => { const v = vai(si), e = khuyu(v[0], v[1], h, si), pts = [v, e, [h.x, h.y]]; const goc = h.a; if (T.cam && T.cam.tay === (si < 0 ? 'T' : 'P') && T.cam.sau) T.cam.sau(g, h); if (T.cam && T.cam.tay === (si < 0 ? 'T' : 'P') && !T.cam.sau) { g.save(); g.translate(h.x, h.y); g.rotate(goc); T.cam.ve(g); g.restore(); }
-    ong(g, pts, 50 * (B.day || 1), 40 * (B.day || 1), N.da); banTay(g, h.x, h.y, h.k, goc, N.da, 1, si * (Math.abs(goc) > Math.PI / 2 ? -1 : 1)); if (B.tayAo) { ong(g, pts, B.rongTay || 66, B.rongTay2 || 62, B.ao, { den: B.tayAo, cap: 'round' }); if (N.ve.vanTay) N.ve.vanTay(g, u => duong(pts, u), B.tayAo); } };
+  const tay = (h, si) => { const v = vai(si), X = xuong(v[0], v[1], h.x, h.y, h.b), pts = duongTay(v, X.e, X.h), day = B.day || 1, f = Math.atan2(X.h[1] - X.e[1], X.h[0] - X.e[0]), cam = T.cam && T.cam.tay === (si < 0 ? 'T' : 'P');
+    // co tay gap co muc; ngon cai huong len khi tay ngang, huong vao nguoi khi tay doc
+    const goc = h.k === 'cam' ? h.a : f + clamp(lechGoc(h.a, f), -.95, .95), cx = Math.cos(goc), mat = Math.abs(cx) > .7 ? Math.sign(cx) : (Math.sin(goc) < 0 ? si : -si);
+    if (cam) { g.save(); g.translate(...X.h); if (T.cam.sau) T.cam.sau(g, h); else { g.rotate(goc); T.cam.ve(g); } g.restore(); }
+    const ban = () => banTay(g, X.h[0], X.h[1], h.k, goc, N.da, .96 + (day - 1) * .5, mat), da1 = (o = {}) => ong(g, pts, 46 * day, 36 * day, N.da, o);
+    if (!B.tayAo) { da1(); ban(); return; }
+    // vai ao lien voi than: phan ong tay nam trong than, sat vai, khong ve (bo vien tron noi tren nguc)
+    const w0 = (B.rongTay || 66) * .94, w1 = (B.rongTay2 || 62) * .94, ngoai = new Path2D(LON), hoa = N.ve.vanTay, gap = Math.hypot(X.h[0] - v[0], X.h[1] - v[1]) < 120, dai = B.tayAo > .6; ngoai.addPath(el(v[0] - si * 8, v[1], w0 / 2 + VIEN + 10, w0 / 2 + VIEN + 3));
+    const khoet = fn => { if ((X.e[0] - v[0]) * si < -40) { fn(); return; } for (const trong of [0, 1]) { g.save(); if (trong) { g.clip(than); g.clip(ngoai, 'evenodd'); } else { const q = new Path2D(LON); q.addPath(than); g.clip(q, 'evenodd'); } fn(); g.restore(); } };
+    if (!gap) { khoet(da1); ban(); khoet(() => ongAo(g, pts, w0, w1, B.tayAo, B.ao, { hoa })); return; }
+    // tay gap sat vai: cang tay va ban tay nam truoc canh tay tren
+    khoet(() => ongAo(g, pts, w0, w1, dai ? .52 : B.tayAo, B.ao, { hoa, khongGau: dai })); da1({ tu: .5 }); ban(); if (dai) ongAo(g, pts, w0, w1, B.tayAo, B.ao, { hoa, tu: .47 }); };
   const dauY = -572 + (T.gat || 0) * 16, dauX = bx * 1.6 + (T.dauX || 0);
   const trongDau = fn => { const c = (N.mat.ry || 182) * 1.03, k = N.mat.k ?? .84; g.save(); g.translate(dauX, dauY + 150); g.rotate((T.ngoeo || 0)); g.translate(0, c - 150); g.scale(k, k); g.translate(0, -c); fn(); g.restore(); };
   if (N.ve.tocSau) trongDau(() => N.ve.tocSau(g, N, S));
@@ -99,10 +124,11 @@ function veNguoi(g, N, T, t) {
   if (B.quan) khoi(g, hop(-w1 * .82, yC - 24, w1 * 1.64, 70, 30), B.quan, { bong });
   khoi(g, than, lg(g, 0, yV, 0, yC + 20, [sang(B.ao, .14), B.ao, toi(B.ao, .2)]), { bong, ria, trong: g => { if (N.ve.vanAo) N.ve.vanAo(g, S, yV, yC); g.globalCompositeOperation = 'multiply'; g.fillStyle = rg(g, 0, yV + 6, 20, 150, [[0, 'rgba(60,20,60,.6)'], [1, 'rgba(60,20,60,0)']]); g.fillRect(-170, yV, 340, 170); } });
   if (N.ve.ao) N.ve.ao(g, N, S, yV, yC);
-  const cao = h => h.y < -455 || h.truoc; if (!cao(tl)) tay(tl, -1); if (!cao(tr)) tay(tr, 1);
-  if (N.ve.khoac) N.ve.khoac(g, N, S, yV, yC);
+  // tay cham cam, mat thi ve truoc dau; tay vat ngang nguc thi ve tren khan choang
+  const lop = h => h.truoc || h.y < -365 ? 2 : Math.abs(h.x) < 110 ? 1 : 0, veTay = k => { if (lop(tl) === k) tay(tl, -1); if (lop(tr) === k) tay(tr, 1); }; veTay(0);
+  if (N.ve.khoac) N.ve.khoac(g, N, S, yV, yC); veTay(1);
   trongDau(() => veDau(g, N, S));
-  if (cao(tl)) tay(tl, -1); if (cao(tr)) tay(tr, 1);
+  veTay(2);
   g.restore();
 }
 function duongMat(F) { const { rx = 200, ry = 182, ma = 1.03, cam = .5 } = F; return dt(`M0 ${-ry} C${rx * .62} ${-ry} ${rx} ${-ry * .62} ${rx} ${-ry * .06} C${rx * 1.02} ${ry * .3} ${rx * ma} ${ry * .62} ${rx * (cam + .16)} ${ry * .86} Q${rx * cam * .55} ${ry * 1.03} 0 ${ry * 1.03} Q${-rx * cam * .55} ${ry * 1.03} ${-rx * (cam + .16)} ${ry * .86} C${-rx * ma} ${ry * .62} ${-rx * 1.02} ${ry * .3} ${-rx} ${-ry * .06} C${-rx} ${-ry * .62} ${-rx * .62} ${-ry} 0 ${-ry} Z`); }

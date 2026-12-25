@@ -15,22 +15,22 @@ dungPhim({
   lat: [{ vat: 'khăn rằn phồng một cục, miếng thịt rớt ra', cai: 1.2, tra: ROT }, { vat: 'hai má con Mướp phồng, nhả hai hột vịt', cai: Q('c03', 'con mướp'), tra: O1 }],
   lang: [[KT('c04') + .05, TRUNG], [KT('c06') + .12, O1 - .04]], nen: [[0, 60, 'room', .5], [0, 60, 'chim', .5]],
   vai: {
-    ngoai: { nv: VAI.baNgoai(), dau: { x: X.ngoai, quay: -.45, phongKhan: 1, mat: 'gao', tayT: [-230, -300, 'chi', Math.PI + .1], tayP: [228, -600, 'cam', -1.2], cam: { tay: 'P', ve: g => VAT.va(g) } }, dien: [
+    ngoai: { nv: VAI.baNgoai(), dau: { x: X.ngoai, quay: -.45, phongKhan: 1, mat: 'gao', tayT: [-230, -300, 'chi', Math.PI + .1], tayP: [186, -532, 'cam', -1.6], cam: { tay: 'P', ve: g => VAT.va(g) } }, dien: [
       [DAP - .1, { tayP: [70, -258, 'cam', .3], nghieng: -.07, nen: .06 }, { d: .1, nay: 2.2 }],
-      [Q('c01', 'đứa nào') - .08, { tayT: [-214, -610, 'chi', -Math.PI / 2 - .1], quay: -.25, nghieng: -.05, nen: 0 }, { da: true }],
+      [Q('c01', 'đứa nào') - .08, { tayT: [-206, -542, 'chi', -Math.PI / 2 - .1], quay: -.25, nghieng: -.05, nen: 0 }, { da: true }],
       [KT('c01') + .12, { tayT: 'chamKhan', nghieng: 0, quay: -.35, gat: .3 }, { d: .2 }],
-      [BD('c04') - .28, { tayT: 'chongCam', quay: -.5, gat: 0 }], [BD('c04') - .02, { tayT: [-226, -486, 'chi', Math.PI - .5], nghieng: -.07, quay: -.6, gat: .5 }, { da: .16 }],
+      [BD('c04') - .28, { tayT: 'chongCam', quay: -.5, gat: 0 }], [BD('c04') - .02, { tayT: [-196, -546, 'chi', Math.PI - .35], nghieng: -.07, quay: -.6, gat: .5 }, { da: .16 }],
       [CHI + .1, { mat: 'nghi', nghieng: -.04, quay: -.6, gat: .2 }, { d: .3, em: 1 }], [CHI + .78, { mat: 'dacy', quay: -.5, tayT: 'hong', nghieng: .03 }],
       [TRUNG + .14, { mat: 'soc', nghieng: .06, quay: -.3, tayT: 'tuVe', nen: -.05 }, { d: .12, nay: 3 }], [ROT + .34, { gat: 1.2, mat: { goc: 'soc', ly: 1 }, phongKhan: 0 }, { d: .14 }],
       [BD('c05') - .2, { gat: 0, quay: -.2, tayT: 'chongCam', nghieng: .05, nen: 0, mat: 'guong' }], [Q('c05', 'thử') - .1, { ngoeo: -.12, tayT: 'xoeNgang' }],
-      [O1 + .25, { mat: 'soc', tayT: 'tuVe', ngoeo: 0 }], [HET - .22, { mat: 'gian', tayP: [236, -600, 'cam', -1.1], nghieng: .1, quay: -.55 }, { d: .2, em: 1 }], [HET - .02, { mat: 'gao', tayT: [-250, -330, 'chi', Math.PI], tayP: [80, -258, 'cam', .3], nghieng: -.08, quay: -.5 }, { d: .12, nay: 2.4 }],
+      [O1 + .25, { mat: 'soc', tayT: 'tuVe', ngoeo: 0 }], [HET - .22, { mat: 'gian', tayP: [190, -530, 'cam', -1.55], nghieng: .1, quay: -.55 }, { d: .2, em: 1 }], [HET - .02, { mat: 'gao', tayT: [-250, -330, 'chi', Math.PI], tayP: [80, -258, 'cam', .3], nghieng: -.08, quay: -.5 }, { d: .12, nay: 2.4 }],
     ] },
     ba: { nv: VAI.ba(), dau: { x: X.ba, quay: .55, mat: 'soc', tayT: 'tuVe', tayP: 'tuVe', nhay: 0 }, dien: [
-      [DAP + .06, { nen: -.03 }, { nhay: 60, d: .12 }], [BD('c02') - .06, { tayP: [92, -388, 'chi', .2], tayT: 'hong', quay: .7, nghieng: .06 }, { da: .18 }], [BD('c03') + .1, { tayP: 'tuVe', quay: .4, nghieng: -.07, tayT: 'tuVe' }],
+      [DAP + .06, { nen: -.03 }, { nhay: 60, d: .12 }], [BD('c02') - .06, { tayP: [K(116, 184), K(-300, -318), 'chi', K(-.2, -.08)], tayT: 'hong', quay: .7, nghieng: .06, thu: 1 }, { da: .18 }], [BD('c03') - .1, { thu: 0 }, { em: 1, d: .02 }], [BD('c03') + .1, { tayP: 'tuVe', quay: .4, nghieng: -.07, tayT: 'tuVe' }],
       [CHI + .1, { mat: 'soc', nghieng: -.12, tayP: 'omMa', tayT: 'omMa', quay: .5 }, { nhay: 36 }], [CHI + .62, { mat: 'cuoi', nghieng: 0, tayP: 'tuVe', tayT: 'buong' }, { d: .2 }], [TRUNG + .2, { mat: 'soc', quay: .8 }],
       [BD('c05') + .35, { tayP: 'chongCam', tayT: 'hong', quay: .55, nghieng: .03 }, { em: 1, d: .3 }], [O1 + .2, { mat: 'soc', tayP: 'buong' }], [HET + .3, { mat: 'cuoi', tayP: 'omMa', nghieng: -.08 }, { nhay: 30 }] ] },
     ti: { nv: VAI.ti(), dau: { x: X.ti, quay: .5, mat: 'soc', tayT: 'tuVe', tayP: 'tuVe' }, dien: [
-      [DAP + .1, { nen: -.03 }, { nhay: 80, d: .12 }], [BD('c02') + .1, { quay: -.6, nghieng: .07 }], [BD('c03') - .06, { tayT: [-258, -430, 'chi', Math.PI + .35], tayP: 'hong', quay: -.7, nghieng: -.05 }, { da: .16 }],
+      [DAP + .1, { nen: -.03 }, { nhay: 80, d: .12 }], [BD('c02') + .1, { quay: -.6, nghieng: .07 }], [BD('c03') - .06, { tayT: [-262, -420, 'chi', Math.PI + .3], tayP: 'hong', quay: -.7, nghieng: -.05 }, { da: .16 }],
       [Q('c03', 'con mướp') - .12, { tayP: [276, -300, 'chi', .1], tayT: 'buong', quay: .7, nghieng: .08 }, { da: .1 }], [BD('c04') + .2, { tayP: 'thuTruoc', tayT: 'thuTruoc', nghieng: 0 }],
       [CHI + .5, { mat: 'soc', tayP: 'omMa', tayT: 'omMa', nen: .08 }, { nhay: 30 }], [CHI + 1.02, { mat: 'vui', tayP: 'tuVe', tayT: 'buong', nen: 0 }], [TRUNG + .24, { mat: 'soc', quay: .8 }],
       [BD('c05') + .45, { tayT: 'thuTruoc', tayP: 'thuTruoc', quay: .6 }, { em: 1, d: .3 }], [BD('c06') - .1, { tayP: [175, -262, 'chi', .9], tayT: 'chongCam', gat: .6, quay: .25 }], [Q('c06', 'hai cái') - .1, { quay: .5, gat: 0, ngoeo: .1 }], [O1 + .16, { mat: 'soc', ngoeo: 0 }], [HET + .36, { mat: 'cuoi', tayP: [210, -400, 'chi', -.2], tayT: 'thuTruoc' }, { nhay: 40 }] ] },

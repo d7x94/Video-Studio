@@ -10,3 +10,4 @@ Số phiên bản ghi ở `VERSION` và dòng "Phiên bản skill" trong `SKILL.
 - Lồng tiếng, khóa kịch bản, mốc từng tiếng, nhạc, chuẩn âm, kiểm bản dựng, đóng gói gọi script của `video-studio`.
 - `cham`: chấm 7 yếu tố rút từ 4 clip mẫu.
 - Sửa trước khi phát hành: đổi `toc_do` của vai sau lần lồng tiếng đầu có tác dụng (`giong` không còn ghi đè `scenes.json`); nhạc stereo của người dùng không còn trộn lẫn hai kênh; `cum` có dấu gạch đứng riêng không làm lệch phụ đề; `giao` chặn khi bản cuối cũ hơn cảnh, giọng, phụ đề; `cham` không tính hiệu ứng có `muc: 0`.
+- Vẽ lại cánh tay và bàn tay: hai đoạn có khuỷu, chiều dài cố định, tay áo có gấu và liền vai; bàn tay có ngón rõ, ngón cái đúng phía, cổ tay không bẻ ngược; tay đưa lên cằm, miệng không còn bị đầu che.
