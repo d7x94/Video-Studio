@@ -4,7 +4,9 @@ const CTX = CANVAS.getContext('2d');
 const MOC = DATA.moc.scenes, TL = DATA.timeline;
 const TOTAL = TL.total;
 const nz = w => w.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
-function W_(s, word, nth = 1) { let n = 0; const key = word.split(' ').map(nz); const ws = MOC[s - 1].words; for (let i = 0; i < ws.length; i++) { if (key.every((k, j) => ws[i + j] && nz(ws[i + j].w) === k) && ++n === nth) return [ws[i], ws[i + key.length - 1]]; } throw new Error(`khong thay tu "${word}" canh ${s}`); }
+// tim moc cua tieng (hoac cum tieng) trong loi doc canh s, khong phan biet hoa thuong va dau cau.
+// Tieng xuat hien nhieu lan thi BAT BUOC ghi lan: tung co Q(2,'Ba') bat nham "thu ba" va bang luat sang sai o.
+function W_(s, word, nth) { const key = word.split(' ').map(nz); const ws = MOC[s - 1].words; const hit = []; for (let i = 0; i < ws.length; i++) if (key.every((k, j) => ws[i + j] && nz(ws[i + j].w) === k)) hit.push([ws[i], ws[i + key.length - 1]]); if (nth == null && hit.length > 1) throw new Error(`"${word}" canh ${s} co ${hit.length} cho (${hit.map((h, i) => `lan ${i + 1}: ${h[0].s} s`).join(', ')}): ghi ro lan, vd Q(${s}, '${word}', 1)`); const r = hit[(nth || 1) - 1]; if (!r) throw new Error(`khong thay tu "${word}" canh ${s}`); return r; }
 const Q = (s, w, n) => W_(s, w, n)[0].s;
 const QE = (s, w, n) => W_(s, w, n)[1].e;
 const SC = s => s === 1 ? 0 : TL.scenes[s - 1].start - .3;
