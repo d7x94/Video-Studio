@@ -1,4 +1,5 @@
-// Kiem hai loi da gap o bo hq: (1) Q() bat nham tieng lap, (2) khuyu tay chia ra hoac giat.
+// Kiem cac loi da gap o bo hq: (1) Q() bat nham tieng lap, (2) khuyu tay chia ra hoac giat, (3) chong hong, chap tay truoc nguc bi day
+// ban tay di cho khac, tay buong be khuyu ra nhu gu lung.
 // Chay: node tools/kiem_chibi25d_hq.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const HQ = path.join(__dirname, '..', 'chibi25d', 'hq');
@@ -7,7 +8,7 @@ const lay = (file, ten) => { const s = fs.readFileSync(path.join(HQ, file), 'utf
 const dong = (file, dau) => { const l = fs.readFileSync(path.join(HQ, file), 'utf8').split('\n').find(x => x.startsWith(dau)); assert(l, `${file} thieu dong ${dau}`); return l; };
 const ctx = { MOC: [{ words: [{ w: 'thứ', s: 1 }, { w: 'ba', s: 2 }, { w: 'thì', s: 3 }, { w: 'Ba,', s: 9 }] }] };
 vm.createContext(ctx);
-vm.runInContext([dong('main.js', 'const nz = '), lay('main.js', 'function W_('), dong('e.js', 'const clamp = '), dong('e.js', 'const sm = '), lay('chars.js', 'function khopTay('), 'this.W_ = W_; this.khopTay = khopTay;'].join('\n'), ctx);
+vm.runInContext([dong('main.js', 'const nz = '), lay('main.js', 'function W_('), dong('e.js', 'const clamp = '), dong('e.js', 'const sm = '), dong('e.js', 'const lerp = '), lay('chars.js', 'function khopTay('), 'this.W_ = W_; this.khopTay = khopTay;'].join('\n'), ctx);
 
 assert.throws(() => ctx.W_(1, 'Ba'), /co 2 cho/);
 assert.strictEqual(ctx.W_(1, 'Ba', 2)[0].s, 9);
@@ -17,14 +18,26 @@ assert.throws(() => ctx.W_(1, 'Ba', 3), /khong thay tu/);
 // co tay di tung 1 don vi khap vung voi: ban tay va khuyu khong duoc nhay, doan tay khong dai qua xuong
 const a = 56, b = 54, S0 = [0, 0];
 for (const side of [-1, 1]) for (let y = -130; y <= 130; y += 7) {
-  let truoc = null;
+  let truoc = null, truocHd = null;
   for (let x = -130; x <= 130; x += 1) {
     const [El, Hd] = ctx.khopTay(S0, [x, y], a, b, side, {});
     assert([...El, ...Hd].every(Number.isFinite), `NaN tai ${x},${y}`);
     assert(Math.hypot(...El) <= a + .5 && Math.hypot(Hd[0] - El[0], Hd[1] - El[1]) <= b + .5, `tay dai qua xuong tai ${x},${y}`);
     // gan sat vai (< 40) khuyu duoc quay nhanh
     if (truoc && Math.hypot(x, y) > 40) assert(Math.hypot(El[0] - truoc[0], El[1] - truoc[1]) < 12, `khuyu giat tai ${x},${y} side ${side}`);
-    truoc = El;
+    if (truocHd && Math.hypot(x, y) > 40) assert(Math.hypot(Hd[0] - truocHd[0], Hd[1] - truocHd[1]) < 12, `ban tay giat tai ${x},${y} side ${side}`);
+    truoc = El; truocHd = Hd;
   }
+}
+// chong hong, chap tay truoc nguc: ban tay gan dung dich, khuyu ra ngoai ban tay; tay buong: gan thang
+for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side of [-1, 1]) {
+  const f = (a + b) / 150, xa = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  for (const [x, y] of [[20, 60], [10, 80], [-40, 40], [-30, 55]]) {
+    const T = [side * x * f, y * f], [El, Hd] = ctx.khopTay(S0, T, a, b, side, {});
+    assert(xa(Hd, T) < (a + b) * .1, `ban tay lech dich ${x},${y}: ${xa(Hd, T).toFixed(0)}`);
+    assert(El[0] * side > (x > 0 ? Hd[0] * side + (a + b) * .1 : (a + b) * .04), `khuyu khong gap ra ngoai o ${x},${y}`);
+  }
+  const T = [side * 10, (a + b) * .8], [El, Hd] = ctx.khopTay(S0, T, a, b, side, { buong: true });
+  assert(xa(Hd, T) < 1 && Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay buong bi be khuyu');
 }
 console.log('kiem chibi25d hq: DAT');

@@ -1,10 +1,10 @@
 // chars.js - nhan vat chibi: khop tay 2 doan, buoc khong truot, mat bieu cam, anh sang theo canh.
 const INK = '#3b2140';
 const AGE = {
-  kid:   { r: 106, hy: -268, sy: -178, hy2: -82, sw: 92, hw: 104, a: 56, b: 54, aw: 27, lw: 31, hand: 23, foot: 27, stride: 110 },
-  adult: { r: 108, hy: -398, sy: -302, hy2: -142, sw: 122, hw: 108, a: 84, b: 80, aw: 33, lw: 38, hand: 20, foot: 33, stride: 170 },
-  old:   { r: 106, hy: -350, sy: -256, hy2: -122, sw: 116, hw: 112, a: 76, b: 70, aw: 31, lw: 35, hand: 22, foot: 31, stride: 120 },
-  teen:  { r: 106, hy: -350, sy: -254, hy2: -118, sw: 106, hw: 104, a: 72, b: 68, aw: 29, lw: 34, hand: 21, foot: 29, stride: 140 }
+  kid:   { r: 106, hy: -276, sy: -178, hy2: -82, sw: 92, hw: 104, a: 56, b: 54, aw: 27, lw: 31, hand: 23, foot: 27, stride: 110 },
+  adult: { r: 108, hy: -406, sy: -302, hy2: -142, sw: 122, hw: 108, a: 84, b: 80, aw: 33, lw: 38, hand: 20, foot: 33, stride: 170 },
+  old:   { r: 106, hy: -358, sy: -256, hy2: -122, sw: 116, hw: 112, a: 76, b: 70, aw: 31, lw: 35, hand: 22, foot: 31, stride: 120 },
+  teen:  { r: 106, hy: -358, sy: -254, hy2: -118, sw: 106, hw: 104, a: 72, b: 68, aw: 29, lw: 34, hand: 21, foot: 29, stride: 140 }
 };
 function nv(spec) { const d = Object.assign({ age: 'adult', skin: '#ffd9bd', hair: '#4a2c2a', hairStyle: 'short', shirt: '#4d86d6', shirtType: 'tee', pants: '#3c4668', shoe: '#e8e4ee', iris: '#6b3b24', hatCol: '#e8503a', seed: 1 }, spec); d.D = Object.assign({}, AGE[d.age], spec.D || {}); return d; }
 
@@ -139,10 +139,15 @@ function hand(g, x, y, ang, r, skin, kind, side) { g.save(); g.translate(x, y); 
 function khopTay(S0, T, a, b, side, o) {
   let dx = T[0] - S0[0], dy = T[1] - S0[1], d = Math.hypot(dx, dy) || 1;
   const full = a + b;
-  // tay buong/dat xuong (dich duoi vai) ma qua gan vai thi dua ban tay ra xa them, khong thu thanh nam dam truoc nguc
-  const toiThieu = full * .76 * sm((dy / d - .1) / .6);
+  // duoi: 1 khi dich o duoi vai, 0 khi ngang hoac tren vai. sat: 1 khi dich o canh hay truoc than, 0 khi chech han ra ngoai
+  const duoi = sm((dy / d - .1) / .6), sat = duoi * (1 - sm((dx * side / d - .3) / .3));
+  // dich duoi vai ma qua gan vai thi dua ban tay ra xa them, khong thu thanh nam dam duoi cam. Sat than (chong hong, chap tay
+  // truoc nguc) thi chi day it, ban tay toi dung dich
+  const toiThieu = o.buong ? 0 : full * lerp(.76, .46, sat) * duoi;
   if (d < toiThieu) { dx *= toiThieu / d; dy *= toiThieu / d; d = toiThieu; }
-  const sum = clamp(d * 1.2, full * .5, full), k = sum / full; a *= k; b *= k;
+  // sat than thi giu doan tay gan du dai de khuyu gap ra ngoai; cho khac dich gan thi co ngan. Tay buong (o.buong) thi gan thang:
+  // khuyu be ra hai ben nhin nhu gu lung
+  const sum = clamp(o.buong ? d * 1.03 : Math.max(d * 1.2, full * .84 * sat), full * .5, full), k = sum / full; a *= k; b *= k;
   const vx = dx / d || 0, vy = vx || dy ? dy / d : 1;
   d = clamp(d, Math.abs(a - b) + 1, sum - .5);
   const Hd = [S0[0] + vx * d, S0[1] + vy * d];
@@ -302,14 +307,15 @@ function drawBody(g, ch, st) {
   }); };
   // tay
   const lean = (st.lean || 0) + (walk != null && st.run ? turn * .12 : 0);
-  const shoulder = sd => [sd * D.sw * .44 * (1 - Math.abs(turn) * .3) + turn * 6, sy + 20];
+  const shoulder = sd => [sd * D.sw * .47 * (1 - Math.abs(turn) * .3) + turn * 6, sy + 14];
   const hands = {};
   const armTarget = sd => { const h = sd < 0 ? st.hl : st.hr, S0 = shoulder(sd);
     if (h) { const q = typeof h === 'function' ? h(t) : h; return [S0[0] + q[0] * (D.a + D.b) / 150, S0[1] + q[1] * (D.a + D.b) / 150]; }
-    let x = S0[0] + sd * 22 + turn * 10, y = S0[1] + D.a + D.b - 16 + br * 2;
+    // khong cho hl/hr: ban tay buong ngang hong moi lua tuoi (dai theo tay thi em be cham goi)
+    let x = S0[0] + sd * 10 + turn * 10, y = S0[1] + Math.min(D.hy2 - D.sy - 4, D.a + D.b - 6) + br * 2;
     if (walk != null) { const sw = Math.sin(walk * TAU) * sd; x += sw * (Math.abs(turn) > .3 ? 46 * (st.run ? 1.6 : 1) : 8); y -= Math.abs(sw) * 14 + (st.run ? 30 : 0); }
     return [x, y]; };
-  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr }; hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
+  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: !(sd < 0 ? st.hl : st.hr) && !st.run }; hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
   const behind = st.behind || (Math.abs(turn) > .55 ? [turn > 0 ? -1 : 1] : []);
   drawLegs();
   g.save(); g.translate(0, hipY); g.rotate(lean); g.translate(0, -hipY);
