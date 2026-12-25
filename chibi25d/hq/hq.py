@@ -3,7 +3,7 @@
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
 HQ_TIENG_DONG (thu muc .wav tuy chon)."""
-import json, os, re, subprocess, sys, glob, shutil, shlex
+import json, os, re, subprocess, sys, glob, shutil, shlex, unicodedata
 from pathlib import Path
 L = Path(__file__).resolve().parent; SC = L.parent / "scripts"
 OUT = Path(os.environ.get("HQ_OUT") or "output").resolve()
@@ -12,6 +12,24 @@ ENV = next((f for f in (HOME / "chibi25d.env", HOME / "studio.env") if f.exists(
 def run(*a, **k): return subprocess.run([str(x) for x in a], check=True, **k)
 def node(v, mode, arg=None, **k): return run("node", L / "render.js", v, mode, *([arg] if arg else []), **k)
 PY_ = sys.executable
+
+CAM_MO_DAU = ["ở thị trấn này"]  # mo dau da nham (quy dinh du an); kb.json "cam_mo_dau" them cum khac
+
+def chuan(x):
+    """chuoi de so trung: NFC, chu thuong, bo dau cau va '|' ngat dong tieu de"""
+    return " ".join(re.sub(r"[^\w]+", " ", unicodedata.normalize("NFC", x).lower()).split())
+
+def nguon_cua(d):
+    n = d.get("nguon") or []
+    return [n] if isinstance(n, str) else list(n)
+
+def kiem_nguon(d):
+    """moi video phai khai ro: truyen hu cau ("hu_cau": true) hoac co link nguon da doi chieu ("nguon")"""
+    n = nguon_cua(d)
+    if d.get("hu_cau") is True and not n: return []
+    if not n: return ['THIEU-NGUON: khai "nguon": [link da mo va doi chieu], hoac "hu_cau": true neu la truyen bia hoan toan']
+    loi = [f"NGUON-KHONG-PHAI-LINK: {x}" for x in n if not re.match(r"https?://\S+\.\S+", str(x))]
+    return loi + [f"NGUON-WIKIPEDIA: {x}" for x in n if "wikipedia.org" in str(x).lower()]
 
 def kiem_kich_ban(k, d):
     loi, canh = [], []; lines = d["lines"]; all_ = " ".join(lines); n = len(all_.split())
@@ -26,10 +44,15 @@ def kiem_kich_ban(k, d):
     nua_sau = " ".join(lines[len(lines) // 2:]).lower()
     if not re.search(r"ai dè|thì ra|hóa ra|nhưng|đâu có|ai ngờ|đúng là", nua_sau): loi.append("THIEU-CU-LAT o nua sau")
     if not re.search(r"rầm|cộc|bíp|rồ|kẹt|tách|ào|phì|lạch|rung|tối|ướt|lạnh|thơm|nóng", all_.lower()): canh.append("IT-GIAC-QUAN: them tieng/mui/nhiet cu the")
+    mo = chuan(lines[0])
+    for c in CAM_MO_DAU + list(d.get("cam_mo_dau") or []):
+        if mo.startswith(chuan(c)): loi.append(f"MO-DAU-CAM: khong mo dau bang '{c}'")
+    loi += kiem_nguon(d)
     so = os.environ.get("HQ_SO")
     if so and Path(so).exists():  # trung y tuong cu
-        old = Path(so).read_text().lower()
-        if d["slug"] in old or d["title"].lower() in old: loi.append(f"TRUNG-Y-TUONG voi {so}")
+        old = Path(so).read_text(encoding="utf-8")
+        t = chuan(d["title"])
+        if d["slug"].lower() in old.lower() or any(f" {t} " in f" {chuan(dong_)} " for dong_ in old.splitlines()): loi.append(f"TRUNG-Y-TUONG voi {so}")
     for x in loi: print(f"[LOI] {k} {x}")
     for x in canh: print(f"[CANH BAO] {k} {x}")
     if not loi: print(f"{k} kich ban OK: {n} tieng")
@@ -114,6 +137,8 @@ def xuat(vs):
         do_dong(f"{v}/final.mp4")
 
 def goi(f):
+    for v, m in json.loads(Path(f).read_text()).items():
+        if kiem_nguon(m): sys.exit(f"[LOI] {v} " + "; ".join(kiem_nguon(m)))
     sys.path.insert(0, str(L)); from PIL import Image
     def ts(x): ms = int(round(x * 1000)); return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
     for v, m in json.loads(Path(f).read_text()).items():
@@ -129,8 +154,8 @@ def goi(f):
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
         (d / "metadata.md").write_text(f"# {m['title']}\n\n{m.get('mo_ta','')}\n\n{m.get('tags','')}\n")
-        nguon = m.get("nguon")
-        ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join([nguon] if isinstance(nguon, str) else nguon) if nguon else "Kịch bản hư cấu do studio viết"
+        nguon = nguon_cua(m)
+        ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
         (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), nhạc và tiếng động tạo bằng mã hoặc thư viện của studio.\n")
         src = d / "du-an-nguon"; src.mkdir(exist_ok=True)
         for p in (f"{v}.js", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f): shutil.copy(p, src)
@@ -140,6 +165,7 @@ def giao(f):
     """xuat tat ca video trong kb.json roi goi; video loi thi bo qua, cac video con lai van chay"""
     V = json.loads(Path(f).read_text()); xong, loi = {}, []
     for v, m in V.items():
+        if kiem_nguon(m): loi.append(v); print(f"[LOI] {v} " + "; ".join(kiem_nguon(m))); continue  # chan truoc khi render
         try: xuat([v]); xong[v] = m
         except subprocess.CalledProcessError as e: loi.append(v); print(f"[LOI] {v} xuat: ma {e.returncode}")
     tam = Path(f).with_suffix(".xong.json"); tam.write_text(json.dumps(xong, ensure_ascii=False))

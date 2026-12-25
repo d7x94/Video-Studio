@@ -1,5 +1,23 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.9.0] - 2026-12-25
+
+### Đổi
+- Bộ `hq/` là mặc định cho video mới; luồng SVG + HyperFrames chỉ còn cho dự án cũ, hình phẳng, nhiều giọng, series, video dài.
+- Tiêu đề `hq` mờ từ giây 1,7 và tắt hẳn ở giây 2 (trước là 3).
+- `kb.json` phải có `hu_cau: true` hoặc `nguon` (link, không Wikipedia). `kb.json` cũ thiếu cả hai sẽ bị báo `THIEU-NGUON`, kể cả khi chỉ chạy `goi`.
+- Viết lại mẫu `vi-du/hq-mau/v1.js`: 15 góc, bốn bối cảnh, mở đầu có hành động. `dong` đo trung vị chuyển động 1,04 lên 3,5 và không còn đoạn đứng yên quá 1,8 giây.
+- Mẫu `con-cho-cap-vi`: `cum_y` 0.3, phụ đề không còn che mặt.
+
+### Sửa
+- Chống trùng ý của `hq` bỏ lọt tiêu đề hai dòng (còn dấu `|`).
+- `hq` không chặn mở đầu "Ở thị trấn này".
+- `giao` kiểm `nguon`, `hu_cau` trước khi render: video thiếu bị bỏ qua, các video còn lại vẫn xuất và đóng gói (không thì render xong cả lô mới báo lỗi và không giao video nào).
+- Mẫu `hq-mau`: ghế, khăn, búa vẽ theo bàn tay (`or`, `cam`), không còn rời tay ở cảnh lau ghế, ôm ghế chạy mưa, đóng ghế.
+
+### Thêm
+- Bài học của lô nền shader trong `references/hq.md`; ca kiểm cổng kịch bản trong `tools/kiem_chibi25d_hq.js`.
+
 ## [0.8.0] - 2026-12-25
 
 ### Thêm (bộ `hq/`)
