@@ -5,6 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 S="$ROOT/video-studio/scripts"
+SH="$ROOT/hanh-trinh/scripts"
 T="$ROOT/video-studio/templates"
 P="$(mktemp -d)"; trap 'rm -rf "$P"' EXIT
 pass() { echo "[DAT] $*"; }
@@ -1134,11 +1135,11 @@ node --check "$ROOT/video-studio/assets/boi-canh/canh-loat.js"
 if command -v ffmpeg >/dev/null; then
   H="$P/ht"; mkdir -p "$H"
   ffmpeg -v error -y -f lavfi -i testsrc=s=360x640:r=30:d=12 -f lavfi -i sine=f=330:d=12 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac "$H/quay.mp4"
-  python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --xoay trai --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi"
-  expect_fail python3 -I "$S/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --cham 1:5:2:2
+  python3 -I "$SH/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --xoay trai --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi"
+  expect_fail python3 -I "$SH/hanh_trinh.py" chuan-bi "$H" "$H/quay.mp4" --cham 1:5:2:2
   # clip co the xoay: ffmpeg tu xoay, kich thuoc khung phai theo chieu da xoay (truoc day ra hinh nhieu)
   ffmpeg -v error -y -display_rotation 90 -i "$H/quay.mp4" -c copy "$H/the.mp4"
-  python3 -I "$S/hanh_trinh.py" chuan-bi "$P/ht2" "$H/the.mp4" --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi clip co the xoay"
+  python3 -I "$SH/hanh_trinh.py" chuan-bi "$P/ht2" "$H/the.mp4" --cham 1:5:80:180 >/dev/null || loi "hanh_trinh chuan-bi clip co the xoay"
   [ "$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$P/ht2/nguon/the-cb.mp4")" = "640,360" ] \
     || loi "hanh_trinh chuan-bi: kich thuoc sai voi clip co the xoay"
   python3 -I - "$H" <<'PY' || loi "hanh_trinh: viet du an thu"
@@ -1158,9 +1159,9 @@ PY
 import json, sys
 nk = json.load(open(sys.argv[1])); nk["nhac_goc"] = nk["nhac_goc"][:1]; json.dump(nk, open(sys.argv[1], "w"))
 PY
-  expect_fail python3 -I "$S/hanh_trinh.py" kiem "$H"
+  expect_fail python3 -I "$SH/hanh_trinh.py" kiem "$H"
   mv "$H/nk-du.json" "$H/nhat-ky.json"
-  python3 -I "$S/hanh_trinh.py" dung "$H" --preview >/dev/null || loi "hanh_trinh dung voi nhac_goc"
+  python3 -I "$SH/hanh_trinh.py" dung "$H" --preview >/dev/null || loi "hanh_trinh dung voi nhac_goc"
   [ -s "$H/renders/preview_landscape.mp4" ] || loi "hanh_trinh khong ra video"
   pass "hanh trinh: chuan-bi, nhac goc"
 fi
@@ -1218,7 +1219,7 @@ sc3 = [{"id": "s01", "narration": "Ngay hai thu hoach."}, {"id": "s02", "narrati
 mk("n2", sc3, [], [m("s01", 2, 0, 4, ["tien:nhac"]), m("s02", 2, 4, 8, ["vuon:tra"])])
 mk("n3", sc3, [], [m("s01", 3, 0, 4, ["vuon:tra"]), m("s02", 3, 4, 8, ["tien:cai"])])
 PY
-  HT="$S/hanh_trinh.py"
+  HT="$SH/hanh_trinh.py"
   python3 -I "$HT" so-moi "$D/so.json" --ten thu >/dev/null || loi "hanh_trinh so-moi"
   expect_fail python3 -I "$HT" so-moi "$D/so.json" --ten thu
   expect_fail python3 -I "$HT" kiem "$D/n2" --so "$D/so.json"
@@ -1232,7 +1233,7 @@ PY
   expect_fail python3 -I "$HT" soat "$D/n2" --canh s99
   expect_fail python3 -I "$HT" moc "$D/n2" "$D/khong-co.mp4" 0:4:2
   # nhan moc can Pillow va font du dau tieng Viet; CI khong co thi bo qua phan dung that
-  if python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import hanh_trinh; hanh_trinh.font(10)' "$S" 2>/dev/null; then
+  if python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import hanh_trinh; hanh_trinh.font(10)' "$SH" 2>/dev/null; then
     python3 -I "$HT" dung "$D/n2" --kho doc --preview --so "$D/so.json" >/dev/null || loi "hanh_trinh dung --so ngay hai"
     [ -s "$D/n2/renders/preview_portrait.mp4" ] || loi "hanh_trinh dung --so khong ra video"
     python3 -I "$HT" soat "$D/n2" >/dev/null || loi "hanh_trinh soat"

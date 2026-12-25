@@ -14,7 +14,7 @@
 Doc DU_AN/nhat-ky.json, scenes.json va (khi dung) timeline.json, voiceover.wav cua tts.py.
 Moi muc nhat ky ung mot canh: lay doan [vao, ra] cua clip nguon, tua cho vua loi doc,
 ghi nhan moc (vd "Ngay 3"); nhan "TUA xN" chi khi nhat ky co "nhan_tua": true. Co "nhac_goc" thi
-nhac nen lay tu clip goc o toc do that, chay suot video. Xem references/che-do-hanh-trinh.md.
+nhac nen lay tu clip goc o toc do that, chay suot video. Xem SKILL.md.
 """
 import argparse
 import hashlib
