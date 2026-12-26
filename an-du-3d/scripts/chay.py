@@ -44,28 +44,33 @@ def thieu_nguon(D):
         m = CO_SO.search(unicodedata.normalize("NFC", s["narration"]).lower())
         if m and not C: kq.append(f"{s['id']}: loi co so ('{m.group()}') ma claims trong")
     return kq
-# Dem so chinh trong loi doc (so viet bang chu): cum so co hang (muoi, tram...), hoac dung truoc don vi, hoac sau "gap".
+# Dem so chinh trong loi doc (viet bang chu hoac chu so): cum so co hang (muoi, tram...), hoac dung truoc don vi, hoac sau "gap".
 CHU_SO = set("một mốt hai ba bốn tư sáu bảy tám chín lăm".split()); HANG = set("mười mươi chục trăm nghìn ngàn vạn triệu tỷ tỉ rưỡi".split())
 DAI_DO = set("phân ly tấc mét".split()); DON_VI = DAI_DO | set("năm tháng tuần ngày giờ tiếng phút giây lần tuổi đồng khối lon hạt người độ cân ký lít hecta".split())
 def so_chinh(D):
     """tra (cac cum so khac nhau, cac don vi do dai da dung). "mot nam", "mot lan" khong tinh: "mot" o do la mao tu"""
     so, dai = {}, {}
     for s in D["scenes"]:
-        for ve in re.split(r"[.,;:!?…]+", unicodedata.normalize("NFC", s["narration"]).lower()):
-            w = re.findall(r"\w+", ve); w += ["", ""]; i = 0
+        for ve in re.split(r"[.,;:!?…]+(?!\d)", unicodedata.normalize("NFC", s["narration"]).lower()):
+            w = re.findall(r"\d+(?:[.,]\d+)*%?|\w+", ve); w += ["", ""]; i = 0
             def la_so(j):
-                if w[j] in CHU_SO or w[j] in HANG: return True
-                if w[j] == "năm": return w[j + 1] in HANG or w[j + 1] in DON_VI  # "nam tieng" la so, "moi nam" khong
+                if w[j] in CHU_SO or w[j] in HANG or w[j][:1].isdigit(): return True
+                if w[j] == "năm": return w[j + 1] in HANG or w[j + 1] in DON_VI or w[j + 1:j + 3] == ["phần", "trăm"]  # "nam tieng" la so, "moi nam" khong
                 return w[j] == "phần" and (w[j + 1] in CHU_SO or w[j + 1] == "trăm" or w[j + 1] == "năm")
             while i < len(w) - 2:
                 if not la_so(i): i += 1; continue
                 j = i
-                while j < len(w) - 2 and la_so(j): j += 1
+                while j < len(w) - 2:
+                    if la_so(j): j += 1
+                    elif (w[j] in ("linh", "lẻ", "phẩy") or w[j:j + 2] == ["không", "trăm"]) and (w[j + 1] == "năm" or la_so(j + 1)): j += 2  # "mot tram linh nam", "hai phay nam" la mot so
+                    else: break
                 cum, sau = w[i:j], w[j]; i = j
                 if sau == "ly" and w[j + 1] not in ("", "rưỡi", "mỗi", "một"): sau = ""  # ly ca phe, ly nuoc
                 if sau == "cây" and w[j + 1] == "số": sau = "cây số"
                 don = sau if sau in DON_VI or sau == "cây số" else ""
-                manh = any(x in HANG or x == "phần" for x in cum) or (i - len(cum) > 0 and w[i - len(cum) - 1] == "gấp")
+                truoc = w[i - len(cum) - 1] if i > len(cum) else ""
+                if (truoc == "tháng" and sau == "năm") or (truoc == "năm" and re.fullmatch(r"(?:19|20)\d\d", cum[0])): continue  # "thang bay nam ...", "nam 2026"
+                manh = any(x in HANG or x == "phần" or x.endswith("%") or (x[:1].isdigit() and len(x) > 1) for x in cum) or truoc == "gấp"
                 if cum == ["một"] and don not in DAI_DO | {"đồng", "khối", "cây số"}: continue
                 if not (manh or don): continue
                 duoi = [don] if don else []
