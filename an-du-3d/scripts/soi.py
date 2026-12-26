@@ -52,11 +52,13 @@ def soi():
             if len(gs) >= 2: gop.setdefault(w, []).append((chu if len(chu) <= 18 else chu[:17] + '…', gs))
         if gop:  # mot dong moi canh cho gon
             loi.append(f'{n}: ' + '; '.join(f'{w}: ' + ', '.join(f'"{c}"' for c, _ in l) + f' (giay {min(g for _, gs in l for g in gs):.1f}-{max(g for _, gs in l for g in gs):.1f})' for w, l in gop.items()))
-    for x in lap_goc(may): print('[GOI Y] ' + x)  # goi y, khong tinh la loi: canh mau cung co the trung
+    for nang, x in lap_goc(may):
+        if nang: loi.append(x)
+        else: print('[GOI Y] ' + x)  # goi y, khong tinh la loi: canh mau cung co the trung
     return loi
 
 def lap_goc(may):
-    """may: [(ten canh, [vi tri 3, dich 3, fov])]. Gop cac canh cung co canh va goc cui, khong xet phuong vi (boi canh tron quay quanh van ra hinh nhu nhau)"""
+    """tra [(nang, loi nhac)]; nang: tu mot phan ba so canh tro len (video tu 9 canh). may: [(ten canh, [vi tri 3, dich 3, fov])]. Gop cac canh cung co canh va goc cui, khong xet phuong vi (boi canh tron quay quanh van ra hinh nhu nhau)"""
     def ta(c):
         d = c[3:6] - c[:3]; L = np.linalg.norm(d)
         return L * math.tan(math.radians(c[6]) / 2), math.asin(max(-1, min(1, -d[1] / L)))
@@ -68,7 +70,7 @@ def lap_goc(may):
             if abs(cui - cui0) < .12 and abs(math.log(co / co0)) < .22: g[1].append(n); break
         else: nhom.append(((co, cui), [n]))
     nguong = max(4, len(may) // 5)
-    return [f'cung co canh va goc cui {len(g[1])}/{len(may)} canh (nen doi bot): {", ".join(g[1])}' for g in nhom if len(g[1]) >= nguong]
+    return [(len(may) >= 9 and len(g[1]) * 3 >= len(may), f'cung co canh va goc cui {len(g[1])}/{len(may)} canh (nen doi bot): {", ".join(g[1])}') for g in nhom if len(g[1]) >= nguong]
 
 def chop(f):
     import cv2
