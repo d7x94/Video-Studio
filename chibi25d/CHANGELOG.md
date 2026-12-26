@@ -1,5 +1,16 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.10.0] - 2026-12-26
+
+### Thêm
+- `hq.py thu-giong` / `chon-giong`: đọc nhiều bản cho câu khó nghe, chép lại bằng Whisper nếu máy có sẵn, ghép bản rõ nhất. Mỗi lần VieNeu đọc ra một bản khác nhau.
+- `kb.json` thêm `duoi` (0 đến 3 giây): giữ hình sau lời cuối cho cú chốt không lời, `giong` chạy lại không mất.
+- `props.js`: `ngonTay` (ngón, cẳng tay thon), `xuong2`, `boTruon` (bò trườn khuỷu, gối không trượt), `chanBuoc` (cận cảnh đôi chân bước qua vật).
+- `references/hq.md`: mục soát trước khi giao (cận cảnh tay, manh mối, hành động, vùng HUD).
+
+### Đổi
+- `goi` mã hóa lại tệp giao lớn hơn 60 MB (hạt mưa làm bản crf 16 rất nặng: video 58 giây khoảng 230 MB, còn 46 MB, SSIM 0,96).
+
 ## [0.9.0] - 2026-12-25
 
 ### Đổi

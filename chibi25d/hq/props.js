@@ -187,3 +187,68 @@ function cayQuat(g, x, y, s, seed, chau = '#c9684a') { const r = rng(seed); g.sa
   for (let i = 0; i < 46; i++) { const k = r(), yy = -160 - k * 220, ww = lerp(104, 24, k), xx = (r() * 2 - 1) * ww; E(g, xx, yy, 10, 10, rg(g, xx - 3, yy - 3, 0, 13, ['#ffe27a', '#ff9a1a', '#d8660a'])); E(g, xx - 3, yy - 3, 2.6, 2.6, 'rgba(255,255,255,.8)'); }
   g.restore(); }
 function longDen(g, x, y, r, t, seed = 0, on = 1) { const sw = Math.sin(t * 1.6 + seed) * .08; g.save(); g.translate(x, y); g.rotate(sw); line(g, [[0, -r * 1.7], [0, -r]], 3, '#3a1c24'); if (on) glow(g, 0, 0, r * 4, '#ff8a4a', .5 * on); E(g, 0, 0, r * 1.15, r, rg(g, -r * .3, -r * .3, r * .1, r * 1.3, on ? ['#ffd08a', '#f8503a', '#b82030'] : ['#e8605a', '#c9303a', '#7a1a28'])); for (const k of [-.66, -.3, .3, .66]) { g.beginPath(); g.ellipse(0, 0, Math.abs(k) * r * 1.15, r, 0, k < 0 ? Math.PI / 2 : -Math.PI / 2, k < 0 ? Math.PI * 1.5 : Math.PI / 2); St(g, 2, 'rgba(90,10,20,.4)'); } R(g, -r * .5, -r * 1.1, r, r * .24, 3, '#e8b840'); R(g, -r * .5, r * .9, r, r * .24, 3, '#e8b840'); for (let i = -2; i <= 2; i++) line(g, [[i * r * .12, r * 1.14], [i * r * .18, r * 1.9]], 2.5, '#e8b840'); g.restore(); }
+
+// ---------- dong tac dung lai duoc (0.10.0) ----------
+// ngon tay thuon theo duong cong: p = [goc, giua, dau] (toa do dang ve), w0 be goc, w1 be dau; o.mong ve mong, o.nep:false bo nep khop (dung cho cang chan, cang tay)
+function ngonTay(g, p, w0, w1, skin, edge, o = {}) {
+  const [a, b, c] = p, c1 = [2 * b[0] - (a[0] + c[0]) / 2, 2 * b[1] - (a[1] + c[1]) / 2], L = [], Rr = [];
+  for (let i = 0; i <= 14; i++) { const k = i / 14, m = 1 - k, x = m * m * a[0] + 2 * m * k * c1[0] + k * k * c[0], y = m * m * a[1] + 2 * m * k * c1[1] + k * k * c[1];
+    const tx_ = 2 * m * (c1[0] - a[0]) + 2 * k * (c[0] - c1[0]), ty = 2 * m * (c1[1] - a[1]) + 2 * k * (c[1] - c1[1]), n = Math.hypot(tx_, ty) || 1;
+    const w = (lerp(w0, w1, k) * (1 + .07 * Math.sin(Math.PI * clamp((k - .3) / .4)))) / 2; L.push([x - ty / n * w, y + tx_ / n * w]); Rr.push([x + ty / n * w, y - tx_ / n * w]); }
+  const goc = Math.atan2(c[1] - c1[1], c[0] - c1[0]), goc0 = Math.atan2(c1[1] - a[1], c1[0] - a[0]);
+  g.beginPath(); g.moveTo(L[0][0], L[0][1]); for (const q of L) g.lineTo(q[0], q[1]);
+  g.arc(c[0], c[1], w1 / 2, goc + Math.PI / 2, goc - Math.PI / 2, true);
+  for (let i = Rr.length - 1; i >= 0; i--) g.lineTo(Rr[i][0], Rr[i][1]);
+  g.arc(a[0], a[1], w0 / 2, goc0 - Math.PI / 2, goc0 + Math.PI / 2, true); g.closePath();
+  g.fillStyle = lg(g, L[7][0], L[7][1], Rr[7][0], Rr[7][1], [sang(skin, .32), skin, mix(skin, '#c8705a', .38)]); g.fill(); St(g, Math.max(3, w0 * .065), edge);
+  if (o.nep === false) return;
+  // nep khop
+  const q = 7, nx = Rr[q][0] - L[q][0], ny = Rr[q][1] - L[q][1];
+  for (const d of [-.05, .05]) { const x = L[q][0] + nx * .2 + Math.cos(goc) * w0 * d, y = L[q][1] + ny * .2 + Math.sin(goc) * w0 * d; curve(g, x, y, x + nx * .2 + Math.cos(goc) * w0 * .09, y + ny * .2 + Math.sin(goc) * w0 * .09, x + nx * .42, y + ny * .42, Math.max(2, w0 * .04), rgba(edge, .45)); }
+  if (o.mong) E(g, c[0] - Math.cos(goc) * w1 * .12, c[1] - Math.sin(goc) * w1 * .12, w1 * .36, w1 * .27, mix(skin, '#ff8f8f', .38), goc);
+}
+// hai khuc xuong tu a toi b, khop gap ve phia 'ben' (-1|1)
+function xuong2(a, b, l1, l2, ben) { const dx = b[0] - a[0], dy = b[1] - a[1], d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + 1, l1 + l2 - .5), th = Math.atan2(dy, dx), al = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * ben; return [[a[0] + Math.cos(th + al) * l1, a[1] + Math.sin(th + al) * l1], [a[0] + Math.cos(th) * d, a[1] + Math.sin(th) * d]]; }
+// bo truon (nhin ngang, mat quay phai). Nhip lay tu x nen khuyu, goi cham dat khong truot.
+// o = { x, z, s, nhip: quang duong mot chu ky (260), cam: (g) => vat cam trong tay truoc, goc (0,0) la ban tay }
+function boTruon(g, C, A, t, o) {
+  const X = o.x, Z = o.z || 0, T = o.nhip || 260, BAM = .62, buoc = T * BAM;
+  const pha = ((X / T) % 1 + 1) % 1;
+  const moc = d => { const p = (pha + d) % 1; return p < BAM ? [buoc / 2 - buoc * p / BAM, 0] : [-buoc / 2 + buoc * sm((p - BAM) / (1 - BAM)), Math.sin(Math.PI * (p - BAM) / (1 - BAM))]; };
+  const sk = A.skin, e = toi(sk, .45), quan = A.pants, ao = A.shirt, xa = toi(sk, .18);
+  bong(g, C, X, Z, 280, .45);
+  at(g, C, X, 0, Z, c => {
+    if (o.s) c.scale(o.s, o.s);
+    const nhun = -Math.abs(Math.sin(pha * TAU)) * 12, lac = Math.sin(pha * TAU) * .03;
+    const chan = (d, mau, hx) => { const [dx, len] = moc(d), goi = [hx - 50 + dx, -20 - len * 34], co = [goi[0] - 84, -30 - len * 46];
+      limb(c, [[hx, -86 + nhun], goi, co], 44, mau, e); limb(c, [[hx, -86 + nhun], [lerp(hx, goi[0], .5), lerp(-86 + nhun, goi[1], .5)], [lerp(hx, goi[0], .82), lerp(-86 + nhun, goi[1], .82)]], 60, quan, toi(quan, .5)); shoe(c, co[0] - 6, co[1] + 8, 34, A.shoe, -1); };
+    const tay_ = (d, mau, hx, cam) => { const [dx, len] = moc(d), khuyu = [hx + 26 + dx, -18 - len * 40], ban = [khuyu[0] + 84, -30 - len * 26];
+      limb(c, [[hx, -122 + nhun], khuyu, ban], 40, mau, e); if (cam && o.cam) { c.save(); c.translate(ban[0] + 14, ban[1] - 8); o.cam(c); c.restore(); }
+      E(c, ban[0], ban[1], 27, 23, mau); St(c, 5, e); for (let i = 0; i < 3; i++) ngonTay(c, [[ban[0] + 6, ban[1] - 14 + i * 13], [ban[0] + 20, ban[1] - 13 + i * 13], [ban[0] + 32, ban[1] - 9 + i * 13]], 14, 11, mau, e); };
+    chan(.5, xa, -70); tay_(0, xa, 62, false);
+    c.save(); c.translate(0, nhun); c.rotate(lac);
+    c.beginPath(); c.moveTo(-134, -96); c.bezierCurveTo(-124, -168, -40, -150, 16, -156); c.bezierCurveTo(82, -178, 126, -150, 118, -110); c.bezierCurveTo(110, -58, 40, -52, -10, -48); c.bezierCurveTo(-70, -36, -140, -42, -134, -96); c.closePath();
+    c.fillStyle = lg(c, 0, -170, 0, -40, [sang(ao, .25), ao, toi(ao, .28)]); c.fill(); St(c, 6, toi(ao, .55));
+    c.save(); c.clip(); R(c, -160, -190, 112, 190, 0, lg(c, 0, -170, 0, -40, [sang(quan, .15), quan, toi(quan, .3)])); line(c, [[-48, -190], [-48, 0]], 6, toi(quan, .5)); c.restore();
+    curve(c, -20, -122, 30, -104, 78, -118, 6, rgba('#000000', .12));
+    c.restore();
+    chan(0, sk, -90);
+    c.save(); c.translate(150, -212 + nhun * .8 - Math.abs(lac) * 90); c.rotate(.03 + lac); (A.headFn || head)(c, A, { t, face: .55, expr: 'det', gio: 1.4 }, FACE.det, A.D.r, .55); c.restore();
+    tay_(.5, sk, 82, true);
+  });
+}
+// doi chan buoc qua (can canh tu hong xuong). o = { trai: [X,Y], phai: [X,Y] (vi tri co chan), hong: [X,Y], z, dai: khuc xuong (250) }
+function chanBuoc(g, C, A, o) {
+  const Z = o.z || 0, L = o.dai || 250, [hx, hy] = o.hong, sk = A.skin, e = toi(sk, .45), quan = A.pants, ao = A.shirt;
+  for (const k of ['trai', 'phai']) { const [fx, fy] = o[k]; if (fy > -60) bong(g, C, fx + 20, Z, 90, .4 * (1 + fy / 60)); }
+  at(g, C, 0, 0, Z, c => {
+    for (const [k, sd, mau] of [['trai', -1, toi(sk, .14)], ['phai', 1, sk]]) {
+      const hong = [hx + sd * 46, hy], [goi, co] = xuong2(hong, o[k], L, L, -1);
+      limb(c, [hong, [(hong[0] + goi[0]) / 2, (hong[1] + goi[1]) / 2], goi], 80, mau, e); ngonTay(c, [goi, [lerp(goi[0], co[0], .45) - 10, lerp(goi[1], co[1], .45)], co], 84, 46, mau, e, { nep: false });
+      limb(c, [hong, [lerp(hong[0], goi[0], .45), lerp(hong[1], goi[1], .45)], [lerp(hong[0], goi[0], .8), lerp(hong[1], goi[1], .8)]], 100, k === 'trai' ? toi(quan, .14) : quan, toi(quan, .5));
+      shoe(c, co[0] + 22, co[1] + 16, 62, A.shoe, 1);
+    }
+    R(c, hx - 104, hy - 62, 208, 100, 40, quan); St(c, 6, toi(quan, .5));
+    c.beginPath(); c.moveTo(hx - 108, hy - 40); c.quadraticCurveTo(hx - 140, hy - 300, hx - 130, hy - 700); c.lineTo(hx + 130, hy - 700); c.quadraticCurveTo(hx + 140, hy - 300, hx + 108, hy - 40); c.quadraticCurveTo(hx, hy - 16, hx - 108, hy - 40); c.closePath(); c.fillStyle = lg(c, hx - 140, 0, hx + 140, 0, [toi(ao, .22), sang(ao, .2), toi(ao, .12)]); c.fill(); St(c, 6, toi(ao, .55));
+  });
+}
