@@ -40,3 +40,64 @@ function rung(g, t, t0, manh = 30, tat = 7) { const a = t - t0; if (a < 0 || a >
 function songXung(g, x, y, t, t0, r = 620, col = '#ffffff') { const k = seg(t, t0, t0 + .55); if (k <= 0 || k >= 1) return; g.save(); g.globalCompositeOperation = 'screen'; for (const [m, w] of [[1, 34], [.72, 14]]) { g.beginPath(); g.arc(x, y, r * m * eout(k), 0, TAU); St(g, w * (1 - k) + 2, rgba(col, 1 - k)); } g.restore(); }
 // vet toc do toa tu (x, y); a 0..1
 function vetToc(g, x, y, a, t, col = '#ffffff') { if (a <= .02) return; const r = rng(31 + Math.floor(t * 12)); g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 44; i++) { const g_ = r() * TAU, r0 = 340 + r() * 420, r1 = r0 + 260 + r() * 500; line(g, [[x + Math.cos(g_) * r0, y + Math.sin(g_) * r0], [x + Math.cos(g_) * r1, y + Math.sin(g_) * r1]], 2 + r() * 6, rgba(col, a * (.15 + r() * .35))); } g.restore(); }
+
+// ----- bang -----
+// hang gai bang moc lan tu x0 sang x1 tren mat dat y, bat dau t0, lan het trong `dai` giay
+function gaiBang(g, x0, x1, y, t, t0, dai = .9, cao = 220, n = 26) {
+  g.save();
+  for (let i = 0; i < n; i++) {
+    const at = t0 + i / n * dai, k = seg(t, at, at + .2); if (k <= 0) continue;
+    const x = lerp(x0, x1, i / Math.max(1, n - 1)), h = cao * (.4 + .6 * hash(i)) * back(k), lean = (hash(i + 4) - .5) * .7, yy = y + (i % 3) * 16;
+    P(g, [[x - h * .17, yy], [x + lean * h, yy - h], [x + h * .17, yy]], 'rgba(205,238,255,.92)'); St(g, 4, 'rgba(80,140,205,.95)'); g.stroke();
+    line(g, [[x - h * .04, yy - 6], [x + lean * h * .86, yy - h * .86]], 4, '#fff');
+  }
+  g.restore();
+}
+// vet nut toa tu (x, y); k 0..1 dai dan
+function nutBang(g, x, y, k, seed = 9, L = 220) {
+  if (k <= 0) return; const r = rng(seed); g.save(); g.lineJoin = 'round';
+  for (let i = 0; i < 9; i++) { let an = i / 9 * TAU + r() * .4, px = x, py = y; const p = [[px, py]];
+    for (let j = 0; j < 5 * clamp(k); j++) { an += (r() - .5) * 1.1; px += Math.cos(an) * L / 5 * (.7 + r() * .7); py += Math.sin(an) * L / 5 * .6 * (.7 + r() * .7); p.push([px, py]); }
+    if (p.length > 1) { glow(g, px, py, 40, '#bfe8ff', .5); line(g, p, 11, 'rgba(40,110,180,.85)'); line(g, p, 4.5, '#fff'); } }
+  g.restore();
+}
+// manh bang vang ra tu (x, y) luc t0 roi roi xuong
+function voBang(g, x, y, t, t0, n = 60, seed = 11, manh = 1, dai = 1.3) {
+  const s = t - t0; if (s <= 0 || s > dai) return; const r = rng(seed);
+  for (let i = 0; i < n; i++) { const an = -Math.PI * (r() * 1.3 - .15), v = (420 + r() * 1300) * manh, sz = 14 + r() * r() * 70;
+    g.save(); g.translate(x + Math.cos(an) * v * s, y + Math.sin(an) * v * s + 1500 * s * s); g.rotate(an + s * (r() - .5) * 18); g.globalAlpha = clamp((dai - s) / .35);
+    P(g, [[-sz * .6, -sz * .2], [sz * .1, -sz * .65], [sz * .65, sz * .15], [-sz * .15, sz * .5]], 'rgba(210,240,255,.82)'); St(g, 3.5, 'rgba(90,150,210,.95)'); g.stroke(); g.restore(); }
+}
+// khoi bang trum len vat: day giua tai (x, y), rong w cao h; k 0..1 dong dan tu duoi len
+function khoiBang(g, x, y, w, h, k) {
+  if (k <= 0) return; const hh = h * eout(k), d = w * .12, x0 = x - w / 2, x1 = x + w / 2, top = y - hh;
+  const duong = [[x0, y], [x0 - d * .3, top + d], [x0 + d, top], [x1 - d * .6, top - d * .3], [x1 + d * .2, top + d], [x1, y]];
+  g.save(); P(g, duong, 'rgba(190,230,255,.42)'); St(g, 7, 'rgba(90,150,210,.95)'); g.stroke();
+  line(g, [[x0 + d * .7, top + d * 1.6], [x0 + d * .7, y - d * 1.4]], 12, 'rgba(255,255,255,.75)');
+  line(g, [[x0 + d * 1.6, top + d * .8], [x + d, top + d * .5]], 8, 'rgba(255,255,255,.7)'); g.restore();
+}
+// chop sang ca khung tai t0 (ve sau cung)
+function chopSang(g, t, t0, dai = .18, al = .85) { const k = (t - t0) / dai; if (k < 0 || k >= 1) return; g.save(); g.fillStyle = `rgba(255,255,255,${al * (1 - k) * (1 - k)})`; g.fillRect(-300, -300, W + 600, H + 600); g.restore(); }
+// ----- nhip tim -----
+// vong do toa theo tung nhip tu t0; tra ve 0..1 do "dap" de may quay nhoi (z * (1 + .045 * k)). Tieng: sfx 'heartbeat' tai t0 + i * nhip
+function nhipTim(g, x, y, t, t0, n = 4, nhip = .84, r = 560) {
+  let dap = 0;
+  for (let i = 0; i < n; i++) { const a = t0 + i * nhip; songXung(g, x, y, t, a, r, '#ff5a6e'); if (t >= a) dap = Math.max(dap, Math.exp(-(t - a) * 9)); }
+  return dap;
+}
+// ----- cu nhay cua con vat, do vat -----
+// vong vuong mien nuoc tai cho roi (x, y) luc t0
+function vuongMien(g, x, y, t, t0) {
+  const s = t - t0; if (s <= 0 || s > 1.1) return; g.save();
+  for (let i = 0; i < 34; i++) { const u = i / 33, an = -Math.PI * (.08 + .84 * u), v = 620 + 520 * hash(i + 2) * (1 - Math.abs(u - .5));
+    const px = x + Math.cos(an) * v * s * .8, py = y + Math.sin(an) * v * s + 1500 * s * s; if (py > y + 20) continue;
+    const r = 17 * (1 - s / 1.1) * (.6 + hash(i)), goc = Math.atan2(Math.sin(an) * v + 3000 * s, Math.cos(an) * v * .8);
+    g.save(); g.translate(px, py); g.rotate(goc); E(g, 0, 0, r * 2.4, r, 'rgba(225,248,255,.95)'); St(g, 2.5, 'rgba(70,150,190,.9)'); g.stroke(); g.restore(); }
+  g.restore();
+}
+// ve vat dang nhay kem bong mo phia sau. ve(g, pose) ve vat goc o chan (0,0); o nhu DT.cung
+function veNhay(g, ve, t, t0, o) {
+  const p = DT.cung(t, t0, o), mot = (q, al) => { g.save(); g.globalAlpha = al; g.translate(q.x, q.y); g.rotate(q.rot); g.scale(q.sx, q.sy); ve(g, q); g.restore(); };
+  if (p.pha === 'bay') for (let i = 3; i >= 1; i--) { const q = DT.cung(t - i * .045, t0, o); if (q.pha === 'bay') mot(q, .12 * (4 - i)); }
+  mot(p, 1); return p;
+}

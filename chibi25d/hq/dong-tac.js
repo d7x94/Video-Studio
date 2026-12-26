@@ -38,6 +38,21 @@ const DT = {
     const h = [lerp(s * 40, dx, k) - s * 46 * lui, lerp(60, dy, k)];
     return { ['h' + ben]: h, ['k' + ben]: 'point', lean: (dx > 0 ? .1 : -.1) * k - (dx > 0 ? .08 : -.08) * lui, sway: -10 * bat(a, .16, .4) };
   },
+  // nhay theo cung cho con vat, do vat (khong phai actor): lay da .6 s truoc t0, bay `bay` giay (cham o dinh), nhun khi cham.
+  // o: { x0, y0, x1, y1, cao, bay }. Tra ve { x, y, rot, sx, sy, pha: 'cho'|'layda'|'bay'|'dap', k }; ve voi goc o chan.
+  cung: (t, t0, o) => {
+    const { x0, y0, x1, y1, cao = 420, bay = 1 } = o, a = t - t0;
+    if (a < 0) { const g = eio(seg(a, -.6, -.06)); return { x: x0, y: y0, rot: -.12 * g * Math.sign(x1 - x0), sx: 1 + .17 * g, sy: 1 - .25 * g, pha: g > 0 ? 'layda' : 'cho', k: 0 }; }
+    if (a < bay) {
+      const raw = a / bay, k = raw + Math.sin(TAU * raw) / TAU * .72;
+      const pos = q => [lerp(x0, x1, q), lerp(y0, y1, q) - Math.sin(clamp(q) * Math.PI) * cao];
+      const [x, y] = pos(k), [ax, ay] = pos(k - .02), [bx, by] = pos(k + .02), st = 1 + .22 * Math.abs(Math.cos(k * Math.PI));
+      let goc = Math.atan2(by - ay, bx - ax); if (x1 < x0) goc = Math.atan2(ay - by, ax - bx);  // nhay sang trai: khong lat nguoc
+      return { x, y, rot: goc * .6, sx: st, sy: 1 / Math.sqrt(st), pha: 'bay', k };
+    }
+    const s = a - bay, d = Math.exp(-s * 6) * Math.cos(s * 14);
+    return { x: x1, y: y1, rot: 0, sx: 1 + .18 * d, sy: 1 - .22 * d, pha: 'dap', k: 1 };
+  },
   // di tu xa den xb trong [ta, tb]: nhun theo buoc, nga nguoi ve phia di, khung lai co quan tinh
   di: (t, ta, tb, xa, xb, stride = 95) => {
     const k = seg(t, ta, tb), x = lerp(xa, xb, sm(k)), dang = t > ta && t < tb, pha = Math.abs(x - xa) / stride, dir = Math.sign(xb - xa) || 1;

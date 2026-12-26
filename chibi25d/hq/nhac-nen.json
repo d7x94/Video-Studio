@@ -1,0 +1,34 @@
+{
+ "nguon": "Kevin MacLeod, https://incompetech.com (danh muc: /music/royalty-free/pieces.json)",
+ "giay_phep": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (kiem 2026-12-26)",
+ "base": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/",
+ "bai": {
+  "Sneaky Snitch": {
+   "file": "Sneaky Snitch.mp3",
+   "size": 5466943,
+   "sha256": "db1710333d68a215277f77e4e17e1a64bf4ed38f87c70f8d0f56b16b6aa4f884",
+   "nhac_cu": "Oboe, Strings, Snare Drum",
+   "nghe_duyet": true
+  },
+  "Marty Gots a Plan": {
+   "file": "Marty Gots a Plan.mp3",
+   "size": 5380559,
+   "sha256": "948e7a1253da8af51dc30b71b3c1c08deebaaf5454547367a23736d3df6a2667",
+   "nhac_cu": "Cello, Viola, Violin, English Horn, Alto Flute, Percussion, Marimba",
+   "nghe_duyet": false
+  },
+  "Morning": {
+   "file": "Morning.mp3",
+   "size": 3068475,
+   "sha256": "25a18be2e8b47ee75c336d9e27ac709bf71f0409806d696ab49ea2bddc113d80",
+   "nhac_cu": "Classical Guitar, Harp, Flutes",
+   "nghe_duyet": false
+  }
+ },
+ "tam_trang": {
+  "vui": "Sneaky Snitch",
+  "ke-chuyen": "Sneaky Snitch",
+  "hoi-hop": "Marty Gots a Plan",
+  "nhe-nhang": "Morning"
+ }
+}

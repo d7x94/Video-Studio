@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""mix.py vN : giong + nhac tu sang tac + tieng nen + tieng dong -> vN/audio.wav"""
+"""mix.py vN : giong + nhac nen + tieng nen + tieng dong -> vN/audio.wav, vN/nhac.json (ghi cong)
+Nhac o MOT muc co dinh, thap hon giong 19 dB: khong giam theo loi doc, khong khoang nin (nguoi xem thay nhac
+to nho theo giong rat kho chiu)."""
 import json, os, sys, subprocess, hashlib
 from pathlib import Path
 import numpy as np
@@ -8,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import nhac_nen as NN
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nhac as NH
+import nhac_ngoai as NG
 
 SR = 48000
 ROOT = Path.cwd()
@@ -191,6 +194,18 @@ def put(buf, x, at, gain):
     i = int(max(0, at) * SR); n = min(len(x), len(buf) - i)
     if n > 0: buf[i:i + n] += x[:n] * gain
 
+NHAC_DUOI_GIONG = 19  # dB
+MUC_TIENG_DONG = 0.3  # co dinh, bang muc cu luc dang doc
+
+def muc_nhac(mus, voice, noi, N):
+    """cat/bu cho du N mau, bot 40% dai 300-3500 Hz cho giong ro, dat muc co dinh duoi giong"""
+    mus = np.asarray(mus, dtype=np.float64)[:, :N]
+    mus = np.pad(mus, ((0, 0), (0, N - mus.shape[1])))
+    mus = mus - 0.4 * np.stack([bp(m, 300, 3500) for m in mus])
+    rms = lambda x: np.sqrt(np.mean(x ** 2))
+    if not noi.any(): noi = np.ones(N, bool)
+    return mus * (rms(voice[noi]) * 10 ** (-NHAC_DUOI_GIONG / 20) / (rms(mus[:, noi]) + 1e-9))
+
 def main(v):
     d = ROOT / v
     tl = json.loads((d / "timeline.json").read_text())
@@ -204,27 +219,29 @@ def main(v):
         assert sr == SR
         put(voice, x, s["start"], 1.0)
     voice *= 10 ** (-17 / 20) / (np.sqrt(np.mean(voice[np.abs(voice) > 0.01] ** 2)) + 1e-9)
-    # duong bao giong de ha nhac
+    # cho co loi doc: chi de DO muc nhac, khong dung de ha nhac
     hop = SR // 100
-    env = np.array([np.abs(voice[i:i + hop]).max() for i in range(0, N, hop)])
-    talking = (env > 0.04).astype(float)
-    k = np.ones(35) / 35
-    duck = np.clip(np.convolve(talking, k, "same") * 1.4, 0, 1)
-    duck = np.interp(np.arange(N), np.arange(len(duck)) * hop, duck)
-    seed = int(hashlib.sha256((v + ev.get("music", "")).encode()).hexdigest()[:6], 16)
+    noi = np.repeat([np.abs(voice[i:i + hop]).max() > 0.04 for i in range(0, N, hop)], hop)[:N]
+    sc = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
+    ten = NG.chon(ev["music"], sc.get("nhac"))
+    mus = NG.doc(ten, total) if ten else None
     that = NH.co_mau()
-    if that:
-        moc = ev.get("moc") or {}
-        mus, info = NH.compose(ev["music"], total, moc.get("lat"), moc.get("dap"), seed)
+    if mus is not None:
+        info = {"key": ten, "bpm": "CC BY 4.0"}
     else:
-        print("[CANH BAO] chua co mau nhac cu that (chay: python3 hq/nhac.py tai) -> dung nhac tong hop song sin")
-        mus, info = NN.compose(ev["music"], total, seed)
-    mus = mus[:, :N]
-    if mus.shape[1] < N: mus = np.pad(mus, ((0, 0), (0, N - mus.shape[1])))
-    mg = 10 ** (-9 / 20) * (1 - duck * 0.55)
-    for a, b in ev.get("silence", []):  # tat nhac truoc cu lat
-        t = np.arange(N) / SR
-        mg = mg * (1 - np.clip(np.minimum((t - a) / 0.15, (b - t) / 0.4), 0, 1))
+        if ten: print(f"[CANH BAO] chua tai duoc '{ten}' (chay: python3 hq/nhac_ngoai.py tai) -> dung nhac studio tu tao")
+        ten = None
+        seed = int(hashlib.sha256((v + ev.get("music", "")).encode()).hexdigest()[:6], 16)
+        if that:
+            moc = ev.get("moc") or {}
+            mus, info = NH.compose(ev["music"], total, moc.get("lat"), moc.get("dap"), seed)
+        else:
+            print("[CANH BAO] chua co mau nhac cu that (chay: python3 hq/nhac.py tai) -> dung nhac tong hop song sin")
+            mus, info = NN.compose(ev["music"], total, seed)
+    mus = muc_nhac(mus, voice, noi, N)
+    (d / "nhac.json").write_text(json.dumps({"ten": ten, "ghi_cong": NG.ghi_cong(ten) if ten else None}, ensure_ascii=False), encoding="utf-8")
+    if ev.get("silence"):
+        print("[CANH BAO] bo qua 'silence': nhac giu mot muc, khong khoang nin")
     fx = np.zeros(N)
     for t0, t1, name, gain in ev.get("amb", []):
         t1 = min(t1, total)
@@ -238,8 +255,7 @@ def main(v):
                 print(f"[CANH BAO] khong co tieng dong '{name}' (ten co san: {', '.join(sorted(SYN))})"); continue
             x = cache.setdefault(name, lib(name))
         put(fx, x, t, gain)
-    fxg = 1 - duck * 0.4
-    out = np.stack([voice + mus[0] * mg + fx * fxg * 0.5, voice + mus[1] * mg + fx * fxg * 0.5], axis=1)
+    out = np.stack([voice + mus[0] + fx * MUC_TIENG_DONG, voice + mus[1] + fx * MUC_TIENG_DONG], axis=1)
     peak = np.abs(out).max()
     if not np.isfinite(peak) or peak < 1e-3: sys.exit(f"[LOI] {v}: am thanh hong (NaN, Inf) hoac cam, dinh {peak}")
     if peak > 0.97: out *= 0.97 / peak

@@ -161,6 +161,9 @@ fi
 # mau nhac cu that cho hq/nhac.py (VSCO 2 CE, CC0; ghim sha256 trong hq/nhac-cu.json, ~150 MB)
 python3 "$SKILL_DIR/hq/nhac.py" tai || warn "Chua tai duoc mau nhac cu: hq se dung nhac tong hop song sin. Chay lai: python3 $SKILL_DIR/hq/nhac.py tai"
 
+# nhac nen co san cho hq/nhac_ngoai.py (Kevin MacLeod, CC BY 4.0; ghim sha256 trong hq/nhac-nen.json, ~14 MB)
+python3 "$SKILL_DIR/hq/nhac_ngoai.py" tai || warn "Chua tai duoc nhac nen co san: hq se dung nhac tu tao. Chay lai: python3 $SKILL_DIR/hq/nhac_ngoai.py tai"
+
 touch "$TOOLS/.ready"
 if [ "$(cat "$TOOLS/.voice_done" 2>/dev/null)" = "$VOICE_PINS" ]; then
   echo "XONG. Cac script khac tu doc $ENV_FILE"

@@ -82,7 +82,7 @@ def kich_ban(f):
         def sub(x):
             for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
             return x
-        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
+        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), **({"nhac": d["nhac"]} if d.get("nhac") else {}), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
             "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
@@ -195,18 +195,28 @@ def do_dong(mp4):
 def dong(vs):
     for v in vs: node(v, "kiem"); node(v, "preview", "4"); do_dong(f"{v}/preview.mp4")
 
+def ghep_am(v):
+    """mot he so khuech dai co dinh roi limiter (khong loudnorm mot luot: am luong se phong xep theo loi), ra khoang -14,5 LUFS"""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f"{v}/audio.wav", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+    run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+        "-af", f"volume={-14 - I:.2f}dB,alimiter=limit=0.75:level=false:attack=3:release=60", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
+
 def xuat(vs):
     for v in vs:
         node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
-        run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
-        run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", stdout=subprocess.DEVNULL)
+        ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
 
-def metadata(m):
+def ghi_cong_nhac(v):
+    f = Path(f"{v}/nhac.json")
+    return json.loads(f.read_text(encoding="utf-8")).get("ghi_cong") if f.exists() else None
+
+def metadata(m, nhac=None):
     """metadata.md lay tu kb.json; 'tieu_de_dang', 'chu_bia' (tuy chon) thay cho tieu de tren hinh"""
     td = m.get("tieu_de_dang") or " ".join(x.strip() for x in m["title"].split("|") if x.strip())
-    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
+    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n" + (f"{nhac}\n\n" if nhac else "") + f"{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
             "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n")
 
 def goi(f):
@@ -227,10 +237,12 @@ def goi(f):
                 if re.search(r"[,.;:!?…][\"”]?$", x["w"]) or len(cur) >= 6 or j == len(w) - 1:
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
-        (d / "metadata.md").write_text(metadata(m), encoding="utf-8")
+        (d / "metadata.md").write_text(metadata(m, ghi_cong_nhac(v)), encoding="utf-8")
         nguon = nguon_cua(m)
         ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
-        (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), nhạc và tiếng động tạo bằng mã hoặc thư viện của studio.\n")
+        gc = ghi_cong_nhac(v)
+        am = f"tiếng động tạo bằng mã hoặc thư viện của studio.\n\n{gc}" if gc else "nhạc và tiếng động tạo bằng mã hoặc thư viện của studio."
+        (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), {am}\n", encoding="utf-8")
         src = d / "du-an-nguon"; src.mkdir(exist_ok=True)
         for p in (f"{v}.js", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f): shutil.copy(p, src)
         print("GIAO", m["slug"], json.load(open(f"{v}/timeline.json"))["total"], d / f"{m['slug']}_tiktok_9x16.mp4", d / "thumbnail_9x16.png")

@@ -1,22 +1,22 @@
 ---
 name: "chibi25d"
-description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat va boi canh deu moi, ve bang ma. Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata). Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang, nhieu giong doc hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
+description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat va boi canh deu moi, ve bang ma. Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata), nhac nen co ghi cong. Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang, nhieu giong doc hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
 ---
 
 # chibi25d
 
-Phiên bản skill: 0.12.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.13.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 
-Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vật, bối cảnh **mới** (vẽ bằng Python), một người dẫn chuyện, phụ đề cụm ngắn, nhạc nền tự tạo bằng code. Không làm: khổ ngang, YouTube, các kiểu hình khác, dịch, đọc văn bản. Những việc đó dùng `video-studio`.
+Chỉ làm: khổ dọc 9:16, kiểu chibipy, nhân vật, con vật, đồ vật, bối cảnh **mới** (vẽ bằng Python), một người dẫn chuyện, phụ đề cụm ngắn, nhạc nền tự tạo bằng code (bộ `hq`: nhạc Incompetech có ghi công, hoặc tự tạo). Không làm: khổ ngang, YouTube, các kiểu hình khác, dịch, đọc văn bản. Những việc đó dùng `video-studio`.
 
 `SKILL` là thư mục chứa file này. Ngôn ngữ nội dung: tiếng Việt. Trao đổi với người dùng bằng tiếng Việt, ngắn gọn.
 
 ## Luật không được bỏ
 
 - Mọi số liệu, khuyến cáo, quy định phải có nguồn uy tín, link cụ thể, đã mở và đối chiếu; không dùng Wikipedia; nguồn không rõ thì ghi rõ là không rõ. Truyện hư cấu không có claim thì ghi `claims` rỗng và `kiem-chung.md` mức thấp. Truyện dân gian, giải thích hiện tượng thật (khoa học, tập tục) có claim: viết từng claim là chuỗi, chạy `python3 SKILL/scripts/ma_khang_dinh.py gan DU_AN` (gán mã k01...), mở từng nguồn rồi ghi mỗi claim một dòng `Đúng` trong `kiem-chung.md`; link đã đối chiếu điền vào `meta.nguon`. Câu chi tiết không tìm được nguồn thì bỏ khỏi lời đọc, không giữ lại. Chủ đề sức khỏe, thủ tục: dùng `video-studio` (có agent kiểm chứng).
-- Không dùng hình, nhạc, logo, nhân vật của người khác. Ngoại lệ duy nhất về nhạc: mẫu nhạc cụ thu âm CC0 ghim trong `hq/nhac-cu.json`. Mọi hình là hàm vẽ bằng mã.
+- Không dùng hình, nhạc, logo, nhân vật của người khác. Ngoại lệ về nhạc: mẫu nhạc cụ thu âm CC0 ghim trong `hq/nhac-cu.json`, và các bài Kevin MacLeod (CC BY 4.0, bắt buộc ghi công) ghim trong `hq/nhac-nen.json` cho bộ `hq`. Mọi hình là hàm vẽ bằng mã.
 - Không đăng tải. Nhãn nội dung AI do người dùng quyết khi đăng.
 - Nhân vật đã chốt thì không tự đổi giữa chừng. Nhân vật mới khai trong `vai-moi.json` của video đó.
 - Tiêu đề chỉ hiện khoảng 2 giây đầu rồi mờ (`lap.py` làm sẵn). Cảnh có nhân vật nào cũng phải có hành động rõ; hành động lớn dành cho mở đầu, cú lật, cao trào; máy quay bám theo hành động.

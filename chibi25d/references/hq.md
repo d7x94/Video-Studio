@@ -41,13 +41,32 @@ Làm trước khi viết lời: nghĩ 5 ý cho mỗi video, chọn ý có đủ 
 
 Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, chỉ ra 3 câu yếu nhất và viết lại.
 
-## Nhạc theo cốt
+## Nhạc nền và trộn âm
 
-`python3 SKILL/hq/nhac.py tai` một lần (mẫu nhạc cụ thu âm VSCO 2 CE, CC0, ghim sha256 trong `hq/nhac-cu.json`, khoảng 150 MB). `audio()` trả thêm `moc: {lat: Q(...), dap: Q(...)}`: nhạc đổi màu ở cú lật, nín nửa giây rồi mở cả dàn ở lời giải; không khai thì lấy 50% và 82% thời lượng. Tiếng động từ nhạc cụ thật: `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì `mix.py` cảnh báo và quay về nhạc sóng sin cũ.
+`mix.py` chọn bài theo `music` của `vN.js` (bảng trong `hq/nhac-nen.json`, `python3 SKILL/hq/nhac_ngoai.py ds`):
+
+| `music` | Bài (Kevin MacLeod, CC BY 4.0) | Đã nghe duyệt |
+|---|---|---|
+| `vui`, `ke-chuyen` | Sneaky Snitch | có (2026-12-26) |
+| `hoi-hop` | Marty Gots a Plan | chưa |
+| `nhe-nhang` | Morning | chưa |
+
+- `kb.json` mỗi video có thể khai `"nhac"`: tên một bài trong bảng, hoặc `"tu-tao"` (nhạc studio tự chơi bằng nhạc cụ CC0, mục dưới). Dự án quy định chỉ dùng nhạc tự tạo thì đặt `"tu-tao"`.
+- Bài chưa được duyệt thì báo người dùng trong tin giao. Thêm bài: kiểm giấy phép ở trang gốc, ghi size và sha256 vào `nhac-nen.json`.
+- CC BY bắt buộc ghi công: `goi` tự thêm vào `metadata.md` và `credits.md`. Nhắc người dùng giữ dòng đó trong mô tả khi đăng. Chưa kiểm được TikTok có gắn cờ nhạc CC BY hay không.
+- Trộn: nhạc ở một mức cố định, thấp hơn giọng 19 dB, không giảm theo lời, không khoảng nín (`silence` bị bỏ qua). Cả video nhân một hệ số rồi qua limiter, khoảng -14,5 LUFS. Không dùng `chuan_am.sh` cho bộ `hq`.
+
+### Nhạc tự tạo
+
+`python3 SKILL/hq/nhac.py tai` một lần (mẫu nhạc cụ thu âm VSCO 2 CE, CC0, ghim sha256 trong `hq/nhac-cu.json`, khoảng 150 MB). `audio()` trả thêm `moc: {lat: Q(...), dap: Q(...)}`: nhạc đổi màu ở cú lật, mở cả dàn ở lời giải; không khai thì lấy 50% và 82% thời lượng. Tiếng động từ nhạc cụ thật (dùng được cả khi nhạc nền là bài có sẵn): `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì `mix.py` cảnh báo và quay về nhạc sóng sin cũ.
 
 ## Cảnh "ồ", động tác, bối cảnh
 
 Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
+
+Băng và nhịp tim (`hq/fx.js`): `gaiBang(g,x0,x1,y,t,t0)` gai băng mọc lan, `khoiBang(g,x,y,w,h,k)` khối băng trùm vật, `nutBang(g,x,y,k)` vết nứt, `voBang(g,x,y,t,t0)` mảnh băng văng, `chopSang(g,t,t0)`; `nhipTim(g,x,y,t,t0,n)` vòng đỏ theo nhịp, trả về 0..1 để máy quay nhồi, tiếng `heartbeat` đặt cùng mốc `t0 + i * 0.84`.
+
+Con vật, đồ vật nhảy (không phải `actor`): `veNhay(g, (g,q) => {...vẽ vật gốc ở chân}, t, t0, {x0,y0,x1,y1,cao,bay})` lấy đà, co giãn, chậm ở đỉnh, bóng mờ, nhún khi chạm; cần vị trí cho máy quay bám thì gọi `DT.cung(t, t0, o)`. Đáp xuống nước: `vuongMien(g,x,y,t,t0 + bay)` và sfx `splash`.
 
 Nhân vật không đứng chờ: trải `DT.*` (`hq/dong-tac.js`) vào `st` của `actor`: `{...DT.dung(t, A), ...}`, `DT.nhay(t, t0)`, `DT.giatMinh(t, t0)`, `DT.nga(t, t0)`, `DT.reo(t, t0)`, `DT.chi(t, t0, dx, dy)`, `DT.di(t, ta, tb, xa, xb)`. Mỗi hàm có lấy đà, vượt đà rồi mới đứng lại; `sx`, `sy` co giãn người, `sway` cho tóc trễ theo.
 
@@ -81,7 +100,7 @@ Mẫu chỉ để hiểu vật thật: vẽ lại bằng nét của bộ `hq`, k
 const VIDEO = {
   title: 'DÒNG 1|DÒNG 2', /* đủ cỡ từ khung đầu; titlePop: true để bật nảy */ accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
   shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
-  audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]], silence: [] }),
+  audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]] }),
   cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
 };
 ```

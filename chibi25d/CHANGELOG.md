@@ -1,5 +1,13 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.13.0] - 2026-12-26
+
+Bộ `hq`:
+
+- Trộn âm: nhạc một mức cố định, thấp hơn giọng 19 dB; bỏ giảm nhạc theo lời, bỏ khoảng nín (kể cả trong `nhac.py`); tiếng động, tiếng nền cũng giữ một mức. Âm lượng cuối: một hệ số và limiter thay cho `chuan_am.sh`.
+- Nhạc nền mặc định theo `music`: ba bài Kevin MacLeod (CC BY 4.0, ghim sha256 trong `hq/nhac-nen.json`), tự ghi công vào `metadata.md`, `credits.md`. `kb.json` `"nhac": "tu-tao"` để dùng nhạc studio tự chơi. Mới có Sneaky Snitch được người dùng nghe duyệt.
+- Hiệu ứng băng và nhịp tim trong `fx.js`; cú nhảy theo cung cho con vật, đồ vật (`DT.cung`, `veNhay`, `vuongMien`).
+
 ## [0.12.0] - 2026-12-26
 
 ### Thêm

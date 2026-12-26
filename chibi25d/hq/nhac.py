@@ -5,7 +5,7 @@
   python3 nhac.py thu KIEU GIAY ra.wav [lat] [dap]
 
 Ban nhac di theo cot truyen chu khong lap mot vong: mo (cu danh + nhip gat day), dan (giai dieu), day (them day, nhip),
-LAT (vuot chum choe, trong dinh am, doi mau), nin (chi con dan hac va tram), NGUNG nua giay, MO DAP (ca dan day,
+LAT (vuot chum choe, trong dinh am, doi mau), thua (chi con dan hac va tram), MO DAP (ca dan day,
 sao, chuong), ket. Moc LAT va DAP lay tu audio() cua vN.js: {moc: {lat: giay, dap: giay}}; thieu thi 0,5 va 0,82."""
 import hashlib, json, os, subprocess, sys, urllib.parse, urllib.request
 from pathlib import Path
@@ -202,7 +202,7 @@ def compose(kieu, total, lat=None, dap=None, seed=0):
     dap_trong(lat, 1.0)
     for j, x in enumerate(hop(5, MINOR if K["thang"] == MAJOR else MAJOR, 52)):
         dat(buf, not_("violin", x + 12, 2.2, 0.02, 1.2), lat, 0.13, -0.4 + 0.4 * j)
-    # ---- nin: dan hac thua, tram ngan, cang dan; NGUNG truoc DAP
+    # ---- thua: dan hac, tram ngan, cang dan (khong khoang nin)
     ng = 0.55
     n2 = max(1, int(round((dap - ng - lat - 0.9) / bar)))
     b2 = (dap - ng - lat - 0.9) / n2
@@ -222,10 +222,6 @@ def compose(kieu, total, lat=None, dap=None, seed=0):
         if i % 2 == 0:
             giai(t0, K["giai"][i % 4][:3], "piano", 1, 0.20, pan=-0.1)
     tremoroll(dap - ng - 2.0, 2.0, 0.55)
-    cat0, cat1 = int((dap - ng) * SR), int((dap - 0.02) * SR)
-    f = int(0.14 * SR)
-    buf[:, cat0:cat0 + f] *= np.linspace(1, 0, f)
-    buf[:, cat0 + f:cat1] = 0
     # ---- MO DAP: ca dan, giai dieu rong
     dap_trong(dap, 1.1)
     dat(buf, go("crash"), dap, 0.20)
@@ -247,7 +243,6 @@ def compose(kieu, total, lat=None, dap=None, seed=0):
     buf = buf[:, : int(total * SR)]
     import nhac_nen as NN
     buf = NN.reverb(buf, rng, 1.6, 0.16)
-    buf[:, int((dap - ng + 0.14) * SR):int((dap - 0.02) * SR)] *= 0.12  # giu khoang nin truoc dap
     n = int(1.6 * SR)
     buf[:, -n:] *= np.linspace(1, 0, n)
     buf *= 10 ** (-18 / 20) / (np.sqrt(np.mean(buf ** 2)) + 1e-9)
