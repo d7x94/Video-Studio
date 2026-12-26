@@ -11,7 +11,10 @@ Rút từ một video 93 giây về đất lún làm bằng 0.8.0; người dùn
 - `agents/cham-hinh.md`: chấm khung hình có thang 12 điểm, ngưỡng 10, chấm lại bằng agent mới sau khi sửa.
 - `chay.py nhap` in độ sáng và độ bão hòa; mục "Độ sáng" trong `ngu-phap-hinh.md`.
 
+- Thư viện `ngoai_troi.py`: người đội nón lá không mặt, mặt nước ngập có vòng sóng, hàm rải vật không thành lưới.
+
 ### Đổi
+- `soi.py`: một kiểu cỡ cảnh và góc cúi chiếm từ một phần ba số cảnh thì báo `[XEM]` (trước chỉ gợi ý); `SKILL.md` yêu cầu lập bảng cảnh trước khi viết `canh.py`.
 - Agent chấm: ghi chỗ sẽ lướt trước khi chấm, thêm mục "Người và cú lật", "Kể lại", so với bài đã chấm; đạt từ 10/12.
 - Móc câu không còn mặc định là kết luận có số.
 - Bảng nhịp nói việc của từng nhịp, không cho sẵn câu; không lặp câu chuyển của hai video gần nhất.
