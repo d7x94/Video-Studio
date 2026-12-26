@@ -1,5 +1,6 @@
 """hq.py - chibi 2.5D chat luong cao. Chay trong thu muc lam viec (moi video mot thu muc vN + file vN.js).
   bat-dau | kich-ban kb.json | giong v1.. | xem v1 [t1,t2..] | xem-lo v1.. | dong v1.. | giao kb.json
+  thu-nhac v1 "Ten bai,khong"  (ban nghe thu 25 s de so sanh)
   thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (doc lai cau kho nghe, chon ban ro nhat)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
@@ -32,6 +33,17 @@ def kiem_nguon(d):
     loi = [f"NGUON-KHONG-PHAI-LINK: {x}" for x in n if not re.match(r"https?://\S+\.\S+", str(x))]
     return loi + [f"NGUON-WIKIPEDIA: {x}" for x in n if "wikipedia.org" in str(x).lower()]
 
+def kiem_cot(d, lines):
+    """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
+    "lat": canh co cu lat giua video (3..5), "dap": canh tra loi (7 hoac 8)}. "cot": false chi de dung lai du an cu."""
+    c = d.get("cot")
+    if c is False: return []
+    if not isinstance(c, dict): return ['THIEU-COT: khai "cot": {"mat", "hoi", "lat", "dap"} (references/hq.md, muc Cot truyen)']
+    loi = [f"COT-THIEU-{x.upper()}" for x in ("mat", "hoi") if not str(c.get(x) or "").strip()]
+    if c.get("lat") not in (3, 4, 5): loi.append("COT-LAT: cu lat giua phai o canh 3, 4 hoac 5")
+    if not (isinstance(c.get("dap"), int) and c["dap"] >= len(lines) - 1): loi.append("COT-DAP: loi giai giu toi canh ap chot hoac canh cuoi")
+    return loi
+
 def kiem_kich_ban(k, d):
     loi, canh = [], []
     if not 0 <= d.get("duoi", 0) <= 3: loi.append("DUOI: kb.json 'duoi' trong khoang 0..3 giay")
@@ -39,7 +51,8 @@ def kiem_kich_ban(k, d):
     sent = [s.strip() for s in re.split(r"(?<=[.!?…])[”\"]?\s+", all_) if s.strip()]
     if not 195 <= n <= 245: loi.append(f"DO-DAI {n} tieng (can 195..245 cho ~60 s, toc do 0.87)")
     if len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
-    if len(sent[0].split()) > 16: loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=16): vao thang su viec la")
+    if len(sent[0].split()) > (16 if d.get("cot") is False else 11): loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=11, doc het trong khoang 3 giay): neu ngay thu sap mat hoac su viec la")
+    loi += kiem_cot(d, lines)
     for s in sent:
         if len(s.split()) > 30: loi.append(f"CAU-DAI ({len(s.split())} tieng): {s[:50]}")
     if re.search(r"\bbạn\b[^“”]*\?", re.sub(r"“[^”]*”", "", all_), re.I): loi.append("HOI-NGUOI-XEM trong loi ke")
@@ -51,6 +64,10 @@ def kiem_kich_ban(k, d):
     for c in CAM_MO_DAU + list(d.get("cam_mo_dau") or []):
         if mo.startswith(chuan(c)): loi.append(f"MO-DAU-CAM: khong mo dau bang '{c}'")
     loi += kiem_nguon(d)
+    nhac = d.get("nhac")
+    if nhac not in (None, "", "khong", "tu-tao"):
+        dm = json.loads((L / "nhac-nen.json").read_text(encoding="utf-8"))["bai"]
+        if nhac not in dm: loi.append(f"NHAC: khong co bai '{nhac}' (python3 nhac_ngoai.py ds)")
     so = os.environ.get("HQ_SO")
     if so and Path(so).exists():  # trung y tuong cu
         old = Path(so).read_text(encoding="utf-8")
@@ -70,7 +87,7 @@ def kich_ban(f):
         def sub(x):
             for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
             return x
-        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
+        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), **({"nhac": d["nhac"]} if d.get("nhac") else {}), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
             "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
@@ -183,18 +200,47 @@ def do_dong(mp4):
 def dong(vs):
     for v in vs: node(v, "kiem"); node(v, "preview", "4"); do_dong(f"{v}/preview.mp4")
 
+def bu_am(v):
+    """so dB nhan vao audio.wav de ve muc -14 LUFS truoc limiter"""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f"{v}/audio.wav", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    return -14 - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+
+def ghep_am(v):
+    """mot he so khuech dai co dinh roi limiter (khong loudnorm mot luot: am luong se phong xep theo loi), ra khoang -14,5 LUFS"""
+    run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+        "-af", f"volume={bu_am(v):.2f}dB,alimiter=limit=0.75:level=false:attack=3:release=60", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
+
+def thu_nhac(v, ds, giay=25):
+    """moi lua chon mot mp3 ngan (doan dau, da co loi doc va tieng dong) de nguoi dung nghe so sanh"""
+    f = Path(f"{v}/scenes.json"); goc = f.read_text(encoding="utf-8"); ra = Path(v) / "thu-nhac"
+    shutil.rmtree(ra, ignore_errors=True); ra.mkdir()
+    node(v, "kiem"); node(v, "audio")
+    try:
+        for ten in (x.strip() for x in ds.split(",")):
+            f.write_text(json.dumps(dict(json.loads(goc), nhac=ten), ensure_ascii=False), encoding="utf-8")
+            run(PY_, L / "mix.py", v)
+            out = ra / (re.sub(r"[^\w-]+", "_", ten) + ".mp3")
+            run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/audio.wav", "-t", giay, "-af", f"volume={bu_am(v):.2f}dB,alimiter=limit=0.75:level=false:attack=3:release=60", "-ar", "48000", "-b:a", "192k", out)
+            print(out)
+    finally:
+        f.write_text(goc, encoding="utf-8")
+    run(PY_, L / "mix.py", v)  # tra audio.wav, nhac.json ve lua chon cu
+
 def xuat(vs):
     for v in vs:
         node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
-        run("ffmpeg", "-v", "error", "-y", "-i", f"{v}/silent.mp4", "-i", f"{v}/audio.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{v}/final.mp4")
-        run("bash", SC / "chuan_am.sh", f"{v}/final.mp4", stdout=subprocess.DEVNULL)
+        ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
 
-def metadata(m):
+def ghi_cong_nhac(v):
+    f = Path(f"{v}/nhac.json")
+    return json.loads(f.read_text(encoding="utf-8")).get("ghi_cong") if f.exists() else None
+
+def metadata(m, nhac=None):
     """metadata.md lay tu kb.json; 'tieu_de_dang', 'chu_bia' (tuy chon) thay cho tieu de tren hinh"""
     td = m.get("tieu_de_dang") or " ".join(x.strip() for x in m["title"].split("|") if x.strip())
-    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
+    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n" + (f"{nhac}\n\n" if nhac else "") + f"{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
             "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n")
 
 def goi(f):
@@ -215,10 +261,12 @@ def goi(f):
                 if re.search(r"[,.;:!?…][\"”]?$", x["w"]) or len(cur) >= 6 or j == len(w) - 1:
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
-        (d / "metadata.md").write_text(metadata(m), encoding="utf-8")
+        (d / "metadata.md").write_text(metadata(m, ghi_cong_nhac(v)), encoding="utf-8")
         nguon = nguon_cua(m)
         ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
-        (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), nhạc và tiếng động tạo bằng mã hoặc thư viện của studio.\n")
+        gc = ghi_cong_nhac(v)
+        am = f"tiếng động tạo bằng mã hoặc thư viện của studio.\n\n{gc}" if gc else ("nhạc và tiếng động" if json.loads(Path(f"{v}/scenes.json").read_text()).get("nhac") == "tu-tao" else "tiếng động") + " tạo bằng mã hoặc thư viện của studio."
+        (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), {am}\n", encoding="utf-8")
         src = d / "du-an-nguon"; src.mkdir(exist_ok=True)
         for p in (f"{v}.js", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f): shutil.copy(p, src)
         print("GIAO", m["slug"], json.load(open(f"{v}/timeline.json"))["total"], d / f"{m['slug']}_tiktok_9x16.mp4", d / "thumbnail_9x16.png")
@@ -246,6 +294,7 @@ if __name__ == "__main__":
     elif c == "thu-giong": thu_giong(a[0], a[1], int(a[2]) if len(a) > 2 else 5)
     elif c == "chon-giong": chon_giong(a[0], a[1], a[2])
     elif c == "xem": xem(a[0], a[1] if len(a) > 1 else None)
+    elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
     elif c == "dong": dong(a)
     elif c == "xuat": xuat(a)

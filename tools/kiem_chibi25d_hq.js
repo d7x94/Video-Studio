@@ -40,6 +40,26 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   const T = [side * 10, (a + b) * .8], [El, Hd] = ctx.khopTay(S0, T, a, b, side, { buong: true });
   assert(xa(Hd, T) < 1 && Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay buong bi be khuyu');
 }
+// dong-tac.js: bieu cam phai co trong FACE; tay, goc nghieng khong nhay cho giua hai khung lien nhau
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT, FACE } = vm.runInNewContext(`(() => { ${toan}\n${lay('chars.js', 'const FACE = ')};\n${doc('dong-tac.js')}\nreturn { DT, FACE }; })()`);
+  const nghi = { hl: [-12, 130], hr: [12, 130], rot: 0, lean: 0 }, xa = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const cung = x1 => t => DT.cung(t, 1, { x0: 0, y0: 0, x1, y1: 0 });
+  for (const [ten, fn] of Object.entries({ nhay: t => DT.nhay(t, 1), giatMinh: t => DT.giatMinh(t, 1), nga: t => DT.nga(t, 1), reo: t => DT.reo(t, 1), chi: t => DT.chi(t, 1), phai: cung(500), trai: cung(-500), thang: cung(0) })) {
+    let truoc = null;
+    for (let t = .2; t < 4; t += 1 / 60) {
+      const o = { ...nghi, ...fn(t) };
+      assert(!o.expr || FACE[o.expr], `DT.${ten}: khong co bieu cam ${o.expr}`);
+      if (truoc) {
+        for (const k of ['hl', 'hr']) assert(xa(o[k], truoc[k]) < 75, `DT.${ten}: tay ${k} nhay cho tai ${t.toFixed(2)}`);
+        for (const k of ['rot', 'lean']) assert(Math.abs(o[k] - truoc[k]) < .3, `DT.${ten}: ${k} giat tai ${t.toFixed(2)}`);
+      }
+      truoc = o;
+    }
+  }
+}
 // cong kich ban: trung tieu de 2 dong, mo dau cam, nguon
 const py = `
 import sys, json, os, tempfile; sys.path.insert(0, sys.argv[1]); import hq

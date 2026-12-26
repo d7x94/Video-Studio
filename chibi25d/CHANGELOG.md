@@ -1,5 +1,35 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.13.0] - 2026-12-26
+
+Bộ `hq`:
+
+- Trộn âm: nhạc một mức cố định, thấp hơn giọng 19 dB; bỏ giảm nhạc theo lời, bỏ khoảng nín (kể cả trong `nhac.py`); tiếng động, tiếng nền cũng giữ một mức. Âm lượng cuối: một hệ số và limiter thay cho `chuan_am.sh`.
+- Mặc định **không nhạc nền**. Bước chọn nhạc mới (`nhac.md`): tìm hiểu thể loại, chọn trong kho rồi mới chèn; `kb.json` `"nhac"` là tên bài, `"tu-tao"` hoặc `"khong"`.
+- Kho 18 bài Kevin MacLeod (CC BY 4.0, ghim sha256 trong `hq/nhac-nen.json`, bài nào dùng mới tải), tự ghi công vào `metadata.md`, `credits.md`. Mới có Sneaky Snitch được người dùng nghe duyệt.
+- `hq.py thu-nhac v1 "Tên bài,khong"`: bản nghe thử 25 giây để so sánh.
+- Hiệu ứng băng và nhịp tim trong `fx.js`; cú nhảy theo cung cho con vật, đồ vật (`DT.cung`, `veNhay`, `vuongMien`).
+- Sửa: `DT.reo` làm sập dựng hình (biểu cảm `grin` không có); tay nhảy vị trí trong một khung ở `DT.nhay/giatMinh/nga/reo`; `DT.cung` nhảy thẳng đứng bị nghiêng rồi lật; `nutBang` đổi hình khi nứt dài ra; `zoomXuyen` không phủ kín vòng tròn; vật bám tay lệch khi `actor` co giãn (`sx`, `sy`).
+
+## [0.12.0] - 2026-12-26
+
+### Thêm
+- `hq/nhac.py`, `hq/nhac-cu.json`: nhạc nền chơi bằng mẫu nhạc cụ thu âm VSCO 2 CE (CC0, ghim commit và sha256), đi theo cốt truyện (`moc.lat`, `moc.dap` trong `audio()`), thêm tiếng `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì quay về nhạc sóng sin và cảnh báo.
+- `hq/fx.js` (`zoomXuyen`, `boTung`, `lanMau`, `rung`, `songXung`, `vetToc`), `hq/dong-tac.js` (`DT.dung/nhay/giatMinh/nga/reo/chi/di`), `hq/canh-vat.js` (`BANG`, `boiCanh`). `actor` nhận `sx`, `sy`.
+- `references/hq.md`: cốt truyện, nhạc theo cốt, cảnh "ồ".
+
+### Đổi
+- `kich-ban` bắt buộc `"cot": {"mat","hoi","lat","dap"}` và câu mở không quá 11 tiếng. Dự án cũ: `"cot": false`.
+
+### Sửa
+- `hq/chars.js`: bàn tay vẽ một khối, tay cầm vật có viền liền; chân không cong thành vòng khi khuỵu gối nhìn thẳng.
+- `hq/render.js`: thêm `--disable-accelerated-2d-canvas` để dựng khung nhanh hơn trên máy không GPU.
+
+## [0.11.0] - 2026-12-26
+
+### Thêm
+- `references/hq.md`: bước tìm mẫu cho vật có thật (trang phục, con vật, đồ vật, bối cảnh, chuyển động) trước khi viết `vN.js`, ghi `mau.md` (link, đã nhìn ảnh hay chưa, đặc điểm phải có, lỗi dễ vẽ sai) rồi đối chiếu khi xem hình.
+
 ## [0.10.2] - 2026-12-26
 
 ### Đổi

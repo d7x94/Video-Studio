@@ -1,0 +1,205 @@
+{
+ "nguon": "Kevin MacLeod, https://incompetech.com (danh muc: /music/royalty-free/pieces.json)",
+ "giay_phep": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (kiem 2026-12-26)",
+ "base": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/",
+ "bai": {
+  "Sneaky Snitch": {
+   "tam": "vui",
+   "file": "Sneaky Snitch.mp3",
+   "size": 5466943,
+   "sha256": "db1710333d68a215277f77e4e17e1a64bf4ed38f87c70f8d0f56b16b6aa4f884",
+   "nhip": "87",
+   "dai": "00:02:17",
+   "nhac_cu": "Oboe, Strings, Snare Drum",
+   "mo_ta": "An oboe and a snare drum dance a tantalizing number with the whimsical plucks of a string quartet. The staccato nature of the music suggests walking on tiptoes,",
+   "nghe_duyet": true
+  },
+  "Merry Go": {
+   "tam": "vui",
+   "file": "Merry Go.mp3",
+   "size": 4821076,
+   "sha256": "c592ca0a9e2312280ea54070831a216c58ab7242890c0742eb95be5365b6e307",
+   "nhip": "132",
+   "dai": "00:02:00",
+   "nhac_cu": "Piano",
+   "mo_ta": "Comedic and playful, this rag-time ditty has a strong melody, and is heavy in the bass chords. The second minute features flighty finger-work, as if an energeti",
+   "nghe_duyet": false
+  },
+  "Meatball Parade": {
+   "tam": "vui",
+   "file": "Meatball Parade.mp3",
+   "size": 6557551,
+   "sha256": "05a8f9a7a5c3e4f7913f199ebdaf8b4231ed17c002575a717213c947d46df605",
+   "nhip": "150",
+   "dai": "00:03:25",
+   "nhac_cu": "Drums, Bass, Ukulele, Trumpet, Trombone",
+   "mo_ta": "Fast paced, funny, and downright delightful! If you haven't heard this.... seriously take a listen. I'm a big fan of this piece. I get a lot of requests for thi",
+   "nghe_duyet": false
+  },
+  "Vivacity": {
+   "tam": "vui",
+   "file": "Vivacity.mp3",
+   "size": 7413482,
+   "sha256": "6d487ee0acf018137edc1f41ecab23e721165577382a6c8d68072e7174360fcb",
+   "nhip": "142",
+   "dai": "00:03:52",
+   "nhac_cu": "Vibraphone, Bass, Organ, Percussion",
+   "mo_ta": "Happy, peppy, vibraphone piece. Sounds like the late 1950's or early 1960's.",
+   "nghe_duyet": false
+  },
+  "Monkeys Spinning Monkeys": {
+   "tam": "vui",
+   "file": "Monkeys Spinning Monkeys.mp3",
+   "size": 5005207,
+   "sha256": "a5bb345c23849ad0786aa0bc5157a9f2d4039660fe00282e55754d475f36dc14",
+   "nhip": "144",
+   "dai": "00:02:05",
+   "nhac_cu": "Flutes, Violin, Viola, Cello",
+   "mo_ta": "Loopable happy light fluffy piece with bright flutes and a bunch of pizzicato strings.",
+   "nghe_duyet": false
+  },
+  "Marty Gots a Plan": {
+   "tam": "hoi-hop",
+   "file": "Marty Gots a Plan.mp3",
+   "size": 5380559,
+   "sha256": "948e7a1253da8af51dc30b71b3c1c08deebaaf5454547367a23736d3df6a2667",
+   "nhip": "140",
+   "dai": "00:02:48",
+   "nhac_cu": "Cello, Viola, Violin, English Horn, Alto Flute, Percussion, Marimba",
+   "mo_ta": "Sneaking around the house? Use this! Planning a comedic caper? Also good! Semi-random pizzicato is like magic for cheeky hijinks. You know... when Marty gots a ",
+   "nghe_duyet": false
+  },
+  "Dances and Dames": {
+   "tam": "hoi-hop",
+   "file": "Dances and Dames.mp3",
+   "size": 5962419,
+   "sha256": "54d9b282e0340041458911c91810181639f05d87c6782e93aa2c3ac40708f006",
+   "nhip": "120",
+   "dai": "00:02:27",
+   "nhac_cu": "Bass, Drum Kit, Electric Piano, Voice",
+   "mo_ta": "Off-center feeling film noir-like piece with a continually changing time signature. \"Something is amiss on the streets. My job is to figure that out.\"",
+   "nghe_duyet": false
+  },
+  "Enter the Maze": {
+   "tam": "hoi-hop",
+   "file": "Enter the Maze.mp3",
+   "size": 7127287,
+   "sha256": "06fc2496272926375e5ef2c4da2b761283bfe8f6e924c42528e4f52279399ab1",
+   "nhip": "93",
+   "dai": "00:02:58",
+   "nhac_cu": "Percussion, Horn, Misc",
+   "mo_ta": "A thumping bass note intermingles with metallic noises to create a feeling of tension and terror. Screeching synth noises enter occasionally, and after a shrill",
+   "nghe_duyet": false
+  },
+  "Scissors": {
+   "tam": "hoi-hop",
+   "file": "Scissors.mp3",
+   "size": 8312200,
+   "sha256": "3aede2dacf95b6c37c13f7eb1f71cccd236eb722981ebb317505e73bda95c6c3",
+   "nhip": "103",
+   "dai": "00:03:28",
+   "nhac_cu": "Percussion, Synths, Misc",
+   "mo_ta": "Subtle atmospheric sounds and rain-like cymbal elements blend together, creating an aura of intensity and intrigue, suitable for a mysterious or suspenseful pro",
+   "nghe_duyet": false
+  },
+  "Invariance": {
+   "tam": "hoi-hop",
+   "file": "Invariance.mp3",
+   "size": 8675894,
+   "sha256": "1d6e3b8e1a2dca31d911396b2839c832da6380ff05a5538d2050aacaace52eef",
+   "nhip": "108",
+   "dai": "00:03:37",
+   "nhac_cu": "Marimba, Xylophone, Percussion, Basses",
+   "mo_ta": "One file that contains the same piece in 2 tempos; slower and faster. The slower version gives a more tribal feel - the fast one destroys that, and lends a slig",
+   "nghe_duyet": false
+  },
+  "Simple Duet": {
+   "tam": "cam-dong",
+   "file": "Simple Duet.mp3",
+   "size": 8118513,
+   "sha256": "58aae7996c4f651d69edfdee3e8ec8722ddab023c52ff767143de609600736dd",
+   "nhip": "57",
+   "dai": "00:03:19",
+   "nhac_cu": "Piano, Violin",
+   "mo_ta": "Slower, optimistic and simple duet.",
+   "nghe_duyet": false
+  },
+  "Eternal Hope": {
+   "tam": "cam-dong",
+   "file": "Eternal Hope.mp3",
+   "size": 11500749,
+   "sha256": "b410a6e67dfd23868ac3a4f892226ef2d0933b7846d66f8d8472377a1fde36a5",
+   "nhip": null,
+   "dai": "00:04:44",
+   "nhac_cu": "Piano, Strings, Helicon, French Horn, Choir",
+   "mo_ta": "Building hopeful piece. Supported piano solo.",
+   "nghe_duyet": false
+  },
+  "Bittersweet": {
+   "tam": "cam-dong",
+   "file": "Bittersweet.mp3",
+   "size": 6468058,
+   "sha256": "3e12763e7e1955e6017ae7195df2ab7bd5a4faca9a4147eeb81d28d7aa94e5d1",
+   "nhip": "73",
+   "dai": "00:03:22",
+   "nhac_cu": "Synth, Cello, Piano, Choir",
+   "mo_ta": "Ok, I might be crying a little bit. But it is understandable... I went to a party store, and I saw all the colorful balloons with happy sayings on them like \"Ge",
+   "nghe_duyet": false
+  },
+  "At Rest": {
+   "tam": "cam-dong",
+   "file": "At Rest.mp3",
+   "size": 8264831,
+   "sha256": "ec30f84d2acd6ddaefbb16246b050ba89e26e7396a2d48d7e0d0eccaff51f141",
+   "nhip": "57",
+   "dai": "00:03:27",
+   "nhac_cu": "Piano, Voice, Strings, Choir",
+   "mo_ta": "A recurring voice melody cascades over piano chords that sway in the breeze. Strings and horns then play the melody as the piano is slightly more forceful befor",
+   "nghe_duyet": false
+  },
+  "Morning": {
+   "tam": "nhe-nhang",
+   "file": "Morning.mp3",
+   "size": 3068475,
+   "sha256": "25a18be2e8b47ee75c336d9e27ac709bf71f0409806d696ab49ea2bddc113d80",
+   "nhip": "60",
+   "dai": "00:02:33",
+   "nhac_cu": "Classical Guitar, Harp, Flutes",
+   "mo_ta": "Morning. The time of day when you can’t figure out how to get to your drive-thru coffee place because there’s new construction and the sun is super low, so you’",
+   "nghe_duyet": false
+  },
+  "Summer Day": {
+   "tam": "nhe-nhang",
+   "file": "Summer Day.mp3",
+   "size": 7924620,
+   "sha256": "a4b62ce9ea564f511b0f06ea21098907463d1ce6b5a2afe076ae0b2cd328b030",
+   "nhip": "60",
+   "dai": "00:03:18",
+   "nhac_cu": "Guitar, Electric Piano, Bass, Drum Kit",
+   "mo_ta": "Soothing piece with an interesting harmonic left-turn. You got a savage beast? This is just the ticket.",
+   "nghe_duyet": false
+  },
+  "Dreamer": {
+   "tam": "nhe-nhang",
+   "file": "Dreamer.mp3",
+   "size": 6532428,
+   "sha256": "615e65c9ca131c11f8e12970644ed74ef822ec4f643b1d9d0085a223600bcdfb",
+   "nhip": "100",
+   "dai": "00:03:24",
+   "nhac_cu": "Piano, Percussion",
+   "mo_ta": "Gorgeous, rich piano chords run counter to subtle percussions. This piece is a workhouse for video productions. Don't bother with the preview, just download thi",
+   "nghe_duyet": false
+  },
+  "Porch Swing Days - slower": {
+   "tam": "nhe-nhang",
+   "file": "Porch Swing Days - slower.mp3",
+   "size": 8653643,
+   "sha256": "f1d2c17ccbbee215561d5930343d8211f0bc34d2d8eee7125214cd2b028963ba",
+   "nhip": "110",
+   "dai": "00:03:36",
+   "nhac_cu": "Guitars, Bass, Drum Kit, Percussion, Voice",
+   "mo_ta": "Acoustic guitars play a constantly flowing feel-good melody, enhanced by an airy chorus that enters early in the piece. The music is bright and evokes a carefre",
+   "nghe_duyet": false
+  }
+ }
+}
