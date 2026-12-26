@@ -223,14 +223,11 @@ def main(v):
     hop = SR // 100
     noi = np.repeat([np.abs(voice[i:i + hop]).max() > 0.04 for i in range(0, N, hop)], hop)[:N]
     sc = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
-    ten = NG.chon(ev["music"], sc.get("nhac"))
-    mus = NG.doc(ten, total) if ten else None
+    nhac, ten = NG.chon(sc.get("nhac")), None
     that = NH.co_mau()
-    if mus is not None:
-        info = {"key": ten, "bpm": "CC BY 4.0"}
-    else:
-        if ten: print(f"[CANH BAO] chua tai duoc '{ten}' (chay: python3 hq/nhac_ngoai.py tai) -> dung nhac studio tu tao")
-        ten = None
+    if nhac == "khong":
+        mus, info = np.zeros((2, N)), {"key": "khong nhac", "bpm": ""}
+    elif nhac == "tu-tao":
         seed = int(hashlib.sha256((v + ev.get("music", "")).encode()).hexdigest()[:6], 16)
         if that:
             moc = ev.get("moc") or {}
@@ -238,7 +235,10 @@ def main(v):
         else:
             print("[CANH BAO] chua co mau nhac cu that (chay: python3 hq/nhac.py tai) -> dung nhac tong hop song sin")
             mus, info = NN.compose(ev["music"], total, seed)
-    mus = muc_nhac(mus, voice, noi, N)
+        mus = muc_nhac(mus, voice, noi, N)
+    else:
+        ten, info = nhac, {"key": nhac, "bpm": "CC BY 4.0"}
+        mus = muc_nhac(NG.doc(ten, total), voice, noi, N)
     (d / "nhac.json").write_text(json.dumps({"ten": ten, "ghi_cong": NG.ghi_cong(ten) if ten else None}, ensure_ascii=False), encoding="utf-8")
     if ev.get("silence"):
         print("[CANH BAO] bo qua 'silence': nhac giu mot muc, khong khoang nin")

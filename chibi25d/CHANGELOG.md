@@ -5,7 +5,9 @@
 Bộ `hq`:
 
 - Trộn âm: nhạc một mức cố định, thấp hơn giọng 19 dB; bỏ giảm nhạc theo lời, bỏ khoảng nín (kể cả trong `nhac.py`); tiếng động, tiếng nền cũng giữ một mức. Âm lượng cuối: một hệ số và limiter thay cho `chuan_am.sh`.
-- Nhạc nền mặc định theo `music`: ba bài Kevin MacLeod (CC BY 4.0, ghim sha256 trong `hq/nhac-nen.json`), tự ghi công vào `metadata.md`, `credits.md`. `kb.json` `"nhac": "tu-tao"` để dùng nhạc studio tự chơi. Mới có Sneaky Snitch được người dùng nghe duyệt.
+- Mặc định **không nhạc nền**. Bước chọn nhạc mới (`nhac.md`): tìm hiểu thể loại, chọn trong kho rồi mới chèn; `kb.json` `"nhac"` là tên bài, `"tu-tao"` hoặc `"khong"`.
+- Kho 18 bài Kevin MacLeod (CC BY 4.0, ghim sha256 trong `hq/nhac-nen.json`, bài nào dùng mới tải), tự ghi công vào `metadata.md`, `credits.md`. Mới có Sneaky Snitch được người dùng nghe duyệt.
+- `hq.py thu-nhac v1 "Tên bài,khong"`: bản nghe thử 25 giây để so sánh.
 - Hiệu ứng băng và nhịp tim trong `fx.js`; cú nhảy theo cung cho con vật, đồ vật (`DT.cung`, `veNhay`, `vuongMien`).
 
 ## [0.12.0] - 2026-12-26
