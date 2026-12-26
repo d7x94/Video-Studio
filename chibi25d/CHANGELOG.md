@@ -1,5 +1,10 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.11.0] - 2026-12-26
+
+### Thêm
+- `references/hq.md`: bước tìm mẫu cho vật có thật (trang phục, con vật, đồ vật, bối cảnh, chuyển động) trước khi viết `vN.js`, ghi `mau.md` (link, đã nhìn ảnh hay chưa, đặc điểm phải có, lỗi dễ vẽ sai) rồi đối chiếu khi xem hình.
+
 ## [0.10.2] - 2026-12-26
 
 ### Đổi
