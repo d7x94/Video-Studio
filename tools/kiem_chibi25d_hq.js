@@ -66,6 +66,20 @@ with tempfile.TemporaryDirectory() as td:
     try: hq.giao(f); assert False, 'giao phai thoat ma loi'
     except SystemExit as e: assert e.code == 1
 assert xuat == ['v2'] and goi == ['v2'], (xuat, goi)
+# chon-giong mang van tay cua ban thu sang; ban nen hong thi giu tep goc
+from pathlib import Path
+hq.run = lambda *a, **k: Path(a[-1]).write_bytes(b'nen') if a[0] == 'ffmpeg' else None
+hq.keo_duoi = lambda v: None
+with tempfile.TemporaryDirectory() as td:
+    v = Path(td); (v / 'audio').mkdir(); (v / 'thu-giong/audio').mkdir(parents=True)
+    (v / 'audio/van-tay.json').write_text('{"s01": "a", "s02": "cu"}'); (v / 'timeline.json').write_text('{"total": 1}')
+    (v / 'thu-giong/audio/van-tay.json').write_text('{"s02_1": "moi"}'); (v / 'thu-giong/audio/s02_1.wav').write_bytes(b'x')
+    hq.chon_giong(str(v), 's02', '1')
+    assert json.loads((v / 'audio/van-tay.json').read_text()) == {'s01': 'a', 's02': 'moi'}
+    f = v / 'a.mp4'; f.write_bytes(b'goc' * 9)
+    for dat, ra in ((False, b'goc' * 9), (True, b'nen')):
+        hq.run_kiem = lambda *a, dat=dat: dat
+        hq.nen_giao(f, v / 'timeline.json', 5); assert f.read_bytes() == ra and not (v / 'a.nen.mp4').exists()
 `;
 require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(HQ, '..', 'vi-du', 'hq-mau', 'kb.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
 console.log('kiem chibi25d hq: DAT');

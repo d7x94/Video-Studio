@@ -18,7 +18,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 
 1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
-3. `python3 $H giong v1 v2`
+3. `python3 $H giong v1 v2`. Câu có vần khó (nín thở, xé gói, tên riêng): `python3 $H thu-giong v1 s02,s03 5` đọc 5 bản mỗi câu vào `v1/thu-giong/`; chọn bản chép đúng nhất rồi `python3 $H chon-giong v1 s02 3`, sau đó dựng lại nhạc riêng nếu nhạc bám mốc lời. Chép lại cần `faster-whisper` và mô hình ở `~/studio/.tools/whisper/` (skill `video-studio` cài bằng `setup.sh --dich` và `lay_whisper.py medium`); không có thì gửi bản thu cho người dùng nghe. Whisper cũng nghe sai: câu mọi bản đều sai một chỗ thì chưa chắc giọng sai.
 4. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần).
 5. `python3 $H xem v1` (mỗi góc một khung), Read `v1/xem.jpg`, sửa. `python3 $H dong v1` báo đoạn đứng yên quá 1,8 giây.
 6. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần.
@@ -54,6 +54,15 @@ const VIDEO = {
 - Bộ đệm trời tự viết: khóa theo khoảng cách tới chân trời, không theo tọa độ tuyệt đối (mỗi khung nướng lại một lần thì tràn RAM).
 - Cận cảnh: người đứng cách tâm máy quá `540/z` là bị mép khung cắt; vật đang ôm không được che mặt.
 
+## Soát trước khi giao
+
+- Cận cảnh bàn tay: dùng `veTay` (mục cuối file), không tự ghép ngón. `ngonTay` chỉ cho ngón lẻ hoặc cẳng tay, cẳng chân thon; không dùng `R` bo tròn làm ngón (đọc ra thành ống).
+- Tay áo và tay là một khối nối tới vai hoặc tới chăn, ghế; khối rời đọc ra thành vật lạ.
+- "Bước chậm qua" là chân nhấc từng bước (`chanBuoc`), không nhấc cả người theo cung parabol (đọc ra thành nhảy).
+- Manh mối cú lật: để dưới mặt, trên phụ đề, đủ to, có ánh lóe, giữ ít nhất 1 giây.
+- Chữ đếm, chữ hiệu ứng bám lời: góc quay đổi sau khi chữ cuối hiện ít nhất 0,3 giây.
+- Đầu nhân vật không chui vào ô HUD hai góc trên; phụ đề không đè con vật hay đồ đang xem (nâng máy để sàn cao lên).
+
 ## Hàm vẽ
 
 **Máy quay**: `C = makeCam({x, y, z, eye?, roll?})` (y là độ cao nhìn, chân nhân vật ở Y=0), `camMix(a,b,k)`, `proj(C,X,Y,Z)` ra `[sx, sy, s]`, `at(g,C,X,Y,Z,fn)`, `layer(g,C,id,Z,[x0,y0,x1,y1],paint,{blur})` (nền nướng sẵn, `id` khác nhau cho nội dung khác nhau), `dat(g,C,màu_xa,màu_gần)`, `bong(g,C,X,Z,rx)`, `vignette(g)`.
@@ -74,6 +83,8 @@ const VIDEO = {
 - Vật đặt trên ghế, bàn: kiểm xem có bị người đứng trước che không.
 
 `expr`: `n happy smile laugh surprise awe sad cry angry grumpy worry scared sleep sleepy det smug calm shy tender flat`.
+
+**Động tác dùng lại (`props.js`)**: `ngonTay(g,[gốc,giữa,đầu],rộng_gốc,rộng_đầu,da,viền,{mong,nep})`; `xuong2(a,b,l1,l2,bên)` khớp gập hai khúc; `boTruon(g,C,A,t,{x,z,cam:(g)=>...})` bò trườn nhìn ngang quay phải, cho `x` chạy theo thời gian; `chanBuoc(g,C,A,{trai:[X,Y],phai:[X,Y],hong:[X,Y],z})` đôi chân từ hông xuống, `Y` là độ cao cổ chân (0 là sàn, -10 là đặt chân).
 
 **Cảnh (`props.js`)**: `troi(g,stops) saoTroi(g,t,n,y0,y1,seed) trang(g,x,y,r) may(g,x,y,s,seed) doi(g,y,biên,màu0,màu1,seed,x0,x1) la tanLa(g,cx,cy,rx,ry,[3 màu],seed) cayThan(g,x,y,cao,rộng,màu,seed) cayDua(g,x,y,cao,nghiêng,seed) bui(g,x,y,s,pal,seed) co(g,x,y,s,màu,t) nha(g,x,y,rộng,cao,o) cuaSo(g,x,y,w,h,sáng) raoTre(g,x0,x1,y,cao) bien(g,t,y0,y1,mx) song nhaPho(g,x,y,w,h) cotDien denDuong(g,x,y,h) tayTro meo(g,x,y,s,t,{pose,col,flip,blink,stripe}) banhBao hoaDao canhDao cayQuat longDen(g,x,y,r,t)`.
 
@@ -100,6 +111,7 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 
 - `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87, trong khoảng 0.85 đến 1.15), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3, tối đa 1.5), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
 - Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
+- `duoi` (giây, 0 đến 3): giữ hình sau lời cuối cho một cú chốt chỉ có hình và tiếng động.
 - `HQ_LUONG` số đoạn dựng song song (mặc định 2).
 - Trong thư mục làm việc: `node SKILL/hq/render.js v1 loi` quét khung ném lỗi; `... v1 ram t0,t1` đo RAM.
 - Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
@@ -107,3 +119,5 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 ## Chưa có
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
+
+**Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự ghép ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.

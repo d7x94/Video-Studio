@@ -1,5 +1,6 @@
 """hq.py - chibi 2.5D chat luong cao. Chay trong thu muc lam viec (moi video mot thu muc vN + file vN.js).
   bat-dau | kich-ban kb.json | giong v1.. | xem v1 [t1,t2..] | xem-lo v1.. | dong v1.. | giao kb.json
+  thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (doc lai cau kho nghe, chon ban ro nhat)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
 HQ_TIENG_DONG (thu muc .wav tuy chon)."""
@@ -32,7 +33,9 @@ def kiem_nguon(d):
     return loi + [f"NGUON-WIKIPEDIA: {x}" for x in n if "wikipedia.org" in str(x).lower()]
 
 def kiem_kich_ban(k, d):
-    loi, canh = [], []; lines = d["lines"]; all_ = " ".join(lines); n = len(all_.split())
+    loi, canh = [], []
+    if not 0 <= d.get("duoi", 0) <= 3: loi.append("DUOI: kb.json 'duoi' trong khoang 0..3 giay")
+    lines = d["lines"]; all_ = " ".join(lines); n = len(all_.split())
     sent = [s.strip() for s in re.split(r"(?<=[.!?…])[”\"]?\s+", all_) if s.strip()]
     if not 195 <= n <= 245: loi.append(f"DO-DAI {n} tieng (can 195..245 cho ~60 s, toc do 0.87)")
     if len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
@@ -67,16 +70,68 @@ def kich_ban(f):
         def sub(x):
             for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
             return x
-        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": d.get("speed", 0.87),
+        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
             "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
 
+def keo_duoi(v):
+    """"duoi" trong scenes.json: giu hinh them sau loi cuoi cho cu chot khong loi"""
+    d = json.loads(Path(f"{v}/scenes.json").read_text()).get("duoi", 0)
+    if not d: return
+    f = Path(f"{v}/timeline.json"); t = json.loads(f.read_text())
+    t["total"] = round(t["total"] + d, 3); c = t["scenes"][-1]; c["visual_duration"] = round(c["visual_duration"] + d, 3)
+    f.write_text(json.dumps(t, ensure_ascii=False, indent=2))
+
 def giong(vs):
     for v in vs:
         run(PY_, SC / "tts.py", f"{v}/scenes.json", v, stdout=subprocess.DEVNULL)
+        keo_duoi(v)
         run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
         print(v, "giong", json.load(open(f"{v}/timeline.json"))["total"], "s")
+
+def thu_giong(v, ids, n=5):
+    """moi lan doc ra mot ban khac: doc n ban cho tung canh; may co faster-whisper va mo hinh thi chep lai tung ban"""
+    d = json.loads(Path(f"{v}/scenes.json").read_text()); sc = {s["id"]: s for s in d["scenes"]}; ra = Path(v) / "thu-giong"
+    la = [i for i in ids.split(",") if i not in sc]
+    if la: sys.exit(f"[LOI] {v} khong co canh {', '.join(la)}")  # kiem truoc khi xoa ban thu cu
+    ds = [dict(sc[i], id=f"{i}_{k}") for i in ids.split(",") for k in range(n)]
+    shutil.rmtree(ra, ignore_errors=True); ra.mkdir()
+    (ra / "scenes.json").write_text(json.dumps(dict(d, scenes=ds), ensure_ascii=False))
+    run(PY_, SC / "tts.py", ra / "scenes.json", ra, stdout=subprocess.DEVNULL)
+    mh = next((m for m in (HOME / ".tools/whisper/medium", HOME / ".tools/whisper/small") if (m / "model.bin").exists()), None)
+    try: import numpy as np, soundfile as sf; from scipy.signal import resample_poly; from faster_whisper import WhisperModel
+    except ImportError: mh = None
+    if not mh: print(f"Khong co faster-whisper hoac mo hinh: nghe {ra}/audio/*.wav roi 'chon-giong'"); return
+    w = WhisperModel(str(mh), device="cpu", compute_type="int8")
+    for s in ds:
+        x, sr = sf.read(ra / "audio" / f"{s['id']}.wav", dtype="float32")
+        x = resample_poly(x if x.ndim == 1 else x.mean(1), 16000, sr).astype(np.float32)
+        nghe = " ".join(y.text.strip() for y in w.transcribe(x, language="vi", beam_size=5, condition_on_previous_text=False)[0])
+        dung = sum(t in chuan(nghe).split() for t in chuan(s["narration"]).split()) / len(chuan(s["narration"]).split())
+        print(s["id"], f"{dung:.2f}", nghe, flush=True)
+
+def chon_giong(v, sid, k):
+    shutil.copyfile(f"{v}/thu-giong/audio/{sid}_{k}.wav", f"{v}/audio/{sid}.wav")
+    # mang theo van tay cua ban thu: thieu buoc nay thi sau khi sua loi, 'giong' chay lai se doc de len ban da chon
+    f = Path(f"{v}/audio/van-tay.json"); vt = json.loads(f.read_text()) if f.exists() else {}
+    vt[sid] = json.loads(Path(f"{v}/thu-giong/audio/van-tay.json").read_text())[f"{sid}_{k}"]
+    f.write_text(json.dumps(vt, ensure_ascii=False, indent=1, sort_keys=True))
+    run(PY_, SC / "tts.py", f"{v}/scenes.json", v, "--retime", stdout=subprocess.DEVNULL); keo_duoi(v)
+    run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
+    print(v, sid, "dung ban", k, "- tong", json.load(open(f"{v}/timeline.json"))["total"], "s")
+
+def run_kiem(mp4, tl):
+    return subprocess.run([PY_, str(SC / "check_output.py"), str(tl), str(mp4), "--chuan-am"]).returncode == 0
+
+def nen_giao(f, tl, nguong=60e6):
+    """hat mua lam tep crf 16 rat nang (58 s ra khoang 230 MB): tep giao lon hon nguong thi ma hoa lai;
+    ban nen phai qua check_output.py moi thay ban goc"""
+    if f.stat().st_size <= nguong: return
+    tam = f.with_suffix(".nen.mp4")
+    run("ffmpeg", "-v", "error", "-y", "-i", f, "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-tune", "animation", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "copy", "-movflags", "+faststart", tam)
+    if run_kiem(tam, tl): tam.replace(f)
+    else: tam.unlink(); print(f"[CANH BAO] ban nen khong dat check_output.py, giu tep goc {f.stat().st_size / 1e6:.0f} MB: {f}")
 
 def chup(v, ts):
     node(v, "kiem"); shutil.rmtree(f"{v}/stills", ignore_errors=True); node(v, "stills", ts)
@@ -144,6 +199,7 @@ def goi(f):
     for v, m in json.loads(Path(f).read_text()).items():
         d = OUT / m["slug"]; d.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f"{v}/final.mp4", d / f"{m['slug']}_tiktok_9x16.mp4")
+        nen_giao(d / f"{m['slug']}_tiktok_9x16.mp4", f"{v}/timeline.json")
         im = Image.open(f"{v}/cover.jpg").convert("RGB"); im.save(d / "thumbnail_9x16.png"); im.crop((0, 240, 1080, 1680)).save(d / "thumbnail_3x4.png")
         srt, i = "", 0
         for sc in json.load(open(f"{v}/moc-tu.json"))["scenes"]:
@@ -181,6 +237,8 @@ if __name__ == "__main__":
         os.execvp("bash", ["bash", "-c", f"source {shlex.quote(str(ENV))} && exec python3 " + shlex.join([str(Path(__file__).resolve()), c, *a])])
     if c == "kich-ban": kich_ban(a[0])
     elif c == "giong": giong(a)
+    elif c == "thu-giong": thu_giong(a[0], a[1], int(a[2]) if len(a) > 2 else 5)
+    elif c == "chon-giong": chon_giong(a[0], a[1], a[2])
     elif c == "xem": xem(a[0], a[1] if len(a) > 1 else None)
     elif c == "xem-lo": xem_lo(a)
     elif c == "dong": dong(a)
