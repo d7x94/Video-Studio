@@ -119,3 +119,5 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 ## Chưa có
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
+
+**Bàn tay cận cảnh**: dùng `banTay(g, phan, skin, { ke, lw })` cho cả bàn tay (ngón `{p:[gốc,giữa,đầu], w:[rộng gốc,rộng đầu]}`, lòng `{e:[x,y,rx,ry,xoay]}`, cẳng tay cùng danh sách). Không ghép ngón bằng nhiều hình viền riêng: người xem thấy như ống rời, rất quái. Ngón mập và ngắn, khép sát nhau, `ke` vẽ vạch giữa hai ngón.
