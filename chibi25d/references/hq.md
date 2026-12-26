@@ -120,4 +120,4 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
 
-**Bàn tay cận cảnh**: dùng `banTay(g, phan, skin, { ke, lw })` cho cả bàn tay (ngón `{p:[gốc,giữa,đầu], w:[rộng gốc,rộng đầu]}`, lòng `{e:[x,y,rx,ry,xoay]}`, cẳng tay cùng danh sách). Không ghép ngón bằng nhiều hình viền riêng: người xem thấy như ống rời, rất quái. Ngón mập và ngắn, khép sát nhau, `ke` vẽ vạch giữa hai ngón.
+**Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự vẽ ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.

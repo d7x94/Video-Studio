@@ -252,22 +252,3 @@ function chanBuoc(g, C, A, o) {
     c.beginPath(); c.moveTo(hx - 108, hy - 40); c.quadraticCurveTo(hx - 140, hy - 300, hx - 130, hy - 700); c.lineTo(hx + 130, hy - 700); c.quadraticCurveTo(hx + 140, hy - 300, hx + 108, hy - 40); c.quadraticCurveTo(hx, hy - 16, hx - 108, hy - 40); c.closePath(); c.fillStyle = lg(c, hx - 140, 0, hx + 140, 0, [toi(ao, .22), sang(ao, .2), toi(ao, .12)]); c.fill(); St(c, 6, toi(ao, .55));
   });
 }
-
-// ban tay mot khoi (can canh): moi phan chung mot duong vien nen khong ra thanh ong roi.
-// phan: {p:[goc,giua,dau], w:[rong_goc,rong_dau]} hoac {e:[x,y,rx,ry,xoay]}; o = { ke:[[i,j]] vach ngan hai ngon ap nhau, lw, truoc: (g) => ve de len truoc vach }
-function banTay(g, phan, skin, o = {}) {
-  const edge = toi(skin, .36), lw = o.lw || 8, qp = ([a, b, c], k) => { const c1 = [2 * b[0] - (a[0] + c[0]) / 2, 2 * b[1] - (a[1] + c[1]) / 2], m = 1 - k; return [m * m * a[0] + 2 * m * k * c1[0] + k * k * c[0], m * m * a[1] + 2 * m * k * c1[1] + k * k * c[1]]; };
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const bao = (x, y, r) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); };
-  const hinh = phan.map(q => { const P2 = new Path2D(); if (q.e) { const [x, y, rx, ry, a = 0] = q.e; P2.ellipse(x, y, rx, ry, a, 0, TAU); bao(x, y, Math.max(rx, ry)); return P2; }
-    const L = [], Rr = [];
-    for (let i = 0; i <= 16; i++) { const k = i / 16, A = qp(q.p, Math.max(0, k - .02)), B = qp(q.p, Math.min(1, k + .02)), M = qp(q.p, k), tx_ = B[0] - A[0], ty = B[1] - A[1], n = Math.hypot(tx_, ty) || 1, w = lerp(q.w[0], q.w[1], k) / 2; L.push([M[0] - ty / n * w, M[1] + tx_ / n * w]); Rr.push([M[0] + ty / n * w, M[1] - tx_ / n * w]); bao(M[0], M[1], w); }
-    const [a, , c] = q.p, d1 = qp(q.p, .98), d0 = qp(q.p, .02), g1 = Math.atan2(c[1] - d1[1], c[0] - d1[0]), g0 = Math.atan2(d0[1] - a[1], d0[0] - a[0]);
-    P2.moveTo(L[0][0], L[0][1]); for (const s of L) P2.lineTo(s[0], s[1]); P2.arc(c[0], c[1], q.w[1] / 2, g1 + Math.PI / 2, g1 - Math.PI / 2, true); for (let i = 16; i >= 0; i--) P2.lineTo(Rr[i][0], Rr[i][1]); P2.arc(a[0], a[1], q.w[0] / 2, g0 - Math.PI / 2, g0 + Math.PI / 2, true); P2.closePath(); return P2; });
-  g.save(); g.lineJoin = 'round'; g.strokeStyle = edge; g.lineWidth = lw * 2; for (const h of hinh) g.stroke(h);
-  g.fillStyle = lg(g, x0, y0, x1, y1, [sang(skin, .2), skin, mix(skin, '#d0806a', .22)]); for (const h of hinh) g.fill(h);
-  g.lineCap = 'round'; g.strokeStyle = rgba(edge, .75); g.lineWidth = lw * .6;
-  for (const [i, j] of o.ke || []) { const A = phan[i], B = phan[j]; let ve = false; g.beginPath();
-    for (let k = .3; k <= 1.001; k += .05) { const a = qp(A.p, k), b = qp(B.p, k), d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > (lerp(A.w[0], A.w[1], k) + lerp(B.w[0], B.w[1], k)) / 2) break; const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; ve ? g.lineTo(x, y) : g.moveTo(x, y); ve = true; }
-    g.stroke(); }
-  g.restore();
-}

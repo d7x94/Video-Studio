@@ -12,7 +12,7 @@ function html() {
     return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
-  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'kt.js', 'them.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
+  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
