@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.10.1] - 2026-12-26
+
+### Sửa
+- `hq`: tiêu đề đủ cỡ từ khung đầu (trước phóng từ 55% trong khoảng 0,3 giây); bật nảy như cũ bằng `titlePop: true`. `title` rỗng thì không còn vẽ dải tối.
+- `hq` `goi`: tiêu đề trong `metadata.md` không còn dấu `|`; thêm dòng chữ trên ảnh bìa và nhắc nhãn AI. `kb.json` thêm tùy chọn `tieu_de_dang`, `chu_bia`.
+
+### Thêm
+- `references/hq.md`: sáu mục soát về nền lặp, góc tĩnh, rượt đuổi, đoạn kết, đồ nền nhỏ, vùng giao diện TikTok.
+
 ## [0.10.0] - 2026-12-26
 
 ### Thêm

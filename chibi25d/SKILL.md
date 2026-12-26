@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan v
 
 # chibi25d
 
-Phiên bản skill: 0.10.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.10.1 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 

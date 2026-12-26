@@ -51,10 +51,10 @@ function phuDe(g, t) {
   g.restore();
 }
 function tieuDe(g, t) {
-  if (t > 2.0) return; const out = seg(t, 1.7, 2.0); g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60);
+  if (t > 2.0 || !VIDEO.title) return; const out = seg(t, 1.7, 2.0); g.save(); g.globalAlpha = 1 - out; g.translate(0, -out * 60);
   const lines = VIDEO.title.split('|'), size = VIDEO.titleSize || 92, y0 = VIDEO.titleY || 300;
   g.fillStyle = lg(g, 0, 0, 0, y0 + 300, ['rgba(16,6,30,.5)', 'rgba(16,6,30,.28)', 'rgba(16,6,30,0)']); g.fillRect(0, 0, W, y0 + 300);
-  lines.forEach((l, i) => { const k = back(seg(t, .02 + i * .12, .34 + i * .12)); chu(g, l, W / 2, y0 + i * size * 1.18, size, { s: .55 + .45 * k, rot: -.025, fill: i === lines.length - 1 ? (VIDEO.accent || '#ffd84a') : '#fff', lw: 20, stroke: '#24103c' }); });
+  lines.forEach((l, i) => { const k = VIDEO.titlePop ? back(seg(t, .02 + i * .12, .34 + i * .12)) : 1; chu(g, l, W / 2, y0 + i * size * 1.18, size, { s: .55 + .45 * k, rot: -.025, fill: i === lines.length - 1 ? (VIDEO.accent || '#ffd84a') : '#fff', lw: 20, stroke: '#24103c' }); });
   g.restore();
 }
 
