@@ -44,6 +44,35 @@ def thieu_nguon(D):
         m = CO_SO.search(unicodedata.normalize("NFC", s["narration"]).lower())
         if m and not C: kq.append(f"{s['id']}: loi co so ('{m.group()}') ma claims trong")
     return kq
+# Dem so chinh trong loi doc (so viet bang chu): cum so co hang (muoi, tram...), hoac dung truoc don vi, hoac sau "gap".
+CHU_SO = set("một mốt hai ba bốn tư sáu bảy tám chín lăm".split()); HANG = set("mười mươi chục trăm nghìn ngàn vạn triệu tỷ tỉ rưỡi".split())
+DAI_DO = set("phân ly tấc mét".split()); DON_VI = DAI_DO | set("năm tháng tuần ngày giờ tiếng phút giây lần tuổi đồng khối lon hạt người độ cân ký lít hecta".split())
+def so_chinh(D):
+    """tra (cac cum so khac nhau, cac don vi do dai da dung). "mot nam", "mot lan" khong tinh: "mot" o do la mao tu"""
+    so, dai = {}, {}
+    for s in D["scenes"]:
+        for ve in re.split(r"[.,;:!?…]+", unicodedata.normalize("NFC", s["narration"]).lower()):
+            w = re.findall(r"\w+", ve); w += ["", ""]; i = 0
+            def la_so(j):
+                if w[j] in CHU_SO or w[j] in HANG: return True
+                if w[j] == "năm": return w[j + 1] in HANG or w[j + 1] in DON_VI  # "nam tieng" la so, "moi nam" khong
+                return w[j] == "phần" and (w[j + 1] in CHU_SO or w[j + 1] == "trăm" or w[j + 1] == "năm")
+            while i < len(w) - 2:
+                if not la_so(i): i += 1; continue
+                j = i
+                while j < len(w) - 2 and la_so(j): j += 1
+                cum, sau = w[i:j], w[j]; i = j
+                if sau == "ly" and w[j + 1] not in ("", "rưỡi", "mỗi", "một"): sau = ""  # ly ca phe, ly nuoc
+                if sau == "cây" and w[j + 1] == "số": sau = "cây số"
+                don = sau if sau in DON_VI or sau == "cây số" else ""
+                manh = any(x in HANG or x == "phần" for x in cum) or (i - len(cum) > 0 and w[i - len(cum) - 1] == "gấp")
+                if cum == ["một"] and don not in DAI_DO | {"đồng", "khối", "cây số"}: continue
+                if not (manh or don): continue
+                duoi = [don] if don else []
+                if don and w[j + 1] == "rưỡi": duoi.append("rưỡi"); i = j + 2  # "ba ly ruoi" la mot so
+                so.setdefault(" ".join(cum + duoi), s["id"])
+                if don in DAI_DO | {"cây số"}: dai.setdefault(don, s["id"])
+    return so, dai
 def tieng(P):
     V = vs(); chay("python3", V / "scripts/tts.py", P / "scenes.json", P); chay("python3", V / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
 def nhip(P):
@@ -114,6 +143,9 @@ def kiem(P):
     N = nhip(P); D = json.loads((P / "scenes.json").read_text(encoding="utf-8")); loi = 0; n = len(N["tu"]); noi = N["tu"][-1]["e"] - N["tu"][0]["s"]
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
     loi += b(3.0 <= n / noi <= 4.6, f"toc do {n / noi:.2f} tieng/giay (mau 3,2; khoang hop ly 3,0 den 4,6)"); loi += b(N["tu"][0]["s"] <= .35, f"loi bat dau o {N['tu'][0]['s']:.2f} giay"); d = [len(c["tu"]) for c in N["cum"]]; loi += b(max(d) <= 7, f"cum phu de dai nhat {max(d)} tieng, trung binh {sum(d) / len(d):.1f} (mau 3,7)")
+    so, do_dai = so_chinh(D); tran = max(4, round(4 * N["dai"] / 60))
+    loi += b(len(so) <= tran, f"{len(so)} so chinh trong loi (toi da khoang {tran}, 4 so moi 60 giay; may dem gan dung): " + "; ".join(f"{v} {k}" for k, v in so.items()))
+    loi += b(len(do_dai) <= 1, "don vi do dai trong loi: " + (", ".join(f"{k} ({v})" for k, v in do_dai.items()) or "khong co") + ("" if len(do_dai) <= 1 else "; giu mot don vi cho cung mot dai luong"))
     loi += b(len(N["cat"]) >= 1, f"{len(N['cat'])} khoang tat nhac truoc cu lat")
     thieu = thieu_nguon(D); loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
     f = P / "renders/final_portrait.mp4"

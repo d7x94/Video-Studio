@@ -1,5 +1,20 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.9.0] - 2026-12-26
+Rút từ một video 93 giây về đất lún làm bằng 0.8.0; người dùng chấm kịch bản 6/10 trong khi agent chấm 8/10.
+
+### Thêm
+- `chay.py kiem`: đếm số chính trong lời (báo khi quá 4 số mỗi 60 giây) và báo khi lẫn đơn vị độ dài. Đếm gần đúng, người viết vẫn phải đọc danh sách.
+- `references/kich-ban-da-cham.md`: kịch bản người dùng đã chấm, làm mốc cho agent chấm.
+- Công thức: ghi người chịu hậu quả, điều người xem đang tin, câu làm họ đổi ý; viết 3 đến 5 câu mở khác kiểu.
+
+### Đổi
+- Agent chấm: ghi chỗ sẽ lướt trước khi chấm, thêm mục "Người và cú lật", "Kể lại", so với bài đã chấm; đạt từ 10/12.
+- Móc câu không còn mặc định là kết luận có số.
+- Bảng nhịp nói việc của từng nhịp, không cho sẵn câu; không lặp câu chuyển của hai video gần nhất.
+- Số dự báo chỉ dùng dự báo đã công bố; không tự ngoại suy.
+- Phản diện phải được lời nhắc tới trong khoảng 10 giây đầu.
+
 ## [0.8.0] - 2026-12-25
 Rút từ một video 101,8 giây về cà phê làm bằng 0.6.1; người dùng chấm kịch bản 5/10, chê kết "chọn một trong hai" lặp lại.
 
