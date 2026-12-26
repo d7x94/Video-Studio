@@ -860,7 +860,8 @@ SC_BLADE, SC_SHANK, SC_RING = _scissor_blade()
 
 def scissors(F, m, open_=.4):
     for sg, dz in ((1, .006), (-1, -.006)):
-        mm = M(m, T(0, 0, dz), Rz(sg * open_), Sc(1, sg, 1))
+        # nua duoi: xoay nua vong quanh truc x, khong dung ty le am (lat guong lam nguoc phap tuyen, sai mau)
+        mm = M(m, T(0, 0, dz), Rz(sg * open_), Rx(0 if sg > 0 else PI))
         F.add(SC_BLADE, 'steel', mm, two=True)
         F.add(SC_SHANK, 'steel', mm)
         F.add(SC_RING, 'pred', mm)
