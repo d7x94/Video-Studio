@@ -56,7 +56,7 @@ const VIDEO = {
 
 ## Soát trước khi giao
 
-- Cận cảnh tay: dùng `ngonTay` (thon, cong, có móng), không dùng `R` bo tròn làm ngón (đọc ra thành ống). Ngón phải mọc từ lòng bàn tay và ôm đúng vật.
+- Cận cảnh bàn tay: dùng `veTay` (mục cuối file), không tự ghép ngón. `ngonTay` chỉ cho ngón lẻ hoặc cẳng tay, cẳng chân thon; không dùng `R` bo tròn làm ngón (đọc ra thành ống).
 - Tay áo và tay là một khối nối tới vai hoặc tới chăn, ghế; khối rời đọc ra thành vật lạ.
 - "Bước chậm qua" là chân nhấc từng bước (`chanBuoc`), không nhấc cả người theo cung parabol (đọc ra thành nhảy).
 - Manh mối cú lật: để dưới mặt, trên phụ đề, đủ to, có ánh lóe, giữ ít nhất 1 giây.
@@ -120,4 +120,4 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
 
-**Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự vẽ ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.
+**Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự ghép ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.

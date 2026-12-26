@@ -93,8 +93,10 @@ def giong(vs):
 def thu_giong(v, ids, n=5):
     """moi lan doc ra mot ban khac: doc n ban cho tung canh; may co faster-whisper va mo hinh thi chep lai tung ban"""
     d = json.loads(Path(f"{v}/scenes.json").read_text()); sc = {s["id"]: s for s in d["scenes"]}; ra = Path(v) / "thu-giong"
-    shutil.rmtree(ra, ignore_errors=True); ra.mkdir()
+    la = [i for i in ids.split(",") if i not in sc]
+    if la: sys.exit(f"[LOI] {v} khong co canh {', '.join(la)}")  # kiem truoc khi xoa ban thu cu
     ds = [dict(sc[i], id=f"{i}_{k}") for i in ids.split(",") for k in range(n)]
+    shutil.rmtree(ra, ignore_errors=True); ra.mkdir()
     (ra / "scenes.json").write_text(json.dumps(dict(d, scenes=ds), ensure_ascii=False))
     run(PY_, SC / "tts.py", ra / "scenes.json", ra, stdout=subprocess.DEVNULL)
     mh = next((m for m in (HOME / ".tools/whisper/medium", HOME / ".tools/whisper/small") if (m / "model.bin").exists()), None)
@@ -111,16 +113,25 @@ def thu_giong(v, ids, n=5):
 
 def chon_giong(v, sid, k):
     shutil.copyfile(f"{v}/thu-giong/audio/{sid}_{k}.wav", f"{v}/audio/{sid}.wav")
+    # mang theo van tay cua ban thu: thieu buoc nay thi sau khi sua loi, 'giong' chay lai se doc de len ban da chon
+    f = Path(f"{v}/audio/van-tay.json"); vt = json.loads(f.read_text()) if f.exists() else {}
+    vt[sid] = json.loads(Path(f"{v}/thu-giong/audio/van-tay.json").read_text())[f"{sid}_{k}"]
+    f.write_text(json.dumps(vt, ensure_ascii=False, indent=1, sort_keys=True))
     run(PY_, SC / "tts.py", f"{v}/scenes.json", v, "--retime", stdout=subprocess.DEVNULL); keo_duoi(v)
     run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
     print(v, sid, "dung ban", k, "- tong", json.load(open(f"{v}/timeline.json"))["total"], "s")
 
-def nen_giao(f, nguong=60e6):
-    """hat mua lam tep crf 16 rat nang (58 s ra khoang 230 MB): tep giao lon hon nguong thi ma hoa lai"""
+def run_kiem(mp4, tl):
+    return subprocess.run([PY_, str(SC / "check_output.py"), str(tl), str(mp4), "--chuan-am"]).returncode == 0
+
+def nen_giao(f, tl, nguong=60e6):
+    """hat mua lam tep crf 16 rat nang (58 s ra khoang 230 MB): tep giao lon hon nguong thi ma hoa lai;
+    ban nen phai qua check_output.py moi thay ban goc"""
     if f.stat().st_size <= nguong: return
     tam = f.with_suffix(".nen.mp4")
     run("ffmpeg", "-v", "error", "-y", "-i", f, "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-tune", "animation", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "copy", "-movflags", "+faststart", tam)
-    tam.replace(f)
+    if run_kiem(tam, tl): tam.replace(f)
+    else: tam.unlink(); print(f"[CANH BAO] ban nen khong dat check_output.py, giu tep goc {f.stat().st_size / 1e6:.0f} MB: {f}")
 
 def chup(v, ts):
     node(v, "kiem"); shutil.rmtree(f"{v}/stills", ignore_errors=True); node(v, "stills", ts)
@@ -188,7 +199,7 @@ def goi(f):
     for v, m in json.loads(Path(f).read_text()).items():
         d = OUT / m["slug"]; d.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f"{v}/final.mp4", d / f"{m['slug']}_tiktok_9x16.mp4")
-        nen_giao(d / f"{m['slug']}_tiktok_9x16.mp4")
+        nen_giao(d / f"{m['slug']}_tiktok_9x16.mp4", f"{v}/timeline.json")
         im = Image.open(f"{v}/cover.jpg").convert("RGB"); im.save(d / "thumbnail_9x16.png"); im.crop((0, 240, 1080, 1680)).save(d / "thumbnail_3x4.png")
         srt, i = "", 0
         for sc in json.load(open(f"{v}/moc-tu.json"))["scenes"]:

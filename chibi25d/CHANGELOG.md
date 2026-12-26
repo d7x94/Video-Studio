@@ -4,13 +4,13 @@
 
 ### Thêm
 - `veTay`: thư viện 10 dáng bàn tay cận cảnh (bản tạm, chưa chốt) từ hình Noto Emoji (Apache 2.0), đổi màu theo da nhân vật, không tự ghép ngón bằng tọa độ.
-- `hq.py thu-giong` / `chon-giong`: đọc nhiều bản cho câu khó nghe, chép lại bằng Whisper nếu máy có sẵn, ghép bản rõ nhất. Mỗi lần VieNeu đọc ra một bản khác nhau.
+- `hq.py thu-giong` / `chon-giong`: đọc nhiều bản cho câu khó nghe, chép lại bằng Whisper nếu máy có sẵn, ghép bản rõ nhất. Mỗi lần VieNeu đọc ra một bản khác nhau. Bản đã chọn giữ nguyên khi chạy lại `giong`, trừ khi đổi lời, giọng hay tốc độ.
 - `kb.json` thêm `duoi` (0 đến 3 giây): giữ hình sau lời cuối cho cú chốt không lời, `giong` chạy lại không mất.
 - `props.js`: `ngonTay` (ngón, cẳng tay thon), `xuong2`, `boTruon` (bò trườn khuỷu, gối không trượt), `chanBuoc` (cận cảnh đôi chân bước qua vật).
 - `references/hq.md`: mục soát trước khi giao (cận cảnh tay, manh mối, hành động, vùng HUD).
 
 ### Đổi
-- `goi` mã hóa lại tệp giao lớn hơn 60 MB (hạt mưa làm bản crf 16 rất nặng: video 58 giây khoảng 230 MB, còn 46 MB, SSIM 0,96).
+- `goi` mã hóa lại tệp giao lớn hơn 60 MB (hạt mưa làm bản crf 16 rất nặng: video 58 giây khoảng 230 MB, còn 46 MB, SSIM 0,96). Bản nén phải qua `check_output.py`, không đạt thì giữ tệp gốc.
 
 ## [0.9.0] - 2026-12-25
 
