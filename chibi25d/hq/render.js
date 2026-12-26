@@ -64,7 +64,7 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
     const doan = async k => {
       const a = Math.floor(N * k / K), z = Math.floor(N * (k + 1) / K); const { b, p, errs } = await open();
       const out = tep(k); parts[k] = out;
-      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', '-vf', `scale=${draft ? '540:960:' : ''}in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'fast', '-crf', draft ? '24' : '16', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(30 / step), '-i', '-', '-vf', `scale=${draft ? '540:960:' : ''}in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', draft ? '24' : '16', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-g', '60', '-threads', '2', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       const xong = new Promise((r, j) => { ff.on('error', j); ff.on('close', c => c ? j(new Error(`ffmpeg phan ${k} loi, ma ${c}`)) : r()); }); xong.catch(() => {}); ff.stdin.on('error', () => {});
       try {
       for (let i = a; i < z; i += step) { const d = buf(await grab(p, 'renderAt', i / 30, draft ? 0.85 : 0.97)); if (!ff.stdin.write(d)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), xong]); }

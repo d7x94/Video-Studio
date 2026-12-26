@@ -12,7 +12,7 @@ python3 SKILL/canvas/chay.py DU_AN --tu video               # video, âm thanh, 
 python3 SKILL/scripts/kiem_video.py DU_AN/output/*.mp4 --ra DU_AN/qa/kv --tai 12.3,41
 ```
 
-Thời gian đo trên video mẫu 60 giây, máy 4 nhân, một lần: `--tu video` đến hết là 131 giây (chưa tính lồng tiếng).
+Thời gian đo trên video mẫu 60 giây, máy 4 nhân, một lần: `--tu video` đến hết là 81 giây từ 0.10.2 (trước là 131 giây; chưa tính lồng tiếng).
 
 ## Thư mục dự án
 
