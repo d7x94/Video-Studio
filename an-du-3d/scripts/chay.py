@@ -139,6 +139,10 @@ def thong_so(f, dai, b):
     L, TP = re.search(r"I:\s+(-?[\d.]+) LUFS", e), re.search(r"Peak:\s+(-?[\d.]+) dBFS", e)
     if not (L and TP): return loi + b(False, "khong do duoc do to")
     return loi + b(-15 <= float(L[1]) <= -13 and float(TP[1]) <= -1, f"do to {L[1]} LUFS, dinh {TP[1]} dBTP (can -15 den -13, dinh khong qua -1)")
+def do_sang(f):
+    """do sang, bao hoa ngay o ban nhap (lech ban cuoi khoang 0,01) de sua truoc khi dung ban cuoi"""
+    r = sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)], capture_output=True, text=True)
+    print("\n".join(x for x in r.stdout.splitlines() if "do_sang" in x or "bao_hoa" in x) or f"[XEM] khong do duoc do sang: {r.stderr.strip()[-200:]}")
 def kiem(P):
     N = nhip(P); D = json.loads((P / "scenes.json").read_text(encoding="utf-8")); loi = 0; n = len(N["tu"]); noi = N["tu"][-1]["e"] - N["tu"][0]["s"]
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
@@ -172,7 +176,7 @@ def main():
     elif v == "tieng": tieng(P)
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
-    elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4")
+    elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4"); do_sang(P / "renders/nhap.mp4")
     elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "15", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "uoc": nhip(P); uoc(P)

@@ -8,6 +8,9 @@ Rút từ một video 93 giây về đất lún làm bằng 0.8.0; người dùn
 - `references/kich-ban-da-cham.md`: kịch bản người dùng đã chấm, làm mốc cho agent chấm.
 - Công thức: ghi người chịu hậu quả, điều người xem đang tin, câu làm họ đổi ý; viết 3 đến 5 câu mở khác kiểu.
 
+- `agents/cham-hinh.md`: chấm khung hình có thang 12 điểm, ngưỡng 10, chấm lại bằng agent mới sau khi sửa.
+- `chay.py nhap` in độ sáng và độ bão hòa; mục "Độ sáng" trong `ngu-phap-hinh.md`.
+
 ### Đổi
 - Agent chấm: ghi chỗ sẽ lướt trước khi chấm, thêm mục "Người và cú lật", "Kể lại", so với bài đã chấm; đạt từ 10/12.
 - Móc câu không còn mặc định là kết luận có số.
