@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.13.1] - 2026-12-26
+
+Sửa bộ `hq`:
+
+- Phụ đề không còn sáng hai tiếng cùng lúc: tiếng cũ tắt đúng lúc tiếng sau bật.
+- `actor` trả đúng vị trí `hands`, `head` khi người nghiêng, xoay, nén (`lean`, `rot`, `squash`, nghiêng khi chạy) và khi `flip`; trước đây vật vẽ theo `hands` rời khỏi tay.
+- Thêm `hq.py loi v1` (quét khung ném lỗi, cả ảnh bìa) và `hq.py ram v1 t0,t1`; `xuat`, `giao` tự quét trước khi render. Trước đây tài liệu bảo gọi thẳng `node render.js`, không chạy được khi chưa nạp môi trường studio.
+- Sai tên tiếng nền (`amb`) thì cảnh báo kèm danh sách tên có sẵn, không còn dừng với `KeyError`.
+
 ## [0.13.0] - 2026-12-26
 
 Bộ `hq`:

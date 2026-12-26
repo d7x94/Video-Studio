@@ -46,8 +46,9 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
     const { b, p } = await open(); const [t0, t1] = ARG.split(',').map(Number); let i = 0;
     for (let t = t0; t < t1; t += 1 / 30, i++) { await grab(p, 'renderAt', t, .9); if (i % 15 === 0) { const rss = execFileSync('bash', ['-c', "ps aux | grep -- --type=renderer | grep -v grep | awk '{s+=$6} END{print int(s/1024)}'"]).toString().trim(); console.log(t.toFixed(2), 'RAM', rss, await p.evaluate(() => JSON.stringify({ l: _layers.size, m: _may.size, tm: _tm.size, c: _cum.size, tx: _tx.size, sc: _scat.size }))); } }
     await b.close();
-  } else if (MODE === 'loi') { // ve thu moi 0,1 s, in khung nem loi
-    const { b, p } = await open(); console.log(V, await p.evaluate(async () => { const r = []; for (let t = 0; t < TOTAL; t += .1) { try { renderAt(t); } catch (e) { r.push(t.toFixed(2) + ' ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } } return r.length ? r.slice(0, 12).join('\n') : 'khong loi'; })); await b.close();
+  } else if (MODE === 'loi') { // ve thu bia va moi 0,1 s, in khung nem loi; co loi thi thoat ma 1
+    const { b, p } = await open(); const r = await p.evaluate(async () => { const r = []; try { renderCover(); } catch (e) { r.push('bia ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } for (let t = 0; t < TOTAL; t += .1) { try { renderAt(t); } catch (e) { r.push(t.toFixed(2) + ' ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } } return r.length ? r.slice(0, 12).join('\n') : ''; }); await b.close();
+    if (r) { console.error(`[LOI] ${V} khung hong:\n${r}`); process.exit(1); } console.log(V, 'khong loi');
   } else if (MODE === 'kiem') {
     const { b, p } = await open(); console.log(await p.evaluate(() => kiemDung())); await b.close();
   } else if (MODE === 'goc') {

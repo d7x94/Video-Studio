@@ -296,6 +296,13 @@ function head(g, ch, st, f, r, turn) {
   hat(g, ch, r, dx);
 }
 
+// ba ham duoi phai khop thu tu bien doi trong drawBody (lean quanh hong, squash) va actor (rot, flip, sx/sy): diem tra ve cho
+// vN.js phai trung cho da ve, khong thi vat ve theo hands roi khoi tay khi nguoi nghieng hay xoay
+const _quay = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+function gocNghieng(st) { return (st.lean || 0) + (st.walk != null && st.run ? clamp(st.face || 0, -1, 1) * .12 : 0); }
+function raNgoaiThan(p, ch, st) { const D = ch.D, hong = D.hy2 + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55, q = st.squash || 0, [x, y] = _quay([p[0], p[1] - hong], gocNghieng(st)); return [x * (1 + q * .1), (y + hong) * (1 - q * .1)]; }
+function raManHinh(p, st) { return _quay([p[0] * (st.sx || 1) * (st.flip ? -1 : 1), p[1] * (st.sy || 1)], st.rot || 0); }
+
 // ve toan than tai goc (0,0) = giua hai ban chan
 function drawBody(g, ch, st) {
   const D = ch.D, t = st.t, turn = clamp(st.face || 0, -1, 1), back = st.view === 'back';
@@ -329,7 +336,7 @@ function drawBody(g, ch, st) {
     else shoe(g, fx, fy - 5, D.foot, ch.shoe, turn);
   }); };
   // tay
-  const lean = (st.lean || 0) + (walk != null && st.run ? turn * .12 : 0);
+  const lean = gocNghieng(st);
   const shoulder = sd => [sd * D.sw * .47 * (1 - Math.abs(turn) * .3) + turn * 6, sy + 14];
   const hands = {};
   const armTarget = sd => { const h = sd < 0 ? st.hl : st.hr, S0 = shoulder(sd);
@@ -362,7 +369,7 @@ function drawBody(g, ch, st) {
   if (st.front) st.front(g, ch, sy, hands);
   if (st.cam) { st.cam.ve(g, sy); for (const k of ['l', 'r']) { const c = st.cam[k]; if (c && hands[k]) ngonCam(g, hands[k][0], hands[k][1], c.truc || 0, D.hand, ch.skin, c.m || (k === 'l' ? 1 : -1), c.kep); } }
   g.restore(); g.restore();
-  return hands;
+  const ra = {}; for (const k in hands) ra[k] = raNgoaiThan(hands[k], ch, st); return ra;
 }
 
 // ---------- anh sang: ve ra dem, nhuom mau moi truong + vien sang ----------
@@ -395,8 +402,9 @@ function actor(g, C, ch, st, L) {
   if (F + Z - C.cz < 60) return { hands: { l: [0, 0], r: [0, 0] }, head: [0, 0], s: 0, sx: 0, sy: 0 };
   const [sx, sy, s0] = proj(C, X, Y, Z); const s = s0 * (st.s || 1); let hands = {};
   lit(g, sx, sy, s, st.box || [-340, -720, 340, 60], L, c => { c.save(); if (st.rot) c.rotate(st.rot); if (st.flip) c.scale(-1, 1); if (st.sx || st.sy) c.scale(st.sx || 1, st.sy || 1); /* co gian quanh ban chan (dong-tac.js) */ hands = drawBody(c, ch, st) || {}; c.restore(); });
-  const scr = {}; for (const k in hands) scr[k] = [sx + hands[k][0] * s * (st.flip ? -1 : 1) * (st.sx || 1), sy + hands[k][1] * s * (st.sy || 1)];
-  const headP = [sx + (st.face || 0) * 14 * s, sy + (ch.D.hy + (st.sit || 0) * (-ch.D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -ch.D.hy2 * .55) * s * (st.sy || 1)];
+  const D = ch.D, q = st.sit || 0, kh = st.crouch || 0, man = p => { const [x, y] = raManHinh(p, st); return [sx + x * s, sy + y * s]; };
+  const scr = {}; for (const k in hands) scr[k] = man(hands[k]);
+  const headP = man(raNgoaiThan([(st.face || 0) * 14, D.hy + q * (-D.hy2 - (st.seat ?? 26)) + kh * -D.hy2 * .55], ch, st));
   if (!scr.l) scr.l = headP; if (!scr.r) scr.r = headP; // ngoai khung hinh: lit() bo qua, van tra toa do hop le
   return { hands: scr, head: headP, s, sx, sy };
 }
