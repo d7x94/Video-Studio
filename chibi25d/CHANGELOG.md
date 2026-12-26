@@ -1,5 +1,10 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.10.1] - 2026-12-26
+
+### Đổi
+- Bộ `canvas` (`-preset slow`) và `hq` (`-preset fast`) mã hóa bản cuối bằng x264 `veryfast`, giữ nguyên `-crf`. Đo trên máy 4 nhân, không GPU: `canvas` video mẫu `canvas-ai-go-cua` từ 93 đến 104 giây còn 56 đến 59 giây, PSNR so với bản không nén mất dữ liệu 51,1 xuống 49,4 dB; `hq` video mẫu `hq-mau` (chỉ bước vẽ và mã hóa hình) từ 87 đến 89 giây còn 72 đến 74 giây, 46,1 xuống 45,1 dB. Tệp nhỏ hơn một chút. Chưa đo trên máy 2 nhân.
+
 ## [0.10.0] - 2026-12-26
 
 ### Thêm
