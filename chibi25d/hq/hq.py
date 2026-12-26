@@ -191,6 +191,12 @@ def xuat(vs):
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
 
+def metadata(m):
+    """metadata.md lay tu kb.json; 'tieu_de_dang', 'chu_bia' (tuy chon) thay cho tieu de tren hinh"""
+    td = m.get("tieu_de_dang") or " ".join(x.strip() for x in m["title"].split("|") if x.strip())
+    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
+            "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n")
+
 def goi(f):
     for v, m in json.loads(Path(f).read_text()).items():
         if kiem_nguon(m): sys.exit(f"[LOI] {v} " + "; ".join(kiem_nguon(m)))
@@ -209,7 +215,7 @@ def goi(f):
                 if re.search(r"[,.;:!?…][\"”]?$", x["w"]) or len(cur) >= 6 or j == len(w) - 1:
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
-        (d / "metadata.md").write_text(f"# {m['title']}\n\n{m.get('mo_ta','')}\n\n{m.get('tags','')}\n")
+        (d / "metadata.md").write_text(metadata(m), encoding="utf-8")
         nguon = nguon_cua(m)
         ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
         (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), nhạc và tiếng động tạo bằng mã hoặc thư viện của studio.\n")

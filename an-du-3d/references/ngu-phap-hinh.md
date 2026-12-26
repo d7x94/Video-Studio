@@ -96,6 +96,9 @@ Ví dụ: `vi-du/caphe/`. `from caphe import *` sau `kit`; cần đồng hồ th
 21. Mặt phẳng lộ nét thẳng sáng tối vô cớ khi cận cảnh thường do mặt trời lọt qua vật lưới, lá: đổi sang đèn điểm (`F.pts`) và nắng yếu cho cảnh đó.
 22. Vật cong nhìn cận mà viền gãy khúc: tăng số cạnh của `lathe`, `ellipsoid`; vật ở xa giữ ít cạnh.
 
+## Độ sáng
+`nhap` và `kiem` đo `do_sang` (khoảng 0,35 đến 0,65) và `bao_hoa`. Chỉnh trong cảnh hoặc trong hàm dựng nền chung: `F.env['exposure']` (mặc định 0,95), cùng `sunc`, `sky` như `vi-du/bao-gao/canh.py`. Hạ `exposure` tác dụng ít hơn tưởng: nhân 0,8 chỉ làm `do_sang` giảm khoảng 0,045 (đo ngày 26/12/2026 trên ba khung của `vi-du/bao-gao`). Còn cao thì giảm thêm nắng, trời hoặc dùng màu vật, nền đậm hơn, rồi `nhap` lại. Không chỉnh màu tệp cuối bằng ffmpeg: gói nguồn không dựng lại ra đúng hình đã giao.
+
 ## Âm thanh
 `tieng` trong `scenes.json`: `[kiểu, "cụm từ", lệch, to, dài?]`. `vut` lao máy; `bop` rơi nặng; `cop` gỗ; `buc` bật, thủng; `giot`, `nuoc`; `xeng` tiền; `rac` nứt; `vong` trầm; `dang` dâng trước cú lật; `rit` cọt kẹt; `ding` chuông hai nốt (cửa thang máy, thông báo); `tich` lật số, lịch; `chat` dao xuống thớt; `kien` chân côn trùng lách tách (có độ dài); `la` lá, vải sột soạt; `lat` rút dây rồi khít; `giay` xé giấy; `reng` điện thoại rung; `pip` thông báo ngắn; `dia` chạm đĩa sứ; `lenday` thang âm đi lên. Cú chạm nhìn thấy phải có tiếng; số nhảy thì mỗi lần nhảy một `tich`.
 `nhac.cat`: tắt hẳn nhạc 0,4 đến 0,6 giây ngay trước cú lật; 60 giây nên hai đến ba lần, video 3 đến 4 phút khoảng một lần mỗi 25 đến 30 giây (clip mẫu hai: khoảng tám lần trong 215 giây).

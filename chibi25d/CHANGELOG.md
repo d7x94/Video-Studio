@@ -1,9 +1,18 @@
 # Nhật ký thay đổi chibi25d
 
-## [0.10.1] - 2026-12-26
+## [0.10.2] - 2026-12-26
 
 ### Đổi
 - Bộ `canvas` (`-preset slow`) và `hq` (`-preset fast`) mã hóa bản cuối bằng x264 `veryfast`, giữ nguyên `-crf`. Đo trên máy 4 nhân, không GPU: `canvas` video mẫu `canvas-ai-go-cua` từ 93 đến 104 giây còn 56 đến 59 giây, PSNR so với bản không nén mất dữ liệu 51,1 xuống 49,4 dB; `hq` video mẫu `hq-mau` (chỉ bước vẽ và mã hóa hình) từ 87 đến 89 giây còn 72 đến 74 giây, 46,1 xuống 45,1 dB. Tệp nhỏ hơn một chút. Chưa đo trên máy 2 nhân.
+
+## [0.10.1] - 2026-12-26
+
+### Sửa
+- `hq`: tiêu đề đủ cỡ từ khung đầu (trước phóng từ 55% trong khoảng 0,3 giây); bật nảy như cũ bằng `titlePop: true`. `title` rỗng thì không còn vẽ dải tối.
+- `hq` `goi`: tiêu đề trong `metadata.md` không còn dấu `|`; thêm dòng chữ trên ảnh bìa và nhắc nhãn AI. `kb.json` thêm tùy chọn `tieu_de_dang`, `chu_bia`.
+
+### Thêm
+- `references/hq.md`: sáu mục soát về nền lặp, góc tĩnh, rượt đuổi, đoạn kết, đồ nền nhỏ, vùng giao diện TikTok.
 
 ## [0.10.0] - 2026-12-26
 
