@@ -1,0 +1,31 @@
+{
+ "title": "Ly cà phê ba giờ chiều (mẫu ngắn)",
+ "voice": "Hải Đăng",
+ "speed": 0.96,
+ "rut_lang": 0.25,
+ "giu_cuoi": 1.4,
+ "an_du": {
+  "thụ thể trong não": "dãy ghế, mỗi ghế một ngọn đèn",
+  "cơn mệt": "cái gối",
+  "caffeine": "hạt cà phê ngồi chiếm ghế mà không tắt đèn",
+  "gan chuyển hóa": "lá gan quét dọn",
+  "kiểu kết": "khép vòng không hỏi"
+ },
+ "seed": 31,
+ "phu_de": {"co": 62, "y": 0.795},
+ "nhac": {"cat": [["Còn cái ly", -0.55, 0.5]]},
+ "scenes": [
+  {"id": "a1", "narration": "Mười một giờ đêm, ly cà phê lúc ba giờ chiều vẫn chưa về.", "cum": "*Mười một giờ đêm*, | ly cà phê | lúc ba giờ chiều | !vẫn chưa về!.", "pause_before": 0,
+   "claims": [{"text": "nửa đời caffeine trung bình khoảng 5 giờ: sau 8 giờ còn khoảng một phần ba", "nguon": "https://www.ncbi.nlm.nih.gov/books/NBK223808/"}]},
+  {"id": "a2", "narration": "Trong đầu bạn, mỗi ghế giữ một ngọn đèn.", "cum": "Trong đầu bạn, | mỗi ghế giữ | *một ngọn đèn*.", "pause_before": 0.2,
+   "claims": [{"text": "ẩn dụ cho thụ thể adenosine", "nguon": "https://pubmed.ncbi.nlm.nih.gov/35575450/"}]},
+  {"id": "a3", "narration": "Cà phê ngồi vào ghế, nhưng không tắt đèn.", "cum": "Cà phê ngồi vào ghế, | nhưng !không tắt đèn!.", "pause_before": 0.25,
+   "claims": [{"text": "caffeine chẹn thụ thể adenosine", "nguon": "https://pubmed.ncbi.nlm.nih.gov/35575450/"}]},
+  {"id": "a4", "narration": "Lá gan dọn rất thong thả.", "cum": "Lá gan dọn | rất *thong thả*.", "pause_before": 0.25,
+   "claims": [{"text": "gan chuyển hóa caffeine", "nguon": "https://www.ncbi.nlm.nih.gov/books/NBK223808/"}]},
+  {"id": "a5", "narration": "Chừng năm tiếng, mới được một nửa.", "cum": "Chừng năm tiếng, | mới được *một nửa*.", "pause_before": 0.2,
+   "claims": [{"text": "nửa đời trung bình khoảng 5 giờ, dao động theo người", "nguon": "https://www.ncbi.nlm.nih.gov/books/NBK223808/"}]},
+  {"id": "a6", "narration": "Bạn lên giường, mắt thì cứ mở.", "cum": "Bạn lên giường, | mắt thì !cứ mở!.", "pause_before": 0.3, "claims": []},
+  {"id": "a7", "narration": "Còn cái ly, đã nguội từ chiều rồi.", "cum": "Còn cái ly, | đã nguội *từ chiều* rồi.", "pause_before": 0.6, "claims": []}
+ ]
+}

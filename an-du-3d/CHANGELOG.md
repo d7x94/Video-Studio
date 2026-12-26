@@ -1,5 +1,17 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.8.0] - 2026-12-25
+Rút từ một video 101,8 giây về cà phê làm bằng 0.6.1; người dùng chấm kịch bản 5/10, chê kết "chọn một trong hai" lặp lại.
+
+### Thêm
+- `agents/cham-kich-ban.md`: agent mới chấm lời trước khi lồng tiếng (5 mục, đạt từ 8/10), chạy cả khi người dùng nói "chạy thẳng".
+- Công thức kịch bản: khung riêng cho chủ đề cơ thể và thói quen; bảng sáu kiểu kết.
+- Thư viện `caphe.py`, `caphe_phu.py` và ví dụ `vi-du/caphe/`.
+
+### Đổi
+- Kết bài: bỏ mặc định "A hay B hoặc tự soi"; kết mở, không lặp kiểu của hai video gần nhất. Câu kết không còn bắt buộc là câu hỏi; vẫn không được là chỉ định.
+- `SKILL.md`: cách chạy `cuoi` dài bằng `nohup`, `dai` khi `cuoi` còn chạy, thêm số đo dựng trên máy 4 lõi.
+
 ## [0.7.0] - 2026-12-25
 Rút từ một video 97 giây, 38 cảnh làm bằng 0.6.1.
 

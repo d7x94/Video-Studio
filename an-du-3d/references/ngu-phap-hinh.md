@@ -59,6 +59,9 @@ Ví dụ: `vi-du/ket-xe/`. `city(F, g, env, cam_az=)` bùng binh và phố (`cam
 ## Sân đêm và đèn lồng (`den.py`)
 `court(F, g, side, bench, strings, plants, light, fireflies)` sân nhà; `lantern(F, x, z, glow, color='red'|'gold', arms=arm(t, [...]), walk, sq, lean, yaw, scale)` trả vị trí tay và đỉnh đèn; `bg_lantern`; `moth`, `swarm(F, g, tâm, n, bán_kính, gather, away)`; đạo cụ `book_open, books, torch, matchbox, match, fire, sparks, tag, alarm`. Dáng tay: các khóa của `A_` trong `chay.py DU_AN api den`. Dùng `from den import *` sau `from kit import *`.
 
+## Cà phê, giấc ngủ, trong người (`caphe.py`, `caphe_phu.py`)
+Ví dụ: `vi-du/caphe/`. `from caphe import *` sau `kit`; cần đồng hồ thì chỉ `from den import alarm` (`den.arm` khác `caphe.tay_dai`). `head(F, t)` bối cảnh trong đầu; `stool`, `lamp(F, x, z, on=)`, `SEATS`, `lamp_h(i)` dãy tám ghế; `bean`, `pillow`, `liver` nhân vật có tay chân (`pose='sit'` thì `y=SEAT_Y`, `tag=` nhãn trên thân); `cafe`, `phin_cup` quán vỉa hè; `bedroom(F, t, lamp_on=, turn=)` phòng ngủ có người nằm. `from caphe_phu import *` thêm chữ Z, dấu hỏi, bàn, giường tí hon, cột giờ. Hình người, gan, giường nhìn gần vẫn giống đồ chơi: cận thì soi kỹ.
+
 ## Video dài, nhiều bối cảnh (rút từ clip mẫu hai)
 - Nhân vật chính có lý lịch dán trên người (`nhan_dan`) để nhận ra ở mọi bối cảnh, kể cả khi chỉ chiếm góc khung.
 - Phân vai bằng chất liệu và màu thân (cũ và mới, da và lưới, gỗ và mây), không bằng chữ.
@@ -70,7 +73,7 @@ Ví dụ: `vi-du/ket-xe/`. `city(F, g, env, cam_az=)` bùng binh và phố (`cam
 - Ký hiệu 2D chỉ một lần cả bài, cho câu hỏi trung tâm (một dấu hỏi lớn), không hơn.
 
 ## Soi khung (lỗi đã gặp thật, rà trước khi giao)
-1. Khung 0 đã thấy kết luận và đủ hai vật đối chiếu, không chờ lời.
+1. Khung 0 đã thấy kết luận và đủ hai vật đối đầu (hoặc nhân vật và vật sẽ trở lại ở cuối), không chờ lời.
 2. Đổi trạng thái (đèn tối, bao vơi) phải thấy được khi đặt khung trước và sau cạnh nhau, không cần đọc chữ. Đổi một thông số ánh sáng thường chưa đủ: đổi cả màu thân vật.
 3. Kết quả so sánh hiện trên chính nhân vật (biển điểm), không chỉ nằm trong lời.
 4. Hành động then chốt nhỏ (quẹt diêm, bấm nút) có một cảnh cận chèn vào; cỡ trung thì không đọc ra.
