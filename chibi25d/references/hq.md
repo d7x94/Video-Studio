@@ -16,6 +16,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 
 ## Thứ tự
 
+0. `kb.json` tùy chọn `tieu_de_dang`, `chu_bia`: tiêu đề khi đăng và chữ trên bìa ghi vào `metadata.md` (bỏ trống thì lấy `title`, đổi `|` thành dấu cách). Sửa `metadata.md` bằng tay sẽ mất khi chạy lại `goi`: sửa ở `kb.json`.
 1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
 3. `python3 $H giong v1 v2`. Câu có vần khó (nín thở, xé gói, tên riêng): `python3 $H thu-giong v1 s02,s03 5` đọc 5 bản mỗi câu vào `v1/thu-giong/`; chọn bản chép đúng nhất rồi `python3 $H chon-giong v1 s02 3`, sau đó dựng lại nhạc riêng nếu nhạc bám mốc lời. Chép lại cần `faster-whisper` và mô hình ở `~/studio/.tools/whisper/` (skill `video-studio` cài bằng `setup.sh --dich` và `lay_whisper.py medium`); không có thì gửi bản thu cho người dùng nghe. Whisper cũng nghe sai: câu mọi bản đều sai một chỗ thì chưa chắc giọng sai.
@@ -32,7 +33,7 @@ Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`),
 
 ```js
 const VIDEO = {
-  title: 'DÒNG 1|DÒNG 2', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
+  title: 'DÒNG 1|DÒNG 2', /* đủ cỡ từ khung đầu; titlePop: true để bật nảy */ accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
   shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
   audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]], silence: [] }),
   cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
@@ -62,6 +63,13 @@ const VIDEO = {
 - Manh mối cú lật: để dưới mặt, trên phụ đề, đủ to, có ánh lóe, giữ ít nhất 1 giây.
 - Chữ đếm, chữ hiệu ứng bám lời: góc quay đổi sau khi chữ cuối hiện ít nhất 0,3 giây.
 - Đầu nhân vật không chui vào ô HUD hai góc trên; phụ đề không đè con vật hay đồ đang xem (nâng máy để sàn cao lên).
+
+- Nền: các cảnh cùng một nơi vẫn đổi vị trí mặt trời, mây và một vật mốc (đồi, bồn nước, cối xay, cây) theo từng góc; chỉ trời, mây, đồng, chân trời lặp lại thì đọc ra một phông.
+- Không để góc nào nhân vật đứng chính diện chờ lời: biến cố (kẹt đạn, đổ vỡ) cắt cận cảnh vật, có chữ tiếng động.
+- Rượt đuổi: nền trôi, vệt tốc độ, khoảng cách hai bên thay đổi; chỉ rung xe thì không thấy nhanh.
+- Đoạn kết sau lời cuối có một hành động mới, không chỉ giữ thẻ hay huy hiệu.
+- Đồ nền nhỏ (đống rơm, đá) ở cỡ thật trong khung mà đọc ra vết dẹt thì bỏ hoặc đổi vật khác.
+- Mặt nhân vật và chữ cần đọc không nằm dưới y 1640 (bản chung cho mọi góc, không riêng ảnh bìa): giao diện TikTok che.
 
 ## Hàm vẽ
 
