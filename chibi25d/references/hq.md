@@ -17,7 +17,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 ## Thứ tự
 
 0. `kb.json` tùy chọn `tieu_de_dang`, `chu_bia`: tiêu đề khi đăng và chữ trên bìa ghi vào `metadata.md` (bỏ trống thì lấy `title`, đổi `|` thành dấu cách). Sửa `metadata.md` bằng tay sẽ mất khi chạy lại `goi`: sửa ở `kb.json`.
-1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 16 tiếng, câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
+1. `kb.json`: `{"v1": {"slug","title","music","mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 11 tiếng, có "cot", câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
 3. `python3 $H giong v1 v2`. Câu có vần khó (nín thở, xé gói, tên riêng): `python3 $H thu-giong v1 s02,s03 5` đọc 5 bản mỗi câu vào `v1/thu-giong/`; chọn bản chép đúng nhất rồi `python3 $H chon-giong v1 s02 3`, sau đó dựng lại nhạc riêng nếu nhạc bám mốc lời. Chép lại cần `faster-whisper` và mô hình ở `~/studio/.tools/whisper/` (skill `video-studio` cài bằng `setup.sh --dich` và `lay_whisper.py medium`); không có thì gửi bản thu cho người dùng nghe. Whisper cũng nghe sai: câu mọi bản đều sai một chỗ thì chưa chắc giọng sai.
 4. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần).
@@ -28,6 +28,29 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
    rồi `python3 SKILL/scripts/cho.py giao.log --dau '^XONG' --loc 'GIAO|XONG|\[LOI\]|\[CANH'` (timeout 600000 ms).
 
 Biến môi trường: `HQ_OUT` thư mục gói giao (mặc định `./output`), `HQ_SO` sổ video đã làm (chống trùng ý), `HQ_TIENG_DONG` thư mục `.wav` 48 kHz tùy chọn.
+
+## Cốt truyện (để người xem ở lại đến cuối)
+
+Làm trước khi viết lời: nghĩ 5 ý cho mỗi video, chọn ý có đủ bốn điều dưới đây, ghi vào `kb.json` `"cot"`.
+
+- `mat`: thứ cụ thể nhân vật có thể mất (con heo đất, lời hứa, chỗ ngồi), nêu ngay câu đầu hoặc câu hai.
+- `hoi`: một điều khán giả chờ biết. Mở ra trong 3 giây đầu, không trả lời sớm. Lời kể không hỏi người xem.
+- `lat`: cảnh 3, 4 hoặc 5 lật điều khán giả vừa tin, và làm thứ sắp mất nguy hơn.
+- `dap`: lời giải ở cảnh 7 hoặc 8, dùng lại một chi tiết đã cho thấy trước đó; sau lời giải chỉ còn một cú chốt ngắn.
+
+Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, chỉ ra 3 câu yếu nhất và viết lại.
+
+## Nhạc theo cốt
+
+`python3 SKILL/hq/nhac.py tai` một lần (mẫu nhạc cụ thu âm VSCO 2 CE, CC0, ghim sha256 trong `hq/nhac-cu.json`, khoảng 150 MB). `audio()` trả thêm `moc: {lat: Q(...), dap: Q(...)}`: nhạc đổi màu ở cú lật, nín nửa giây rồi mở cả dàn ở lời giải; không khai thì lấy 50% và 82% thời lượng. Tiếng động từ nhạc cụ thật: `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì `mix.py` cảnh báo và quay về nhạc sóng sin cũ.
+
+## Cảnh "ồ", động tác, bối cảnh
+
+Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
+
+Nhân vật không đứng chờ: trải `DT.*` (`hq/dong-tac.js`) vào `st` của `actor`: `{...DT.dung(t, A), ...}`, `DT.nhay(t, t0)`, `DT.giatMinh(t, t0)`, `DT.nga(t, t0)`, `DT.reo(t, t0)`, `DT.chi(t, t0, dx, dy)`, `DT.di(t, ta, tb, xa, xb)`. Mỗi hàm có lấy đà, vượt đà rồi mới đứng lại; `sx`, `sy` co giãn người, `sway` cho tóc trễ theo.
+
+Bối cảnh: chọn một bảng màu `BANG.*` khác cho mỗi video, dựng ba lớp bằng `boiCanh(g, C, t, {bang, id, xa, giua, gan, troiMua})` (`hq/canh-vat.js`); mỗi cảnh đổi ít nhất một vật mốc và vị trí mặt trời.
 
 ## Khung vN.js
 

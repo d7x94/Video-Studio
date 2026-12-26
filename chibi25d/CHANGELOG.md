@@ -1,5 +1,19 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.11.0] - 2026-12-26
+
+### Thêm
+- `hq/nhac.py`, `hq/nhac-cu.json`: nhạc nền chơi bằng mẫu nhạc cụ thu âm VSCO 2 CE (CC0, ghim commit và sha256), đi theo cốt truyện (`moc.lat`, `moc.dap` trong `audio()`), thêm tiếng `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì quay về nhạc sóng sin và cảnh báo.
+- `hq/fx.js` (`zoomXuyen`, `boTung`, `lanMau`, `rung`, `songXung`, `vetToc`), `hq/dong-tac.js` (`DT.dung/nhay/giatMinh/nga/reo/chi/di`), `hq/canh-vat.js` (`BANG`, `boiCanh`). `actor` nhận `sx`, `sy`.
+- `references/hq.md`: cốt truyện, nhạc theo cốt, cảnh "ồ".
+
+### Đổi
+- `kich-ban` bắt buộc `"cot": {"mat","hoi","lat","dap"}` và câu mở không quá 11 tiếng. Dự án cũ: `"cot": false`.
+
+### Sửa
+- `hq/chars.js`: bàn tay vẽ một khối, tay cầm vật có viền liền; chân không cong thành vòng khi khuỵu gối nhìn thẳng.
+- `hq/render.js`: thêm `--disable-accelerated-2d-canvas` để dựng khung nhanh hơn trên máy không GPU.
+
 ## [0.10.2] - 2026-12-26
 
 ### Đổi

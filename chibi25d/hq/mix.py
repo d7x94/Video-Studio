@@ -6,6 +6,8 @@ import numpy as np
 import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import nhac_nen as NN
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nhac as NH
 
 SR = 48000
 ROOT = Path.cwd()
@@ -210,7 +212,13 @@ def main(v):
     duck = np.clip(np.convolve(talking, k, "same") * 1.4, 0, 1)
     duck = np.interp(np.arange(N), np.arange(len(duck)) * hop, duck)
     seed = int(hashlib.sha256((v + ev.get("music", "")).encode()).hexdigest()[:6], 16)
-    mus, info = NN.compose(ev["music"], total, seed)
+    that = NH.co_mau()
+    if that:
+        moc = ev.get("moc") or {}
+        mus, info = NH.compose(ev["music"], total, moc.get("lat"), moc.get("dap"), seed)
+    else:
+        print("[CANH BAO] chua co mau nhac cu that (chay: python3 hq/nhac.py tai) -> dung nhac tong hop song sin")
+        mus, info = NN.compose(ev["music"], total, seed)
     mus = mus[:, :N]
     if mus.shape[1] < N: mus = np.pad(mus, ((0, 0), (0, N - mus.shape[1])))
     mg = 10 ** (-9 / 20) * (1 - duck * 0.55)
@@ -223,7 +231,8 @@ def main(v):
         if t1 - t0 > 0.3: put(fx, AMB[name](t1 - t0), t0, gain)
     cache = {}
     for t, name, gain in ev.get("sfx", []):
-        if name in SYN: x = SYN[name]()
+        if name in NH.SFX and that: x = NH.SFX[name]()
+        elif name in SYN: x = SYN[name]()
         else:
             if not (LIB / f"{name}.wav").exists():
                 print(f"[CANH BAO] khong co tieng dong '{name}' (ten co san: {', '.join(sorted(SYN))})"); continue

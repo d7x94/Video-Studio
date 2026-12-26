@@ -32,6 +32,17 @@ def kiem_nguon(d):
     loi = [f"NGUON-KHONG-PHAI-LINK: {x}" for x in n if not re.match(r"https?://\S+\.\S+", str(x))]
     return loi + [f"NGUON-WIKIPEDIA: {x}" for x in n if "wikipedia.org" in str(x).lower()]
 
+def kiem_cot(d, lines):
+    """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
+    "lat": canh co cu lat giua video (3..5), "dap": canh tra loi (7 hoac 8)}. "cot": false chi de dung lai du an cu."""
+    c = d.get("cot")
+    if c is False: return []
+    if not isinstance(c, dict): return ['THIEU-COT: khai "cot": {"mat", "hoi", "lat", "dap"} (references/hq.md, muc Cot truyen)']
+    loi = [f"COT-THIEU-{x.upper()}" for x in ("mat", "hoi") if not str(c.get(x) or "").strip()]
+    if c.get("lat") not in (3, 4, 5): loi.append("COT-LAT: cu lat giua phai o canh 3, 4 hoac 5")
+    if not (isinstance(c.get("dap"), int) and c["dap"] >= len(lines) - 1): loi.append("COT-DAP: loi giai giu toi canh ap chot hoac canh cuoi")
+    return loi
+
 def kiem_kich_ban(k, d):
     loi, canh = [], []
     if not 0 <= d.get("duoi", 0) <= 3: loi.append("DUOI: kb.json 'duoi' trong khoang 0..3 giay")
@@ -39,7 +50,8 @@ def kiem_kich_ban(k, d):
     sent = [s.strip() for s in re.split(r"(?<=[.!?…])[”\"]?\s+", all_) if s.strip()]
     if not 195 <= n <= 245: loi.append(f"DO-DAI {n} tieng (can 195..245 cho ~60 s, toc do 0.87)")
     if len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
-    if len(sent[0].split()) > 16: loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=16): vao thang su viec la")
+    if len(sent[0].split()) > (16 if d.get("cot") is False else 11): loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=11, doc het trong khoang 3 giay): neu ngay thu sap mat hoac su viec la")
+    loi += kiem_cot(d, lines)
     for s in sent:
         if len(s.split()) > 30: loi.append(f"CAU-DAI ({len(s.split())} tieng): {s[:50]}")
     if re.search(r"\bbạn\b[^“”]*\?", re.sub(r"“[^”]*”", "", all_), re.I): loi.append("HOI-NGUOI-XEM trong loi ke")

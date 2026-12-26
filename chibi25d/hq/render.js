@@ -12,12 +12,12 @@ function html() {
     return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
-  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
+  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
 async function open() {
-  const b = await puppeteer.launch({ executablePath: process.env.HYPERFRAMES_BROWSER_PATH || '/usr/local/bin/google-chrome', headless: true, args: ['--no-sandbox', '--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=4096'], protocolTimeout: 600000 });
+  const b = await puppeteer.launch({ executablePath: process.env.HYPERFRAMES_BROWSER_PATH || '/usr/local/bin/google-chrome', headless: true, args: ['--no-sandbox', '--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-accelerated-2d-canvas', '--js-flags=--max-old-space-size=4096'], protocolTimeout: 600000 });
   const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/GPU stall due to ReadPixels/.test(m.text())) return; /* loi nhac hieu nang cua WebGL phan mem, khong phai loi */ if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
   const f = `${ROOT}/${V}/page-${process.pid}-${++NPAGE}.html`; fs.writeFileSync(f, html());
