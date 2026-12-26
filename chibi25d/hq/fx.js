@@ -8,7 +8,7 @@ function zoomXuyen(g, k, veA, veB, cx, cy, r = 60) {
   const e = eio(k), to = Math.pow(1300 / r, e), a = _khung(0, veA), b = _khung(1, veB);
   const px = lerp(cx, W / 2, sm(k)), py = lerp(cy, H * .45, sm(k)), R_ = r * to;
   g.save(); g.translate(px, py); g.scale(to, to); g.translate(-cx, -cy); g.drawImage(a, 0, 0); g.restore();
-  g.save(); g.beginPath(); g.arc(px, py, R_, 0, TAU); g.clip(); const sb = clamp(R_ / 1100, .12, 1); g.globalAlpha = seg(k, .06, .34);
+  g.save(); g.beginPath(); g.arc(px, py, R_, 0, TAU); g.clip(); const sb = Math.max(Math.min(R_, px) / (W / 2), Math.min(R_, W - px) / (W / 2), Math.min(R_, py) / (H * .45), Math.min(R_, H - py) / (H * .55)); /* vua du phu kin vong tron trong khung; k = 1 thi bang 1 */ g.globalAlpha = seg(k, .06, .34);
   g.translate(px, py); g.scale(sb, sb); g.drawImage(b, -W / 2, -H * .45); g.restore();
   g.save(); g.globalAlpha = 1 - seg(k, .75, 1); g.beginPath(); g.arc(px, py, R_, 0, TAU); St(g, 8 + 16 * e, '#fff6d8'); g.restore();
   vetToc(g, px, py, Math.sin(Math.PI * k), k * 7);
@@ -55,9 +55,10 @@ function gaiBang(g, x0, x1, y, t, t0, dai = .9, cao = 220, n = 26) {
 }
 // vet nut toa tu (x, y); k 0..1 dai dan
 function nutBang(g, x, y, k, seed = 9, L = 220) {
-  if (k <= 0) return; const r = rng(seed); g.save(); g.lineJoin = 'round';
-  for (let i = 0; i < 9; i++) { let an = i / 9 * TAU + r() * .4, px = x, py = y; const p = [[px, py]];
-    for (let j = 0; j < 5 * clamp(k); j++) { an += (r() - .5) * 1.1; px += Math.cos(an) * L / 5 * (.7 + r() * .7); py += Math.sin(an) * L / 5 * .6 * (.7 + r() * .7); p.push([px, py]); }
+  if (k <= 0) return; g.save(); g.lineJoin = 'round';
+  // moi nhanh mot day so rieng, khuc dang moc dai dan: vet nut da hien khong doi cho khi k tang
+  for (let i = 0; i < 9; i++) { const r = rng(seed * 97 + i); let an = i / 9 * TAU + r() * .4, px = x, py = y; const p = [[px, py]], dai = 5 * clamp(k);
+    for (let j = 0; j < dai; j++) { const m = Math.min(1, dai - j); an += (r() - .5) * 1.1; px += Math.cos(an) * L / 5 * (.7 + r() * .7) * m; py += Math.sin(an) * L / 5 * .6 * (.7 + r() * .7) * m; p.push([px, py]); }
     if (p.length > 1) { glow(g, px, py, 40, '#bfe8ff', .5); line(g, p, 11, 'rgba(40,110,180,.85)'); line(g, p, 4.5, '#fff'); } }
   g.restore();
 }

@@ -395,8 +395,8 @@ function actor(g, C, ch, st, L) {
   if (F + Z - C.cz < 60) return { hands: { l: [0, 0], r: [0, 0] }, head: [0, 0], s: 0, sx: 0, sy: 0 };
   const [sx, sy, s0] = proj(C, X, Y, Z); const s = s0 * (st.s || 1); let hands = {};
   lit(g, sx, sy, s, st.box || [-340, -720, 340, 60], L, c => { c.save(); if (st.rot) c.rotate(st.rot); if (st.flip) c.scale(-1, 1); if (st.sx || st.sy) c.scale(st.sx || 1, st.sy || 1); /* co gian quanh ban chan (dong-tac.js) */ hands = drawBody(c, ch, st) || {}; c.restore(); });
-  const scr = {}; for (const k in hands) scr[k] = [sx + hands[k][0] * s * (st.flip ? -1 : 1), sy + hands[k][1] * s];
-  const headP = [sx + (st.face || 0) * 14 * s, sy + (ch.D.hy + (st.sit || 0) * (-ch.D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -ch.D.hy2 * .55) * s];
+  const scr = {}; for (const k in hands) scr[k] = [sx + hands[k][0] * s * (st.flip ? -1 : 1) * (st.sx || 1), sy + hands[k][1] * s * (st.sy || 1)];
+  const headP = [sx + (st.face || 0) * 14 * s, sy + (ch.D.hy + (st.sit || 0) * (-ch.D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -ch.D.hy2 * .55) * s * (st.sy || 1)];
   if (!scr.l) scr.l = headP; if (!scr.r) scr.r = headP; // ngoai khung hinh: lit() bo qua, van tra toa do hop le
   return { hands: scr, head: headP, s, sx, sy };
 }

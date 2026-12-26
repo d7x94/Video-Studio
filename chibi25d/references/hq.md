@@ -64,7 +64,7 @@ Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, 
 
 ## Cảnh "ồ", động tác, bối cảnh
 
-Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
+Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại; hai vật khác nhau cùng `box` thì đặt `{id}` khác nhau), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
 
 Băng và nhịp tim (`hq/fx.js`): `gaiBang(g,x0,x1,y,t,t0)` gai băng mọc lan, `khoiBang(g,x,y,w,h,k)` khối băng trùm vật, `nutBang(g,x,y,k)` vết nứt, `voBang(g,x,y,t,t0)` mảnh băng văng, `chopSang(g,t,t0)`; `nhipTim(g,x,y,t,t0,n)` vòng đỏ theo nhịp, trả về 0..1 để máy quay nhồi, tiếng `heartbeat` đặt cùng mốc `t0 + i * 0.84`.
 

@@ -9,6 +9,7 @@ Bộ `hq`:
 - Kho 18 bài Kevin MacLeod (CC BY 4.0, ghim sha256 trong `hq/nhac-nen.json`, bài nào dùng mới tải), tự ghi công vào `metadata.md`, `credits.md`. Mới có Sneaky Snitch được người dùng nghe duyệt.
 - `hq.py thu-nhac v1 "Tên bài,khong"`: bản nghe thử 25 giây để so sánh.
 - Hiệu ứng băng và nhịp tim trong `fx.js`; cú nhảy theo cung cho con vật, đồ vật (`DT.cung`, `veNhay`, `vuongMien`).
+- Sửa: `DT.reo` làm sập dựng hình (biểu cảm `grin` không có); tay nhảy vị trí trong một khung ở `DT.nhay/giatMinh/nga/reo`; `DT.cung` nhảy thẳng đứng bị nghiêng rồi lật; `nutBang` đổi hình khi nứt dài ra; `zoomXuyen` không phủ kín vòng tròn; vật bám tay lệch khi `actor` co giãn (`sx`, `sy`).
 
 ## [0.12.0] - 2026-12-26
 
