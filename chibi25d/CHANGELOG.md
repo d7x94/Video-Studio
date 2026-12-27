@@ -1,6 +1,6 @@
 # Nhật ký thay đổi chibi25d
 
-## [0.14.0] - 2026-12-27
+## [0.15.0] - 2026-12-27
 
 Xoay đầu 2.5D trong bộ `hq` (`hq/chars.js`):
 
@@ -9,6 +9,18 @@ Xoay đầu 2.5D trong bộ `hq` (`hq/chars.js`):
 - Đủ mọi `hairStyle` và `hat`. Nhìn thẳng (`face` 0, `nod` 0) giữ nguyên hình cũ, trừ vân tóc búi được cắt gọn trong mái tóc.
 - Tóc `pony`: quay phải thì đuôi tóc vòng ra sau đầu sang trái.
 - Dự án cũ render lại sẽ thấy mặt quay nhiều hơn ở cùng giá trị `face`. `headFn` tự viết không đổi cách gọi.
+
+## [0.14.0] - 2026-12-27
+
+Bộ `hq`, thử nghiệm:
+
+- Engine khai báo cảnh `hq/dao-dien.js` và thư viện `hq/thu-vien.js`: viết `vN.canh.json` thay cho `vN.js` (`references/dao-dien.md`). Dự án chỉ có `vN.js` chạy như cũ.
+- Mẫu `vi-du/hq-mau-canh/` dựng lại `vi-du/hq-mau`: SSIM 0,9964 so với bản gốc; `xuat` 166 giây so với 157 giây (máy 2 nhân, mỗi bản đo một lần). Phần cảnh khai báo nhỏ hơn mã cũ khoảng 12% tính theo byte.
+- Lớp viết theo ý định `dien` (`hq/dien.js`): đứng, nói, đi, chạy, ngồi, nhảy, ném, rượt, ôm, giơ tay, khoanh tay; máy quay toàn, vừa, cận, theo. Thêm đồ vật `dep`, `mam`, vật cầm `om-dep`. Mẫu `vi-du/hq-dien/`.
+- Thư viện cảnh châu Âu thế kỷ 19: London, xưởng bia, phòng họp, ngoại ô; máy bơm, xe chở chai, bản đồ ca bệnh, cốc, ly.
+- Soát hình trước khi xuất (`hq.py soat`, `hq/soat.js`): che mặt, mặt ngoài khung, chữ đè mặt, tay, đứng yên. `giao` tự chạy.
+- Tay nhân vật: cử chỉ khi nói giữ yên rồi hạ (không bám nhịp miệng), nhịp bước chậm lại, biên độ vung tay nhỏ hơn, giơ tay theo cung quanh vai, khuỷu chuyển liên tục. Soát thêm `TAY-GIAT`, `TAY-NHAY`; `TAY-GIAT` làm `xuat` dừng với dự án `vN.canh.json`.
+- Dáng đi: chân chạm đất đứng yên khi thân đi qua (hết cảm giác đi lùi), đi chạm đất 60% chu kỳ, chạy 35%; tay ngược chân cùng bên; sải bước theo chiều dài chân và tốc độ. `chay` chậm dưới 250 đơn vị mỗi giây thì thành đi bộ. Thay đổi về tay áp dụng cả cho dự án `vN.js`.
 
 ## [0.13.1] - 2026-12-26
 

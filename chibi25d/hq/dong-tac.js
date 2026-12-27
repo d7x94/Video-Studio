@@ -4,7 +4,8 @@ const _easeVuot = (k, v = 1.9) => { const p = clamp(k) - 1; return 1 + p * p * (
 // noi tay: tu vi tri [x, y] cua ban tay trai (guong sang phai) nay sang vi tri kia, de tay khong nhay cho trong mot khung.
 // _BUONG: tay buong thang khi actor khong co hl/hr
 const _BUONG = [-12, 130];
-const _noi = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
+// di theo cung quanh vai (goc + ban kinh): di thang thi ban tay chui qua vai, khuyu bat va tay quat vong
+const _noi = (p, q, k) => { const a = Math.atan2(p[1], p[0]); let d = Math.atan2(q[1], q[0]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); const r = lerp(Math.hypot(p[0], p[1]), Math.hypot(q[0], q[1]), k); return [Math.cos(a + d * k) * r, Math.sin(a + d * k) * r]; };
 const _haiTay = p => ({ hl: p, hr: [-p[0], p[1]] });
 const DT = {
   // dung tho, doi trong tam, lac dau nhe: trai vao moi nhan vat dang "cho"
@@ -13,20 +14,20 @@ const DT = {
   nhay: (t, t0, h = 130) => {
     const a = t - t0; if (a < 0 || a > 1.15) return {};
     if (a < .18) { const k = sm(a / .18); return { crouch: .55 * k, sy: 1 - .1 * k, sx: 1 + .08 * k, ..._haiTay(_noi(_BUONG, [-70, 20], k)) }; }
-    if (a < .68) { const k = (a - .18) / .5, v = 1 - 2 * k, vung = sm(k / .3); return { y: -h * 4 * k * (1 - k), sy: 1 + .13 * Math.abs(v), sx: 1 - .08 * Math.abs(v), crouch: .55 * (1 - vung), ..._haiTay(_noi([-70, 20], [-95, -110], vung)), sway: 16 * v }; }
+    if (a < .68) { const k = (a - .18) / .5, v = 1 - 2 * k, vung = sm(k / .6); return { y: -h * 4 * k * (1 - k), sy: 1 + .13 * Math.abs(v), sx: 1 - .08 * Math.abs(v), crouch: .55 * (1 - vung), ..._haiTay(_noi([-70, 20], [-95, -110], vung)), sway: 16 * v }; }
     const k = (a - .68) / .47, d = Math.exp(-k * 4.5) * Math.cos(k * 10);
     return { sy: 1 - .16 * d, sx: 1 + .12 * d, crouch: .4 * Math.max(0, d), ..._haiTay(_noi([-95, -110], _BUONG, sm(k / .75))), sway: -18 * d };
   },
   // giat minh: nay len, tay bung ra, mat tron, run nhe roi chung lai
   giatMinh: (t, t0) => {
     const a = t - t0; if (a < 0 || a > 1.1) return {};
-    const k = _easeVuot(a / .16), r = 1 - sm(seg(a, .6, 1.1)), run = Math.sin(a * 55) * Math.exp(-a * 5), w = sm(a / .12) * (1 - sm(seg(a, .8, 1.1)));
+    const k = _easeVuot(a / .16), r = 1 - sm(seg(a, .6, 1.1)), run = Math.sin(a * 55) * Math.exp(-a * 5), w = sm(a / .22) * (1 - sm(seg(a, .75, 1.1)));
     return { y: -46 * bat(a, 0, .3), sy: 1 + .12 * Math.exp(-a * 7), sx: 1 - .07 * Math.exp(-a * 7), lean: -.12 * k * r + run * .03, ..._haiTay(_noi(_BUONG, [-110 * k * r - 30, -60 * k * r + 20], w)), expr: a < .75 ? 'scared' : 'surprise', sway: 20 * run };
   },
   // nga ngua ngoi bet: chon von .35 s roi roi, nhun khi cham dat
   nga: (t, t0, dir = -1) => {
     const a = t - t0; if (a < 0) return {};
-    const vay = a => { const w = Math.sin(a * 34), k = sm(a / .12); return { lean: dir * (.1 * k + .25 * (a / .35) ** 2) + .05 * w, l: _noi(_BUONG, [-100, -80 + 60 * w], k), r: _noi([-_BUONG[0], _BUONG[1]], [100, -80 - 60 * w], k) }; };
+    const vay = a => { const w = Math.sin(a * 9), k = sm(a / .35); return { lean: dir * (.1 * k + .25 * (a / .35) ** 2) + .05 * w, l: _noi(_BUONG, [-100, -80 + 45 * w], k), r: _noi([-_BUONG[0], _BUONG[1]], [100, -80 - 60 * w], k) }; };
     if (a < .35) { const v = vay(a); return { lean: v.lean, hl: v.l, hr: v.r, expr: 'scared' }; }
     const cu = vay(.35), ha = sm(seg(a, .35, .6));
     const k = seg(a, .35, .62), d = Math.exp(-(a - .62) * 6) * Math.cos((a - .62) * 16) * (a > .62);
@@ -35,7 +36,7 @@ const DT = {
   // reo mung: nhun roi bat len hai lan, tay gio cao
   reo: (t, t0) => {
     const a = t - t0; if (a < 0) return {};
-    const k = _easeVuot(a / .3), p = a * 7.5, len = Math.max(0, Math.sin(p)) * Math.exp(-a * .35), w = sm(a / .15);
+    const k = _easeVuot(a / .65, 1.2), p = Math.min(a * 6.5, 4 * Math.PI), len = Math.max(0, Math.sin(p)) * Math.exp(-a * .35), w = sm(a / .6);
     return { y: -60 * len, sy: 1 + .07 * Math.sin(p * 2), sx: 1 - .05 * Math.sin(p * 2), hl: _noi(_BUONG, [-90, 20 - 140 * k + 14 * Math.sin(p)], w), hr: _noi([-_BUONG[0], _BUONG[1]], [90, 20 - 140 * k - 14 * Math.sin(p)], w), kl: 'open', kr: 'open', expr: 'laugh', sway: 14 * Math.cos(p) };
   },
   // chi tay: keo nguoc lay da roi duoi vuot da toi dich (dx, dy tinh tu vai); ben = 'r'|'l'

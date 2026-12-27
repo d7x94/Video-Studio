@@ -21,7 +21,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
 3. Tìm mẫu cho vật có thật, ghi `mau.md` (mục "Mẫu vật thật" dưới đây). Quyết định nhạc, ghi `nhac.md` (mục "Chọn nhạc"); mặc định không nhạc.
 4. `python3 $H giong v1 v2`. Câu có vần khó (nín thở, xé gói, tên riêng): `python3 $H thu-giong v1 s02,s03 5` đọc 5 bản mỗi câu vào `v1/thu-giong/`; chọn bản chép đúng nhất rồi `python3 $H chon-giong v1 s02 3`, sau đó dựng lại nhạc riêng nếu nhạc bám mốc lời. Chép lại cần `faster-whisper` và mô hình ở `~/studio/.tools/whisper/` (skill `video-studio` cài bằng `setup.sh --dich` và `lay_whisper.py medium`); không có thì gửi bản thu cho người dùng nghe. Whisper cũng nghe sai: câu mọi bản đều sai một chỗ thì chưa chắc giọng sai.
-5. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần).
+5. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần). Thử nghiệm: viết `v1.canh.json` theo `references/dao-dien.md` khi người dùng yêu cầu dùng engine.
 6. `python3 $H xem v1` (mỗi góc một khung), Read `v1/xem.jpg`, đối chiếu `mau.md`, sửa. `python3 $H dong v1` báo đoạn đứng yên quá 1,8 giây.
 7. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần.
 8. Xuất và giao một lệnh chạy nền:
