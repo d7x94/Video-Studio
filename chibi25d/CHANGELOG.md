@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.15.0] - 2026-12-27
+
+Xoay đầu 2.5D trong bộ `hq` (`hq/chars.js`):
+
+- `face` xoay cả đầu, không chỉ trượt mặt sang bên: mắt, mày, mũi, miệng, má, râu, kính, nước mắt và mái tóc nằm trên một khối cầu ảo rồi chiếu ra 2D (`khoiDau`). Mắt bên khuất hẹp lại, viền thái dương lõm, má phình, tai gần hiện rõ, tóc sau tai và bím tóc bên gần nằm trước đầu. `face` ±1 là góc 3/4.
+- `nod` ngẩng, cúi cả mặt và mái tóc, mũ sụp theo; trước đây chỉ dời mắt, mũi, miệng. Cúi sâu (`nod` 1) thì nón lá, mũ bảo hiểm, mũ lưỡi trai kéo vành xuống mà vẫn che kín chỏm tóc.
+- Đủ mọi `hairStyle` và `hat`. Nhìn thẳng (`face` 0, `nod` 0) giữ nguyên hình cũ, trừ vân tóc búi được cắt gọn trong mái tóc.
+- Tóc `pony`: quay phải thì đuôi tóc vòng ra sau đầu sang trái.
+- Dự án cũ render lại sẽ thấy mặt quay nhiều hơn ở cùng giá trị `face`. `headFn` tự viết không đổi cách gọi.
+
 ## [0.14.0] - 2026-12-27
 
 Bộ `hq`, thử nghiệm:
