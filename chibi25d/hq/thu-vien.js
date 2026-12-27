@@ -6,7 +6,7 @@ function san(g, C, t, mua_) { // san truoc hien
   layer(g, C, 'doi', 2600, [-2400, -900, 2400, 200], x => { doi(x, -260, 90, '#7fb98a', '#4f8a72', 4, -2400, 2400); });
   layer(g, C, 'nha', 500, [-1100, -1100, 1100, 100], x => { nha(x, -240, 40, 640, 560); raoTre(x, 230, 1000, 20, 150); });
   dat(g, C, '#d9a06a', '#9a5f4a');
-  at(g, C, 0, 0, 60, x => { tanLa(x, 520, -420, 190, 150, ['#2f7a55', '#4ea56a', '#8fd07a'], 11); cayThan(x, 520, 40, 380, 46, '#7a4a3a', 5); });
+  vatSang(g, C, 0, 0, 60, [250, -640, 780, 60], x => { tanLa(x, 520, -420, 190, 150, ['#2f7a55', '#4ea56a', '#8fd07a'], 11); cayThan(x, 520, 40, 380, 46, '#7a4a3a', 5); });
 }
 function duong(g, C, t, chieu) { // nhin ra duong lang, hang dua; chieu = hoang hon
   troi(g, chieu ? ['#5b3f8c', '#f07a6a', '#ffc46b'] : ['#6cc4f2', '#bfe6f5', '#fff0c8']);
@@ -15,8 +15,8 @@ function duong(g, C, t, chieu) { // nhin ra duong lang, hang dua; chieu = hoang 
   layer(g, C, 'doi2' + (chieu ? 1 : 0), 2600, [-2400, -900, 2400, 200], x => { doi(x, -230, 70, chieu ? '#7a5a80' : '#8cc79a', chieu ? '#4d3a60' : '#5a9a7a', 8, -2400, 2400); });
   layer(g, C, 'dua', 700, [-1400, -1200, 1400, 60], x => { for (const [px, h] of [[-640, 620], [-330, 520], [380, 580], [690, 660]]) cayDua(x, px, 0, h, px < 0 ? 60 : -60, 7 + px); });
   dat(g, C, chieu ? '#c9855c' : '#e0b074', chieu ? '#7a4652' : '#a96c4c');
-  at(g, C, -420, 0, 200, x => raoTre(x, -200, 200, 0, 130));
-  at(g, C, 430, 0, 200, x => raoTre(x, -200, 200, 0, 130, '#8a6a48', 9));
+  vatSang(g, C, -420, 0, 200, [-230, -160, 230, 20], x => raoTre(x, -200, 200, 0, 130));
+  vatSang(g, C, 430, 0, 200, [-230, -160, 230, 20], x => raoTre(x, -200, 200, 0, 130, '#8a6a48', 9));
 }
 function xuong(g, t) { // trong nha: tuong go, cua so, den dau
   g.fillStyle = lg(g, 0, 0, 0, H, ['#3a2433', '#6e4336', '#9a6444']); g.fillRect(0, 0, W, H);
@@ -27,7 +27,7 @@ function xuong(g, t) { // trong nha: tuong go, cua so, den dau
   glow(g, 540, 700, 520, '#ffb45c', .3 + .06 * Math.sin(t * 6));
 }
 // ---------- do vat ----------
-function ghe(g, C, X, s = 1, Y = 0, rot = 0) { at(g, C, X, Y, 0, x => veGhe(x, s, rot)); }
+function ghe(g, C, X, s = 1, Y = 0, rot = 0) { vatSang(g, C, X, Y, 0, [-190 * s, -340 * s, 190 * s, 40], x => veGhe(x, s, rot)); }
 function veGhe(x, s = 1, rot = 0) { x.save(); x.rotate(rot); x.scale(s, s); const go = '#d6803a', v = toi(go, .5);
   for (const px of [-70, 52]) { R(x, px, -120, 20, 120, 8, go); St(x, 6, v); }
   R(x, -88, -148, 180, 40, 14, sang(go, .12)); St(x, 7, v); R(x, -84, -300, 22, 160, 8, go); St(x, 6, v); R(x, -84, -300, 130, 44, 14, go); St(x, 6, v); x.restore(); }
@@ -42,6 +42,8 @@ function sao(g, C, t, X, Y, n = 6) { for (let i = 0; i < n; i++) { const a = i *
 DD.boi.san = (g, C, t, o) => san(g, C, t, o.mua);
 DD.boi.duong = (g, C, t, o) => duong(g, C, t, o.chieu);
 DD.boi['trong-nha'] = (g, C, t) => xuong(g, t);
+// "anh_sang": "tu-dong" lay theo bang nay; boi canh khac tu them vao DD.sang.ten = o => ten anh sang
+Object.assign(DD.sang, { san: o => o.mua ? 'mua' : 'nang', duong: o => o.chieu ? 'chieu' : 'nang', 'trong-nha': () => 'trong-nha', london: o => o.dem ? 'dem' : 'mua', 'xuong-bia': () => 'trong-nha', phong: () => 'trong-nha', 'ngoai-o': () => 'nang' });
 DD.vat.ghe = { canh: (g, C, t, o) => ghe(g, C, o.x ?? 0, o.s ?? 1, o.y ?? 0, o.rot ?? 0) };
 DD.vat.bui = { canh: (g, C, t, o, u, h) => bui_(g, C, o.x ?? 0, t, ddMoc(o.luc ?? '+0', u.s, h)) };
 DD.vat.sao = { canh: (g, C, t, o) => sao(g, C, t, o.x ?? 0, o.y ?? -200, o.n ?? 6) };
@@ -52,14 +54,14 @@ DD.cam.bua = st => bua(st.goc ?? 1.7);
 DD.cam['om-ghe'] = (st, ch) => omGhe(ch, st.face ?? 0, st.xoc ?? 0);
 // do vat va vat cam theo huong tay (ben: 1 tay phai, -1 tay trai)
 function veDep(x, rot = 0) { x.save(); x.rotate(rot); E(x, 0, 0, 46, 19, '#2f9e7a'); St(x, 6, '#14503c'); E(x, 0, -3, 36, 11, '#4cc49c'); line(x, [[-4, -2], [14, -16]], 7, '#ffd84a'); line(x, [[-4, -2], [16, 8]], 7, '#ffd84a'); x.restore(); }
-DD.vat.dep = { ve: (x, o) => veDep(x, o.rot ?? 0) };
+DD.vat.dep = { hop: [-70, -60, 70, 60], ve: (x, o) => veDep(x, o.rot ?? 0) };
 DD.cam.dep = st => { const d = st.ben ?? 1; return { [d > 0 ? 'or' : 'ol']: (x, hx, hy) => { x.save(); x.translate(hx + d * 8, hy - 4); veDep(x, d * -.5); x.restore(); }, nam: { [d > 0 ? 'r' : 'l']: { truc: Math.PI / 2 } } }; };
 // vat bay theo cung tu `tu` den `den` ([x, y, z]), xoay khi bay, nam yen o dich
 DD.vat.bay = { canh: (g, C, t, o) => { if (t < o.luc) return; const k = seg(t, o.luc, o.luc + o.dai), v = DD.vat[o.cua]; const [x, y, z] = o.p0.map((a, i) => lerp(a, o.p1[i], k)); at(g, C, x, y - o.cao * 4 * k * (1 - k), z, c => v.ve(c, { rot: k < 1 ? k * 11 : .25 }, t)); } };
 // om do vat nho truoc nguc bang hai tay
 DD.cam['om-dep'] = (st, ch) => ({ hl: [ch.D.sw * .45, 55], hr: [-ch.D.sw * .45, 62], armFront: [-1, 1], or: (x, hx, hy) => { x.save(); x.translate(hx + 26, hy - 14); veDep(x, -.3); x.restore(); } });
 // mam com: ban thap va hai chen
-DD.vat.mam = { ve: x => { line(x, [[-80, -70], [-90, 0]], 14, '#8a5230'); line(x, [[80, -70], [90, 0]], 14, '#8a5230'); R(x, -130, -96, 260, 30, 12, '#b9763f'); for (const cx of [-58, 58]) { E(x, cx, -112, 40, 24, '#f4f1ea'); St(x, 5, '#8a8f99'); E(x, cx, -122, 30, 9, '#fffdf2'); } } };
+DD.vat.mam = { hop: [-160, -170, 160, 20], ve: x => { line(x, [[-80, -70], [-90, 0]], 14, '#8a5230'); line(x, [[80, -70], [90, 0]], 14, '#8a5230'); R(x, -130, -96, 260, 30, 12, '#b9763f'); for (const cx of [-58, 58]) { E(x, cx, -112, 40, 24, '#f4f1ea'); St(x, 5, '#8a8f99'); E(x, cx, -122, 30, 9, '#fffdf2'); } } };
 
 // ---------- chau Au the ky 19 (London) ----------
 // mot can nha gach: (x, chan nha y=0), rong w, cao h
@@ -77,7 +79,7 @@ DD.boi.london = (g, C, t, o) => {
   may(g, 300 + t * 6, 260, 1.2, 4, '#e6e2d8', '#9a98a8', .8);
   layer(g, C, 'ld-xa' + (o.dem ? 1 : 0), 1500, [-2200, -1500, 2200, 60], x => { for (let i = -9; i < 9; i++) { const h = 560 + ((i * 137) % 260 + 260) % 260; R(x, i * 240, -h, 200, h, 4, o.dem ? '#2c2e48' : '#8d8a96'); R(x, i * 240 + 60, -h - 80, 36, 90, 4, o.dem ? '#2c2e48' : '#8d8a96'); } });
   layer(g, C, 'ld-gan', 420, [-1500, -1300, 1500, 60], x => { const M = ['#a8604a', '#8c6a58', '#b07a50', '#7d5a63', '#9a5648']; for (let i = -4; i < 4; i++) _nhaGach(x, i * 340 + 10, 320, 720 + ((i + 4) * 97) % 200, M[(i + 4) % 5], i + 4); });
-  dat(g, C, '#8d8478', '#4f4850');
+  dat(g, C, '#8d8478', '#4f4850', undefined, 0, { kind: 'hem' });
   for (let r = 0; r < 6; r++) for (let i = -7; i <= 7; i++) at(g, C, i * 150 + (r % 2) * 75, 0, 260 - r * 80, x => { E(x, 0, 0, 58, 13, rgba('#2e2a34', .22)); });
   if (o.mui) for (let i = 0; i < 9; i++) { const k = (t * .22 + i / 9) % 1; at(g, C, (i * 173) % 900 - 450, -40 - 460 * k, 120, x => { x.globalAlpha = .5 * Math.sin(Math.PI * k); line(x, [[0, 40], [24, 10], [-6, -20], [20, -55]], 18, '#8fae4a'); }); }
 };

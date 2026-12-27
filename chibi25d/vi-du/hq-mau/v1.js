@@ -10,7 +10,7 @@ function san(g, C, t, mua_) { // san truoc hien
   layer(g, C, 'doi', 2600, [-2400, -900, 2400, 200], x => { doi(x, -260, 90, '#7fb98a', '#4f8a72', 4, -2400, 2400); });
   layer(g, C, 'nha', 500, [-1100, -1100, 1100, 100], x => { nha(x, -240, 40, 640, 560); raoTre(x, 230, 1000, 20, 150); });
   dat(g, C, '#d9a06a', '#9a5f4a');
-  at(g, C, 0, 0, 60, x => { tanLa(x, 520, -420, 190, 150, ['#2f7a55', '#4ea56a', '#8fd07a'], 11); cayThan(x, 520, 40, 380, 46, '#7a4a3a', 5); });
+  vatSang(g, C, 0, 0, 60, [250, -640, 780, 60], x => { tanLa(x, 520, -420, 190, 150, ['#2f7a55', '#4ea56a', '#8fd07a'], 11); cayThan(x, 520, 40, 380, 46, '#7a4a3a', 5); });
 }
 function duong(g, C, t, chieu) { // nhin ra duong lang, hang dua; chieu = hoang hon
   troi(g, chieu ? ['#5b3f8c', '#f07a6a', '#ffc46b'] : ['#6cc4f2', '#bfe6f5', '#fff0c8']);
@@ -19,8 +19,8 @@ function duong(g, C, t, chieu) { // nhin ra duong lang, hang dua; chieu = hoang 
   layer(g, C, 'doi2' + (chieu ? 1 : 0), 2600, [-2400, -900, 2400, 200], x => { doi(x, -230, 70, chieu ? '#7a5a80' : '#8cc79a', chieu ? '#4d3a60' : '#5a9a7a', 8, -2400, 2400); });
   layer(g, C, 'dua', 700, [-1400, -1200, 1400, 60], x => { for (const [px, h] of [[-640, 620], [-330, 520], [380, 580], [690, 660]]) cayDua(x, px, 0, h, px < 0 ? 60 : -60, 7 + px); });
   dat(g, C, chieu ? '#c9855c' : '#e0b074', chieu ? '#7a4652' : '#a96c4c');
-  at(g, C, -420, 0, 200, x => raoTre(x, -200, 200, 0, 130));
-  at(g, C, 430, 0, 200, x => raoTre(x, -200, 200, 0, 130, '#8a6a48', 9));
+  vatSang(g, C, -420, 0, 200, [-230, -160, 230, 20], x => raoTre(x, -200, 200, 0, 130));
+  vatSang(g, C, 430, 0, 200, [-230, -160, 230, 20], x => raoTre(x, -200, 200, 0, 130, '#8a6a48', 9));
 }
 function xuong(g, t) { // trong nha: tuong go, cua so, den dau
   g.fillStyle = lg(g, 0, 0, 0, H, ['#3a2433', '#6e4336', '#9a6444']); g.fillRect(0, 0, W, H);
@@ -31,7 +31,7 @@ function xuong(g, t) { // trong nha: tuong go, cua so, den dau
   glow(g, 540, 700, 520, '#ffb45c', .3 + .06 * Math.sin(t * 6));
 }
 // ---------- do vat ----------
-function ghe(g, C, X, s = 1, Y = 0, rot = 0) { at(g, C, X, Y, 0, x => veGhe(x, s, rot)); }
+function ghe(g, C, X, s = 1, Y = 0, rot = 0) { vatSang(g, C, X, Y, 0, [-190 * s, -340 * s, 190 * s, 40], x => veGhe(x, s, rot)); }
 function veGhe(x, s = 1, rot = 0) { x.save(); x.rotate(rot); x.scale(s, s); const go = '#d6803a', v = toi(go, .5);
   for (const px of [-70, 52]) { R(x, px, -120, 20, 120, 8, go); St(x, 6, v); }
   R(x, -88, -148, 180, 40, 14, sang(go, .12)); St(x, 7, v); R(x, -84, -300, 22, 160, 8, go); St(x, 6, v); R(x, -84, -300, 130, 44, 14, go); St(x, 6, v); x.restore(); }
@@ -43,9 +43,9 @@ function bui_(g, C, X, t, t0) { const k = seg(t, t0, t0 + .6); if (k <= 0 || k >
 function sao(g, C, t, X, Y, n = 6) { for (let i = 0; i < n; i++) { const a = i * TAU / n + t * 1.4, [sx, sy] = proj(C, X + Math.cos(a) * 150, Y + Math.sin(a) * 110, 0); glow(g, sx, sy, 34 + 20 * Math.sin(t * 6 + i), '#fff1a8', .8); } }
 
 const VIDEO = {
-  title: 'CHIẾC GHẾ|ĐỂ PHẦN', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'nhe-nhang',
+  title: 'CHIẾC GHẾ|ĐỂ PHẦN', accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'nhe-nhang', anhSangBia: 'nang',
   shots: (Q, QE, SC) => {
-    const goc = (t0, cam, bg, ve, o = {}) => ({ t: t0, ...o, draw(g, t, u) { const C = makeCam(cam(u)); bg(g, C, t); ve(g, C, t, u); if (o.mua) mua(g, t, 160, 5); vignette(g); } });
+    const goc = (t0, cam, bg, ve, o = {}) => ({ t: t0, anhSang: bg === MUA ? 'mua' : bg === CHIEU ? 'chieu' : bg === XUONG ? 'trong-nha' : 'nang', ...o, draw(g, t, u) { const C = makeCam(cam(u)); bg(g, C, t); ve(g, C, t, u); if (o.mua) mua(g, t, 160, 5); vignette(g); } });
     const SAN = (g, C, t) => san(g, C, t), MUA = (g, C, t) => san(g, C, t, true), DUONG = (g, C, t) => duong(g, C, t), CHIEU = (g, C, t) => duong(g, C, t, true), XUONG = (g, C, t) => xuong(g, t);
     const may_ = (x0, x1, y, z0, z1) => u => ({ x: lerp(x0, x1, eio(u.k)), y, z: lerp(z0, z1, eio(u.k)) });
     const lau = t => Math.sin(t * 11);

@@ -74,6 +74,17 @@ Nhân vật không đứng chờ: trải `DT.*` (`hq/dong-tac.js`) vào `st` c�
 
 Bối cảnh: chọn một bảng màu `BANG.*` khác cho mỗi video, dựng ba lớp bằng `boiCanh(g, C, t, {bang, id, xa, giua, gan, troiMua})` (`hq/canh-vat.js`); mỗi cảnh đổi ít nhất một vật mốc và vị trí mặt trời.
 
+## Ánh sáng (`anhSang`)
+
+Video mới khai cho **mọi góc**: `{ t: SC(2), anhSang: 'nang', draw... }`, hoặc một giá trị chung ở `VIDEO.anhSang` (góc nào khác thì ghi đè; `null` để tắt). Ảnh bìa dùng `VIDEO.anhSangBia`, không có thì theo `VIDEO.anhSang`. Không khai gì thì hình như bản trước 0.16.0.
+
+- Tên có sẵn: `nang`, `chieu` (nắng xiên từ sau, bên phải: đặt mặt trời của `troi`, `glow` ở bên phải), `trong-nha` (đèn vàng, sáng từ trái), `dem`, `mua` (đất ướt). Ánh sáng không tự đổi màu trời, đất, nhà: cảnh đêm, cảnh mưa vẫn phải vẽ `troi`, `dat` màu tối, không thì chỉ người bị xanh. Chỉnh: `{ ten: 'nang', huong: [x, y, z], khoi: .3, bong: { x, y, a }, tia: null }`. `huong` là hướng tới nguồn sáng (x phải, y xuống, z về phía người xem); đổi `huong` thì đổi `bong.x` ngược dấu. Mặt trời, cửa sổ trong cảnh phải cùng phía với `huong`.
+- Tự có khi khai: người nổi khối, đầu đổ bóng lên thân, viền sáng, bóng đổ dài trên đất; lớp nền xa nhòe dần và ngả màu sương theo `Z` (tắt nhòe một lớp: `{blur: 0}`); `dat` có vân đất, sỏi, cỏ (`dat(g, C, xa, gần, undefined, 0, { kind: 'co'|'hem'|'gach'..., rai: false })`); tia nắng, lóa, chỉnh màu cả khung.
+- Đồ vật đứng trên đất: `vatSang(g, C, X, Y, Z, [x0, y0, x1, y1], x => ...)` thay cho `at` để có khối và bóng; hộp phải ôm hết vật (tính cả khi nghiêng), vật bị cắt vuông là hộp nhỏ quá.
+- Bóng chỉ nằm trên mặt đất phẳng, không gãy lên tường hay lên người khác. Nhân vật ngồi ghế cao, đứng trên bục: `noShadow: true` nếu bóng sai chỗ. Không muốn ánh sáng cho một người (bóng ma, hình trong tranh): `anhSang: false` trong `st`.
+
+So với engine 3D (Unreal, Blender, Godot, three.js): `references/so-sanh-engine.md`, chỉ đọc khi người dùng hỏi.
+
 ## Mẫu vật thật (`mau.md`)
 
 Làm sau khi chốt kịch bản, trước khi viết `vN.js`. Chỉ tìm cho thứ có thật mà vẽ theo trí nhớ dễ sai: trang phục, con vật, đồ vật, bối cảnh, dáng chuyển động; tối đa 5 thứ mỗi video. Truyện không có thứ nào như vậy thì bỏ qua mục này.
@@ -100,7 +111,7 @@ Mẫu chỉ để hiểu vật thật: vẽ lại bằng nét của bộ `hq`, k
 
 ```js
 const VIDEO = {
-  title: 'DÒNG 1|DÒNG 2', /* đủ cỡ từ khung đầu; titlePop: true để bật nảy */ accent: '#ffd84a', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
+  title: 'DÒNG 1|DÒNG 2', /* đủ cỡ từ khung đầu; titlePop: true để bật nảy */ accent: '#ffd84a', anhSang: 'nang', titleY: 300, titleSize: 108, subY: 1470, music: 'vui',
   shots: (Q, QE, SC) => [ { t: 0, draw(g, t, u) {} }, { t: SC(2), in: 'whip', draw(g, t, u) {} } ],
   audio: (Q, QE, SC) => ({ amb: [[t0, t1, 'birds', .5]], sfx: [[t, 'pop', .5]] }),
   cover(g) {},   // 1080x1920; mặt và chữ nằm trong y 260..1640 (bản 3:4 cắt 240..1680)
@@ -188,7 +199,7 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 - `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87, trong khoảng 0.85 đến 1.15), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3, tối đa 1.5), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
 - Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
 - `duoi` (giây, 0 đến 3): giữ hình sau lời cuối cho một cú chốt chỉ có hình và tiếng động.
-- `HQ_LUONG` số đoạn dựng song song (mặc định 2).
+- `HQ_LUONG` số đoạn dựng song song (mặc định 3 trên máy từ 4 nhân, 2 trên máy ít nhân hơn).
 - `python3 $H loi v1` vẽ thử ảnh bìa và mỗi 0,1 giây một khung, in khung ném lỗi (`giao` tự chạy trước khi render); `python3 $H ram v1 t0,t1` đo RAM. Không gọi thẳng `node .../render.js`: thiếu biến môi trường của studio.
 - Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
 

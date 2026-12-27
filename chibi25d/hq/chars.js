@@ -449,13 +449,16 @@ function drawBody(g, ch, st) {
 const _pool = [];
 function pool(i, w, h) { let c = _pool[i]; if (!c) c = _pool[i] = cv(w, h); if (c.width < w || c.height < h) { c.width = Math.max(c.width, Math.ceil(w)); c.height = Math.max(c.height, Math.ceil(h)); } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = 'none'; x.clearRect(0, 0, c.width, c.height); return [c, x]; }
 // L = { amb:'#..', a: do dam nhuom tren, b: duoi, rim:'#..', ra: do dam vien, dir: -1 (sang tu trai) | 1 }
-function lit(g, sx, sy, s, box, L, draw) {
-  if (!L) { g.save(); g.translate(sx, sy); g.scale(s, s); draw(g); g.restore(); return; }
+function lit(g, sx, sy, s, box, L, draw, as) { // as: {dau: [x, y, rx, ry] theo toa do hinh, dat: y mat dat tren man hinh} cho anh-sang.js
+  if (!L && !(as && ASANG)) { g.save(); g.translate(sx, sy); g.scale(s, s); draw(g); g.restore(); return; }
   let x0 = sx + box[0] * s, y0 = sy + box[1] * s, x1 = sx + box[2] * s, y1 = sy + box[3] * s;
-  x0 = Math.max(-60, Math.floor(x0)); y0 = Math.max(-60, Math.floor(y0)); x1 = Math.min(W + 60, Math.ceil(x1)); y1 = Math.min(H + 60, Math.ceil(y1));
+  const le = as && ASANG ? Math.ceil(60 + 60 * s) : 60; // anh sang lam mo hinh: can le rong, khong thi mep khung hinh bi to toi nham
+  x0 = Math.max(-le, Math.floor(x0)); y0 = Math.max(-le, Math.floor(y0)); x1 = Math.min(W + le, Math.ceil(x1)); y1 = Math.min(H + le, Math.ceil(y1));
   const w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4) return;
   const [c, x] = pool(0, w, h);
   x.save(); x.translate(sx - x0, sy - y0); x.scale(s, s); draw(x); x.restore();
+  if (as && ASANG) chieuSang(g, c, x, w, h, s, as.dau && [sx - x0 + as.dau[0] * s, sy - y0 + as.dau[1] * s, as.dau[2] * s, as.dau[3] * s], sx - x0, as.dat == null ? null : as.dat - y0, x0, y0);
+  L = L || {};
   if (L.amb) { const [m, z] = pool(2, w, h); z.drawImage(c, 0, 0, w, h, 0, 0, w, h); const top = sy + box[1] * s * .7 - y0, bot = sy - y0;
     x.globalCompositeOperation = 'multiply'; x.fillStyle = lg(x, 0, top, 0, bot, [mix('#ffffff', L.amb, clamp((L.a ?? .2) * 1.25)), mix('#ffffff', L.amb, clamp((L.b ?? .34) * 1.25))]); x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w, h, 0, 0, w, h); }
@@ -468,16 +471,20 @@ function lit(g, sx, sy, s, box, L, draw) {
   }
   g.save(); if (L.blur) g.filter = `blur(${L.blur}px)`; g.drawImage(c, 0, 0, w, h, x0, y0, w, h); g.restore();
 }
+// tam dau theo toa do than, da tinh ngoi, khuyu, nghieng
+function tamDau(ch, st) { const D = ch.D; return raNgoaiThan([(st.face || 0) * 14, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
+function dauSang(ch, st) { const [x, y] = raManHinh(tamDau(ch, st), st), r = ch.D.r; return [x, y, r * 1.22 * (st.sx || 1), r * 1.08 * (st.sy || 1)]; } // hop dau cho anh-sang.js
 // ve nhan vat tai the gioi (X, Z), y do cao so voi dat
 function actor(g, C, ch, st, L) {
   const X = st.x, Z = st.z || 0, Y = st.y || 0;
-  if (!st.noShadow) bong(g, C, X, Z, ch.D.hw * (st.lie ? 1.8 : .9) * (st.s || 1), (L && L.shadow) ?? .4);
+  if (!st.noShadow) bong(g, C, X, Z, ch.D.hw * (st.lie ? 1.8 : ASANG ? .62 : .9) * (st.s || 1), (L && L.shadow) ?? (ASANG ? .5 : .4));
   if (F + Z - C.cz < 60) return { hands: { l: [0, 0], r: [0, 0] }, head: [0, 0], s: 0, sx: 0, sy: 0 };
   const [sx, sy, s0] = proj(C, X, Y, Z); const s = s0 * (st.s || 1); let hands = {};
-  lit(g, sx, sy, s, st.box || [-340, -720, 340, 60], L, c => { c.save(); if (st.rot) c.rotate(st.rot); if (st.flip) c.scale(-1, 1); if (st.sx || st.sy) c.scale(st.sx || 1, st.sy || 1); /* co gian quanh ban chan (dong-tac.js) */ hands = drawBody(c, ch, st) || {}; c.restore(); });
-  const D = ch.D, q = st.sit || 0, kh = st.crouch || 0, man = p => { const [x, y] = raManHinh(p, st); return [sx + x * s, sy + y * s]; };
+  const as = ASANG && st.anhSang !== false ? { dau: dauSang(ch, st), dat: st.noShadow ? null : proj(C, X, 0, Z)[1] } : null;
+  lit(g, sx, sy, s, st.box || [-340, -720, 340, 60], L, c => { c.save(); if (st.rot) c.rotate(st.rot); if (st.flip) c.scale(-1, 1); if (st.sx || st.sy) c.scale(st.sx || 1, st.sy || 1); /* co gian quanh ban chan (dong-tac.js) */ hands = drawBody(c, ch, st) || {}; c.restore(); }, as);
+  const man = p => { const [x, y] = raManHinh(p, st); return [sx + x * s, sy + y * s]; };
   const scr = {}; for (const k in hands) scr[k] = man(hands[k]);
-  const headP = man(raNgoaiThan([(st.face || 0) * 14, D.hy + q * (-D.hy2 - (st.seat ?? 26)) + kh * -D.hy2 * .55], ch, st));
+  const headP = man(tamDau(ch, st));
   if (!scr.l) scr.l = headP; if (!scr.r) scr.r = headP; // ngoai khung hinh: lit() bo qua, van tra toa do hop le
   return { hands: scr, head: headP, s, sx, sy };
 }

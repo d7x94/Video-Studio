@@ -70,6 +70,17 @@ const vung = f => i => [ng('A', 540, 700, { noi: .5, tay: [[390, 950], [690, 950
 assert(loi(vung(t => 60 * Math.sin(t * 25))).includes('TAY-GIAT'));
 assert(loi(vung(t => (t > 1 ? -200 : 0))).includes('TAY-NHAY'));
 assert.deepStrictEqual(loi(vung(t => -150 * Math.min(1, t / .5))), []);
+// anh sang: moi ten trong bang tu dong phai co that; ten sai phai bao loi
+{
+  const doc = f => fs.readFileSync(path.join(__dirname, '../chibi25d/hq', f), 'utf8'), as = vm.runInNewContext(doc('anh-sang.js') + ';({ ANH_SANG, docAnhSang })', { clamp: x => x });
+  const bang = doc('thu-vien.js').match(/Object\.assign\(DD\.sang, (\{.*?\})\);/)[1], sg = vm.runInNewContext(`(${bang})`);
+  for (const k in sg) for (const o of [{}, { mua: 1 }, { chieu: 1 }, { dem: 1 }]) assert(as.ANH_SANG[sg[k](o)], `boi canh ${k}: khong co anh sang ${sg[k](o)}`);
+  assert.throws(() => as.docAnhSang('nangg'), /khong co anh sang/);
+  assert.strictEqual(as.docAnhSang(null), null);
+  assert.strictEqual(as.docAnhSang({ ten: 'dem', bong: false }).bong, null);
+  assert.strictEqual(as.docAnhSang('nang'), as.docAnhSang('nang'));
+  console.log('[OK] anh sang: ten, bang tu dong');
+}
 console.log('[OK] soat: bat dung loi che mat, ngoai khung, dung yen, tay giat, tay nhay');
 // buoc chan: khi cham dat, ban chan phai dung yen tren mat dat (than tien bao nhieu, chan lui bay nhieu), khong thi nhin nhu di lui
 {
