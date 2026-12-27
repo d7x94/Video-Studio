@@ -1,7 +1,7 @@
 # Nhật ký thay đổi an-du-3d
 
 ## [0.11.0] - 2026-12-27
-Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` và hình không dò tia không đổi.
+Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` không đổi.
 
 ### Đổi
 - 12 tia sáng dội của mỗi điểm chia thành 4 phần xen kẽ: mỗi khung bắn lại một phần, ba phần kia chiếu lại từ khung trước theo vị trí thật của điểm trên vật. Chỗ vừa lộ ra (máy lia, vật đi qua) và khung đầu mỗi cảnh bắn đủ 12 tia.
@@ -9,6 +9,7 @@ Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r
 - `thu`, `bia` và ảnh từng giây không dùng lịch sử.
 
 ### Sửa
+- Không dò tia: thêm bớt vật giữa cảnh không còn làm vật tĩnh mất bóng khuất đã nướng (ngăn tủ từng sáng lên đột ngột). `cabinet` có thêm `static`: tủ di chuyển trong cảnh thì gọi `static=False`.
 - Vị trí lấy mẫu sáng dội tính bằng số nguyên; trước đó phép chia làm tròn có thể lệch một mẫu ở mép vật tùy lần biên dịch.
 
 ### Đã thử
