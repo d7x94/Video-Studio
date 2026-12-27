@@ -123,6 +123,8 @@ def _gobo(w, h, bars):
 LIGHT = dict(
     sang=dict(sun=(-.55, .68, .50), sunc=(3.0, 2.45, 1.75), sky=(.38, .47, .66), gnd=(.30, .19, .11), fillc=(.40, .50, .80), exposure=.86, warm=.01, sat=.85),
     toi=dict(sun=(-.62, .50, .40), sunc=(1.45, 1.45, 1.9), sky=(.16, .20, .36), gnd=(.12, .08, .08), fillc=(.35, .42, .85), exposure=.95, warm=-.03, sat=.86, vig=.5),
+    # nang xien tu cua so that o phia sau vao, thay ro vet nang trong bui: nhan vat dung quay lung ve nang nen phan truoc sang bang filld, fillc
+    xien=dict(sun=(-.36, .50, -.79), sunc=(6., 4., 2.1), sky=(.17, .18, .27), gnd=(.20, .11, .07), filld=(.35, .35, .87), fillc=(.50, .44, .48), exposure=.95, warm=.02, sat=.86, vig=.46, suong=.022, suong_g=.35),
     vang=dict(sun=(-.70, .48, .48), sunc=(3.6, 2.35, 1.25), sky=(.42, .42, .55), gnd=(.36, .19, .10), fillc=(.55, .45, .7), exposure=.9, warm=.035, sat=.84),
 )
 from PIL import Image, ImageDraw

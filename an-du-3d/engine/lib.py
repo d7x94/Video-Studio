@@ -17,7 +17,13 @@ def sm(a, b, x):
     t = clip((x - a) / (b - a)); return t * t * (3 - 2 * t)
 EASE = dict(lin=lambda x: x, em=lambda x: x * x * (3 - 2 * x), ra=lambda x: 1 - (1 - x) ** 3, vao=lambda x: x ** 3,
             manh=lambda x: 8 * x ** 4 if x < .5 else 1 - 8 * (1 - x) ** 4,
-            qua=lambda x: 1 + 2.9 * (x - 1) ** 3 + 1.9 * (x - 1) ** 2)
+            qua=lambda x: 1 + 2.9 * (x - 1) ** 3 + 1.9 * (x - 1) ** 2,
+            nay=lambda x: _nay(x), dan=lambda x: x if x in (0, 1) else 1 + 2 ** (-10 * x) * math.sin((x - .075) * 2 * math.pi / .3))  # nay: roi roi nay ba lan; dan: day thun rung quanh dich
+def _nay(x):
+    # Bounce.out cua Godot (scene/animation/easing_equations.h, MIT)
+    for a, b, c in ((1, 0, 0), (2, 1.5, .75), (2.5, 2.25, .9375)):
+        if x < a / 2.75: return 7.5625 * (x - b / 2.75) ** 2 + c
+    return 7.5625 * (x - 2.625 / 2.75) ** 2 + .984375
 def key(t, ks):
     """ks = [(t, v, ease?)] ; v: so hoac tuple"""
     if t <= ks[0][0]: return np.array(ks[0][1], float) if isinstance(ks[0][1], (tuple, list)) else ks[0][1]
@@ -27,6 +33,21 @@ def key(t, ks):
             k = EASE[e]((t - a) / (b - a))
             return np.array(va, float) * (1 - k) + np.array(vb, float) * k if isinstance(va, (tuple, list)) else va + (vb - va) * k
     v = ks[-1][1]; return np.array(v, float) if isinstance(v, (tuple, list)) else v
+def key_muot(t, ks):
+    """nhu key nhung di qua cac moc khong dung lai o tung moc (key giam toc ve 0 o moi moc nen may khung lai). Khong vuot qua gia tri cua moc nao; bo qua kieu 'ra', 'em'... Dung cho duong may dai, vat troi"""
+    T = np.array([k[0] for k in ks], float); V = np.array([k[1] for k in ks], float); so = V.ndim == 1; V = V.reshape(len(T), -1)
+    if len(T) < 2 or t <= T[0]: r = V[0]
+    elif t >= T[-1]: r = V[-1]
+    else:
+        h = np.diff(T)[:, None]; d = np.diff(V, axis=0) / h; m = np.zeros_like(V)
+        if len(T) == 2: m[:] = d[0]
+        else:
+            a, b = d[:-1], d[1:]; w1, w2 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]; ok = a * b > 0  # Fritsch-Carlson: doi chieu thi dung, cung chieu thi trung binh dieu hoa
+            m[1:-1][ok] = ((w1 + w2) / (w1 / np.where(ok, a, 1) + w2 / np.where(ok, b, 1)))[ok]
+            m[0] = np.clip(1.5 * d[0] - .5 * m[1], np.minimum(0, 3 * d[0]), np.maximum(0, 3 * d[0])); m[-1] = np.clip(1.5 * d[-1] - .5 * m[-2], np.minimum(0, 3 * d[-1]), np.maximum(0, 3 * d[-1]))
+        i = int(np.searchsorted(T, t, 'right')) - 1; H = h[i, 0]; x = (t - T[i]) / H; y = x - 1
+        r = V[i] * (1 + 2 * x) * y * y + H * m[i] * x * y * y + V[i + 1] * x * x * (3 - 2 * x) + H * m[i + 1] * x * x * y
+    return float(r[0]) if so else r.copy()
 def spring(t, f=3., d=5.): return 0. if t <= 0 else math.exp(-d * t) * math.sin(t * f * 6.2832)
 def rng(seed): return np.random.default_rng(seed)
 
@@ -212,8 +233,10 @@ class Frame:
         s.cam = np.array([*pos, *tgt, fov, roll, focus, ap, .32, 0], np.float32)
 
 ENV = dict(sun=(-.5, .72, .45), sunc=(3.1, 2.55, 1.85), sky=(.42, .50, .66), gnd=(.30, .19, .11), filld=(.7, .35, -.55), fillc=(.45, .55, .8), fogc=(.55, .6, .65), fog=0.,
-           soft=.10, exposure=.95, sat=1.04, vig=.34, bloom=.16, warm=.015, skyt=(.12, .30, .62), skyh=(.62, .72, .82), clouds=.8, water_y=0., ript=0., refl=0, contrast=.14, lift=.012, ngoai=0)
+           soft=.10, exposure=.95, sat=1.04, vig=.34, bloom=.16, warm=.015, skyt=(.12, .30, .62), skyh=(.62, .72, .82), clouds=.8, water_y=0., ript=0., refl=0, contrast=.14, lift=.012, ngoai=0,
+           suong=0., suong_g=.25, suong_cao=0., suong_nang=1., suong_den=1., bong_den=0, agx=0.)
 
+AGX = None  # so 0..1: ep agx cho moi canh; render.py dat theo "mau_phim": "agx" trong scenes.json
 BAO_HOA = 1.  # nhan vao env sat cua moi canh; render.py dat theo "bao_hoa" trong scenes.json
 XA_PX = 1.  # do lech cho phep cua luoi gian luoc, tinh bang diem anh cua khung xuat
 DIEM = Mesh([[0, 0, 0], [1e-4, 0, 0], [0, 1e-4, 0]], [[0, 1, 2]], [[0, 0, 1.]] * 3)
@@ -249,7 +272,8 @@ class Renderer:
         """noi=True: khung nay noi tiep khung vua dung (cung canh, cach mot nhip), ban do tia dung lai anh sang doi cua khung truoc"""
         if TIA: lib.r_noi(int(noi))
         e = dict(ENV); e.update(F.env)
-        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'] * BAO_HOA, e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
+        if AGX is not None: e['agx'] = AGX
+        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'] * BAO_HOA, e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai'], e['suong'], e['suong_g'], e['suong_cao'], e['suong_nang'], e['suong_den'], e['bong_den'], e['agx']], np.float32)
         pts = np.array(F.pts or [[0] * 7], np.float32).ravel(); occ = np.array(F.occ or [[0] * 4], np.float32).ravel()
         lib.r_env(fp(ev), fp(pts), len(F.pts), fp(occ), len(F.occ))
         rows = s.items(F, Fp, H)

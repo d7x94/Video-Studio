@@ -533,7 +533,7 @@ BENCH = merge([rbox(1.15, .07, .44, .014).xf(T(0, .46, 0))] + [rbox(.07, .44, .0
 CUP = lathe([(0, 0), (.035, 0), (.038, .012), (.058, .03), (.062, .09), (.054, .09), (.05, .032), (.001, .022)], 32)
 
 NIGHT = dict(sun=(-.42, .72, .56), sunc=(.20, .40, 1.00), sky=(.050, .075, .20), gnd=(.035, .024, .030), filld=(.75, .3, -.5), fillc=(.16, .22, .62),
-             exposure=1.00, sat=1.02, vig=.46, bloom=.34, warm=.0, soft=.09, contrast=.16, lift=.014, skyt=(.008, .014, .050), skyh=(.045, .070, .17), clouds=.35, fog=0., refl=0)
+             exposure=1.00, sat=1.02, vig=.46, bloom=.34, warm=.0, soft=.09, contrast=.16, lift=.014, skyt=(.008, .014, .050), skyh=(.045, .070, .17), clouds=.35, fog=0., refl=0, bong_den=6)
 
 def court(F, g, side=True, bench=True, strings=True, plants=True, light=1., fireflies=1.):
     F.env = dict(NIGHT, ngoai=1)
