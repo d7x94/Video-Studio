@@ -89,6 +89,17 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   let truoc = null;
   for (let t = .8; t < 2.6; t += 1 / 30) { const o = DT.chuoi(t, ds), tay = o.hl || [-12, 130]; if (truoc) { assert(Math.abs(o.lean - truoc.lean) < .09, `chuoi: lean nhay tai ${t.toFixed(2)}`); assert(Math.hypot(tay[0] - truoc.tay[0], tay[1] - truoc.tay[1]) < 90, `chuoi: tay nhay tai ${t.toFixed(2)}`); } truoc = { lean: o.lean, tay }; }
 }
+// he hat: chi hat dang song, khong phu thuoc thu tu goi, phun lien tuc khong tang mai, het doi thi het
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const c = vm.createContext({});
+  vm.runInContext([...doc('e.js').split('\n').filter(l => /^(const|function) (TAU|clamp|lerp|rng)\b/.test(l)), lay('fx.js', 'function hatDangSong(')].join('\n') + ';this.f = hatDangSong;', c);
+  const o = { n: 30, song: 1, goc: -1.57, xoe: 1, toc: [100, 200], trongLuc: 500, can: 2 };
+  assert.strictEqual(c.f(-.1, o).length, 0); assert.strictEqual(c.f(1.2, o).length, 0); assert(c.f(.3, o).length === 30);
+  const a = JSON.stringify(c.f(.5, o)); c.f(.1, o); assert.strictEqual(JSON.stringify(c.f(.5, o)), a, 'hat phu thuoc thu tu goi');
+  const p = { moiGiay: 20, song: 1, toc: [100, 100] }; assert(c.f(500, p).length <= 21 && c.f(500, p).length > 8, 'phun lien tuc sai so hat'); assert.strictEqual(c.f(5, { ...p, den: 2 }).length, 0);
+  const x = c.f(.5, o)[0], y = c.f(.5001, o).find(q => q.i === x.i); assert(Math.abs((y.x - x.x) / .0001 - x.vx) < 2 && Math.abs((y.y - x.y) / .0001 - x.vy) < 2, 'van toc khong khop quy dao');
+}
 // phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
 {
   const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);

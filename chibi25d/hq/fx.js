@@ -133,3 +133,45 @@ function denVien(ds, x, y) {
   let tot = null, manh = 0; for (const d of ds) { const k = (d.a ?? 1) * clamp(1 - Math.hypot(d.x - x, d.y - y) / d.r); if (k > manh) { manh = k; tot = d; } }
   return tot ? { rim: tot.col || '#ffd9a0', ra: clamp(manh * 1.4), dir: tot.x < x ? -1 : 1 } : null;
 }
+// ----- he hat dung chung -----
+// moi hat tinh thang tu tuoi cua no (khong mo phong tung khung). Goc radian: -PI/2 la len tren.
+// o: { x, y, t0, n (no mot lan) | moiGiay (phun lien tuc toi `den`), song: giay, goc, xoe, toc: [a, b], trongLuc, can: luc can 1/s,
+//      co: [a, b] px, mau: [...], kieu: 'tron'|'la'|'giay'|'tia', lac: bien do du dua px, rong: be ngang cho phun, seed, ve(g, co, mau, u) }
+const HAT_MAU = {
+  bui: { n: 30, song: 1, goc: -Math.PI / 2, xoe: 3.1, toc: [260, 800], trongLuc: 260, can: 3.5, co: [16, 34], mau: ['#e8cfa8', '#d9b98c', '#f3e2c4'] },
+  la: { moiGiay: 4, song: 11, goc: Math.PI / 2, xoe: .5, toc: [130, 230], trongLuc: 25, can: .3, co: [16, 30], mau: ['#c9a23a', '#8fbf5a', '#d9743a'], kieu: 'la', lac: 60, rong: 1100 },
+  giay: { n: 90, song: 2.6, goc: -Math.PI / 2, xoe: 1.7, toc: [700, 1600], trongLuc: 900, can: 1.8, co: [12, 22], mau: ['#ff5f7e', '#ffd84a', '#5fd0ff', '#8fe08a'], kieu: 'giay', lac: 18 },
+  tiaLua: { moiGiay: 40, song: .55, goc: -Math.PI / 2, xoe: 2.2, toc: [260, 620], trongLuc: 1100, can: 1, co: [3, 7], mau: ['#fff2b0', '#ffb347', '#ff6a3d'], kieu: 'tia' },
+};
+// trang thai cac hat dang song tai giay t: [{ i, x, y, vx, vy, tuoi, u (0..1 doi hat), co, mau, quay }]
+function hatDangSong(t, o) {
+  const t0 = o.t0 || 0, song = o.song ?? 1, k = Math.max(.001, o.can ?? 0), ds = [];
+  let a = 0, z = (o.n ?? 0) - 1;
+  if (o.moiGiay) { a = Math.max(0, Math.floor((t - t0 - song) * o.moiGiay)); z = Math.floor((Math.min(t, o.den ?? Infinity) - t0) * o.moiGiay); }
+  for (let i = a; i <= z; i++) {
+    const r = rng((o.seed ?? 7) * 7919 + i * 101 + 1); r(); r();
+    const sinh = t0 + (o.moiGiay ? i / o.moiGiay : r() * .06), doi = song * (.7 + r() * .6), tuoi = t - sinh; if (tuoi < 0 || tuoi > Math.min(doi, song)) continue;
+    const goc = (o.goc ?? -Math.PI / 2) + (r() - .5) * (o.xoe ?? 1), [v0, v1] = o.toc || [100, 300], v = lerp(v0, v1, r()), [c0, c1] = o.co || [6, 14];
+    const e = Math.exp(-k * tuoi), tich = (1 - e) / k, g_ = (o.trongLuc ?? 0) / k; // van toc tat dan + roi: cong thuc dong
+    const lac = (o.lac || 0) * Math.sin(tuoi * (2 + r() * 2) + r() * TAU);
+    ds.push({ i, x: (o.x || 0) + (r() - .5) * (o.rong || 0) + Math.cos(goc) * v * tich + lac, y: (o.y || 0) + Math.sin(goc) * v * tich + g_ * (tuoi - tich), vx: Math.cos(goc) * v * e, vy: Math.sin(goc) * v * e + g_ * (1 - e), tuoi, u: tuoi / Math.min(doi, song), co: lerp(c0, c1, r()), mau: (o.mau || ['#ffffff'])[Math.floor(r() * (o.mau || [1]).length)], quay: r() * TAU + tuoi * (r() - .5) * 9 });
+  }
+  return ds;
+}
+// ve he hat: veHat(g, t, 'bui'|'la'|'giay'|'tiaLua', { x, y, t0, ...ghi de }) hoac veHat(g, t, null, o)
+function veHat(g, t, ten, o = {}) {
+  if (ten && !HAT_MAU[ten]) throw new Error(`khong co loai hat "${ten}": ${Object.keys(HAT_MAU).join(', ')}`);
+  const c = { ...(ten ? HAT_MAU[ten] : {}), ...o };
+  for (const p of hatDangSong(t, c)) {
+    g.save(); g.globalAlpha *= clamp((1 - p.u) / .3) * clamp(p.tuoi / .08);
+    if (c.kieu === 'tia') { g.globalCompositeOperation = 'screen'; line(g, [[p.x, p.y], [p.x - p.vx * .04, p.y - p.vy * .04]], p.co, p.mau); }
+    else {
+      g.translate(p.x, p.y); g.rotate(p.quay);
+      if (c.ve) c.ve(g, p.co, p.mau, p.u);
+      else if (c.kieu === 'la') { g.beginPath(); g.moveTo(-p.co, 0); g.quadraticCurveTo(0, -p.co * .7, p.co, 0); g.quadraticCurveTo(0, p.co * .7, -p.co, 0); g.fillStyle = p.mau; g.fill(); St(g, 3, toi(p.mau, .4)); }
+      else if (c.kieu === 'giay') { g.scale(1, Math.cos(p.quay * 1.7)); R(g, -p.co / 2, -p.co * .8, p.co, p.co * 1.6, 3, p.mau); }
+      else E(g, 0, 0, p.co * (1 + p.u), p.co * (1 + p.u) * .8, rgba(p.mau, .85));
+    }
+    g.restore();
+  }
+}
