@@ -1,0 +1,30 @@
+{"title": "ĐÔI DÉP|TRÊN NÓC NHÀ", "music": "vui",
+ "nhan_vat": {
+  "NAM": {"age": "old", "hairStyle": "bun", "hair": "#d9d4e0", "shirt": "#8a5aa8", "shirtType": "baba", "pants": "#3d3550", "seed": 5},
+  "TEO": {"age": "kid", "hairStyle": "spiky", "hair": "#3a2430", "shirt": "#ffb23d", "shorts": true, "pants": "#35508c", "seed": 9},
+  "MA": {"age": "adult", "hairStyle": "long", "hair": "#2e1c22", "shirt": "#3f9aa0", "pants": "#46385a", "seed": 4}},
+ "goc": [
+  {"t": "s1", "boi": "san", "may": {"co": "toan"}, "dien": [["NAM", "ngoi", -230, {"ghe": 1, "expr": "calm", "mat": "phai"}], ["TEO", "nem", 70, {"luc": "s1:ném", "toi": [-20, -660, 420], "mat": "phai"}]], "lop": [{"vat": "ghe", "x": -230}]},
+  {"t": "s1:rồi", "boi": "duong", "may": {"theo": "TEO"}, "dien": [["TEO", "chay", "-100>420", {"expr": "laugh"}]]},
+  {"t": "s2", "in": "whip", "boi": "duong", "may": {"theo": "TEO"}, "dien": [["TEO", "chay", "-260>330", {"expr": "laugh", "dai": 3}], ["NAM", "ruot", "TEO", {"expr": "angry"}]]},
+  {"t": "s2:Đó", "boi": "san", "may": {"can": "NAM"}, "dien": [["NAM", "dung", 0, {"expr": "sad", "cam": "dep"}]], "in": "dissolve"},
+  {"t": "s3", "in": "whip", "boi": "duong", "may": {"co": "toan"}, "dien": [["TEO", "chay", "-420>120", {"luc": "+0.2", "dai": 1.9}]]},
+  {"t": "s3:vấp", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "nga", 110, {"mat": "trai"}]]},
+  {"t": "s3:Bà", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "ngoi", 110, {"luc": "+0", "expr": "scared", "mat": "trai"}], ["NAM", "di", "-330>-90", {"expr": "worry", "mat": "phai"}]]},
+  {"t": "s3:giơ", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "ngoi", 110, {"luc": "-1", "expr": "scared", "mat": "trai"}], ["NAM", "gio", -90, {"toi": "TEO", "ha": "s3:hạ", "expr": "worry"}]]},
+  {"t": "s4", "boi": "san", "may": {"co": "vua"}, "dien": [["MA", "noi", -150, {"expr": "grumpy", "mat": "phai"}], ["TEO", "khoanhtay", 150, {"expr": "sad", "mat": "trai"}]], "in": "whip"},
+  {"t": "s4:Tèo#1", "boi": "san", "may": {"can": "TEO"}, "dien": [["TEO", "khoanhtay", 60, {"expr": "sad"}]]},
+  {"t": "s5", "boi": "san", "may": {"co": "toan"}, "dien": [["NAM", "ngoi", -40, {"ghe": 1, "expr": "sad", "luc": "-1"}]], "lop": [{"vat": "ghe", "x": -40}], "in": "fade"},
+  {"t": "s5:cơm", "boi": "trong-nha", "may": {"co": "vua", "x": -10, "z": 1.9}, "dien": [["NAM", "ngoi", -90, {"ghe": 1, "expr": "sad", "luc": "-1", "mat": "phai"}]], "lop": [{"vat": "ghe", "x": -90}], "tren": [{"vat": "mam", "x": 70}]},
+  {"t": "s6", "boi": "san", "may": {"co": "toan"}, "dien": [["NAM", "ngoi", -200, {"ghe": 1, "expr": "sad", "cam": "om-dep", "luc": "-1", "mat": "phai"}], ["TEO", "di", "460>230", {"expr": "worry"}]], "lop": [{"vat": "ghe", "x": -200}]},
+  {"t": "s6:Nó", "boi": "san", "may": {"can": "TEO"}, "dien": [["TEO", "dung", 100, {"expr": "tender", "mat": "trai"}]], "in": "dissolve"},
+  {"t": "s7", "in": "flash", "boi": "san", "may": {"co": "toan"}, "dien": [["NAM", "ngoi", -230, {"ghe": 1, "expr": "sad", "luc": "-1", "mat": "phai"}], ["TEO", "nem", 80, {"luc": "+0.5", "toi": [-20, -660, 420], "mat": "phai", "expr": "smug"}]], "lop": [{"vat": "ghe", "x": -230}]},
+  {"t": "s7:Bà", "boi": "san", "may": {"co": "vua"}, "dien": [["NAM", "giatMinh", -60, {"expr": "laugh", "mat": "phai"}]]},
+  {"t": "s7:“Đứng", "boi": "duong", "may": {"theo": "TEO"}, "dien": [["TEO", "chay", "-200>360", {"expr": "laugh"}], ["NAM", "ruot", "TEO", {"expr": "laugh"}]]},
+  {"t": "s8", "boi": "duong", "may": {"co": "vua"}, "dien": [["NAM", "dung", -60, {"expr": "smug", "mat": "phai"}], ["TEO", "chay", "200>420", {"expr": "laugh"}]], "in": "dissolve"},
+  {"t": "s8:Tối", "boi": "trong-nha", "may": {"co": "vua", "x": 0, "z": 1.9}, "dien": [["NAM", "noi", -80, {"expr": "happy", "mat": "phai"}]], "tren": [{"vat": "mam", "x": 90}]},
+  {"t": "s8:“Qua#1", "boi": "san", "may": {"co": "vua", "lui": true}, "dien": [["TEO", "dung", 100, {"expr": "laugh", "mat": "trai"}], ["NAM", "gio", -80, {"toi": "TEO", "luc": "+0.5", "expr": "happy"}]], "in": "whip"}
+ ],
+ "tieng": {"nen": [[0, "s5", "birds", 0.4], ["s5", "s7", "crickets", 0.3], ["s7", "het", "birds", 0.4]], "sfx": [["s1:ném+0.4", "squeak", 0.4], ["s3:rầm", "thud", 0.7], ["s7+0.9", "squeak", 0.4], ["s8:“Qua#1", "sparkle", 0.4]]},
+ "bia": {"may": {"x": 0, "y": -330, "z": 1.8}, "boi": "san", "lop": [{"ai": "TEO", "x": 150, "face": -0.5, "expr": "laugh"}, {"ai": "NAM", "x": -150, "face": 0.5, "expr": "angry"}, {"vat": "dep", "x": 20, "y": -90}], "chu": [{"chu": "MẤT DÉP", "y": 420, "co": 150, "vien": 30}, {"chu": "MỖI CHIỀU!", "y": 600, "co": 140, "mau": "#ffd84a", "vien": 30}]}
+}

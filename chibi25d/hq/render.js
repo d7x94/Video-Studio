@@ -12,7 +12,17 @@ function html() {
     return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
-  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
+  const canh = `${ROOT}/${V}.canh.json`, js = `${ROOT}/${V}.js`;
+  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'];
+  let giua = [js];
+  if (fs.existsSync(canh)) { // engine khai bao canh; vN.js (neu co) chi them boi canh, do vat rieng vao DD
+    truoc.push('dao-dien.js', 'dien.js', 'thu-vien.js');
+    giua = [...(fs.existsSync(js) ? [js] : [])];
+  }
+  const src = [...truoc.map(f => path.join(LIB, f)), ...giua].map(f => fs.readFileSync(f, 'utf8'));
+  if (fs.existsSync(canh)) src.push(`const VIDEO = daoDien(${JSON.stringify(JSON.parse(fs.readFileSync(canh, 'utf8'))).replace(/</g, '\\u003c')});`);
+  src.push(fs.readFileSync(path.join(LIB, 'main.js'), 'utf8'));
+  if (MODE === 'soat') src.push(fs.readFileSync(path.join(LIB, 'soat.js'), 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
@@ -56,6 +66,13 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
       if (r.length >= 12) break;
     }
     if (r.length) { console.error(`[LOI] ${V} khung hong:\n${r.slice(0, 12).join('\n')}`); process.exit(1); } console.log(V, 'khong loi');
+  } else if (MODE === 'soat') { // soat hinh: TAY-GIAT thoat ma 3 (hq.py xuat dung lai), con lai chi canh bao
+    const { phanTich, BUOC } = require('./soat.js'); const total = JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)).total; const n = Math.ceil(total / BUOC - 1e-6), mau = [];
+    for (let a = 0; a < n; a += 40) { const { b, p } = await open(); try { mau.push(...await p.evaluate((a, z) => layMau(a, z), a, Math.min(n, a + 40))); } finally { await b.close(); } }
+    const r = phanTich(mau);
+    for (const x of r) console.log(`[SOAT] ${x.tu.toFixed(1)}-${x.den.toFixed(1)}s goc ${x.goc} ${x.loi}`);
+    console.log(V, 'soat:', r.length ? `${r.length} cho can xem` : 'khong thay loi', `(${mau.length} khung)`);
+    if (r.some(x => /^TAY-GIAT/.test(x.loi))) process.exitCode = 3;
   } else if (MODE === 'kiem') {
     const { b, p } = await open(); console.log(await p.evaluate(() => kiemDung())); await b.close();
   } else if (MODE === 'goc') {

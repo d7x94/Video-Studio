@@ -1443,4 +1443,7 @@ assert [c["chu"] for c in json.loads((da / "phu-de.json").read_text(encoding="ut
 PY
 pass "tieu-pham-viet: soat kich ban, cat cum phu de, tieng dong"
 
+node "$ROOT/tools/kiem_dao_dien.js" || loi "kiem_dao_dien"
+pass "chibi25d dao-dien: moc, gia tri dong, file canh mau"
+
 echo "Tat ca dat."
