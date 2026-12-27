@@ -67,6 +67,11 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   for (let t = -.1; t < 2; t += .005) { const on = ws.map((_, i) => c.f(ws, i, t)); assert(on.filter(Boolean).length <= 1, `hai tieng cung sang tai ${t.toFixed(2)}`); on.forEach((x, i) => { lan[i] += x; }); if (t > .8 && t < 1.4) assert(!on.some(Boolean)); }
   assert(lan.every(n => n > 20), 'co tieng khong sang');
 }
+// quet khung hong: cac doan noi lien, du moi khung, khong doan nao qua 8 s
+{
+  const c = vm.createContext({}); vm.runInContext(lay('render.js', 'function doanQuet(') + '; this.f = doanQuet;', c);
+  for (const [total, n] of [[4, 40], [8, 80], [8.05, 81], [56.939, 570], [60, 600]]) { const ds = c.f(total); let truoc = 0; for (const [a, z] of ds) { assert(a === truoc && z > a && z - a <= 80, `doan quet sai: ${a}-${z}`); truoc = z; } assert(truoc === n, `quet ${total} s: ${truoc} khung, can ${n}`); }
+}
 // actor: hands tra ve phai trung cho tay da ve. Canvas gia chi theo doi ma tran bien doi; tay thuc lay tu ham `or`
 {
   const giaCanvas = () => { let m = [1, 0, 0, 1, 0, 0]; const ngan = [];
