@@ -1,6 +1,6 @@
 # Bộ dựng hq/ (mặc định)
 
-Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ sâu, nhân vật khớp tay hai đoạn, phụ đề sáng từng tiếng. Đọc file này là đủ để viết `vN.js`: **không đọc `hq/*.js`**, cần chữ ký một hàm thì `grep` đúng tên.
+Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ sâu, nhân vật khớp tay hai đoạn, phụ đề sáng từng tiếng. Đọc file này là đủ để viết `vN.js`: **không đọc hay `grep` `hq/*.js`, `hq/*.py`**; cần chữ ký hàm thì `python3 $H api veTay boiCanh DT.` (nhiều tên một lần; `api tieng` liệt kê tiếng động, tiếng nền). Phần ít dùng ở `references/hq-them.md`, chỉ đọc khi cần: nhạc tự tạo, chuyển động phụ, đèn điểm, hạt, máy bám, nền shader, trời, nước, vũ trụ, bàn tay cận cảnh.
 
 `H=SKILL/hq/hq.py` (mỗi lệnh Bash là shell mới: gán lại `H` ở đầu từng lệnh). Cài một lần: `bash SKILL/scripts/setup.sh`. Làm trong một thư mục rỗng, mỗi video có thư mục `vN/` và file `vN.js`.
 
@@ -11,7 +11,9 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 - Không gọi agent phụ để dựng hay sửa. Chỉ khi người dùng yêu cầu chấm: **một** agent chấm cho cả lô, đưa đúng tấm `xem-lo.jpg`, trả về tối đa 10 dòng lỗi; phiên chính tự sửa.
 - Không viết lại hay chép lại thư viện cho lô mới. Vật riêng của truyện (con vật, máy móc) viết ngay trong `vN.js`.
 - Mỗi `vN.js` khoảng 100 đến 250 dòng. Xong hẳn một video (dựng, xem, sửa) mới sang video sau, không mở lại.
-- Mỗi video: một lần `xem`, tối đa hai vòng sửa chỉ chụp đúng mốc vừa sửa (`xem vN 12.3,14`). Cả lô: một lần `xem-lo`.
+- Mỗi video: một lần `duyet`, tối đa hai vòng sửa chỉ chụp đúng mốc vừa sửa (`xem vN 12.3,14`). Cả lô: một lần `xem-lo`.
+- Dùng lệnh có sẵn, không tự viết script chép lời, ghép khung liên tiếp, gói chấm hay dựng bìa: `nghe --sua`, `kiem_video.py --tai`, `cham`, `bia`.
+- Sửa nhiều chỗ trong `vN.js` thì gộp một lượt rồi mới chụp lại.
 - Lô trên 2 video: đề nghị người dùng chia phiên (2 video một phiên).
 
 ## Thứ tự
@@ -20,10 +22,10 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 1. `kb.json`: `{"v1": {"slug","title","music","nhac"?,"mo_ta","tags","nguon"?,"lines":[8 cảnh]}}`, `music` là `hoi-hop|nhe-nhang|ke-chuyen|vui`. `python3 $H kich-ban kb.json` tới hết `[LOI]` (195..245 tiếng, câu mở ≤ 11 tiếng, có "cot", câu ≤ 30 tiếng, có thoại trong “ ”, có cú lật ở nửa sau, không hỏi người xem, không mở đầu bằng "Ở thị trấn này"). Mỗi video phải khai một trong hai: `"hu_cau": true` (bịa hoàn toàn) hoặc `"nguon": ["https://..."]` (khoa học, lịch sử, truyện dân gian, mọi thứ có số liệu; không dùng Wikipedia). Script chỉ kiểm có link, không kiểm nội dung: vẫn phải mở từng link và đối chiếu từng câu theo "Luật không được bỏ" của SKILL.md. `cam_mo_dau` (danh sách) thêm cụm cấm mở đầu.
 2. Tự chấm kịch bản trước khi lồng tiếng (3 giây đầu, hiểu lầm đủ tin, manh mối cú lật, cảm xúc từ hành động, không lặp ý): sửa ở đây rẻ nhất.
 3. Tìm mẫu cho vật có thật, ghi `mau.md` (mục "Mẫu vật thật" dưới đây). Quyết định nhạc, ghi `nhac.md` (mục "Chọn nhạc"); mặc định không nhạc.
-4. `python3 $H giong v1 v2`. Câu có vần khó (nín thở, xé gói, tên riêng): `python3 $H thu-giong v1 s02,s03 5` đọc 5 bản mỗi câu vào `v1/thu-giong/`; chọn bản chép đúng nhất rồi `python3 $H chon-giong v1 s02 3`, sau đó dựng lại nhạc riêng nếu nhạc bám mốc lời. Chép lại cần `faster-whisper` và mô hình ở `~/studio/.tools/whisper/` (skill `video-studio` cài bằng `setup.sh --dich` và `lay_whisper.py medium`); không có thì gửi bản thu cho người dùng nghe. Whisper cũng nghe sai: câu mọi bản đều sai một chỗ thì chưa chắc giọng sai.
+4. `python3 $H giong v1 v2`, rồi `python3 $H nghe v1 v2 --sua` (chạy nền khi lô từ 2 video): máy chép lại từng cảnh, in tiếng nghe lệch, đọc lại 4 bản cho cảnh đúng dưới 85% và chỉ thay khi bản mới rõ hơn. Đo 2026-12-27 trên máy 4 nhân, mô hình small, khi đọc lại cả 15 cảnh của 2 video với 5 bản mỗi cảnh: 9 phút máy. Lần đầu cần `bash SKILL/scripts/setup.sh --nghe`; không cài được thì gửi bản thu cho người dùng nghe. Máy cũng nghe sai (tên riêng, vần khó): tiếng nào mọi bản đều lệch thì chưa chắc giọng sai, đổi chữ nếu câu quan trọng, còn lại ghi mốc giây vào báo cáo cho người dùng nghe. Muốn chọn tay: `thu-giong v1 s02,s03 5` rồi `chon-giong v1 s02 3`. Đổi lời đọc xong thì dựng lại tiếng động riêng nếu nó bám mốc lời.
 5. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần). Thử nghiệm: viết `v1.canh.json` theo `references/dao-dien.md` khi người dùng yêu cầu dùng engine.
-6. `python3 $H xem v1` (mỗi góc một khung), Read `v1/xem.jpg`, đối chiếu `mau.md`, sửa. `python3 $H dong v1` báo đoạn đứng yên quá 1,8 giây.
-7. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần.
+6. `python3 $H duyet v1`: `xem` (mỗi góc một khung) cộng soát hình. Read `v1/xem.jpg`, đối chiếu `mau.md`, sửa theo `[CANH BAO] GOC-LAP` (nhiều góc trùng khung hình) và `[SOAT]` (`TAY-GIAT`, `DUNG-YEN`, `MAT-NGOAI-KHUNG`...). Soát tay, vật cầm ở khung liên tiếp của bản đã dựng: `python3 SKILL/scripts/kiem_video.py VIDEO.mp4 --tai 12.3,41 --ra DIR`.
+7. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần. Người dùng yêu cầu chấm: `python3 $H cham kb.json` gom `cham/` (lời đọc kèm giây, khung mỗi 2 giây, `mau.md`, không cần render), đưa cả thư mục cho một agent chấm. Ảnh bìa: `python3 $H bia v1 v2`, Read `bia.jpg`.
 8. Xuất và giao một lệnh chạy nền:
    `H=SKILL/hq/hq.py HQ_OUT=DIR nohup setsid bash -c 'python3 "$H" giao kb.json; echo XONG $?' > giao.log 2>&1 &`
    rồi `python3 SKILL/scripts/cho.py giao.log --dau '^XONG' --loc 'GIAO|XONG|\[LOI\]|\[CANH'` (timeout 600000 ms).
@@ -52,15 +54,11 @@ Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, 
 3. Chọn 1 đến 2 bài trong kho: `python3 SKILL/hq/nhac_ngoai.py ds [vui|hoi-hop|cam-dong|nhe-nhang]` (nhạc cụ, nhịp, mô tả của tác giả). Chọn theo mô tả, không theo trí nhớ về tên bài.
 4. Ghi `nhac.md` ở thư mục làm việc: quyết định, lý do, link đã xem.
 5. Bài chưa được người dùng duyệt hoặc còn phân vân: sau khi có giọng và `vN.js`, chạy `python3 $H thu-nhac v1 "Tên bài,khong"`, gửi các mp3 trong `v1/thu-nhac/` cho người dùng chọn. Chạy thẳng thì tự chọn và nói rõ trong tin giao.
-6. Khai vào `kb.json` `"nhac"`: tên bài, `"khong"` (hoặc bỏ trống), hoặc `"tu-tao"` (nhạc studio tự chơi, mục dưới). Sửa `kb.json` thì chạy lại `kich-ban` và `giong`.
+6. Khai vào `kb.json` `"nhac"`: tên bài, `"khong"` (hoặc bỏ trống), hoặc `"tu-tao"` (nhạc studio tự chơi, `references/hq-them.md`). Sửa `kb.json` thì chạy lại `kich-ban` và `giong`.
 
 - Kho: 18 bài Kevin MacLeod (CC BY 4.0), ghim size và sha256 trong `hq/nhac-nen.json`, bài nào dùng mới tải. Mới có Sneaky Snitch được người dùng nghe duyệt (2026-12-26). Thêm bài: kiểm giấy phép ở trang gốc, ghi size và sha256.
 - CC BY bắt buộc ghi công: `goi` tự thêm vào `metadata.md` và `credits.md`. Nhắc người dùng giữ dòng đó trong mô tả khi đăng. Chưa kiểm được TikTok có gắn cờ nhạc CC BY hay không.
 - Trộn: nhạc ở một mức cố định, thấp hơn giọng 19 dB, không giảm theo lời, không khoảng nín (`silence` bị bỏ qua). Cả video nhân một hệ số rồi qua limiter, khoảng -14,5 LUFS. Không dùng `chuan_am.sh` cho bộ `hq`.
-
-### Nhạc tự tạo
-
-`python3 SKILL/hq/nhac.py tai` một lần (mẫu nhạc cụ thu âm VSCO 2 CE, CC0, ghim sha256 trong `hq/nhac-cu.json`, khoảng 150 MB). `audio()` trả thêm `moc: {lat: Q(...), dap: Q(...)}`: nhạc đổi màu ở cú lật, mở cả dàn ở lời giải; không khai thì lấy 50% và 82% thời lượng. Tiếng động từ nhạc cụ thật (dùng được cả khi nhạc nền là bài có sẵn): `riser`, `impact`, `lung_linh`, `gay_day`. Chưa tải mẫu thì `mix.py` cảnh báo và quay về nhạc sóng sin cũ.
 
 ## Cảnh "ồ", động tác, bối cảnh
 
@@ -73,16 +71,6 @@ Con vật, đồ vật nhảy (không phải `actor`): `veNhay(g, (g,q) => {...v
 Nhân vật không đứng chờ: trải `DT.*` (`hq/dong-tac.js`) vào `st` của `actor`: `{...DT.dung(t, A), ...}`, `DT.nhay(t, t0)`, `DT.giatMinh(t, t0)`, `DT.nga(t, t0)`, `DT.reo(t, t0)`, `DT.chi(t, t0, dx, dy)`, `DT.di(t, ta, tb, xa, xb)`. Mỗi hàm có lấy đà, vượt đà rồi mới đứng lại; `sx`, `sy` co giãn người, `sway` cho tóc trễ theo.
 
 Bối cảnh: chọn một bảng màu `BANG.*` khác cho mỗi video, dựng ba lớp bằng `boiCanh(g, C, t, {bang, id, xa, giua, gan, troiMua})` (`hq/canh-vat.js`); mỗi cảnh đổi ít nhất một vật mốc và vị trí mặt trời.
-
-## Chuyển động phụ, trộn động tác, đèn, hạt, máy bám
-
-Năm thứ dưới đây chỉ chạy khi gọi tới; không gọi thì hình như bản 0.16.0. Tất cả là hàm thuần của `t`. Đo một lần trên máy 4 nhân, video mẫu `hq-dien` 1717 khung: bật `lo_xo` mọi nhân vật và `tre` mọi góc thì lệnh `xuat` in 219 giây so với 187 giây khi tắt.
-
-- **Lò xo** (tóc, đầu trễ và nảy theo thân): viết trạng thái thành hàm của giây rồi bọc lại, `const st = t => ({ t, x: ..., ...DT.nhay(t, 2) }); actor(g, C, A, DT.loXo(st, t, { tu: u.s }))`. `tu` là giây đầu góc (không kéo theo vị trí của góc trước). `manh` chỉnh độ mạnh, `tanso` (Hz, 2.2), `tat` (0.3, nhỏ thì nảy lâu). Tóc `bob long raincoat pigtails pony` mới thấy phần tóc; kiểu khác chỉ thấy đầu. Trong `vN.canh.json`: thêm `"lo_xo": true` vào tùy chọn của nhân vật trong `dien`. Đồ vật riêng cần trễ: `loXoTre(tt => [x(tt), y(tt)], t)` trả độ lệch `[dx, dy]`.
-- **Trộn động tác**: `DT.cong(DT.dung(t, A.seed), DT.chi(t, t0))` cộng dồn nghiêng, nhún, co giãn thay vì ghi đè (tay, mặt, chân lấy lớp sau). `DT.chuoi(t, [[0, a], [2.4, b], [3.4, c]], .25)` với `a, b, c` là hàm `t => st`: đổi động tác thì chuyển trong 0,25 giây, không nhảy tay. Động tác không khai `x` thì đứng tại `x` của động tác khai `x` gần nhất trước nó; trong `_dong` thì động tác đầu tiên phải khai `x`.
-- **Đèn điểm** (cảnh tối): vẽ cảnh xong gọi `denDiem(g, { toi: '#2b3368', den: [{ x, y, r, col, a }], che: [vatChe(C, X, Z, rộng, cao)] })`, tọa độ màn hình (`proj`). Vẽ lửa, trăng, màn hình, `glow` **sau** lời gọi để không bị làm tối. `denVien(den, x, y)` cho ra tham số `L` của `actor` (viền sáng phía đèn gần nhất). Vật che đổ bóng ra xa đèn; mặt trước của nó vẫn sáng, trừ phần nằm trong bóng của vật gần đèn hơn. Không dùng cùng `anhSang` ban ngày.
-- **Hạt**: `veHat(g, t, 'bui'|'la'|'giay'|'tiaLua', { x, y, t0 })`, tọa độ màn hình. `bui`, `giay` nổ một lần tại `t0`; `la`, `tiaLua` phun liên tục từ `t0` đến `den`. `la` cần `t0` sớm hơn góc khoảng 12 giây thì lá đã ở khắp khung (`y` đặt trên mép trên). Ghi đè được mọi khóa của mẫu; hình riêng: `ve(g, co, mau, u)`.
-- **Máy bám mượt**: `const C = makeCam(camTre(tt => ({ x: ..., y: -270, z: 1.4 }), t, { tu: u.s, vung: [40, 30] }))`. Máy trễ sau chủ thể, đứng yên khi chủ thể chỉ xê dịch trong `vung`. Trong `vN.canh.json`: `"may": { "co": "theo", "tre": true }`. Chủ thể nhanh (nhảy cao) có thể sát mép khung: xem lại khung ở đỉnh. Đừng đặt tên biến là `may` ở ngoài cùng (trùng hàm vẽ mây).
 
 ## Ánh sáng (`anhSang`)
 
@@ -134,18 +122,9 @@ const VIDEO = {
 - Mọi thứ là hàm thuần của `t`: không `Math.random`, `Date.now`, không lưu trạng thái giữa các khung.
 - Luật hình: chủ thể chiếm 55..85% bề ngang; đổi góc mỗi 2..6 giây, không hai góc liền cùng cỡ cảnh; chừa y 1420..1640 cho phụ đề; 3 giây đầu có hành động mạnh.
 
-## Lỗi đã gặp ở lô dùng nền shader
-
-- Nhân vật xoay người hoặc nằm: mở rộng `box` trong `actor` (`[x0, y0, x1, y1]`, mặc định `[-340, -720, 340, 60]`), không thì hình bị cắt vuông.
-- Nhịp cánh, nhịp chân dùng thời gian của cảnh, không nhân thời gian video với tốc độ thay đổi.
-- Chữ viết dần: xem khung cuối, dễ tràn mép giấy.
-- Cảnh hành động: xem các khung liên tiếp (`xem vN 12.0,12.1,12.2`); mỗi giây một khung không thấy lỗi cắt, lỗi nháy.
-- Bộ đệm trời tự viết: khóa theo khoảng cách tới chân trời, không theo tọa độ tuyệt đối (mỗi khung nướng lại một lần thì tràn RAM).
-- Cận cảnh: người đứng cách tâm máy quá `540/z` là bị mép khung cắt; vật đang ôm không được che mặt.
-
 ## Soát trước khi giao
 
-- Cận cảnh bàn tay: dùng `veTay` (mục cuối file), không tự ghép ngón. `ngonTay` chỉ cho ngón lẻ hoặc cẳng tay, cẳng chân thon; không dùng `R` bo tròn làm ngón (đọc ra thành ống).
+- Cận cảnh bàn tay: dùng `veTay` (`references/hq-them.md`), không tự ghép ngón. `ngonTay` chỉ cho ngón lẻ hoặc cẳng tay, cẳng chân thon; không dùng `R` bo tròn làm ngón (đọc ra thành ống).
 - Tay áo và tay là một khối nối tới vai hoặc tới chăn, ghế; khối rời đọc ra thành vật lạ.
 - "Bước chậm qua" là chân nhấc từng bước (`chanBuoc`), không nhấc cả người theo cung parabol (đọc ra thành nhảy).
 - Manh mối cú lật: để dưới mặt, trên phụ đề, đủ to, có ánh lóe, giữ ít nhất 1 giây.
@@ -189,21 +168,6 @@ const VIDEO = {
 
 **Tiếng**: `amb`: `waves bus rain engine crickets birds wind city room kids drums`. `sfx`: `click pop whoosh sparkle meow kitten clink snore firework horn beepbeep rev skid thud splash thunder moo snort quack bang knock boing squeak laugh_kids heartbeat chirp`.
 
-## Nền shader và hiệu ứng
-
-Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là tên chung: `vN.js` khai `const` hoặc `let` trùng tên ở ngoài cùng thì trang không nạp (`has already been declared`), dự án viết trước 0.8.0 gặp lỗi này thì đổi tên biến.
-
-`render.js` nạp sẵn `gl.js`, `trai-dat.js`, `them.js`. `gl.js` cần WebGL2 (chạy bằng SwiftShader, không cần GPU). Màu viết `'#rrggbb'`.
-
-- Trời mây: `troiMay(g, t, { c: [đỉnh, giữa, chân], hy, sun: [x, y, r, a], may, mS, mT, sc, sao, id })`. `hy` là chân trời. Đặt `id` thì hai cảnh khác tham số không được trùng `id`.
-- Mặt nước, mặt đất, biển mây (theo máy quay `C`): `matNuoc(g, C, t, { y, line, y0, y1, xa, gan, dinh, nang, sunX, sunW })`, `matDat(g, C, t, { kind: 'dat'|'nut'|'co'|'hem'|'bun'|'gach', a, b, d, hz, wet, mua, sc, y0, line })`, `bienMay(g, C, t, { y, mS, mT, hz, sc })`. `matNuoc` và `matDat` có `wet` phản chiếu phần đã vẽ phía trên, nên vẽ trời và cảnh xa trước.
-- Vũ trụ: `vuTru(g, t, { a, b, d, x, y, zm })`, `hanhTinh(g, t, kind, x, y, r, { L, tilt, ro })` với `kind` 0 sao Mộc, 1 sao Thổ, 2 Trái Đất, 3 Mặt Trời.
-- Mây rời, nét cọ: `dMay(g, x, y, w, seed, { mS, mT })`, `netCo(canvas, r)`; `layer(..., { co: r, a: độ_đục })`.
-- Máy quay: `makeCam` có thêm `cz` (tiến máy theo chiều sâu); `cam(o, t, a)` thêm rung tay.
-- `them.js`: `tuong(g, C, c, X, Z0, Z1, Y0, Y1) suong(g,y,h,col,a,t) tiaNang(g,x,y,ang,xoe,len,col,a,t) chumDen hatBui(g,t,n,seed) phut(g,x,y,t,at,s) toe(g,x,y,t,at,s) bongNuoc tienCanh(g,C,id,ve) grade(g,tối,sáng,a) phaoHoa(g,x,y,t,at,r,col) damKhoi cayMai dua hoaMai chuT(g,txt,x,y,s,col,o) tx(id,w,h,ve) xepZ nhuom`. Cần chữ ký đầy đủ thì `grep` đúng tên.
-- Nhân vật: `nv()` nhận thêm `tailFn` (vẽ đuôi sau chân) và `headFn` (thay hàm vẽ đầu) để làm con vật.
-- Tiếng thêm: `amb` `space`; `sfx` `snap gram rocket bip gong trong ket vu fanfare`.
-
 ## kb.json và dựng lại
 
 - `kb.json` mỗi video có thêm (tùy chọn) `speed` (mặc định 0.87, trong khoảng 0.85 đến 1.15), `nghi` (`{"3": 0.6}`: giây nghỉ trước cảnh 3, tối đa 1.5), `hien_thi` (`{"pét ri co": "petrichor"}`: đọc một kiểu, phụ đề một kiểu).
@@ -217,4 +181,4 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 
 Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
 
-**Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự ghép ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.
+**Bàn tay cận cảnh**: `veTay(g, ten, o)`, cách dùng ở `references/hq-them.md`.

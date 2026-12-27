@@ -2,6 +2,7 @@
 # Dung moi truong studio trong workspace. Chay lai an toan (bo qua buoc da xong).
 # Dung:  bash setup.sh            (cai dat day du)
 #        bash setup.sh --check    (chi kiem tra, khong cai)
+#        bash setup.sh --nghe     (cai day du, them faster-whisper va mo hinh small cho 'hq.py nghe')
 #        bash setup.sh --dich     (cai dat day du, them faster-whisper, sherpa-onnx, opencc, rapidocr cho che do dich
 #                                  video: chep loi bang Whisper, kiem cheo bang FireRedASR2 voi tieng Trung, tieng Anh,
 #                                  doc chu tren hinh)
@@ -156,6 +157,12 @@ elif [ "$VOICE_NET" = 1 ]; then
   python3 "$SKILL_DIR/scripts/tts.py" --warmup || fail "Khoi dong VieNeu that bai"
   echo "$VOICE_PINS" > "$TOOLS/.voice_done"
   ok "Giong doc VieNeu san sang"
+fi
+
+# faster-whisper cho 'hq.py nghe' (chi khi --nghe); mo hinh ghim sha256 trong assets/whisper-models.json
+if [ "${1:-}" = "--nghe" ]; then
+  pip install --break-system-packages -q "faster-whisper==$FWHISPER_VER" "ctranslate2==$CT2_VER" "av==$AV_VER" || fail "pip install faster-whisper that bai"
+  python3 "$SKILL_DIR/scripts/lay_whisper.py" small || warn "Chua tai duoc mo hinh Whisper small"
 fi
 
 # mau nhac cu that cho hq/nhac.py (VSCO 2 CE, CC0; ghim sha256 trong hq/nhac-cu.json, ~150 MB)

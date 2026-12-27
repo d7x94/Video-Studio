@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.18.0] - 2026-12-27
+
+Giảm số lượt gọi và phần phải đọc khi làm video bằng bộ `hq`, lấy từ bản ghi một lô 2 video (139 lượt, ước tính 8,69 USD): phiên tự viết script chép lời, chọn bản đọc, ghép khung liên tiếp và `grep` mã để tra hàm.
+
+- `hq.py nghe v1.. [--sua]`: chép lại lời đọc từng cảnh, in tiếng nghe lệch; `--sua` đọc lại cảnh yếu và chỉ thay khi bản mới rõ hơn. Cài: `setup.sh --nghe` (thêm `scripts/lay_whisper.py`, `assets/whisper-models.json`).
+- `hq.py duyet v1..` (xem + soát hình); `xem` báo `GOC-LAP` khi nhiều góc trùng khung hình.
+- `hq.py cham kb.json` (gói cho người chấm, không cần render), `bia v1..`, `api <tên>` (chữ ký hàm, `api tieng`).
+- `references/hq.md` còn 24,6 KB (từ 30,3 KB); phần ít dùng sang `references/hq-them.md`.
+
 ## [0.17.0] - 2026-12-27
 
 Năm cách làm lấy ý từ engine game, viết bằng JS trong bộ `hq` (không dùng Godot). Chỉ chạy khi gọi tới:

@@ -1,12 +1,15 @@
 """hq.py - chibi 2.5D chat luong cao. Chay trong thu muc lam viec (moi video mot thu muc vN + file vN.js).
   bat-dau | kich-ban kb.json | giong v1.. | xem v1 [t1,t2..] | xem-lo v1.. | dong v1.. | giao kb.json
   thu-nhac v1 "Ten bai,khong"  (ban nghe thu 25 s de so sanh)
-  thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (doc lai cau kho nghe, chon ban ro nhat)
+  nghe v1.. [--sua]  (may chep lai loi doc, in tieng nghe lech; --sua doc lai canh yeu va tu lay ban ro nhat)
+  thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (lam tay khi can)
+  duyet v1.. (xem + soat)   cham kb.json (goi cho nguoi cham)   bia v1.. (chi dung lai anh bia)
+  api [ten..]  (chu ky ham cua bo hq; 'api tieng' liet ke tieng dong, tieng nen)
   loi v1.. (quet khung nem loi; xuat, giao tu chay truoc khi render) | ram v1 t0,t1 (do RAM)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
 HQ_TIENG_DONG (thu muc .wav tuy chon)."""
-import json, os, re, subprocess, sys, glob, shutil, shlex, unicodedata
+import contextlib, difflib, io, json, os, re, subprocess, sys, glob, shutil, shlex, unicodedata
 from pathlib import Path
 L = Path(__file__).resolve().parent; SC = L.parent / "scripts"
 OUT = Path(os.environ.get("HQ_OUT") or "output").resolve()
@@ -108,8 +111,30 @@ def giong(vs):
         run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
         print(v, "giong", json.load(open(f"{v}/timeline.json"))["total"], "s")
 
-def thu_giong(v, ids, n=5):
-    """moi lan doc ra mot ban khac: doc n ban cho tung canh; may co faster-whisper va mo hinh thi chep lai tung ban"""
+def may_nghe():
+    """ham chep loi (wav -> chu), hoac None neu may chua co faster-whisper hay mo hinh"""
+    mh = next((m for m in (HOME / ".tools/whisper/medium", HOME / ".tools/whisper/small") if (m / "model.bin").exists()), None)
+    try: import numpy as np, soundfile as sf; from scipy.signal import resample_poly; from faster_whisper import WhisperModel
+    except ImportError: return None
+    if not mh: return None
+    w = WhisperModel(str(mh), device="cpu", compute_type="int8")
+    def nghe(f):  # dua mang so vao thang: PyAV ban moi lam decode_audio loi metadata_errors
+        x, sr = sf.read(f, dtype="float32")
+        x = resample_poly(x if x.ndim == 1 else x.mean(1), 16000, sr).astype(np.float32)
+        return " ".join(y.text.strip() for y in w.transcribe(x, language="vi", beam_size=5, condition_on_previous_text=False)[0])
+    return nghe
+
+THIEU_NGHE = "Chua co faster-whisper hoac mo hinh (bash SKILL/scripts/setup.sh --nghe)"
+
+def so_tieng(loi, nghe):
+    """(ti le tieng nghe dung theo thu tu, cac cho lech 'doc>nghe')"""
+    a, b = chuan(loi).split(), chuan(nghe).split()
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    lech = [f"{' '.join(a[i1:i2])}>{' '.join(b[j1:j2]) or '(mat)'}" for t, i1, i2, j1, j2 in m.get_opcodes() if t in ("replace", "delete")]
+    return sum(x.size for x in m.get_matching_blocks()) / max(1, len(a)), lech
+
+def thu_giong(v, ids, n=5, nghe=None):
+    """moi lan doc ra mot ban khac: doc n ban cho tung canh; co may nghe thi tra ve {canh: (diem, k)} ban ro nhat"""
     d = json.loads(Path(f"{v}/scenes.json").read_text()); sc = {s["id"]: s for s in d["scenes"]}; ra = Path(v) / "thu-giong"
     la = [i for i in ids.split(",") if i not in sc]
     if la: sys.exit(f"[LOI] {v} khong co canh {', '.join(la)}")  # kiem truoc khi xoa ban thu cu
@@ -117,17 +142,32 @@ def thu_giong(v, ids, n=5):
     shutil.rmtree(ra, ignore_errors=True); ra.mkdir()
     (ra / "scenes.json").write_text(json.dumps(dict(d, scenes=ds), ensure_ascii=False))
     run(PY_, SC / "tts.py", ra / "scenes.json", ra, stdout=subprocess.DEVNULL)
-    mh = next((m for m in (HOME / ".tools/whisper/medium", HOME / ".tools/whisper/small") if (m / "model.bin").exists()), None)
-    try: import numpy as np, soundfile as sf; from scipy.signal import resample_poly; from faster_whisper import WhisperModel
-    except ImportError: mh = None
-    if not mh: print(f"Khong co faster-whisper hoac mo hinh: nghe {ra}/audio/*.wav roi 'chon-giong'"); return
-    w = WhisperModel(str(mh), device="cpu", compute_type="int8")
+    nghe = nghe or may_nghe()
+    if not nghe: print(f"{THIEU_NGHE}: nghe {ra}/audio/*.wav roi 'chon-giong'"); return {}
+    tot = {}
     for s in ds:
-        x, sr = sf.read(ra / "audio" / f"{s['id']}.wav", dtype="float32")
-        x = resample_poly(x if x.ndim == 1 else x.mean(1), 16000, sr).astype(np.float32)
-        nghe = " ".join(y.text.strip() for y in w.transcribe(x, language="vi", beam_size=5, condition_on_previous_text=False)[0])
-        dung = sum(t in chuan(nghe).split() for t in chuan(s["narration"]).split()) / len(chuan(s["narration"]).split())
-        print(s["id"], f"{dung:.2f}", nghe, flush=True)
+        chu = nghe(ra / "audio" / f"{s['id']}.wav"); diem, _ = so_tieng(s["narration"], chu)
+        sid, k = s["id"].rsplit("_", 1)
+        if diem > tot.get(sid, (-1, 0))[0]: tot[sid] = (diem, k)
+        print(s["id"], f"{diem:.2f}", chu, flush=True)
+    return tot
+
+def nghe_lai(vs, sua=False, n=4, nguong=0.85):
+    """moi canh mot dong chi khi nghe lech; --sua doc lai canh duoi nguong, chi thay khi ban moi ro hon"""
+    nghe = may_nghe()
+    if not nghe: sys.exit(f"[LOI] {THIEU_NGHE}")
+    for v in vs:
+        d = json.loads(Path(f"{v}/scenes.json").read_text()); diem, yeu = {}, []
+        for s in d["scenes"]:
+            diem[s["id"]], lech = so_tieng(s["narration"], nghe(f"{v}/audio/{s['id']}.wav"))
+            if lech: print(v, s["id"], f"{diem[s['id']]:.2f}", "; ".join(lech), flush=True)
+            if diem[s["id"]] < nguong: yeu.append(s["id"])
+        print(v, "nghe:", f"{len(yeu)} canh duoi {nguong}" if yeu else f"moi canh tu {nguong} tro len")
+        if sua and yeu:
+            with contextlib.redirect_stdout(io.StringIO()): tot = thu_giong(v, ",".join(yeu), n, nghe)
+            for sid, (moi, k) in tot.items():
+                if moi > diem[sid]: chon_giong(v, sid, k); print(v, sid, f"{diem[sid]:.2f} -> {moi:.2f}")
+                else: print(v, sid, f"giu ban cu ({diem[sid]:.2f}), {n} ban doc lai khong ro hon: doi chu trong kb.json neu cau quan trong")
 
 def chon_giong(v, sid, k):
     shutil.copyfile(f"{v}/thu-giong/audio/{sid}_{k}.wav", f"{v}/audio/{sid}.wav")
@@ -170,11 +210,85 @@ def moc_goc(v):
     g = json.loads(node(v, "goc", stdout=subprocess.PIPE, text=True).stdout.strip().splitlines()[-1])
     return [round(a + (b - a) * 0.6, 2) for a, b in g]
 
+def goc_lap(fs, nguong=0.33, it_nhat=3):
+    """nhom goc trung khung hinh: ti le diem anh gan bang nhau (bo vung phu de) giua hai anh. Nguong do tren 3 video
+    2026-12-27: canh tren xuong cung mot goc ra 0,33..0,57, goc khac nhau phan lon duoi 0,3"""
+    import numpy as np; from PIL import Image
+    A = [np.asarray(Image.open(f).convert("L").resize((108, 192), Image.BOX), float)[:138] for f in fs]
+    cha = list(range(len(A)))
+    def goc(i):
+        while cha[i] != i: i = cha[i]
+        return i
+    for i in range(len(A)):
+        for j in range(i + 1, len(A)):
+            if (np.abs(A[i] - A[j]) < 8).mean() >= nguong: cha[goc(j)] = goc(i)
+    nhom = {}
+    for i in range(len(A)): nhom.setdefault(goc(i), []).append(i + 1)
+    return [g for g in nhom.values() if len(g) >= it_nhat]
+
 def xem(v, ts=None):
-    if not ts:
-        m = moc_goc(v)
-        ts = ",".join(map(str, m))
-    ghep(chup(v, ts), f"{v}/xem.jpg", 6, 360)
+    moi_goc = not ts
+    if moi_goc: ts = ",".join(map(str, moc_goc(v)))
+    fs = chup(v, ts); ghep(fs, f"{v}/xem.jpg", 6, 360)
+    if moi_goc:
+        for g in goc_lap(fs): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
+
+def soat(v):
+    try: node(v, "soat")
+    except subprocess.CalledProcessError as e:
+        if e.returncode != 3: raise
+
+def duyet(vs):
+    for v in vs: xem(v); soat(v)
+
+def cham(f, buoc=2.0):
+    """goi cho mot nguoi cham, khong can render: loi doc kem giay, anh moi `buoc` giay, mau.md"""
+    ra = Path("cham"); shutil.rmtree(ra, ignore_errors=True); ra.mkdir(); md = []
+    for v, m in json.loads(Path(f).read_text()).items():
+        tl = json.load(open(f"{v}/timeline.json")); md.append(f"## {v}: {m['title'].replace('|', ' ')} ({tl['total']:.0f} s)")
+        dau = 0.0
+        for line, sc in zip(m["lines"], tl["scenes"]):
+            md.append(f"- {dau:.1f}s {line}"); dau += sc["visual_duration"]
+        n = int(tl["total"] / buoc)
+        fs = chup(v, ",".join(f"{buoc * (i + .5):.2f}" for i in range(n)))
+        for i in range(0, len(fs), 15): ghep(fs[i:i + 15], ra / f"{v}-{i // 15 + 1}.jpg", 5, 270)
+    (ra / "loi-doc.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    if Path("mau.md").exists(): shutil.copy("mau.md", ra)
+    print("GOI CHAM", ra.resolve())
+
+def bia(vs):
+    """chi dung lai anh bia va ghep mot tam de xem (khong render video)"""
+    from PIL import Image
+    ims = []
+    for v in vs:
+        node(v, "cover"); ims.append(Image.open(f"{v}/cover.jpg").convert("RGB").resize((360, 640), Image.LANCZOS))
+    S = Image.new("RGB", (370 * len(ims), 640), "white")
+    for i, im in enumerate(ims): S.paste(im, (i * 370, 0))
+    S.save("bia.jpg", quality=90); print("bia.jpg (vach cat 3:4 o 1/8 tren va duoi)")
+
+def api(tim):
+    """chu ky ham cua bo hq, loc theo ten hoac tep; thay cho viec grep hay doc hq/*.js"""
+    if tim == ["tieng"]:
+        s = (L / "mix.py").read_text(encoding="utf-8")
+        for k in ("SYN", "AMB"):
+            d = re.search(rf"^{k} = dict\((.*)\)$", s, re.M).group(1)
+            print("sfx:" if k == "SYN" else "amb:", " ".join(x.split("=")[0].strip() for x in d.split(",")))
+        return
+    mau = re.compile(r"^(?:async )?function (\w+)\s*(\((?:[^()]|\([^()]*\))*\))|^const (\w+) = (\((?:[^()]|\([^()]*\))*\)|\w+) =>|^  (\w+): (\((?:[^()]|\([^()]*\))*\)) =>")
+    n = 0
+    for p in sorted(L.glob("*.js")):
+        if p.name in ("render.js", "soat.js", "main.js"): continue
+        truoc = ""
+        for dong_ in p.read_text(encoding="utf-8").splitlines():
+            m = mau.match(dong_)
+            if m:
+                ten = m[1] or m[3] or (f"DT.{m[5]}" if p.name == "dong-tac.js" else m[5]); ts = m[2] or m[4] or m[6]
+                if not ten.startswith(("_", "DT._")) and (not tim or any(t.lower() in ten.lower() or t == p.name for t in tim)):
+                    chu = f"  // {truoc[:90]}" if truoc else ""
+                    print(f"{p.name}: {ten}{ts[:160]}{chu}"); n += 1
+                    if n >= 80: print("... (con nua: them ten de loc)"); return
+            truoc = dong_[2:].strip() if dong_.startswith("//") else ""
+    if not n: print("khong thay ham nao khop:", " ".join(tim))
 
 def xem_lo(vs):
     """mot tam cho ca lo: moi video mot hang gom 0,5 s va 4 goc trai deu"""
@@ -294,6 +408,7 @@ def giao(f):
 if __name__ == "__main__":
     c, a = (sys.argv[1] if len(sys.argv) > 1 else "bat-dau"), sys.argv[2:]
     if c == "bat-dau": print((L.parent / "references" / "hq.md").read_text()); sys.exit(0)
+    if c == "api": api(a); sys.exit(0)
     if ENV and not os.environ.get("HQ_ENV"):  # nap moi truong studio mot lan
         os.environ["HQ_ENV"] = "1"
         os.execvp("bash", ["bash", "-c", f"source {shlex.quote(str(ENV))} && exec python3 " + shlex.join([str(Path(__file__).resolve()), c, *a])])
@@ -302,10 +417,11 @@ if __name__ == "__main__":
     elif c == "thu-giong": thu_giong(a[0], a[1], int(a[2]) if len(a) > 2 else 5)
     elif c == "chon-giong": chon_giong(a[0], a[1], a[2])
     elif c == "soat":
-        for v in a:
-            try: node(v, "soat")
-            except subprocess.CalledProcessError as e:
-                if e.returncode != 3: raise
+        for v in a: soat(v)
+    elif c == "duyet": duyet(a)
+    elif c == "cham": cham(a[0])
+    elif c == "bia": bia(a)
+    elif c == "nghe": nghe_lai([x for x in a if x != "--sua"], "--sua" in a)
     elif c == "xem": xem(a[0], a[1] if len(a) > 1 else None)
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
