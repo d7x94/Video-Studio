@@ -17,6 +17,16 @@ function tre(f, t, o = {}) {
   for (let i = 0; i < n; i++) { const a = (i + .5) * buoc, h = Math.exp(-z * w * a) * Math.sin(wd * a), q = f(Math.max(tu, t - a)); chuan += h; q.forEach((v, j) => { tong[j] += h * v; }); }
   return tong.map((v, j) => v / chuan - dich[j]);
 }
+// may quay bam muot: f(t) tra ve { x, y, z, ... } (cam de dua vao makeCam). Lo xo gan toi han nen khong nay; vung: [dx, dy] la vung chet,
+// chu the di trong do thi may dung yen. tu: giay dau goc (bat buoc dung goc cua minh: may khong keo theo vi tri cua goc truoc)
+function camTre(f, t, o = {}) {
+  const buoc = 1 / 60, tu = o.tu ?? 0, [vx, vy] = o.vung || [0, 0], n = Math.max(0, Math.ceil((t - tu) / buoc - 1e-6)), ds = [];
+  let x, y;
+  for (let i = 0; i <= n; i++) { const c = f(Math.min(t, tu + i * buoc)); x = i ? clamp(x, c.x - vx, c.x + vx) : c.x; y = i ? clamp(y, c.y - vy, c.y + vy) : c.y; ds.push([x, y, c.z]); }
+  const lay = tt => { const p = clamp((tt - tu) / buoc, 0, n), i = Math.floor(p), a = ds[i], b = ds[Math.min(n, i + 1)]; return a.map((v, j) => lerp(v, b[j], p - i)); };
+  const dich = lay(t), lech = tre(lay, t, { tanso: o.tanso ?? 1.4, tat: o.tat ?? .85, tu });
+  return { ...f(t), x: dich[0] + lech[0], y: dich[1] + lech[1], z: dich[2] + lech[2] };
+}
 // vi tri dau suy tu st (don vi than nhan vat): di chuyen, nhay, cui, nga nguoi, quay mat, nhun theo buoc
 const _dauTu = st => { const s = st.s || 1, nhun = st.walk != null ? -Math.abs(Math.sin(st.walk * TAU)) * 9 * (st.run ? 2.2 : 1) : 0;
   return [(st.x || 0) / s + (st.lean || 0) * 250 + (st.headDx || 0) + clamp(st.face || 0, -1, 1) * 14, (st.y || 0) / s + (st.crouch || 0) * 70 + (st.sit || 0) * 90 + nhun + (st.headDy || 0)]; };

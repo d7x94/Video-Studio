@@ -100,6 +100,18 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   const p = { moiGiay: 20, song: 1, toc: [100, 100] }; assert(c.f(500, p).length <= 21 && c.f(500, p).length > 8, 'phun lien tuc sai so hat'); assert.strictEqual(c.f(5, { ...p, den: 2 }).length, 0);
   const x = c.f(.5, o)[0], y = c.f(.5001, o).find(q => q.i === x.i); assert(Math.abs((y.x - x.x) / .0001 - x.vx) < 2 && Math.abs((y.y - x.y) / .0001 - x.vy) < 2, 'van toc khong khop quy dao');
 }
+// may quay bam muot: dau goc trung dich, trong vung chet thi dung yen, di xa thi bam theo ma khong vuot nhieu, khong giat
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { camTre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { camTre }; })()`);
+  const lac = t => ({ x: 30 * Math.sin(t * 20), y: -300, z: 1.5 }), di = t => ({ x: t < 1 ? 0 : 500, y: -300, z: 1.5 });
+  assert(Math.abs(camTre(di, 0).x) < 1e-6);
+  for (let t = 0; t < 2; t += .1) assert(Math.abs(camTre(lac, t, { vung: [40, 30] }).x) < 1e-6, 'trong vung chet ma may van lac');
+  let truoc = 0, lon = 0; for (let t = .5; t < 4; t += 1 / 30) { const c = camTre(di, t, { vung: [40, 30] }); assert(Math.abs(c.x - truoc) < 70, `may giat tai ${t.toFixed(2)}`); truoc = c.x; lon = Math.max(lon, c.x); }
+  assert(Math.abs(truoc - 460) < 2 && lon < 470, `may khong dung o mep vung chet: ${truoc} ${lon}`);
+  assert.strictEqual(camTre(di, 1.5).x, (camTre(di, 3), camTre(di, 1.5).x), 'camTre phu thuoc thu tu goi');
+}
 // phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
 {
   const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);

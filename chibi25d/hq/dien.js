@@ -147,5 +147,7 @@ function ddDien(s, dv, h, bd, ket) {
     a.lop = { ai, x: c.x, _dong: o.lo_xo ? t => DT.loXo(tt => ({ x: c.x, ...goc(tt) }), t, { tu: bd, manh: typeof o.lo_xo === 'number' ? o.lo_xo : 1 }) : goc };
     ds.push(a); them.push(...(r.them || []));
   }
-  return { may: ddMayDien(s.may, ds, bd, ket), lop: [...ds.map(a => a.lop), ...them] };
+  // may { tre: true }: bam muot, co vung chet (dong-tac.js camTre)
+  const may0 = ddMayDien(s.may, ds, bd, ket), may = s.may && s.may.tre ? t => camTre(may0, t, { tu: bd, vung: [40, 30] }) : may0;
+  return { may, lop: [...ds.map(a => a.lop), ...them] };
 }

@@ -138,7 +138,7 @@ function denVien(ds, x, y) {
 // o: { x, y, t0, n (no mot lan) | moiGiay (phun lien tuc toi `den`), song: giay, goc, xoe, toc: [a, b], trongLuc, can: luc can 1/s,
 //      co: [a, b] px, mau: [...], kieu: 'tron'|'la'|'giay'|'tia', lac: bien do du dua px, rong: be ngang cho phun, seed, ve(g, co, mau, u) }
 const HAT_MAU = {
-  bui: { n: 30, song: 1, goc: -Math.PI / 2, xoe: 3.1, toc: [260, 800], trongLuc: 260, can: 3.5, co: [16, 34], mau: ['#e8cfa8', '#d9b98c', '#f3e2c4'] },
+  bui: { n: 30, song: .7, goc: -Math.PI / 2, xoe: 3.1, toc: [260, 800], trongLuc: 260, can: 3.5, co: [13, 28], mau: ['#e8cfa8', '#d9b98c', '#f3e2c4'] },
   la: { moiGiay: 4, song: 11, goc: Math.PI / 2, xoe: .5, toc: [130, 230], trongLuc: 25, can: .3, co: [16, 30], mau: ['#c9a23a', '#8fbf5a', '#d9743a'], kieu: 'la', lac: 60, rong: 1100 },
   giay: { n: 90, song: 2.6, goc: -Math.PI / 2, xoe: 1.7, toc: [700, 1600], trongLuc: 900, can: 1.8, co: [12, 22], mau: ['#ff5f7e', '#ffd84a', '#5fd0ff', '#8fe08a'], kieu: 'giay', lac: 18 },
   tiaLua: { moiGiay: 40, song: .55, goc: -Math.PI / 2, xoe: 2.2, toc: [260, 620], trongLuc: 1100, can: 1, co: [3, 7], mau: ['#fff2b0', '#ffb347', '#ff6a3d'], kieu: 'tia' },
