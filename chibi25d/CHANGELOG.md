@@ -8,7 +8,7 @@
 - `vatSang` đặt đồ vật có khối và bóng; `dat` nhận thêm `{kind, rai}`; `cayDua` sáng và nhiều lớp lá hơn khi có ánh sáng.
 - Không khai `anhSang` thì hình không đổi: 8 mốc của mỗi mẫu `hq-mau`, `hq-dien` bản cũ ra JPEG trùng từng byte.
 - Bước vẽ hình của `hq-mau` (56 giây, máy 4 nhân, đo một lần mỗi bản): không ánh sáng 106 giây, có ánh sáng 195 giây khi dựng 2 đoạn song song, 157 giây khi dựng 3 đoạn. `HQ_LUONG` mặc định thành 3 trên máy từ 4 nhân.
-- `references/so-sanh-engine.md`: số đo Blender EEVEE, Cycles, three.js trên máy không GPU và lý do không chuyển engine.
+- `references/so-sanh-engine.md`: số đo Blender EEVEE, Cycles, three.js, Godot trên máy không GPU và lý do không chuyển engine.
 
 ## [0.15.0] - 2026-12-27
 
