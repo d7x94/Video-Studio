@@ -1,6 +1,7 @@
 import math, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from lib import *
+from dong_tac import chan, manh
 
 PI = math.pi
 # ------------- vat lieu -------------
@@ -126,8 +127,8 @@ class Sack:
         return np.stack([r * np.sin(th), h * H + 0 * th, r * np.cos(th)], -1)
     def draw(s, F, x=0, z=0, y=0, yaw=0, f=1., sq=0., lean=(0, 0), arms=None, walk=None, legh=.24, scale=1., roll=0., rice=True, legs=True, label=True, stance=1.0, level=None, occ=True, hk=1.0):
         H = s.H(f) * hk; arms = arms if arms is not None else np.array(ARM['rest'], float)
-        bob = 0 if walk is None else abs(math.sin(walk * PI)) * .05
-        root = M(T(x, y, z), Ry(yaw), Sc(scale)); body = M(root, T(0, legh + bob - max(0, sq) * .12, 0), Rz(roll + (0 if walk is None else math.sin(walk * PI) * .07)))
+        ks = 0 if walk is None else manh(walk); bob = 0 if walk is None else abs(math.sin(walk * PI)) * .05 * ks
+        root = M(T(x, y, z), Ry(yaw), Sc(scale)); body = M(root, T(0, legh + bob - max(0, sq) * .12, 0), Rz(roll + (0 if walk is None else math.sin(walk * PI) * .07 * ks)))
         def B(P): return s.deform(P, f, sq, lean, H)
         def fn(U, V):
             th = U * 2 * PI - PI; h = V
@@ -190,7 +191,7 @@ class Sack:
         if legs:
             for q, sg in enumerate((-1, 1)):
                 hip = np.array([sg * .21, legh + bob + .09 - max(0, sq) * .12, .02])
-                step = 0 if walk is None else math.sin(walk * PI + q * PI); up = 0 if walk is None else max(0, math.cos(walk * PI + q * PI)) * .12
+                step, up = (0, 0) if walk is None else chan(walk * PI + q * PI, ks); up *= .12
                 foot = np.array([sg * .27 * stance, .055 + up, .10 + step * .2])
                 knee = (hip + foot) / 2 + [sg * .045, 0, .075]
                 F.add(Mesh_dyn(tube([hip, knee, foot], [.085, .066, .056], 12, n=12)), 'cloth', root)
@@ -277,8 +278,9 @@ def mist(F, t, z=-6.0, n=16, y=.25, color='#dfe8ee', a=.16, width=14.0, seed=2):
     for i in range(n):
         x = ((r[i, 0] * width + t * (.08 + .1 * r[i, 1])) % width) - width / 2
         F.soft((x, y * (.6 + r[i, 2]), z + (r[i, 3] - .5) * 3), .7 + .6 * r[i, 1], color, a, noise=.7, seed=i * .17)
-def weevil(F, m, walk=0., carry=True, rear=0., head=0., scale=1.):
-    """m: vi tri, huong (mat ve +z). walk: pha buoc (tang lien tuc). rear: dung bang 2 chan sau (0..1)"""
+def weevil(F, m, walk=0., carry=True, rear=0., head=0., scale=1., sai=.055):
+    """m: vi tri, huong (mat ve +z). walk: pha buoc (tang lien tuc). rear: dung bang 2 chan sau (0..1).
+    sai: nua quang chan quet; moi vong walk than di 4 * sai * scale thi chan khong truot (walker tu tinh)"""
     m = m @ Sc(scale)
     body = M(m, T(0, .03 + .012 * abs(math.sin(walk * PI * 2)), 0), T(0, .1, -.06), Rx(-rear * .85), T(0, -.1, .06), Rz(math.sin(walk * PI * 2) * .045))
     F.add(WBODY, 'chitin', body); F.add(WEYE, 'eye', body, cast=False); F.add(WGLINT, 'glow', body, cast=False)
@@ -292,7 +294,7 @@ def weevil(F, m, walk=0., carry=True, rear=0., head=0., scale=1.):
                 foot = body[:3, :3] @ np.array([sg * .055, .085 + .1 * rear, .26]) + body[:3, 3]
                 knee = body[:3, :3] @ np.array([sg * .15, .12, .17]) + body[:3, 3]
             else:
-                lf = np.array([sg * fx * .9, .014 + max(0, math.cos(ph)) * .05 * (walk != 0), fz * .92 + math.sin(ph) * .055])
+                st, up = chan(ph, manh(walk)) if walk != 0 else (math.sin(ph), 0); lf = np.array([sg * fx * .9, .014 + up * .05, fz * .92 + st * sai])
                 foot = m[:3, :3] @ lf + m[:3, 3]
                 knee = hip * .45 + foot * .55 + m[:3, :3] @ np.array([sg * .042, .085, 0])
                 toe = foot + m[:3, :3] @ np.array([sg * .038, -.011, .018 * (1 if fz > 0 else -1)])

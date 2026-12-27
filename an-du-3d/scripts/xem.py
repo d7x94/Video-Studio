@@ -7,24 +7,25 @@
 Moc la giay cua ca video, hoac ma canh kem phan cua canh (s07:.5 la giua canh s07; s07 la s07:.5).
 Giay: lay renders/final_portrait.mp4 hoac renders/nhap.mp4, tep nao moi hon. Ma canh: lay tep canh moi nhat trong
 build/cuoi, build/nhap, nen soi duoc cac canh da xong khi `cuoi` con dang chay."""
-import re, sys
+import os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
+NGANG = os.environ.get('AN_DU_KHO') == 'ngang'; D = '_ngang' if NGANG else ''  # them chu ngang vao lenh chay.py de xem ban 16:9
 P = Path(sys.argv[1]).resolve(); kieu = sys.argv[2]; arg = sys.argv[3] if len(sys.argv) > 3 else ''
 moi = lambda fs: max((f for f in fs if f.exists()), key=lambda f: f.stat().st_mtime, default=None)
 def canh_co():
-    return sorted({f.stem for t in ('cuoi', 'nhap') for f in (P / 'build' / t).glob('*.mp4') if not f.stem.endswith('.tmp')})
+    return sorted({f.stem for t in ('cuoi' + D, 'nhap' + D) for f in (P / 'build' / t).glob('*.mp4') if not f.stem.endswith('.tmp')})
 def tep_canh(n):
-    f = moi([P / f'build/cuoi/{n}.mp4', P / f'build/nhap/{n}.mp4'])
+    f = moi([P / f'build/cuoi{D}/{n}.mp4', P / f'build/nhap{D}/{n}.mp4'])
     return f or sys.exit(f"[LOI] chua dung canh {n}: chay nhap hoac cuoi truoc (da co: {', '.join(canh_co()) or 'khong canh nao'})")
 class Phim:
     def __init__(s, f):
-        s.f = f; s.c = cv2.VideoCapture(str(f)); s.fps = s.c.get(cv2.CAP_PROP_FPS); s.n = int(s.c.get(cv2.CAP_PROP_FRAME_COUNT)); s.nhan = f.stem + ' ' if f.parent.name in ('cuoi', 'nhap') else ''
+        s.f = f; s.c = cv2.VideoCapture(str(f)); s.fps = s.c.get(cv2.CAP_PROP_FPS); s.n = int(s.c.get(cv2.CAP_PROP_FRAME_COUNT)); s.nhan = f.stem + ' ' if f.parent.name in ('cuoi' + D, 'nhap' + D) else ''
     def doc(s, i, w):
         s.c.set(cv2.CAP_PROP_POS_FRAMES, i); ok, a = s.c.read()
         if not ok: sys.exit(f'[LOI] khong doc duoc khung {i} cua {s.f.name}')
-        a = cv2.resize(a, (w, w * 16 // 9), interpolation=cv2.INTER_AREA)
+        a = cv2.resize(a, (w, w * a.shape[0] // a.shape[1]), interpolation=cv2.INTER_AREA)
         for col, th in (((0, 0, 0), 3), ((255, 255, 255), 1)): cv2.putText(a, f'{s.nhan}{i / s.fps:.2f}', (4, 16), 0, .45, col, th)
         return a
     def lien(s, i, w=162):
@@ -37,26 +38,26 @@ def moc(x):
         return v, min(int(v.n * q), v.n - 1)
     try: t = float(x)
     except ValueError: sys.exit(f'[LOI] can giay hoac ma canh, vi du 0,0.9,s07:.5: {x}')
-    f = moi([P / 'renders/final_portrait.mp4', P / 'renders/nhap.mp4']) or sys.exit('[LOI] chua co video: chay nhap hoac cuoi truoc')
+    f = moi([P / ('renders/final_landscape.mp4' if NGANG else 'renders/final_portrait.mp4'), P / f'renders/nhap{D}.mp4']) or sys.exit('[LOI] chua co video: chay nhap hoac cuoi truoc')
     v = Phim(f)
     if not 0 <= t <= v.n / v.fps: sys.exit(f'[LOI] giay {t} ngoai video {f.name} (0 den {v.n / v.fps:.2f})')
     return v, min(max(int(round(t * v.fps)), 0), v.n - 1)
 def ghi(ten, hang):
-    f = P / f'build/{ten}.jpg'; f.parent.mkdir(exist_ok=True); cv2.imwrite(str(f), np.vstack(hang)); print('[OK]', f)
+    f = P / f'build/{ten}{D}.jpg'; f.parent.mkdir(exist_ok=True); cv2.imwrite(str(f), np.vstack(hang)); print('[OK]', f)
 def lech(n):
     """khung nao khac han trung binh hai khung ke: chop hinh, vat nhay cho, hoac chi la cu cham manh"""
     v = cv2.VideoCapture(str(tep_canh(n))); G = []
     while True:
         ok, a = v.read()
         if not ok: break
-        h = a.shape[0]; G.append(cv2.resize(cv2.cvtColor(a[:int(h * .74)], cv2.COLOR_BGR2GRAY), (270, 355), interpolation=cv2.INTER_AREA).astype(np.float32))  # bo dai phu de
+        h = a.shape[0]; G.append(cv2.resize(cv2.cvtColor(a[:int(h * .74)], cv2.COLOR_BGR2GRAY), (480, 200) if NGANG else (270, 355), interpolation=cv2.INTER_AREA).astype(np.float32))  # bo dai phu de
     if len(G) < 3: return n, 0., 0., 0
     d = np.array([np.abs(G[i] - (G[i - 1] + G[i + 1]) / 2).mean() for i in range(1, len(G) - 1)]); return n, float(d.max()), float(np.median(d)), int(d.argmax()) + 1
 ds = [x for x in arg.split(',') if x]
 if kieu in ('dai', 'nhay'):
     ds = ds or canh_co() or sys.exit('[LOI] chua co canh nao: chay nhap hoac cuoi truoc')
 if kieu == 'dai':
-    for cu in (P / 'build').glob('dai_*.jpg'): cu.unlink()
+    for cu in (P / 'build').glob(f'dai_[0-9]*{D}.jpg' if D else 'dai_[0-9].jpg'): cu.unlink()
     for p in range(0, len(ds), 12):
         ghi(f'dai_{p // 12 + 1}', [np.hstack([v.doc(round((v.n - 1) * k / 6), 180) for k in range(7)]) for v in (Phim(tep_canh(n)) for n in ds[p:p + 12])])
 elif kieu == 'nhay':

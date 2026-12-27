@@ -104,6 +104,7 @@ def _tuft(n, L, W, seed, spread=.05, lean=.35):
     return merge(ms)
 TUFT = [_tuft(16, .42, .024, s, .05, .45) for s in (1, 2, 3)]
 GRASS = [_tuft(22, .17, .016, s, .12, 1.0) for s in (4, 5, 6)]
+for m_, n_ in [(x, 16) for x in TUFT] + [(x, 22) for x in GRASS]: them_xa(m_, 3, 7, n_, ((0, 1, 2), (0, 6)), ((0, 1, 2), (0, 3, 6)))
 def _ears(seed):
     r = rng(seed); ms = []
     for i in range(7):
@@ -168,6 +169,7 @@ def _clump(seed):
             leaves.append(_blade(.34, .075, .4, 4).xf(M(T(p), Ry(r.random() * 6.28), Rx(1.6 + r.normal(0, .5)), Sc(.7 + .6 * r.random()))))
     return merge(culms), merge(leaves)
 CLUMP = [_clump(s) for s in (1, 2)]
+for _, m_ in CLUMP: them_xa(m_, 3, 4, 13 * 95, ((0, 1, 2), (0, 3)))
 def _bush(seed):
     r = rng(seed); ms = []
     for i in range(380):
@@ -175,6 +177,7 @@ def _bush(seed):
         ms.append(_blade(.34, .17, .4, 4).xf(M(T(p), Ry(r.random() * 6.28), Rx(r.random() * 2.2), Sc(.7 + .6 * r.random()))))
     return merge(ms)
 BUSH = [_bush(s) for s in (3, 4)]
+for m_ in BUSH: them_xa(m_, 3, 4, 380, ((0, 1, 2), (0, 3)))
 def _crown(seed, n=2600):
     r = rng(seed)
     lf = _leafblade(1., .55, .15)
@@ -192,8 +195,7 @@ def _crown(seed, n=2600):
             lm = lf.xf(M(T(p), Ry(r.random() * 6.28), Rz(r.normal(0, .5)), Sc(.13 + .07 * r.random())))
             ms.append(lm.tint((shade, shade, shade)))
     core = [ellipsoid(rad * .66, rad * .6, rad * .66, 12, 8).xf(T(c)).tint((.45, .45, .45)) for c, rad in clumps]
-    out = merge(ms + core)
-    return out
+    return them_xa(merge(ms + core), 7, 9, len(ms), ((0, 3, 6), (0, 4, 8)), ((0, 3, 6), (0, 2, 4, 6, 8)), ((0, 1, 3, 5, 6), (0, 1, 2, 4, 6, 7, 8)))
 CROWN = [_crown(s) for s in (31, 32, 33)]
 TRUNKT = tube([(0, 0, 0), (.03, .5, 0), (0, 1.2, 0)], [.11, .08, .06], 8)
 def _house():
@@ -225,7 +227,7 @@ def bamboo(F, x, z, k, t, s=1., yaw=0.):
     m = M(T(x, -.05, z), Ry(yaw), Sc(s), Rz(math.sin(t * 1.3 + x) * .012))
     F.add(CLUMP[k][0], 'bamboogreen', m); F.add(CLUMP[k][1], 'leaf', m, two=True, seed=(x * .13) % 1)
 
-PADDY = dict(sang=dict(sun=(-.55, .62, .56), sunc=(3.1, 2.55, 1.8), sky=(.40, .52, .78), gnd=(.20, .20, .10), fillc=(.45, .58, .9), exposure=.88, fog=.009, fogc=(.56, .66, .76), skyt=(.10, .27, .62), skyh=(.62, .73, .85), clouds=.95, refl=1, water_y=0., vig=.28, warm=.008, soft=.08),
+PADDY = dict(sang=dict(sun=(-.55, .62, .56), sunc=(3.1, 2.55, 1.8), sky=(.40, .52, .78), gnd=(.20, .20, .10), fillc=(.45, .58, .9), exposure=.88, fog=.009, fogc=(.56, .66, .76), skyt=(.10, .27, .62), skyh=(.62, .73, .85), clouds=.95, refl=1, water_y=0., vig=.28, warm=.008, soft=.08, sat=.90),
              bao=dict(sun=(-.3, .8, .45), sunc=(.75, .8, .92), sky=(.20, .24, .30), gnd=(.09, .09, .07), fillc=(.3, .38, .55), exposure=.98, fog=.06, fogc=(.17, .20, .25), skyt=(.06, .08, .12), skyh=(.20, .23, .28), clouds=.55, refl=1, sat=.82, warm=-.035, vig=.45, soft=.3))
 def paddy(F, t, weather='sang', grow=1., gold=0., flat=0., rows=None, seeds=True):
     F.env = dict(PADDY[weather], ngoai=1); F.env['ript'] = t * (1.0 if weather == 'sang' else 3.5)

@@ -2,6 +2,7 @@
 import math, json, os, numpy as np
 import chay_moc
 from lib import *; from assets import *; from sets import *; from props import *
+from dong_tac import Buoc
 PI = math.pi
 N = json.load(open(os.path.join(os.environ["DU_AN"], "nhip.json"))); DUR = N["dai"]
 A = lambda n: np.array(ARM[n], float)
@@ -22,10 +23,13 @@ def walker(F, t, path, s=1., speed=7., **kw):
     p = path(t); q = path(t + .05); d = (q[0] - p[0], q[1] - p[1]); L = math.hypot(*d)
     if L < 1e-5:
         q = path(t + .3); d = (q[0] - p[0], q[1] - p[1])
+        for i in range(1, 60):  # dung han: giu huong vua di, khong xoay ve phia truoc
+            if math.hypot(*d) > 1e-5: break
+            q = path(max(t - i * .05, 0)); d = (p[0] - q[0], p[1] - q[1])
     dist = 0; prev = path(0)
     for i in range(1, 9):
         cur = path(t * i / 8); dist += math.hypot(cur[0] - prev[0], cur[1] - prev[1]); prev = cur
-    weevil_at(F, p[0], p[1], d[0] if abs(d[0]) + abs(d[1]) > 1e-6 else 0, d[1] if abs(d[0]) + abs(d[1]) > 1e-6 else 1, walk=dist * speed / s, s=s, **kw)
+    weevil_at(F, p[0], p[1], d[0] if abs(d[0]) + abs(d[1]) > 1e-6 else 0, d[1] if abs(d[0]) + abs(d[1]) > 1e-6 else 1, walk=Buoc(dist * speed / s, clip(L / .05 * speed / s / 1.2)), s=s, sai=clip(.25 / speed, .02, .075), **kw)
 
 # ---------- hieu ung hat ----------
 mat('dust', 0, '#e6c79a', '#c9a476', rough=1, spec=0)
@@ -60,6 +64,7 @@ def lia(F, t, g, ra=.2, vao=.2, goc=.45, huong=1):
     sang mot phia va tang toc; canh sau goi lia(..., vao=...) cung `huong` thi bat dau lech phia nguoc lai va ham
     lai giua khung. Nhoe tu co vi bo dung lay may cua khung truoc. ra=0 hoac vao=0 de tat mot dau.
     huong 1: lia sang phai, -1: sang trai."""
+    if NGANG: goc *= 1.3  # khung rong hon: quay them mot chut cho du nhoe
     # SHOTS[1:]: canh dau luon phu tu giay 0 (xem spans trong render.py) du moc cua no tre hon; t am la khung truoc, de nguyen cho co nhoe
     st = g - t; en = next((s for _, s, _ in SHOTS[1:] if s > st + 1e-6), DUR); a = 0.
     if ra and t > (en - st) - ra: a = huong * goc * ((t - (en - st - ra)) / ra) ** 2

@@ -88,6 +88,7 @@ mat('la_a', 9, '#4f8a2a', '#2a5418', rough=.55, spec=.22)
 mat('la_b', 9, '#6da332', '#3b6a1c', rough=.55, spec=.22)
 mat('la_c', 9, '#3a7030', '#1f4620', rough=.55, spec=.22)
 
+XA_LA = (((0, 1, 2), (0, 3)),)  # muc gian luoc cua LEAF (3x4 dinh)
 def _tree(seed, n_leaf=4200):
     """than che nhanh hai cap, la moc thanh chum o dau canh: tan thoang, vien khong tron"""
     r = rng(seed); wood = []; tips = []
@@ -117,7 +118,7 @@ def _tree(seed, n_leaf=4200):
             m = M(T(q), Ry(r.random() * 6.28), Rx(r.normal(.15, .55)), Rz(r.normal(0, .5)), Sc(.085 + .05 * r.random()))
             sh = .72 + .4 * np.clip(d[1] * .5 + .5, 0, 1)
             groups[g].append(LEAF.xf(m).tint((sh, sh, sh)))
-    return merge(wood), [merge(x) for x in groups]
+    return merge(wood), [them_xa(merge(x), 3, 4, len(x), *XA_LA) for x in groups]
 TREES = [_tree(s) for s in (5, 9, 23, 31)]
 def _bush(seed, n=520):
     r = rng(seed); ms = []
@@ -125,7 +126,7 @@ def _bush(seed, n=520):
         d = nz(r.normal(0, 1, 3)); d[1] = abs(d[1]); q = d * r.random() ** .25 * np.array([.34, .28, .30])
         sh = .7 + .45 * d[1]
         ms.append(LEAF.xf(M(T(q), Ry(r.random() * 6.28), Rx(r.normal(-.2, .6)), Sc(.07 + .045 * r.random()))).tint((sh, sh, sh)))
-    return merge(ms)
+    return them_xa(merge(ms), 3, 4, n, *XA_LA)
 BUSHES = [_bush(s) for s in (41, 42, 43)]
 
 # ---------- nha pho ----------

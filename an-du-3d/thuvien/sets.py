@@ -3,13 +3,14 @@ from lib import *
 from assets import *
 
 # ------------- bep que -------------
-FLOOR = heightfield(-7, 7, -3.0, 5.5, 230, 150)
+MEP = 16 if NGANG else 7  # nua be rong nha: kho 16:9 rong hon de may lia khong lo mep tuong
+FLOOR = heightfield(-MEP, MEP, -3.0, 5.5, 230 * MEP // 7, 150)
 def _wallpart(x0, x1, y0, y1, z=-3.0, step=.07):
     nu = max(2, int((x1 - x0) / step) + 1); nv = max(2, int((y1 - y0) / step) + 1)
     return surf(lambda U, V: np.stack([x0 + (x1 - x0) * U, y0 + (y1 - y0) * V, np.full(U.shape, z)], -1), nu, nv, wrap=False)
 WIN = (-2.25, -.72, 1.12, 2.95)
-WALL = merge([_wallpart(-7, WIN[0], .62, 7), _wallpart(WIN[1], 7, .62, 7), _wallpart(WIN[0], WIN[1], .62, WIN[2]), _wallpart(WIN[0], WIN[1], WIN[3], 7)])
-WALLB = _wallpart(-7, 7, 0, .62, z=-2.995)
+WALL = merge([_wallpart(-MEP, WIN[0], .60, 7), _wallpart(WIN[1], MEP, .60, 7), _wallpart(WIN[0], WIN[1], .60, WIN[2]), _wallpart(WIN[0], WIN[1], WIN[3], 7)])  # chong 2 cm sau chan tuong: khong ho khe
+WALLB = _wallpart(-MEP, MEP, 0, .62, z=-2.995)
 def frame_box(x0, x1, y0, y1, t, d, z):
     return merge([rbox(x1 - x0 + 2 * t, t, d, .015).xf(T((x0 + x1) / 2, y1 + t / 2, z)), rbox(x1 - x0 + 2 * t, t * 1.3, d * 1.5, .015).xf(T((x0 + x1) / 2, y0 - t * .65, z + d * .2)),
                   rbox(t, y1 - y0, d, .015).xf(T(x0 - t / 2, (y0 + y1) / 2, z)), rbox(t, y1 - y0, d, .015).xf(T(x1 + t / 2, (y0 + y1) / 2, z))])
@@ -120,8 +121,8 @@ def _gobo(w, h, bars):
     return _GC[k]
 
 LIGHT = dict(
-    sang=dict(sun=(-.55, .68, .50), sunc=(3.0, 2.45, 1.75), sky=(.38, .47, .66), gnd=(.30, .19, .11), fillc=(.40, .50, .80), exposure=.86, warm=.01),
-    toi=dict(sun=(-.62, .50, .40), sunc=(1.45, 1.45, 1.9), sky=(.16, .20, .36), gnd=(.12, .08, .08), fillc=(.35, .42, .85), exposure=.95, warm=-.03, sat=.95, vig=.5),
-    vang=dict(sun=(-.70, .48, .48), sunc=(3.6, 2.35, 1.25), sky=(.42, .42, .55), gnd=(.36, .19, .10), fillc=(.55, .45, .7), exposure=.9, warm=.035),
+    sang=dict(sun=(-.55, .68, .50), sunc=(3.0, 2.45, 1.75), sky=(.38, .47, .66), gnd=(.30, .19, .11), fillc=(.40, .50, .80), exposure=.86, warm=.01, sat=.85),
+    toi=dict(sun=(-.62, .50, .40), sunc=(1.45, 1.45, 1.9), sky=(.16, .20, .36), gnd=(.12, .08, .08), fillc=(.35, .42, .85), exposure=.95, warm=-.03, sat=.86, vig=.5),
+    vang=dict(sun=(-.70, .48, .48), sunc=(3.6, 2.35, 1.25), sky=(.42, .42, .55), gnd=(.36, .19, .10), fillc=(.55, .45, .7), exposure=.9, warm=.035, sat=.84),
 )
 from PIL import Image, ImageDraw

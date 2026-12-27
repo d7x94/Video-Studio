@@ -18,9 +18,11 @@ Dung:
   python3 chay.py DU_AN dai [s01,s07]      # build/dai_N.jpg: moi canh mot hang 7 khung, xem ca video trong vai trang
   python3 chay.py DU_AN nhay [s01,s07]     # build/nhay.jpg: 8 cho khung lech manh nhat, moi cho 10 khung lien tiep
 
+Them chu ngang vao cuoi lenh thu, uoc, nhap, cuoi, tron, bia, xem, lien, dai, nhay, kiem de lam ban 16:9 (1920x1080): cung canh.py, cung tieng, tep rieng
+(build/cuoi_ngang, renders/final_landscape.mp4). Vi du: chay.py DU_AN cuoi s03 ngang. "kho": "ngang" trong scenes.json: mac dinh 16:9, go them doc de lam 9:16.
 DU_AN gom scenes.json va canh.py (xem vi-du/bao-gao). Can cai kem skill video-studio va da chay setup.sh cua no.
 """
-import json, re, shutil, subprocess as sp, sys, unicodedata, zipfile
+import json, os, re, shutil, subprocess as sp, sys, unicodedata, zipfile
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK / "scripts"))
@@ -106,6 +108,8 @@ def nhip(P):
         doan.sort(key=lambda x: x[0]); doan[0][0] = 0.; kq["nhac"] = {**kq["nhac"], "doan": doan}; la = {k for _, k in kq["nhac"]["doan"]} - {"tuoi", "len", "cang", "am", "nghi"}
         if la: sys.exit(f"[LOI] nhac.doan: khong co kieu {sorted(la)} (co: tuoi, len, cang, am, nghi)")
     if D.get("do_tia"): kq["do_tia"] = True
+    for k in ("bao_hoa", "phu_de_ngang"):
+        if k in D: kq[k] = D[k]
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq
 def srt(P, N):
     f = lambda t: f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"; C = N["cum"]
@@ -116,7 +120,7 @@ def ghep(P, hinh, ra):
     # hinh phai du khung theo loi doc: khong dung -shortest vi no cat tieng de che hinh thieu
     st = json.loads(sp.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets,r_frame_rate", "-of", "json", str(P / "build" / hinh)], capture_output=True, text=True, check=True).stdout)["streams"][0]
     a, b = map(int, st["r_frame_rate"].split("/")); co, can = int(st["nb_read_packets"]), round(nhip(P)["dai"] * a / b)
-    if co != can: sys.exit(f"[LOI] {hinh} co {co} khung, loi doc can {can}: chay lai {'nhap' if hinh == 'nhap.mp4' else 'cuoi'} de dung lai hinh")
+    if co != can: sys.exit(f"[LOI] {hinh} co {co} khung, loi doc can {can}: chay lai {hinh[:4]} de dung lai hinh")
     chay("python3", SK / "scripts/am_thanh.py", P); (P / "renders").mkdir(exist_ok=True); chay("ffmpeg", "-v", "error", "-y", "-i", P / "build" / hinh, "-i", P / "build/am.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", P / "renders" / ra); chay("bash", vs() / "scripts/chuan_am.sh", P / "renders" / ra); print("[OK]", P / "renders" / ra)
 def gon(f, ra, tran=12):
     """ban giao: nen lai khi tep qua nang (moi truong ep ffmpeg sang veryfast crf thap, 97 giay ra hon 200 MB). -maxrate giu nguyen lenh nen"""
@@ -134,11 +138,11 @@ def uoc(P):
         if not m: print(f"[XEM] {ten}: khong do duoc ({(r.stderr.strip().splitlines() or ['?'])[-1][:200]})"); continue
         s = float(m[1]); g = s * khung / 3600
         print(f"[OK] {ten}: {s:.1f} giay/khung, ban cuoi {khung} khung khoang {g:.1f} gio" + (" (dang chon)" if (tia == "1") == da else ""))
-def thong_so(f, dai, b):
+def thong_so(f, dai, b, kho=(1080, 1920)):
     """thong so tep cuoi: khung hinh, do dai, do to, dinh am"""
     j = json.loads(sp.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration", "-of", "json", str(f)], capture_output=True, text=True, check=True).stdout)
     v = next(s for s in j["streams"] if s["codec_type"] == "video"); d = float(j["format"]["duration"]); am = any(s["codec_type"] == "audio" for s in j["streams"])
-    loi = b((v["width"], v["height"], v["r_frame_rate"]) == (1080, 1920, "30/1") and am, f"tep cuoi {v['width']}x{v['height']} {v['r_frame_rate']}, {'co' if am else 'THIEU'} tieng")
+    loi = b((v["width"], v["height"], v["r_frame_rate"]) == (*kho, "30/1") and am, f"tep cuoi {v['width']}x{v['height']} {v['r_frame_rate']}, {'co' if am else 'THIEU'} tieng")
     loi += b(abs(d - dai) <= .2, f"do dai tep {d:.2f} giay, theo loi doc {dai:.2f}")
     e = sp.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr.split("Summary:")[-1]
     L, TP = re.search(r"I:\s+(-?[\d.]+) LUFS", e), re.search(r"Peak:\s+(-?[\d.]+) dBFS", e)
@@ -148,7 +152,7 @@ def do_sang(f):
     """do sang, bao hoa ngay o ban nhap (lech ban cuoi khoang 0,01) de sua truoc khi dung ban cuoi"""
     r = sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)], capture_output=True, text=True)
     print("\n".join(x for x in r.stdout.splitlines() if "do_sang" in x or "bao_hoa" in x) or f"[XEM] khong do duoc do sang: {r.stderr.strip()[-200:]}")
-def kiem(P):
+def kiem(P, ngang=False):
     N = nhip(P); D = json.loads((P / "scenes.json").read_text(encoding="utf-8")); loi = 0; n = len(N["tu"]); noi = N["tu"][-1]["e"] - N["tu"][0]["s"]
     def b(ok, s): print("[DAT] " if ok else "[XEM] ", s); return 0 if ok else 1
     loi += b(3.0 <= n / noi <= 4.6, f"toc do {n / noi:.2f} tieng/giay (mau 3,2; khoang hop ly 3,0 den 4,6)"); loi += b(N["tu"][0]["s"] <= .35, f"loi bat dau o {N['tu'][0]['s']:.2f} giay"); d = [len(c["tu"]) for c in N["cum"]]; loi += b(max(d) <= 7, f"cum phu de dai nhat {max(d)} tieng, trung binh {sum(d) / len(d):.1f} (mau 3,7)")
@@ -157,9 +161,9 @@ def kiem(P):
     loi += b(len(do_dai) <= 1, "don vi do dai trong loi: " + (", ".join(f"{k} ({v})" for k, v in do_dai.items()) or "khong co") + ("" if len(do_dai) <= 1 else "; giu mot don vi cho cung mot dai luong"))
     loi += b(len(N["cat"]) >= 1, f"{len(N['cat'])} khoang tat nhac truoc cu lat")
     thieu = thieu_nguon(D); loi += b(not thieu, "moi khang dinh co so lieu deu ghi nguon" + ("" if not thieu else ": THIEU " + "; ".join(thieu)))
-    f = P / "renders/final_portrait.mp4"
+    f = P / FINAL[ngang]
     loi += 1 if sp.run(["python3", str(SK / "scripts/soi.py"), str(P), *(["video"] if f.exists() else [])]).returncode else 0
-    if f.exists(): loi += thong_so(f, N["dai"], b); sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
+    if f.exists(): loi += thong_so(f, N["dai"], b, (1920, 1080) if ngang else (1080, 1920)); sp.run(["python3", str(SK / "scripts/do_clip.py"), str(f)])
     else: print("[XEM]  chua co ban cuoi: chua do duoc thong so tep, chua so voi clip mau")
     return loi
 def nguon(P, ra):
@@ -171,25 +175,39 @@ def nguon(P, ra):
             if p[0] == "build" and p[1] != "audio_goc": continue
             z.write(f, f.relative_to(P))
         z.writestr("phien-ban-an-du-3d.txt", (SK / "VERSION").read_text())
+FINAL = ("renders/final_portrait.mp4", "renders/final_landscape.mp4")
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
     P, v = Path(sys.argv[1]).resolve(), sys.argv[2]
-    x = ",".join(re.findall(r"[^,\s]+", " ".join(sys.argv[3:]))) or None  # nhan ca "a,b", "a b", "a, b"
+    a = sys.argv[3:]; f = P / "scenes.json"; kho = json.loads(f.read_text(encoding="utf-8")).get("kho", "doc") if v != "api" and f.exists() else "doc"
+    if v != "api":
+        for k in ("doc", "ngang"):
+            if k in a: a = [y for y in a if y != k]; kho = k
+    if kho not in ("doc", "ngang"): sys.exit(f'[LOI] scenes.json "kho" phai la "doc" hoac "ngang", dang la {kho!r}')
+    ngang = kho == "ngang"; os.environ["AN_DU_KHO"] = kho; d = "_ngang" if ngang else ""; WH = lambda a, b: (str(b), str(a)) if ngang else (str(a), str(b))
+    x = ",".join(re.findall(r"[^,\s]+", " ".join(a))) or None  # nhan ca "a,b", "a b", "a, b"
     if v == "api": chay("python3", SK / "scripts/api.py", P, *sys.argv[3:])
     elif v in ("xem", "lien", "dai", "nhay"): chay("python3", SK / "scripts/xem.py", P, v, *([x] if x else []))
-    elif v == "bia": nhip(P); render(P, "bia", P / "bia.png")
+    elif v == "bia": nhip(P); render(P, "bia", P / f"bia{d}.png")
     elif v == "tieng": tieng(P)
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
-    elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4"); do_sang(P / "renders/nhap.mp4")
-    elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "20", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
-    elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
+    elif v == "nhap": nhip(P); render(P, "video", *WH(360, 640), "15", "10", "nhap" + d); ghep(P, f"nhap{d}.mp4", f"nhap{d}.mp4"); do_sang(P / f"renders/nhap{d}.mp4")
+    elif v == "cuoi": srt(P, nhip(P)); render(P, "video", *WH(1080, 1920), "30", "20", "cuoi" + d, *(x.split(",") if x else [])); ghep(P, f"cuoi{d}.mp4", Path(FINAL[ngang]).name)
+    elif v == "tron": nhip(P); ghep(P, f"cuoi{d}.mp4", Path(FINAL[ngang]).name)
     elif v == "uoc": nhip(P); uoc(P)
-    elif v == "kiem": sys.exit(1 if kiem(P) else 0)
+    elif v == "kiem": sys.exit(1 if kiem(P, ngang) else 0)
     elif v == "giao":
-        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; gon(P / "renders/final_portrait.mp4", O / f"{s}_9x16.mp4"); t = json.loads((P / "scenes.json").read_text(encoding="utf-8")).get("bia", 1.0)
-        if (P / "bia.png").exists(): shutil.copy(P / "bia.png", O / "bia_9x16.png")
-        else: chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_9x16.mp4", "-frames:v", "1", O / "bia_9x16.png")
+        O = P / "output"; shutil.rmtree(O, ignore_errors=True); O.mkdir(); s = P.name; t = json.loads((P / "scenes.json").read_text(encoding="utf-8")).get("bia", 1.0)
+        dai = nhip(P)["dai"]; co = 0
+        for f, k, b in ((P / FINAL[0], "9x16", P / "bia.png"), (P / FINAL[1], "16x9", P / "bia_ngang.png")):  # giao moi kho da dung
+            if not f.exists(): continue
+            lau = float(sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True, check=True).stdout)
+            if abs(lau - dai) > .2: print(f"[XEM] bo qua {f.name}: dai {lau:.2f} giay, loi doc {dai:.2f} (ban cu, chay lai cuoi)"); continue
+            co += 1; gon(f, O / f"{s}_{k}.mp4")
+            if b.exists(): shutil.copy(b, O / f"bia_{k}.png")
+            else: chay("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", O / f"{s}_{k}.mp4", "-frames:v", "1", O / f"bia_{k}.png")
+        if not co: sys.exit("[LOI] chua co ban cuoi nao khop loi doc: chay cuoi truoc")
         for f in ("phu-de.srt", "metadata.md", "kiem-chung.md", "credits.md"): (P / f).exists() and shutil.copy(P / f, O)
         nguon(P, O / "du-an-nguon.zip")
         print("[OK]", *[f.name for f in sorted(O.iterdir())])

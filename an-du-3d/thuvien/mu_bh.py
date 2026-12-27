@@ -1,6 +1,7 @@
 """Mu bao hiem co tay chan (khong mat). Mat mu huong +z, dat tren mat duong y=0."""
 import math, numpy as np
 from lib import *
+from dong_tac import chan
 PI = math.pi
 
 COLORS = ['#f4b913', '#b8382b', '#1f7a78', '#ece3cf', '#27426b', '#8aa878', '#d9879b', '#e7e9ee', '#73777f', '#d9601f', '#2a2c31',
@@ -138,7 +139,7 @@ def mu(F, m, i=1, walk=0.0, run=1.0, brake=0.0, pose='chay', pose2=None, pk=0.0,
     # chan
     for sg in (-1, 1):
         ph = walk + (0 if sg > 0 else PI)
-        sw = math.sin(ph); up = max(0, math.cos(ph))
+        sw, up = chan(ph)
         foot = np.array([sg * .095, .034 + up * .075 * run + hop * .8, sw * .14 * run + .015])
         hipw = (body @ np.array([sg * .09, -.075, -.015, 1.]))
         hip = (np.linalg.inv(base) @ hipw)[:3]

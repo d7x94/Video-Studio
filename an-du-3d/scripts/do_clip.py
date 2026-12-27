@@ -9,9 +9,9 @@ while True:
     ok, a = c.read()
     if not ok: break
     if i % buoc == 0:
-        s = cv2.resize(a, (144, 256)); g = cv2.cvtColor(s, cv2.COLOR_BGR2GRAY); h = cv2.cvtColor(s, cv2.COLOR_BGR2HSV); bh.append((h[..., 1].mean() / 255, h[..., 2].mean() / 255))
+        s = cv2.resize(a, (144, 256) if a.shape[0] > a.shape[1] else (256, 144)); g = cv2.cvtColor(s, cv2.COLOR_BGR2GRAY); h = cv2.cvtColor(s, cv2.COLOR_BGR2HSV); bh.append((h[..., 1].mean() / 255, h[..., 2].mean() / 255))
         if p is not None:
-            v = cv2.calcOpticalFlowFarneback(p, g, None, .5, 3, 15, 2, 5, 1.1, 0); mv.append(np.median(np.hypot(v[..., 0], v[..., 1])) / 2.56)
+            v = cv2.calcOpticalFlowFarneback(p, g, None, .5, 3, 15, 2, 5, 1.1, 0); mv.append(np.median(np.hypot(v[..., 0], v[..., 1])) / s.shape[0] * 100)
         p = g
     i += 1
 sc = sp.run(["ffmpeg", "-hide_banner", "-i", f, "-vf", "select='gt(scene,0.2)',showinfo", "-f", "null", "-"], capture_output=True, text=True).stderr; ds = [float(x) for x in re.findall(r"pts_time:([\d.]+)", sc)]; cat = len([a for a, b in zip(ds, [-9] + ds) if a - b > .12])
