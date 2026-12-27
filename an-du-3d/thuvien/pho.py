@@ -88,7 +88,7 @@ mat('la_a', 9, '#4f8a2a', '#2a5418', rough=.55, spec=.22)
 mat('la_b', 9, '#6da332', '#3b6a1c', rough=.55, spec=.22)
 mat('la_c', 9, '#3a7030', '#1f4620', rough=.55, spec=.22)
 
-XA_LA = (((0, 1, 2), (0, 3)),)  # muc gian luoc cua LEAF (3x4 dinh)
+XA_LA = (((0, 1, 2), (0, 1, 3)),)  # muc gian luoc cua LEAF (3x4 dinh): giu hang 1 la cho la rong nhat, bo thi la con mot soi chi
 def _tree(seed, n_leaf=4200):
     """than che nhanh hai cap, la moc thanh chum o dau canh: tan thoang, vien khong tron"""
     r = rng(seed); wood = []; tips = []

@@ -96,7 +96,7 @@ Khung thử (`thu`) của video 18 giây mất khoảng 1,5 phút. Sửa `engine
 - Nhân vật `den.py` không tay chân chi tiết: tay mảnh, ngài nhìn xa giống ruồi; phần tư dưới khung dễ chỉ còn nền gạch.
 - Không có máy kiểm vật che biển, cảnh trống: phải nhìn. `soi.py` chỉ báo lặp theo cỡ cảnh và góc cúi, và chỉ báo phụ đề đè lên nhân vật đã đánh dấu.
 - Bối cảnh giao thông chỉ có một vòng xuyến một làn; chưa có đường thẳng, ngã tư, xe máy.
-- Bản 16:9 dùng chung máy quay với bản 9:16: vật chính nằm giữa, hai bên là bối cảnh. Muốn bố cục riêng thì tự rẽ nhánh theo `NGANG`. Mới thử với bếp và ruộng; sân đêm, bùng binh, quán cà phê chưa soi mép ở khổ ngang.
+- Bản 16:9 dùng chung máy quay với bản 9:16: vật chính nằm giữa, hai bên là bối cảnh. Muốn bố cục riêng thì tự rẽ nhánh theo `NGANG`. Bếp, ruộng, bùng binh, quán cà phê đủ rộng; sân đêm lộ hai mép tường, bối cảnh trong đầu và phòng ngủ lộ mép sàn, mép tường: kéo máy lại gần khi `NGANG`.
 - `chan` áp dụng cho mọi nhân vật có tham số `walk` hay `step`, nhưng chân chỉ đứng yên khi pha bước khớp quãng đường: cảnh cũ tự tính pha theo thời gian vẫn trượt cho tới khi đổi sang `di`.
 - Giữ `giu_cuoi` không quá 1,5 giây.
 - Mốc từng tiếng là ước lượng của `moc_tu.py`, có thể lệch khoảng 0,1 giây.

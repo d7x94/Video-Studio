@@ -18,13 +18,16 @@ Khổ 16:9, chuyển động nhân vật dùng chung, cảnh ruộng nhẹ hơn,
 - `vi-du/bao-gao` `s02`: tờ lịch hiện 2027 ở đầu cảnh rồi mới về 2026.
 - Bếp: khe sáng mảnh giữa tường và chân tường đã kín.
 - Con mọt dừng lại không còn xoay mặt về phía trước.
+- Lá cây phố ở xa giữ được bề ngang khi dùng lưới giản lược.
+- Chạy 9:16 và 16:9 song song ngay lần đầu không còn lỗi thiếu tệp `.so.tmp`: hai tiến trình chờ nhau khi biên dịch và tải.
+- `vi-du/ket-xe` `s04` khổ ngang: hai biển kéo vào giữa, cột đèn không che chữ.
 
 ### Đã thử
 - Máy 4 lõi, `vi-du/bao-gao` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi`, `bia`, `kiem`, `giao` hai lần: 9:16 có dò tia (`cuoi` 546 khung, 18,0 phút) và 16:9 không dò tia (`cuoi` 546 khung, 10,1 phút). `kiem` còn hai mục `[XEM]` có từ trước: 5 số chính và lặp cỡ cảnh.
 - Cảnh ruộng `s28`, khung 1080x1920: 20 triệu còn 3,9 triệu tam giác; không dò tia 1,97 còn 1,29 giây/khung, dò tia 3,17 còn 2,44. Ảnh lệch trung bình 0,07 trên thang 255 (điểm lệch nhất 17). Cảnh bếp không nhanh hơn.
 - Chân trụ trượt khi đi đều: bao gạo 0,51 còn 0,001 m/giây, con mọt 0,37 còn 0; năm nhân vật còn lại 0,003 khi dùng `di`. Lúc bao gạo bắt đầu đi và dừng hẳn còn trượt trung bình 0,05 m/giây.
 - Độ bão hòa bản cuối: 0,53 có dò tia (0.11.0 là 0,64), khoảng của clip mẫu 0,25 đến 0,55.
-- `caphe`, `den-long`, `ket-xe`: chỉ so khung mẫu với 0.11.0, chưa dựng trọn. Ở khổ 16:9 mới thử bếp và ruộng; sân đêm, bùng binh, quán cà phê chưa thử. Máy 2 lõi chưa thử.
+- `ket-xe` dựng trọn `cuoi`, `kiem`, `giao` cả hai khổ (không dò tia). `caphe`, `den-long`: xem `thu ngang` mọi cảnh, chưa dựng trọn; ở khổ ngang sân đêm lộ mép tường, bối cảnh trong đầu lộ mép sàn. Máy 2 lõi chưa thử.
 
 ## [0.11.0] - 2026-12-27
 Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` không đổi.
