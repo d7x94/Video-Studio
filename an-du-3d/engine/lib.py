@@ -226,7 +226,10 @@ class Frame:
     def dan(s, m, khoa, anh, a=1., rough=None):
         """Dan anh (PIL RGBA) len moi be mat nam trong hop don vi cua m (x, y tu -.5 den .5; chieu theo -z cua m, sau -.5 den .5): vet ban, vet nut, chu tren mat cong.
         khoa: ten anh, moi anh mot khoa. rough: do nham moi cho cho dan. Vat khong nhan: F.add(..., nhandan=False). Toi da 16"""
-        im = anh.convert('RGBA'); s.decal.append((np.linalg.inv(m), texture('dc_' + khoa, im), texture('da_' + khoa, im.getchannel('A')), a, -1. if rough is None else rough))
+        if abs(np.linalg.det(m[:3, :3])) < 1e-14: return  # ty le 0: dang an
+        im = anh.convert('RGBA')
+        do = im.getchannel('A').point([round(255 * (12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055)) for x in np.arange(256) / 255])  # r_tex doi moi anh tu sRGB: ma hoa truoc de do mo giu dung, 50% van la 50%
+        s.decal.append((np.linalg.inv(m), texture('dc_' + khoa, im), texture('da_' + khoa, do), a, -1. if rough is None else rough))
     def nhan_vat(s, ten, tam):
         """danh dau nhan vat chinh (tam the gioi) de soi.py bao khi tam nam duoi phu de; khong anh huong hinh"""
         s.chinh.append((ten, np.asarray(tam, float)))

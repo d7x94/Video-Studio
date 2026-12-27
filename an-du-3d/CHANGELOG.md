@@ -9,6 +9,10 @@ Tay, dây, hạt và ảnh dán, học tiếp từ Godot Engine 4.8. Không dùn
 - `lac=` cho `Sack.draw`, `lantern`: đuôi dây buộc cổ, tua đèn vung theo thân. `walker(..., rau=True)`: râu mọt vung.
 - `F.dan(...)`: dán ảnh (vết bẩn, vết nứt, con dấu) lên mặt cong, có và không dò tia.
 
+### Sửa trước khi phát hành
+- `F.dan`: độ mờ của ảnh giữ đúng (trước đó 50% chỉ còn khoảng 22%); tỷ lệ 0 thì ẩn, không báo lỗi.
+- `day` có vật cản: dây thả thẳng xuống sàn hay mặt bàn thì nằm xuống, không dựng ngược lên trên điểm treo; hình ở giây 0 khớp với các khung sau.
+
 ### Đổi
 - `vi-du/bao-gao`: `s06` gạo văng nảy trên sàn và dây buộc vung; `s08` râu con mọt đầu đàn vung; `s31` hai tay nắm cọc biển.
 

@@ -39,11 +39,13 @@ def day(t, f, dai=None, n=6, hz=0., tat=.25, can=1.2, nang=9.8, vat=(), r=.012):
         g = f; tha = np.stack([np.zeros(n + 1), -np.linspace(0, dai, n + 1), np.zeros(n + 1)], 1)
         def f(s): return np.asarray(g(s), float) + tha
     goc = np.asarray(f(t), float)
-    if t <= 0: return goc
     V = vat if callable(vat) else (lambda s: vat)
+    if t <= 0 and not len(V(0.)): return goc
     w = 2 * math.pi * hz; h2 = B * B; giu = math.exp(-(can + 2 * tat * w) * B); keo = w * w * h2; roi = np.array([0, -nang * h2, 0])
+    lech = np.array([.012, 0, .008]) * nang * h2  # chi khi co vat can: day roi thang dung xuong mat phang khong co huong nao de nga nen dung nguoc len, lech mot chut thi nam xuong
     def buoc(X, Xc, s):
         Q = np.asarray(f(s), float); Y = X + (X - Xc) * giu + roi + ((Q - X) * keo if hz else 0); vc = V(s)
+        if len(vc): Y = Y + lech
         L = np.sqrt((np.diff(Q, axis=-2) ** 2).sum(-1)); Y[..., 0, :] = Q[..., 0, :]; bu = np.zeros_like(Y)
         for lan in range(2 if len(vc) else 1):
             if len(vc): Y[..., 1:, :] = _ra(Y[..., 1:, :], r, vc)[0]
@@ -52,8 +54,11 @@ def day(t, f, dai=None, n=6, hz=0., tat=.25, can=1.2, nang=9.8, vat=(), r=.012):
         return Y, X + bu * .9  # keo dot sau thi dot truoc bi giat nguoc lai: khong bu thi day tu sinh nang luong, lac mai
     X = Xc = np.asarray(f(0.), float)
     if len(V(0.)):  # vat can de len day ngay tu dau: cho day nam yen truoc khi canh bat dau
-        for _ in range(60): X, Xc = buoc(X, Xc, 0.)
+        if _ra(X[..., 1:, :], r, V(0.))[1].any():  # dang nghi xuyen vat can: uon nhe de cac dot bi day ra khong don vao mot cho
+            X = Xc = X + np.arange(X.shape[-2])[:, None] * np.sqrt((np.diff(X, axis=-2) ** 2).sum(-1)).mean() * [.15, 0, .1]
+        for _ in range(240): Y, _x = buoc(X, Xc, 0.); X, Xc = Y, Y - (Y - X) * .9
         Xc = X
+    if t <= 0: return X + (goc[..., :1, :] - X[..., :1, :])
     k = int(t / B)
     for i in range(1, k + 2): truoc = X; X, Xc = buoc(X, Xc, i * B)
     P = truoc + (X - truoc) * (t / B - k); return P + (goc[..., :1, :] - P[..., :1, :])
