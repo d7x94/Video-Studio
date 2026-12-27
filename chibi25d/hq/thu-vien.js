@@ -50,3 +50,13 @@ DD.vat.dom_bay = { canh: (g, C, t) => { for (let i = 0; i < 9; i++) { const k = 
 DD.cam.khan = () => KHAN;
 DD.cam.bua = st => bua(st.goc ?? 1.7);
 DD.cam['om-ghe'] = (st, ch) => omGhe(ch, st.face ?? 0, st.xoc ?? 0);
+// do vat va vat cam theo huong tay (ben: 1 tay phai, -1 tay trai)
+function veDep(x, rot = 0) { x.save(); x.rotate(rot); E(x, 0, 0, 46, 19, '#2f9e7a'); St(x, 6, '#14503c'); E(x, 0, -3, 36, 11, '#4cc49c'); line(x, [[-4, -2], [14, -16]], 7, '#ffd84a'); line(x, [[-4, -2], [16, 8]], 7, '#ffd84a'); x.restore(); }
+DD.vat.dep = { ve: (x, o) => veDep(x, o.rot ?? 0) };
+DD.cam.dep = st => { const d = st.ben ?? 1; return { [d > 0 ? 'or' : 'ol']: (x, hx, hy) => { x.save(); x.translate(hx + d * 8, hy - 4); veDep(x, d * -.5); x.restore(); }, nam: { [d > 0 ? 'r' : 'l']: { truc: Math.PI / 2 } } }; };
+// vat bay theo cung tu `tu` den `den` ([x, y, z]), xoay khi bay, nam yen o dich
+DD.vat.bay = { canh: (g, C, t, o) => { if (t < o.luc) return; const k = seg(t, o.luc, o.luc + o.dai), v = DD.vat[o.cua]; const [x, y, z] = o.p0.map((a, i) => lerp(a, o.p1[i], k)); at(g, C, x, y - o.cao * 4 * k * (1 - k), z, c => v.ve(c, { rot: k < 1 ? k * 11 : .25 }, t)); } };
+// om do vat nho truoc nguc bang hai tay
+DD.cam['om-dep'] = (st, ch) => ({ hl: [ch.D.sw * .45, 55], hr: [-ch.D.sw * .45, 62], armFront: [-1, 1], or: (x, hx, hy) => { x.save(); x.translate(hx + 26, hy - 14); veDep(x, -.3); x.restore(); } });
+// mam com: ban thap va hai chen
+DD.vat.mam = { ve: x => { line(x, [[-80, -70], [-90, 0]], 14, '#8a5230'); line(x, [[80, -70], [90, 0]], 14, '#8a5230'); R(x, -130, -96, 260, 30, 12, '#b9763f'); for (const cx of [-58, 58]) { E(x, cx, -112, 40, 24, '#f4f1ea'); St(x, 5, '#8a8f99'); E(x, cx, -122, 30, 9, '#fffdf2'); } } };

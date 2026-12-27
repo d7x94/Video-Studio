@@ -16,7 +16,7 @@ function html() {
   const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'];
   let giua = [js];
   if (fs.existsSync(canh)) { // engine khai bao canh; vN.js (neu co) chi them boi canh, do vat rieng vao DD
-    truoc.push('dao-dien.js', 'thu-vien.js');
+    truoc.push('dao-dien.js', 'dien.js', 'thu-vien.js');
     giua = [...(fs.existsSync(js) ? [js] : [])];
   }
   const src = [...truoc.map(f => path.join(LIB, f)), ...giua].map(f => fs.readFileSync(f, 'utf8'));

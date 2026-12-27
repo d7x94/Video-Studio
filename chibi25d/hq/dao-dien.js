@@ -52,7 +52,8 @@ DD.may = {
 function ddNv(g, C, t, u, h, dv, o) {
   const st = ddSt(o, t, u, h), ch = dv[st.ai];
   if (!ch) throw new Error(`chua khai nhan vat "${st.ai}"`);
-  delete st.ai; st.t = t;
+  delete st.ai; delete st._dong; st.t = t;
+  if (o._dong) { Object.assign(st, o._dong(t)); for (const k in st) if (st[k] === undefined) delete st[k]; }
   if (st.di) {
     const d = st.di, a = ddMoc(d.luc ?? '+0', u.s, h), chay = d.kieu === 'chay';
     const b = diBo(t, a, a + (d.dai ?? u.d), d.tu, d.den, d.sai ?? 90);
@@ -106,11 +107,17 @@ function daoDien(K) {
   const v = { title: K.title, accent: K.accent ?? '#ffd84a', titleY: K.titleY ?? 300, titleSize: K.titleSize ?? 108, subY: K.subY ?? 1470, music: K.music ?? 'nhe-nhang' };
   v.shots = (Q, QE, SC) => {
     const h = { Q, QE, SC };
-    return K.goc.map(s => {
-      const may = typeof s.may.kieu === 'string' ? DD.may[s.may.kieu](s.may) : s.may;
-      return { t: ddMoc(s.t, 0, h), in: s.in, draw(g, t, u) {
-        const c = ddSt(may, t, u, h);
-        lop(g, makeCam(c), t, u, h, s);
+    const dau = K.goc.map(s => ddMoc(s.t, 0, h));
+    return K.goc.map((s, i) => {
+      let may = s.may && typeof s.may.kieu === 'string' ? DD.may[s.may.kieu](s.may) : s.may, goc = s;
+      if (s.dien) { // viet theo y dinh: dien.js sinh may quay va lop nhan vat
+        const ket = Math.min(...dau.filter(x => x > dau[i]), dau[i] + 8);
+        const r = ddDien(s, dv, h, dau[i], ket);
+        may = r.may; goc = { ...s, lop: [...(s.lop || []), ...r.lop, ...(s.tren || [])] };
+      }
+      return { t: dau[i], in: s.in, draw(g, t, u) {
+        const c = typeof may === 'function' ? may(t) : ddSt(may, t, u, h);
+        lop(g, makeCam(c), t, u, h, goc);
       } };
     });
   };

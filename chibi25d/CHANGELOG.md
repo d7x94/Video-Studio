@@ -7,6 +7,8 @@ Bộ `hq`, thử nghiệm:
 - Engine khai báo cảnh `hq/dao-dien.js` và thư viện `hq/thu-vien.js`: viết `vN.canh.json` thay cho `vN.js` (`references/dao-dien.md`). Dự án chỉ có `vN.js` chạy như cũ.
 - Mẫu `vi-du/hq-mau-canh/` dựng lại `vi-du/hq-mau`: SSIM 0,9956 so với bản gốc trên máy 2 nhân; `xuat` 166 giây so với 157 giây (mỗi bản đo một lần). Phần cảnh khai báo nhỏ hơn mã cũ khoảng 12% tính theo byte.
 
+- Lớp viết theo ý định `dien` (`hq/dien.js`): đứng, nói, đi, chạy, ngồi, nhảy, ném, rượt, ôm, giơ tay, khoanh tay; máy quay toàn, vừa, cận, theo. Thêm đồ vật `dep`, `mam`, vật cầm `om-dep`. Mẫu `vi-du/hq-dien/`.
+
 ## [0.13.1] - 2026-12-26
 
 Sửa bộ `hq`:

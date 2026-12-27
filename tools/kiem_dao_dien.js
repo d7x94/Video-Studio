@@ -37,4 +37,16 @@ for (const s of [...K.goc, K.bia]) {
     else { assert(K.nhan_vat[o.ai], 'nhan vat ' + o.ai); if (o.cam) assert(co('cam', o.cam), 'vat cam ' + o.cam); }
   }
 }
-console.log('[OK] dao-dien: moc, gia tri dong, file canh mau');
+// lop y dinh: mau hq-dien dung viec, nhan vat, boi canh, do vat co that
+vm.runInContext(nguon('dien.js') + ';this.VIEC = VIEC; this.ddCho = ddCho; this.ddDuong = ddDuong;', ctx);
+assert.strictEqual(ctx.ddCho('trai'), -200);
+assert.deepStrictEqual([...ctx.ddDuong('ngoai-trai>100')], [-620, 100]);
+assert.throws(() => ctx.ddCho('xa'), /cho dung sai/);
+const M = JSON.parse(fs.readFileSync(path.join(__dirname, '../chibi25d/vi-du/hq-dien/v1.canh.json'), 'utf8'));
+for (const s of M.goc) {
+  ddMoc(s.t, 0, h);
+  assert(co('boi', s.boi), 'boi canh ' + s.boi);
+  for (const [ai, viec, , o = {}] of s.dien || []) { assert(M.nhan_vat[ai], 'nhan vat ' + ai); assert(ctx.VIEC[viec], 'viec ' + viec); if (o.cam) assert(co('cam', o.cam), 'vat cam ' + o.cam); }
+  for (const o of [...(s.lop || []), ...(s.tren || [])]) if (o.vat) assert(co('vat', o.vat), 'vat ' + o.vat);
+}
+console.log('[OK] dao-dien: moc, gia tri dong, lop y dinh, file canh mau');

@@ -2,6 +2,31 @@
 
 Viết `v1.canh.json` thay cho `v1.js`. Mọi bước khác của `references/hq.md` giữ nguyên (`kich-ban`, `giong`, `xem`, `giao`). Mẫu: `vi-du/hq-mau-canh/`. Cần gì ngoài thư viện thì viết thêm `v1.js` chỉ đăng ký vào `DD` (mục cuối). Thư mục không có `v1.canh.json` thì chạy như cũ.
 
+## Viết theo ý định (`dien`)
+
+Góc quay có `dien` thì không cần tọa độ: engine tính vị trí, hướng mặt, tay, thời lượng và máy quay. Mẫu: `vi-du/hq-dien/`.
+
+```json
+{"t": "s2", "boi": "duong", "may": {"theo": "TEO"}, "dien": [["TEO", "chay", "-260>330"], ["NAM", "ruot", "TEO", {"expr": "angry"}]]}
+```
+
+Mỗi mục là `[ai, việc, chỗ, {tùy chọn}]`. Chỗ: `trai`, `giua`, `phai`, `ngoai-trai`, `ngoai-phai` hoặc số. `"a>b"` là đường đi.
+
+| Việc | Chỗ | Tùy chọn riêng |
+|---|---|---|
+| `dung`, `noi`, `khoanhtay`, `nhay`, `reo`, `giatMinh`, `nga` | chỗ đứng | |
+| `di`, `chay` | đường đi | `dai` |
+| `ngoi` | chỗ ngồi | `ghe` (ngồi ghế, tự thêm đồ vật `ghe` vào `lop`) |
+| `nem` | chỗ đứng | `vat`, `toi` `[x, y, z]`, `dai_bay`, `cao` |
+| `ruot`, `om` | tên nhân vật khai trước | `tu` (chỗ bắt đầu), `cach` (chỉ `ruot`) |
+| `gio` (cốc, xoa đầu) | chỗ đứng | `toi` (tên nhân vật khai trước), `ha` (mốc hạ tay) |
+
+Tùy chọn chung: `luc` (mốc bắt đầu), `mat` (`trai`, `phai`, `thang`), `expr`, `doi_luc`, `cam` (`dep`, `om-dep`, ...).
+
+`may`: `{"co": "toan"}`, `{"co": "vua"}`, `{"can": "NAM"}`, `{"theo": "TEO"}`; thêm `x`, `y`, `z`, `lui`. `theo` người đang bị `ruot` thì lấy khung cả hai. Lớp cần vẽ trước nhân vật ghi ở `lop`, vẽ đè lên ghi ở `tren`.
+
+Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như níu hơn là ôm chặt (đầu chibi to, ôm sát thì che mặt).
+
 ## Khung file
 
 ```json
