@@ -1,0 +1,40 @@
+// kiem_dao_dien.js - kiem phan thuan cua hq/dao-dien.js (moc thoi gian, gia tri dong) va file canh mau. Khong can trinh duyet.
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const HQ = path.join(__dirname, '../chibi25d/hq');
+const ctx = { console };
+vm.createContext(ctx);
+const nguon = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+// lay cac ham toan hoc dau e.js (den truoc phan mau), khong can canvas
+const e = nguon('e.js'); vm.runInContext(e.slice(e.indexOf('const TAU'), e.indexOf('// ---------- mau')), ctx);
+vm.runInContext(nguon('dao-dien.js') + ';this.DD = DD; this.ddMoc = ddMoc; this.ddGt = ddGt; this.ddSt = ddSt;', ctx);
+const { ddMoc, ddGt, ddSt } = ctx;
+const h = { Q: (s, w, n) => s * 10 + (n || 1), QE: (s, w, n) => s * 10 + (n || 1) + .5, SC: s => s * 10 };
+assert.strictEqual(ddMoc('s3', 0, h), 30);
+assert.strictEqual(ddMoc('+1.25', 4, h), 5.25);
+assert.strictEqual(ddMoc('s1:lau#2', 0, h), 12);
+assert.strictEqual(ddMoc('s2:Đứa>+0.5', 0, h), 22);
+assert.strictEqual(ddMoc('s6+0.5', 0, h), 60.5);
+assert.throws(() => ddMoc('canh1', 0, h), /moc sai/);
+const u = { k: .5, s: 0, e: 4, d: 4, a: 2 };
+assert.strictEqual(ddGt([0, 10], 2, u, h), 5);
+assert.strictEqual(ddGt({ nhip: 2.5 }, 2, u, h), 5);
+assert.strictEqual(ddGt({ tu: 0, den: 10, dai: 4 }, 1, u, h), 2.5);
+assert.strictEqual(ddGt({ cong: [1, { song: [2, 0, 9] }] }, 1, u, h), 3);
+assert.throws(() => ddGt({ la: 1 }, 1, u, h), /gia tri sai/);
+const st = ddSt({ expr: 'a', di: { tu: 1, den: 2 }, khi: [{ tu: '+1', expr: 'b' }] }, 2, u, h);
+assert.strictEqual(st.expr, 'b');
+assert.strictEqual(st.di.den, 2); // lenh di khong bi tinh thanh so
+// file mau: moc dung cu phap, ten boi canh, do vat, hieu ung deu co trong thu vien
+const tv = nguon('thu-vien.js');
+const co = (nhom, ten) => new RegExp(`DD\\.${nhom}(\\.${ten}\\b|\\['${ten}'\\])`).test(tv) || Object.prototype.hasOwnProperty.call(ctx.DD[nhom] || {}, ten);
+const K = JSON.parse(fs.readFileSync(path.join(__dirname, '../chibi25d/vi-du/hq-mau-canh/v1.canh.json'), 'utf8'));
+for (const s of [...K.goc, K.bia]) {
+  if (s.t !== undefined && s !== K.bia) ddMoc(s.t, 0, h);
+  const b = typeof s.boi === 'string' ? s.boi : s.boi.ten; assert(co('boi', b), 'boi canh ' + b);
+  for (const o of s.lop) {
+    if (o.vat) assert(co('vat', o.vat), 'vat ' + o.vat);
+    else if (o.hieu) assert(co('hieu', o.hieu), 'hieu ' + o.hieu);
+    else { assert(K.nhan_vat[o.ai], 'nhan vat ' + o.ai); if (o.cam) assert(co('cam', o.cam), 'vat cam ' + o.cam); }
+  }
+}
+console.log('[OK] dao-dien: moc, gia tri dong, file canh mau');

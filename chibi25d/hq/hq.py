@@ -269,7 +269,8 @@ def goi(f):
         am = f"tiếng động tạo bằng mã hoặc thư viện của studio.\n\n{gc}" if gc else ("nhạc và tiếng động" if json.loads(Path(f"{v}/scenes.json").read_text()).get("nhac") == "tu-tao" else "tiếng động") + " tạo bằng mã hoặc thư viện của studio."
         (d / "credits.md").write_text(f"{ks}. Hình vẽ bằng mã, giọng VieNeu (giữ watermark âm thanh mặc định), {am}\n", encoding="utf-8")
         src = d / "du-an-nguon"; src.mkdir(exist_ok=True)
-        for p in (f"{v}.js", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f): shutil.copy(p, src)
+        for p in (f"{v}.js", f"{v}.canh.json", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f):
+            if Path(p).exists(): shutil.copy(p, src)
         print("GIAO", m["slug"], json.load(open(f"{v}/timeline.json"))["total"], d / f"{m['slug']}_tiktok_9x16.mp4", d / "thumbnail_9x16.png")
 
 def giao(f):

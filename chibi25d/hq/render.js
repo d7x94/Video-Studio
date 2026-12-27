@@ -12,7 +12,16 @@ function html() {
     return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
-  const src = [...['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'].map(f => path.join(LIB, f)), path.join(ROOT, `${V}.js`), path.join(LIB, 'main.js')].map(f => fs.readFileSync(f, 'utf8'));
+  const canh = `${ROOT}/${V}.canh.json`, js = `${ROOT}/${V}.js`;
+  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'fx.js', 'dong-tac.js', 'canh-vat.js'];
+  let giua = [js];
+  if (fs.existsSync(canh)) { // engine khai bao canh; vN.js (neu co) chi them boi canh, do vat rieng vao DD
+    truoc.push('dao-dien.js', 'thu-vien.js');
+    giua = [...(fs.existsSync(js) ? [js] : [])];
+  }
+  const src = [...truoc.map(f => path.join(LIB, f)), ...giua].map(f => fs.readFileSync(f, 'utf8'));
+  if (fs.existsSync(canh)) src.push(`const VIDEO = daoDien(${JSON.stringify(JSON.parse(fs.readFileSync(canh, 'utf8'))).replace(/</g, '\\u003c')});`);
+  src.push(fs.readFileSync(path.join(LIB, 'main.js'), 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
