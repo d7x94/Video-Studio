@@ -44,6 +44,10 @@ Không soát được: đồ vật che mặt, bàn tay vẽ xấu hay sai ngón,
 
 Trong `dien`, các việc `dung`, `ngoi`, `khoanhtay` và lúc chờ ném tự diễn nhẹ; tùy chọn `yen` để tắt.
 
+## Thư viện châu Âu thế kỷ 19
+
+Bối cảnh `london` (`dem`, `mui`), `xuong-bia`, `phong`, `ngoai-o`. Đồ vật `may-bom` (`thao`, `khongTay`), `thung`, `ban-dai`, `xe-cho`, `ban-do` (`cham`, `xa`, `noi`). Vật cầm `coc`, `ly`, `om-bao`.
+
 ## Khung file
 
 ```json
