@@ -1,5 +1,23 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.11.0] - 2026-12-27
+Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` và hình không dò tia không đổi.
+
+### Đổi
+- 12 tia sáng dội của mỗi điểm chia thành 4 phần xen kẽ: mỗi khung bắn lại một phần, ba phần kia chiếu lại từ khung trước theo vị trí thật của điểm trên vật. Chỗ vừa lộ ra (máy lia, vật đi qua) và khung đầu mỗi cảnh bắn đủ 12 tia.
+- Phần bắn lại dùng đúng các tia cũ, nên hiệu số với lần trước cho biết ánh sáng vừa đổi: ô 8x8 điểm lệch từ 6% thì bắn đủ tia ngay trong khung đó.
+- `thu`, `bia` và ảnh từng giây không dùng lịch sử.
+
+### Sửa
+- Vị trí lấy mẫu sáng dội tính bằng số nguyên; trước đó phép chia làm tròn có thể lệch một mẫu ở mép vật tùy lần biên dịch.
+
+### Đã thử
+- Máy 4 lõi, khung 1080x1920, so với 0.10.0 (giây/khung; trong ngoặc là riêng phần sáng dội): cảnh tủ `s03` 2,25 còn 1,94 (0,56 còn 0,24); cảnh ruộng `s28` lúc máy lia 3,81 còn 3,55 (0,87 còn 0,62); 5 khung cuối `s08` lúc máy lia không nhanh hơn, 2,85 và 2,86 (0,76 còn 0,54).
+- Sai số so với bản chuẩn 160 tia không lọc, khung 540x960, năm đoạn 10 đến 16 khung: ánh sáng dội 2,9 đến 6,2%, 0.10.0 là 2,8 đến 6,1%; ảnh cuối tăng 0,002 đến 0,02 trên thang 255. Nhấp nháy giữa các khung tăng tối đa khoảng 5%, nhiều nhất ở cảnh cửa tủ sập.
+- Bóng ma khi `lia` (`s08` sang `s28`): sai số từng khung ngang 0.10.0 (lệch tối đa 0,1 điểm phần trăm), ảnh hiệu số chỉ có nhiễu mịn, không thấy hình vật kéo theo; khung đầu cảnh mới giống hệt bản bắn đủ tia.
+- `vi-du/bao-gao` có `do_tia` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi` (546 khung, 18,6 phút), `bia`, `kiem`, `giao`. Còn `[XEM]` độ bão hòa 0,64, 5 số chính và lặp cỡ cảnh như trước.
+- Chưa thử: máy 2 lõi; các ví dụ khác có dò tia.
+
 ## [0.10.0] - 2026-12-27
 Cải tiến bộ dựng hình `engine/r.cpp`: nhanh hơn và sạch hơn, cách viết `canh.py` không đổi.
 

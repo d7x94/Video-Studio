@@ -218,7 +218,9 @@ class Renderer:
                 i = s.reg[key_][0]
             rows[k, :4] = i, mi, fl, seed; rows[k, 4:16] = m[:3].ravel(); rows[k, 16:28] = pM[:3].ravel()
         return rows
-    def render(s, F, Fp, W, H, ss=15, shres=2560):
+    def render(s, F, Fp, W, H, ss=15, shres=2560, noi=False):
+        """noi=True: khung nay noi tiep khung vua dung (cung canh, cach mot nhip), ban do tia dung lai anh sang doi cua khung truoc"""
+        if TIA: lib.r_noi(int(noi))
         e = dict(ENV); e.update(F.env)
         ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'], e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
         pts = np.array(F.pts or [[0] * 7], np.float32).ravel(); occ = np.array(F.occ or [[0] * 4], np.float32).ravel()

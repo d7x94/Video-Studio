@@ -309,15 +309,53 @@ static V3 hitrad(const RTCRayHit&h,V3 o,V3 d,bool spec){int k=h.hit.instID[0];co
  V3 r=al*L;if(mt.emis>0)r=r+al*mt.emis;if(spec&&mt.spec>0){V3 R=n*(-2*dot(n,d))+d;float f=.04f+.96f*powf(1-sat(-dot(n,d)),5);r=r+envR(R,mt.rough)*(f*mt.spec);}return r;}
 static inline V3 ban_tia(V3 o,V3 d,unsigned mask,bool spec,float ro,float*dis){RTCRayHit h;h.ray.org_x=o.x;h.ray.org_y=o.y;h.ray.org_z=o.z;h.ray.dir_x=d.x;h.ray.dir_y=d.y;h.ray.dir_z=d.z;h.ray.tnear=.0015f;h.ray.tfar=60;h.ray.time=0;h.ray.mask=mask;h.ray.flags=0;h.ray.id=0;h.hit.geomID=RTC_INVALID_GEOMETRY_ID;h.hit.instID[0]=RTC_INVALID_GEOMETRY_ID;rtcIntersect1(TL,&h);
  if(h.hit.geomID==RTC_INVALID_GEOMETRY_ID){if(dis)*dis=60;return spec?envR(d,ro):envL(d);}if(dis)*dis=h.ray.tfar;return hitrad(h,o,d,spec);}
-// anh sang doi nua phan giai: mau nua cau xoay theo o 4x4 roi loc theo do sau, phap tuyen
+// anh sang doi nua phan giai: mau nua cau xoay theo o 4x4, gom voi ket qua khung truoc, roi loc theo do sau, phap tuyen
 struct GI{int w,h;std::vector<float>c,z;std::vector<V3>n;};static GI GG;
-static void gipass(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,std::vector<Xf>&XF,int OW,int OH){GI&g=GG;g.w=OW/2;g.h=OH/2;int w=g.w,h=g.h;size_t S=(size_t)w*h;g.c.assign(S*4,0);g.z.assign(S,1e6f);g.n.assign(S,v3(0,1,0));std::vector<V3>P(S);float fx=(float)W/w,fy=(float)H/h;
+// Lich su: RTN tia cua moi diem chia thanh RTK phan xen ke, moi khung chi ban lai mot phan, cac phan kia chieu lai tu khung truoc
+// (theo vi tri that cua diem tren vat, dung vat, dung mat, dung huong). Canh dung yen cho ket qua y het ban du tia; vat hay den doi thi tre toi da RTK-1 khung.
+// Diem khong co lich su (dau canh, cho vua lo ra) ban du RTN tia. noi=0: khung sau khong noi tiep khung truoc, bo het
+struct LS{int noi=0,co=0,w=0,h=0,fr=0,K=0;Cam C;float tx=0;std::vector<float>c,moi;std::vector<V3>P,n;std::vector<int>it;std::vector<float>items;std::vector<std::vector<V3>>dong;};static LS HS;
+// Phan vua ban lai dung dung cac tia cua chinh no K khung truoc: hieu so cong theo o 8x8 (nhieu triet tieu) lon hon DOI thi anh sang o do vua doi, ban du tia ngay
+static int RTK=4;static float DOI=.06f;
+EX void r_noi(int k){HS.noi=k;}
+EX void r_lich_su(int k,float doi){RTK=k;DOI=doi;} // k=1: tat, moi khung ban du tia
+static void gipass(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,int n_,std::vector<Xf>&XF,int OW,int OH){GI&g=GG;g.w=OW/2;g.h=OH/2;int w=g.w,h=g.h;size_t S=(size_t)w*h;g.c.assign(S*4,0);g.z.assign(S,1e6f);g.n.assign(S,v3(0,1,0));std::vector<V3>P(S);
+ LS&L=HS;const int K=RTK>1&&RTN%RTK==0?RTK:1;bool bat=K>1,co=bat&&L.noi&&L.co&&L.w==w&&L.h==h&&L.K==K;if(!co)L.fr=0;int fr=L.fr++%K;
+ // vat thu k cua khung nay co phai vat thu k cua khung truoc khong
+ std::vector<uint8_t>kh(n_,0);if(co)for(int k=0;k<n_&&(size_t)k*NI<L.items.size();k++){const float*a=items+k*NI,*b=&L.items[k*NI];kh[k]=a[0]==b[0]&&a[1]==b[1]&&(a[0]<16000||L.dong[k].size()==(size_t)M_[(int)a[0]].nv);}
+ std::vector<float>&hc=L.moi;std::vector<int>I(bat?S:0,-1);if(bat)hc.resize(S*4*K);
+ std::vector<float>dl(co?S:0),da(co?S:0);std::vector<uint8_t>cc(co?S:0,0);
+ // ban phan thu f (tia f, f+K, ...) cua diem q; o: anh sang trung binh va do ho
+ auto ban=[&](size_t q,int x,int y,int f,float*o){V3 n=g.n[q],wp=P[q];V3 T=norm(cross(fabsf(n.y)<.9f?v3(0,1,0):v3(1,0,0),n)),B=cross(n,T);int cell=((x&3)*5+(y&3)*7+((x>>1)^(y))*3)&15;float rot=cell*(6.2832f/16)+.1f,du=(cell*7%16+.5f)/16;V3 s=v3(0,0,0);float a=0;
+  for(int i=f;i<RTN;i+=K){float u=(i+du)/RTN,r=sqrtf(u),an=i*2.399963f+rot;V3 d=T*(r*cosf(an))+B*(r*sinf(an))+n*sqrtf(1-u);float ds;V3 l=ban_tia(wp+n*.004f,d,2,false,0,&ds);float mx=std::max({l.x,l.y,l.z});if(mx>3.f)l=l*(3.f/mx);s=s+l;a+=ds<.35f?1-ds/.35f:0;}
+  float c=(float)K/RTN;o[0]=s.x*c;o[1]=s.y*c;o[2]=s.z*c;o[3]=1-a*c;};
  #pragma omp parallel for schedule(dynamic,4)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){const Pix&p=G[(size_t)((y+.5f)*fy)*W+(size_t)((x+.5f)*fx)];size_t q=(size_t)y*w+x;if(p.it<0)continue;const float*it=items+p.it*NI;Mesh&m=M_[(int)it[0]];Xf&X=XF[p.it];int i0=m.T[p.tri*3],i1=m.T[p.tri*3+1],i2=m.T[p.tri*3+2];float b0=1-p.b1-p.b2;
-  V3 wp=X.w[i0]*b0+X.w[i1]*p.b1+X.w[i2]*p.b2,n=norm(X.n[i0]*b0+X.n[i1]*p.b1+X.n[i2]*p.b2);if(dot(n,C.p-wp)<0)n=n*-1.f;P[q]=wp;g.z[q]=p.z;g.n[q]=n;if((int)MT_[(int)it[1]].type==12)continue;
-  V3 T=norm(cross(fabsf(n.y)<.9f?v3(0,1,0):v3(1,0,0),n)),B=cross(n,T);int cell=((x&3)*5+(y&3)*7+((x>>1)^(y))*3)&15;float rot=cell*(6.2832f/16)+.1f,du=(cell*7%16+.5f)/16;V3 s=v3(0,0,0);float a=0;
-  for(int i=0;i<RTN;i++){float u=(i+du)/RTN,r=sqrtf(u),an=i*2.399963f+rot;V3 d=T*(r*cosf(an))+B*(r*sinf(an))+n*sqrtf(1-u);float ds;V3 L=ban_tia(wp+n*.004f,d,2,false,0,&ds);float mx=std::max({L.x,L.y,L.z});if(mx>3.f)L=L*(3.f/mx);s=s+L;a+=ds<.35f?1-ds/.35f:0;}
-  g.c[q*4]=s.x/RTN;g.c[q*4+1]=s.y/RTN;g.c[q*4+2]=s.z/RTN;g.c[q*4+3]=1-a/RTN;}
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){const Pix&p=G[(size_t)((2*y+1)*H/(2*h))*W+(2*x+1)*W/(2*w)];size_t q=(size_t)y*w+x;if(p.it<0)continue;const float*it=items+p.it*NI;Mesh&m=M_[(int)it[0]];Xf&X=XF[p.it];int i0=m.T[p.tri*3],i1=m.T[p.tri*3+1],i2=m.T[p.tri*3+2];float b0=1-p.b1-p.b2;
+  V3 wp=X.w[i0]*b0+X.w[i1]*p.b1+X.w[i2]*p.b2,n=norm(X.n[i0]*b0+X.n[i1]*p.b1+X.n[i2]*p.b2);bool lat=dot(n,C.p-wp)<0;if(lat)n=n*-1.f;P[q]=wp;g.z[q]=p.z;g.n[q]=n;if((int)MT_[(int)it[1]].type==12)continue;
+  if(bat)I[q]=p.it;
+  bool cu=false;float*hq=bat?&hc[q*4*K]:nullptr;
+  if(co&&kh[p.it]){const float*Y=&L.items[p.it*NI+4];V3 v,vn=n;
+   if(it[0]>=16000){const V3*d=L.dong[p.it].data();v=d[i0]*b0+d[i1]*p.b1+d[i2]*p.b2;}
+   else{auto lp=[&](int i){return v3(m.P[i*3],m.P[i*3+1],m.P[i*3+2]);};auto ln=[&](int i){return v3(m.N[i*3],m.N[i*3+1],m.N[i*3+2]);};v=xp(Y,lp(i0)*b0+lp(i1)*p.b1+lp(i2)*p.b2);
+    if(memcmp(Y,it+4,48)){float cf[9];cof(Y,cf);vn=norm(xn(cf,ln(i0))*b0+xn(cf,ln(i1))*p.b1+xn(cf,ln(i2))*p.b2);if(lat)vn=vn*-1.f;}}
+   V3 d=v-L.C.p;float z=dot(d,L.C.f);if(z>.05f){float px=(dot(d,L.C.r)/z/L.tx*.5f+.5f)*w-.5f,py=(.5f-dot(d,L.C.u)/z/L.C.ty*.5f)*h-.5f;int ix=(int)floorf(px),iy=(int)floorf(py);float ax=px-ix,ay=py-iy,ws=0,tol=.004f*z+.003f;
+    if(ix>=-1&&iy>=-1&&ix<w&&iy<h){float a[64]={0};for(int j=0;j<2;j++)for(int i=0;i<2;i++){int xx=ix+i,yy=iy+j;if(xx<0||yy<0||xx>=w||yy>=h)continue;size_t e=(size_t)yy*w+xx;
+       if(L.it[e]!=p.it||dot(L.n[e],vn)<.9f||fabsf(dot(L.P[e]-v,vn))>tol)continue;float k=(i?ax:1-ax)*(j?ay:1-ay);const float*b=&L.c[e*4*K];for(int c=0;c<4*K;c++)a[c]+=b[c]*k;ws+=k;}
+     if(ws>.1f){cu=true;for(int c=0;c<4*K;c++)hq[c]=a[c]/ws;}}}}
+  if(!bat){float o[4];ban(q,x,y,0,o);for(int k=0;k<4;k++)g.c[q*4+k]=o[k];continue;}
+  if(!cu){for(int f=0;f<K;f++)ban(q,x,y,f,hq+f*4);continue;}
+  float o[4];ban(q,x,y,fr,o);float*a=hq+fr*4;dl[q]=o[0]+o[1]+o[2]-a[0]-a[1]-a[2];da[q]=o[3]-a[3];cc[q]=1;for(int k=0;k<4;k++)a[k]=o[k];}
+ if(co){const int B8=8;
+  #pragma omp parallel for collapse(2) schedule(dynamic,8)
+  for(int by=0;by<h;by+=B8)for(int bx=0;bx<w;bx+=B8){float d=0,a=0,l=0;int m=0;int ye=std::min(h,by+B8),xe=std::min(w,bx+B8);
+   for(int y=by;y<ye;y++)for(int x=bx;x<xe;x++){size_t q=(size_t)y*w+x;if(!cc[q])continue;const float*o=&hc[q*4*K+fr*4];d+=dl[q];a+=da[q];l+=o[0]+o[1]+o[2];m++;}
+   if(!m||(fabsf(d)<DOI*l&&fabsf(a)<DOI*m))continue;
+   for(int y=by;y<ye;y++)for(int x=bx;x<xe;x++){size_t q=(size_t)y*w+x;if(cc[q])for(int f=0;f<K;f++)if(f!=fr)ban(q,x,y,f,&hc[(q*K+f)*4]);}}}
+ if(bat){
+  #pragma omp parallel for
+  for(long q=0;q<(long)S;q++)if(I[q]>=0)for(int k=0;k<4;k++){float v=0;for(int f=0;f<K;f++)v+=hc[(q*K+f)*4+k];g.c[q*4+k]=v/K;}
+ }
+ if(bat){L.co=1;L.w=w;L.h=h;L.K=K;L.C=C;L.tx=C.ty*asp;L.c.swap(L.moi);L.P=P;L.n=g.n;L.it.swap(I);L.items.assign(items,items+(size_t)n_*NI);L.dong.resize(n_);for(int k=0;k<n_;k++){if(items[k*NI]>=16000)L.dong[k]=XF[k].w;else L.dong[k].clear();}}
  std::vector<float>t(S*4);
  for(int ps=0;ps<3;ps++){int st=ps==0?1:ps==1?2:3;int R=2;
   #pragma omp parallel for schedule(dynamic,8)
@@ -548,7 +586,7 @@ EX void r_frame(const float*items,int n,const float*cam,const float*camp,int OW,
 #ifndef TIA
  std::vector<float>ao;ssao(G,W,H,C,asp,ao,.16f);
 #else
- std::vector<float>ao;ssao(G,W,H,C,asp,ao,.07f);tlas(items,n);gipass(G,W,H,C,asp,items,XF,OW,OH);
+ std::vector<float>ao;ssao(G,W,H,C,asp,ao,.07f);tlas(items,n);gipass(G,W,H,C,asp,items,n,XF,OW,OH);
 #endif
  std::vector<float>refl;int rw=OW/2,rh=OH/2;
  if(E.refl){static std::vector<Pix>GR;xoa(GR,(size_t)rw*rh,Pix{1e9f,-1,0,0,0});

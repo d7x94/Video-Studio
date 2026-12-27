@@ -25,9 +25,9 @@ def spans():
 def khoa_het(extra):
     """khoa moi canh, tinh mot luot truoc khi dung: ma da nap tu dau, sua canh.py luc dang dung ma tinh khoa sau thi hinh cu mang khoa moi"""
     return {n: khoa(fn, st, en, extra) for n, st, en, fn in spans()}
-def khung(R, fn, st, g, W, H, ss):
+def khung(R, fn, st, g, W, H, ss, noi=False):
     F = Frame(); fn(g - st, g, F); Fp = Frame(); fn(g - st - 1 / 30, g - 1 / 30, Fp)
-    return np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss))
+    return np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss, noi=noi))
 
 def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
@@ -80,7 +80,7 @@ def video(W, H, fps, ss, ten, only):
                       '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', *(('-preset', 'medium', '-crf', '16') if W >= 1080 else ('-preset', 'veryfast', '-crf', '19')),
                       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', str(tmp)], stdin=sp.PIPE)
         for i in range(a, b):
-            g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss), g).tobytes())
+            g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss, noi=i > a), g).tobytes())
         p.stdin.close()
         if p.wait(): sys.exit(f'[LOI] ffmpeg canh {n}')
         os.replace(tmp, f_mp4); f_k.write_text(k); print(n, b - a, f'khung, {(time.time() - t0) / max(1, b - a):.2f} giay/khung', flush=True)
@@ -97,7 +97,7 @@ def uoc():
     R = Renderer(); S = spans(); ts = []
     for k in sorted({len(S) // 6, len(S) // 2, len(S) * 5 // 6}):
         n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, 1080, 1920, 20)
-        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 20), g + 1 / 30); ts.append(time.time() - t0)
+        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 20, noi=True), g + 1 / 30); ts.append(time.time() - t0)
     print(f'UOC {sum(ts) / len(ts):.2f}')
 
 if sys.argv[2] == 'uoc': uoc()
