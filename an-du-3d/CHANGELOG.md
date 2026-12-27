@@ -15,7 +15,7 @@ Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r
 - Máy 4 lõi, khung 1080x1920, so với 0.10.0 (giây/khung; trong ngoặc là riêng phần sáng dội): cảnh tủ `s03` 2,25 còn 1,94 (0,56 còn 0,24); cảnh ruộng `s28` lúc máy lia 3,81 còn 3,55 (0,87 còn 0,62); 5 khung cuối `s08` lúc máy lia không nhanh hơn, 2,85 và 2,86 (0,76 còn 0,54).
 - Sai số so với bản chuẩn 160 tia không lọc, khung 540x960, năm đoạn 10 đến 16 khung: ánh sáng dội 2,9 đến 6,2%, 0.10.0 là 2,8 đến 6,1%; ảnh cuối tăng 0,002 đến 0,02 trên thang 255. Nhấp nháy giữa các khung tăng tối đa khoảng 5%, nhiều nhất ở cảnh cửa tủ sập.
 - Bóng ma khi `lia` (`s08` sang `s28`): sai số từng khung ngang 0.10.0 (lệch tối đa 0,1 điểm phần trăm), ảnh hiệu số chỉ có nhiễu mịn, không thấy hình vật kéo theo; khung đầu cảnh mới giống hệt bản bắn đủ tia.
-- `vi-du/bao-gao` có `do_tia` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi` (546 khung, 18,6 phút), `bia`, `kiem`, `giao`. Còn `[XEM]` độ bão hòa 0,64, 5 số chính và lặp cỡ cảnh như trước.
+- `vi-du/bao-gao` có `do_tia` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi` (546 khung, 18,6 phút), `bia`, `kiem`, `giao`. Cùng máy, 0.10.0 dựng `cuoi` 21,8 phút: nhanh hơn 15%, từng cảnh 10 đến 19%. Hai video so từng khung: PSNR trung bình 47,3 dB, thấp nhất 43,8 dB. Còn `[XEM]` độ bão hòa 0,64, 5 số chính và lặp cỡ cảnh như trước.
 - Chưa thử: máy 2 lõi; các ví dụ khác có dò tia.
 
 ## [0.10.0] - 2026-12-27
