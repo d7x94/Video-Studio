@@ -2,6 +2,7 @@ import math, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from lib import *
 from dong_tac import chan, manh
+from vat_ly import day, ve_day, khop, dich_tay, tron_khuyu
 
 PI = math.pi
 # ------------- vat lieu -------------
@@ -125,7 +126,9 @@ class Sack:
     def point(s, h, th, f, H, off=0.):
         r = s.radius(h, th, f) + off
         return np.stack([r * np.sin(th), h * H + 0 * th, r * np.cos(th)], -1)
-    def draw(s, F, x=0, z=0, y=0, yaw=0, f=1., sq=0., lean=(0, 0), arms=None, walk=None, legh=.24, scale=1., roll=0., rice=True, legs=True, label=True, stance=1.0, level=None, occ=True, hk=1.0):
+    def draw(s, F, x=0, z=0, y=0, yaw=0, f=1., sq=0., lean=(0, 0), arms=None, walk=None, legh=.24, scale=1., roll=0., rice=True, legs=True, label=True, stance=1.0, level=None, occ=True, hk=1.0, tay=None, lac=None):
+        """tay: (tay ben -x, tay ben +x) diem can cham trong the gioi, moi ben None | (x, y, z) | (x, y, z, k): khuyu tu gap, qua tam voi thi tay duoi thang. Vi tri tay that o s.hands.
+        lac: (t, f) voi f(giay) -> dict(x=, z=, y=, yaw=, sq=, lean=, roll=, walk=, scale=) cua than theo thoi gian: hai dau day buoc co vung theo quan tinh"""
         H = s.H(f) * hk; arms = arms if arms is not None else np.array(ARM['rest'], float)
         ks = 0 if walk is None else manh(walk); bob = 0 if walk is None else abs(math.sin(walk * PI)) * .05 * ks
         root = M(T(x, y, z), Ry(yaw), Sc(scale)); body = M(root, T(0, legh + bob - max(0, sq) * .12, 0), Rz(roll + (0 if walk is None else math.sin(walk * PI) * .07 * ks)))
@@ -174,7 +177,15 @@ class Sack:
         for sg in (-1, 1):
             p0 = B(s.point(np.array(.835), np.array(.55), f, H, .025))
             tail = [p0, p0 + [sg * .05, -.02, .05], p0 + [sg * .085, -.12, .06], p0 + [sg * .09, -.2, .045]]
-            F.add(Mesh_dyn(tube(tail, [.012, .01, .009], 6, n=12)), 'twine', body)
+            if lac is None: F.add(Mesh_dyn(tube(tail, [.012, .01, .009], 6, n=12)), 'twine', body)
+        if lac is not None:
+            nen = dict(x=x, z=z, y=y, yaw=yaw, sq=sq, lean=lean, roll=roll, walk=walk, scale=scale); goc = s.point(np.full(2, .835), np.array([.55, .55]), f, H, .025)
+            cong = catmull(np.array([(0, 0, 0), (.05, -.02, .05), (.085, -.12, .06), (.09, -.2, .045)]), 6); cong = np.stack([cong * [-1, 1, 1], cong])
+            def nghi(u):
+                a = {**nen, **lac[1](u)}; wk = a['walk']; kk = 0 if wk is None else manh(wk); bb = 0 if wk is None else abs(math.sin(wk * PI)) * .05 * kk
+                m_ = M(T(a['x'], a['y'], a['z']), Ry(a['yaw']), Sc(a['scale']), T(0, legh + bb - max(0, a['sq']) * .12, 0), Rz(a['roll'] + (0 if wk is None else math.sin(wk * PI) * .07 * kk)))
+                return (s.deform(goc, f, a['sq'], a['lean'], H)[:, None] + cong) @ m_[:3, :3].T + m_[:3, 3]
+            for q in day(lac[0], nghi, hz=2.4, tat=.16, can=.6, nang=0): ve_day(F, q, [.012 * scale, .01 * scale, .009 * scale], 'twine', 6, n=12)
         # tay
         s.hands = []
         for q, sg in enumerate((-1, 1)):
@@ -184,6 +195,9 @@ class Sack:
             d = end - sh; mid = (sh + end) / 2; slack = max(0, L * 1.04 - np.linalg.norm(d))
             mid = mid + np.array([sg * (slack * .7 + .08), -slack * .35, -slack * .1 + .02])
             pts = [sh, sh * .55 + mid * .45 + [sg * .03, 0, 0], mid, mid * .45 + end * .55, end]
+            if tay is not None and (dich := dich_tay(tay[q], body[:3, :3] @ (end + nz(end - mid) * .07) + body[:3, 3])) is not None:
+                cu = mid; mid, ban = khop(sh, np.linalg.solve(body[:3, :3], dich - body[:3, 3]), .31, .37, (sg, -.55, -.15)); mid = tron_khuyu(tay[q], cu, mid); end = ban - nz(ban - mid) * .07
+                pts = [sh, sh * .55 + mid * .45 + [sg * .03, 0, 0], mid, mid * .45 + end * .55, end]
             F.add(Mesh_dyn(tube(pts, [.078, .064, .058, .052, .047], 12, n=18)), 'cloth', body)
             e = nz(end - mid); hand(F, body, end, e, sg)
             s.hands.append(body[:3, :3] @ (end + e * .07) + body[:3, 3])
@@ -231,12 +245,14 @@ def _weevil_body():
     parts.append(tube([(0, .138, .028), (0, .146, .07), (0, .146, .12), (0, .14, .152)], [.05, .068, .056, .038], 28, n=18))
     parts.append(ellipsoid(.042, .04, .044, 24, 18).xf(T(0, .136, .17)))
     parts.append(tube([(0, .136, .2), (0, .134, .262), (0, .112, .315), (0, .08, .34)], [.021, .0145, .0125, .0135], 12, n=20))
+    rau = []
     for sg in (-1, 1):
-        parts.append(tube([(sg * .012, .14, .248), (sg * .072, .17, .262)], .0055, 8))
-        parts.append(tube([(sg * .072, .17, .262), (sg * .088, .13, .322)], .0048, 8))
-        parts.append(ellipsoid(.01, .01, .019, 10, 8).xf(M(T(sg * .092, .122, .334), Rx(.6))))
-    return merge(parts)
-WBODY = _weevil_body()
+        rau.append(tube([(sg * .012, .14, .248), (sg * .072, .17, .262)], .0055, 8))
+        rau.append(tube([(sg * .072, .17, .262), (sg * .088, .13, .322)], .0048, 8))
+        rau.append(ellipsoid(.01, .01, .019, 10, 8).xf(M(T(sg * .092, .122, .334), Rx(.6))))
+    return merge(parts + rau), merge(parts)
+WBODY, WTHAN = _weevil_body()  # WTHAN: than khong rau, dung khi rau vung theo quan tinh
+WRAU = np.array([(.012, .14, .248), (.042, .158, .257), (.072, .17, .262), (.080, .152, .292), (.088, .13, .322), (.095, .115, .345)])
 WEYE = merge([ellipsoid(.015, .017, .015, 14, 10).xf(T(sg * .037, .148, .19)) for sg in (-1, 1)])
 WGLINT = merge([ellipsoid(.0038, .0038, .0038, 8, 6).xf(T(sg * .047, .157, .198)) for sg in (-1, 1)])
 SEG = tube([(0, 0, 0), (0, .18, 0), (0, .55, 0), (0, .85, 0), (0, 1, 0)], [.92, 1.02, 1.08, .9, .86], 12, caps=False, n=10)
@@ -278,12 +294,18 @@ def mist(F, t, z=-6.0, n=16, y=.25, color='#dfe8ee', a=.16, width=14.0, seed=2):
     for i in range(n):
         x = ((r[i, 0] * width + t * (.08 + .1 * r[i, 1])) % width) - width / 2
         F.soft((x, y * (.6 + r[i, 2]), z + (r[i, 3] - .5) * 3), .7 + .6 * r[i, 1], color, a, noise=.7, seed=i * .17)
-def weevil(F, m, walk=0., carry=True, rear=0., head=0., scale=1., sai=.055):
+def weevil(F, m, walk=0., carry=True, rear=0., head=0., scale=1., sai=.055, rau=None):
     """m: vi tri, huong (mat ve +z). walk: pha buoc (tang lien tuc). rear: dung bang 2 chan sau (0..1).
-    sai: nua quang chan quet; moi vong walk than di 4 * sai * scale thi chan khong truot (walker tu tinh)"""
+    sai: nua quang chan quet; moi vong walk than di 4 * sai * scale thi chan khong truot (walker tu tinh).
+    rau: (t, f) voi f(giay) -> ma tran m theo thoi gian: hai rau vung theo quan tinh (walker(..., rau=True) tu tinh)"""
     m = m @ Sc(scale)
     body = M(m, T(0, .03 + .012 * abs(math.sin(walk * PI * 2)), 0), T(0, .1, -.06), Rx(-rear * .85), T(0, -.1, .06), Rz(math.sin(walk * PI * 2) * .045))
-    F.add(WBODY, 'chitin', body); F.add(WEYE, 'eye', body, cast=False); F.add(WGLINT, 'glow', body, cast=False)
+    if rau is not None:
+        tr = np.linalg.inv(m) @ body; R0 = np.stack([WRAU * [-1, 1, 1], WRAU]) @ tr[:3, :3].T + tr[:3, 3]
+        def nghi(u): a = rau[1](u) @ Sc(scale); return R0 @ a[:3, :3].T + a[:3, 3]
+        for q in day(rau[0], nghi, hz=4.2, tat=.13, can=.5, nang=0):
+            ve_day(F, q[:-1], [.0055 * scale, .0048 * scale], 'chitin', 7, n=13); F.add(BEAD, 'chitin', M(align_y(q[-2], q[-1]), T(0, .5, 0), Sc(.01 * scale, .85, .01 * scale)))
+    F.add(WBODY if rau is None else WTHAN, 'chitin', body); F.add(WEYE, 'eye', body, cast=False); F.add(WGLINT, 'glow', body, cast=False)
     for i, (hz, fz, fx) in enumerate(((.07, .21, .2), (.01, .0, .24), (-.06, -.22, .2))):
         for sg in (-1, 1):
             ph = walk * PI * 2 + (i % 2) * PI + (0 if sg > 0 else PI)

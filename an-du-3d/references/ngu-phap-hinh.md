@@ -51,8 +51,23 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 - **Đi, chân bám đất:** `d = di(t, duong, SAI['bao'], s)`, với `duong(t)` trả `(x, z)`; rồi `B.draw(F, x=d.x, z=d.z, yaw=d.yaw, walk=d.walk, lean=(0, d.nga))`. Hạt cà phê, gối, lá gan truyền `step=d.walk` (hạt và gối thêm `pose='walk'`), đèn lồng truyền `walk=d.walk`; mũ bảo hiểm tính bằng radian: `walk=d.walk * PI, run=d.walk.k`. `SAI` có sẵn cho `bao`, `hat`, `goi`, `gan`, `den`, `mu`; `s` là tỷ lệ nhân vật. Bước tự ngắn lại khi đi chậm và chụm chân khi dừng; `d.nga` nghiêng theo quán tính lúc bắt đầu và lúc dừng. Dùng `key(..., 'em')` cho `duong` để vào, ra êm.
 - **Nhảy:** `y, sq = nhay(t, t0, cao=.5)`: nén xuống trước khi nhảy, vươn dài khi bay, bẹp khi chạm đất rồi nảy tắt dần. Đưa thẳng vào `y` và `sq`. Chạm đất ở `t0 + bay` (mặc định 0,45 giây): đặt tiếng động ở đó.
 - **Đưa vật, đổi dáng:** `dich(t, t0, t1, a, b)`: lùi lấy đà, vượt đích rồi về. Số hoặc vectơ.
-- **Quán tính:** `theo(t, f, hz, tat)` là vật nối lò xo vào `f(t)`; độ lắc là `theo(t, f) - f(t)`. Dùng cho dây, tua, vật cầm tay.
+- **Quán tính:** `theo(t, f, hz, tat)` là vật nối lò xo vào `f(t)`; độ lắc là `theo(t, f) - f(t)`. Dùng cho vật cầm tay, đầu lắc. Dây, tua, râu nhiều khớp thì dùng `day` ở mục dưới.
 - Con mọt: `walker` tự tính bước cho chân không trượt.
+
+## Dây, tay chạm vật, hạt, ảnh dán (`vat_ly.py`)
+`from vat_ly import *` sau `from kit import *`. Mẫu ở `s06`, `s08`, `s31` của `vi-du/bao-gao`. Không dùng tham số mới thì nhân vật vẽ như cũ.
+
+- **Tay chạm đúng chỗ:** `tay=(bên -x, bên +x)` cho `Sack.draw`, `lantern`, `mu`. Mỗi bên là `None` (giữ dáng `arms`), `(x, y, z)` trong thế giới, hoặc `(x, y, z, k)` với `k` từ 0 đến 1 để đưa tay từ dáng đang có tới điểm: `tay=(None, (.6, .44, -.13, sm(.5, .8, t)))`. Khuỷu tự gập, tay không dài ra; quá tầm thì tay duỗi thẳng về phía đó mà không chạm. Tầm với tính từ vai (nhân tỷ lệ nhân vật): bao gạo 0,68, đèn 0,66, mũ 0,32. Điểm sát vai thì tay gập đôi, nhìn xấu: chọn điểm cách vai từ nửa tầm trở lên. Nhân vật tự dựng: `khuyu, ban = khop(vai, đích, l1, l2, hướng_khuỷu)`.
+- **Dây, tua vung theo thân:** gom các tham số chuyển động của thân vào một hàm theo giây cảnh rồi truyền cả hai chỗ:
+  ```python
+  than = lambda u: dict(x=key(u, [(0, -.6), (.5, .3, 'em')]), y=nhay(u, .1)[0], sq=nhay(u, .1)[1])
+  SACK.draw(F, **than(t), lac=(t, than))      # hai đuôi dây buộc cổ; lantern(..., lac=(t, than)) là tua đèn, thêm được hop
+  ```
+  Con mọt: `walker(..., rau=True)` cho râu vung, chỉ bật cho con ở gần máy.
+- **Dây bất kỳ:** `P = day(t, f, dai=.4)` với `f(s)` là điểm treo theo giây; `ve_day(F, P, .01, 'twine')`. Râu, que mềm: `f(s)` trả cả dáng nghỉ `(n + 1, 3)`, kèm `hz=3..6, nang=0`. `vat=` là vật cản dây không xuyên qua: `('cau', tâm, r)`, `('nang', đầu, cuối, r)`, `('hop', góc nhỏ, góc lớn)`, `('san', y)`.
+- **Hạt cứng rơi, nảy:** `hat(F, t, t0, c, n, v=(0, 2.4, .5), toa=1., mesh=GRAIN_LO, mat_='rice', co=.9, song=3, r=.02, vat=[('hop', (-.5, .5, .2), (.5, .56, .8)), ('san', 0)])`. Hạt không va vào nhau nên không chất thành đống: đống gạo vẫn dùng `HEAPS`. `co` là tỷ lệ của `mesh`, `r` là bán kính va chạm.
+- **Khói, hơi, bụi cuộn:** cùng hàm `hat`, thêm `mau='#c9c4bc', nang=-.7, can=3, xoay=.9, keo=1.6, co=.08, no=2.6`. `xoay` là sức gió xoáy; `can` thấp thì hạt không theo gió.
+- **Ảnh dán:** `F.dan(M(T(tâm), Ry(..), Sc(rộng, cao, sâu)), 'khóa', ảnh_PIL_RGBA)` chiếu ảnh lên mọi bề mặt trong hộp: vết bẩn, vết nứt, con dấu trên mặt cong. Mặt nhìn về +z của ma trận mới nhận. Ảnh dán lên mọi thứ nằm trong hộp, kể cả tay đi ngang: để hộp nông, hoặc thêm `nhandan=False` cho vật không nhận. Tối đa 16. Không hiện trong hình phản chiếu trên vật bóng khi dò tia.
 
 ## Bố cục khổ dọc
 Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Đặt `phu_de.y` khác thì vùng trống dời theo (`soi.py` đọc cùng giá trị). Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.

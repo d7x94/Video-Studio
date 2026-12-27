@@ -19,13 +19,20 @@ def shot(start, lui=.12):
 def weevil_at(F, x, z, hx, hz, walk=0., y=0., s=1.0, **kw):
     weevil(F, M(T(x, y, z), Ry(math.atan2(hx, hz))), walk=walk, scale=s, **kw)
     F.occ.append((x, y + .08 * s, z, .14 * s))
-def walker(F, t, path, s=1., speed=7., **kw):
+def _huong(t, path):
     p = path(t); q = path(t + .05); d = (q[0] - p[0], q[1] - p[1]); L = math.hypot(*d)
     if L < 1e-5:
         q = path(t + .3); d = (q[0] - p[0], q[1] - p[1])
         for i in range(1, 60):  # dung han: giu huong vua di, khong xoay ve phia truoc
             if math.hypot(*d) > 1e-5: break
             q = path(max(t - i * .05, 0)); d = (p[0] - q[0], p[1] - q[1])
+    return p, d, L
+def walker(F, t, path, s=1., speed=7., rau=False, **kw):
+    """con mot di theo path(t) -> (x, z). rau=True: rau vung theo quan tinh; ton them khoang 20 ms moi con moi khung, chi bat cho con o gan may"""
+    p, d, L = _huong(t, path); y = kw.get('y', 0.)
+    if rau:
+        def dat(u): a, h, _ = _huong(u, path); return M(T(a[0], y, a[1]), Ry(math.atan2(h[0], h[1] if abs(h[0]) + abs(h[1]) > 1e-6 else 1)))
+        kw['rau'] = (t, dat)
     dist = 0; prev = path(0)
     for i in range(1, 9):
         cur = path(t * i / 8); dist += math.hypot(cur[0] - prev[0], cur[1] - prev[1]); prev = cur

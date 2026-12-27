@@ -430,6 +430,12 @@ static inline void gilay(float fx,float fy,float z,V3 n,float*o){const GI&g=GG;f
 // ---------- to bong ----------
 static float NGUONG=.03f;static int GOM=1;
 EX void r_gom(int bat,float nguong){GOM=bat;NGUONG=nguong;} // tat gom mau de so chat luong
+// ---------- anh dan (nhu Decal cua Godot): chieu anh theo -z cua mot hop len moi be mat nam trong hop ----------
+struct Dan{float m[12];int tex,al;float a,rough;};static std::vector<Dan>DC;
+EX void r_dan(int n,const float*f){DC.resize(n);for(int i=0;i<n;i++){Dan&d=DC[i];const float*q=f+i*16;for(int k=0;k<12;k++)d.m[k]=q[k];d.tex=(int)q[12];d.al=(int)q[13];d.a=q[14];d.rough=q[15];}}
+static void dan(V3 p,V3 gn,Surf&s){for(const Dan&d:DC){V3 q=xp(d.m,p);if(fabsf(q.x)>.5f||fabsf(q.y)>.5f||fabsf(q.z)>.5f)continue;
+  V3 z=norm(v3(d.m[8],d.m[9],d.m[10]));/* hang 3 cua ma tran nghich: truc chieu */float a=d.a*texs(TX_[d.al],q.x+.5f,q.y+.5f).x*smooth(.05f,.35f,dot(gn,z))*smooth(.5f,.42f,fabsf(q.z));if(a<=0)continue;
+  s.alb=mix3(s.alb,texs(TX_[d.tex],q.x+.5f,q.y+.5f),a);if(d.rough>=0)s.rough=mixf(s.rough,d.rough,a);}}
 static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,std::vector<Xf>&XF,const Sh&sh,std::vector<float>&out,const std::vector<float>*ao,const std::vector<float>*refl,int rw,int rh,bool mirror,int K=1,float focus=1,float apert=0){
  // K>1: moi diem anh xuat gom K*K mau hinh hoc, cac mau cung be mat chi to bong mot lan (xem cuoi ham); dau chan hoa van tinh theo do thua do
  float tx=C.ty*asp;float pixa=2*C.ty/H*(K>1?K/1.5f:1.f);
@@ -452,7 +458,7 @@ static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,con
   if(s.gx!=0||s.gy!=0){V3 ex,ey;if(s.gk==0){ex=norm(v3(it[4],it[8],it[12]));ey=norm(v3(it[5],it[9],it[13]));V3 ez=norm(v3(it[6],it[10],it[14]));if(fabsf(dot(gn,ez))<.6f){s.gx=s.gy=0;}}
    else{V3 e1=X.w[i1]-X.w[i0],e2=X.w[i2]-X.w[i0];float du1=m.UV[i1*2]-m.UV[i0*2],du2=m.UV[i2*2]-m.UV[i0*2],dv1=m.UV[i1*2+1]-m.UV[i0*2+1],dv2=m.UV[i2*2+1]-m.UV[i0*2+1];float dt=du1*dv2-du2*dv1;ex=norm((e1*dv2-e2*dv1)*(dt<0?-1.f:1.f));ey=v3(0,0,0);}
    n=norm(n+ex*s.gx+ey*s.gy);s.n=n;}
-  s.alb=s.alb*v3(vc[0],vc[1],vc[2]);
+  s.alb=s.alb*v3(vc[0],vc[1],vc[2]);if(!DC.empty()&&!(fl&256))dan(wp,gn,s);
   if(mt.type==12){V3 c=s.alb*(1+s.emis);o[0]=c.x;o[1]=c.y;o[2]=c.z;return;}
   float AO=s.ao;float cont=1;
 #ifndef TIA

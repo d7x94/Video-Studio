@@ -1,5 +1,25 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.14.0] - 2026-12-27
+Tay, dây, hạt và ảnh dán, học tiếp từ Godot Engine 4.8. Không dùng tham số mới thì hình như bản 0.13.0.
+
+### Thêm
+- `thuvien/vat_ly.py`: `khop` (tay hai khớp), `day`, `ve_day` (dây mềm, râu, có vật cản), `bay`, `hat` (hạt nảy trên sàn và bàn, khói theo gió xoáy). Mọi hàm chỉ phụ thuộc giây t.
+- `tay=` cho `Sack.draw`, `lantern`, `mu`: bàn tay chạm đúng điểm trong cảnh, khuỷu tự gập, tay không dài ra.
+- `lac=` cho `Sack.draw`, `lantern`: đuôi dây buộc cổ, tua đèn vung theo thân. `walker(..., rau=True)`: râu mọt vung.
+- `F.dan(...)`: dán ảnh (vết bẩn, vết nứt, con dấu) lên mặt cong, có và không dò tia.
+
+### Đổi
+- `vi-du/bao-gao`: `s06` gạo văng nảy trên sàn và dây buộc vung; `s08` râu con mọt đầu đàn vung; `s31` hai tay nắm cọc biển.
+
+### Đã thử
+- Máy 4 lõi, `vi-du/bao-gao` 9:16 không dò tia: chạy trọn `nhap`, `cuoi`, `bia`, `kiem`, `giao` (giọng đọc giữ từ lần trước). `kiem` còn hai mục `[XEM]` có từ trước.
+- `den-long`, `caphe`, `ket-xe`: mọi cảnh, ba thời điểm mỗi cảnh, lưới và ma trận giống hệt 0.13.0.
+- Chỉ xem khung thử: 16:9 (`s06`, `s08`, `s31`), dò tia (`s06`, `s31`, ảnh dán), tay của đèn và mũ, tua đèn, khói.
+- Thời gian tính ở giây thứ 2 của cảnh: một dây khoảng 9 ms; 80 hạt khoảng 14 ms cho khung đầu, dưới 1 ms cho khung sau.
+- Đã thử và bỏ: lớp sơn bóng (clearcoat) cho mũ bảo hiểm, nhìn gần như không khác vì sơn vốn đã bóng.
+- Chưa làm: ánh sáng dội trong màn hình (SSIL) cho bản không dò tia. Máy 2 lõi chưa thử.
+
 ## [0.13.0] - 2026-12-27
 Kỹ thuật ánh sáng, màu và chuyển động học từ mã nguồn Godot Engine 4.8. Vẫn dùng bộ render C++ riêng, không cần cài Godot.
 
