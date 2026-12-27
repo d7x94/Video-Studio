@@ -60,6 +60,23 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
     }
   }
 }
+// lo xo: dung yen thi khong lech; di deu thi tre phia sau; dung lai thi vuot qua roi tat; khong phu thuoc thu tu goi; khong lay mau truoc `tu`
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT, tre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT, tre }; })()`);
+  const gan = (a, b, e = 1e-6) => Math.abs(a - b) < e;
+  assert(gan(tre(() => [120, -5], 3)[0], 0), 'dung yen ma van lech');
+  const chay = t => [400 * Math.min(t, 2)];
+  assert(tre(chay, 1.9)[0] < -10, 'di deu phai tre phia sau');
+  let vuot = 0; for (let t = 2; t < 2.8; t += 1 / 30) vuot = Math.max(vuot, tre(chay, t)[0]);
+  assert(vuot > 5, 'dung lai phai vuot qua');
+  assert(Math.abs(tre(chay, 4)[0]) < .5, 'lo xo khong tat');
+  const f = t => ({ t, x: 0, ...DT.nhay(t, 1) }), a = DT.loXo(f, 1.5), b = (DT.loXo(f, .4), DT.loXo(f, 2.6), DT.loXo(f, 1.5));
+  assert.deepStrictEqual(a, b, 'loXo phu thuoc thu tu goi');
+  let truoc = null; for (let t = .5; t < 3; t += 1 / 30) { const o = DT.loXo(f, t); if (truoc) assert(Math.abs(o.sway - truoc.sway) < 45 && Math.abs(o.headDy - truoc.headDy) < 8, `loXo giat tai ${t.toFixed(2)}`); truoc = o; }
+  assert(gan(tre(t => [t < 5 ? 900 : 0], 5.01, { tu: 5 })[0], 0), 'loXo lay mau truoc dau goc');
+}
 // phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
 {
   const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);

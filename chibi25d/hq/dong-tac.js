@@ -7,7 +7,26 @@ const _BUONG = [-12, 130];
 // di theo cung quanh vai (goc + ban kinh): di thang thi ban tay chui qua vai, khuyu bat va tay quat vong
 const _noi = (p, q, k) => { const a = Math.atan2(p[1], p[0]); let d = Math.atan2(q[1], q[0]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); const r = lerp(Math.hypot(p[0], p[1]), Math.hypot(q[0], q[1]), k); return [Math.cos(a + d * k) * r, Math.sin(a + d * k) * r]; };
 const _haiTay = p => ({ hl: p, hr: [-p[0], p[1]] });
+
+// ----- lo xo (chuyen dong phu) -----
+// tich chap tin hieu qua khu voi dap ung xung cua lo xo tat dan: van la ham thuan cua t, dung song song tung doan khong lech.
+// f(t) tra ve mang so; tre() tra ve do lech (lo xo - dich) tung phan tu. o: { tanso: Hz, tat: 0..1 (nho thi nay lau), tu: khong lay mau truoc giay nay }
+function tre(f, t, o = {}) {
+  const w = TAU * (o.tanso ?? 2.2), z = clamp(o.tat ?? .3, .05, .95), wd = w * Math.sqrt(1 - z * z), buoc = 1 / 60, n = Math.ceil(4.6 / (z * w) / buoc), tu = o.tu ?? -Infinity;
+  const dich = f(t), tong = dich.map(() => 0); let chuan = 0;
+  for (let i = 0; i < n; i++) { const a = (i + .5) * buoc, h = Math.exp(-z * w * a) * Math.sin(wd * a), q = f(Math.max(tu, t - a)); chuan += h; q.forEach((v, j) => { tong[j] += h * v; }); }
+  return tong.map((v, j) => v / chuan - dich[j]);
+}
+// vi tri dau suy tu st (don vi than nhan vat): di chuyen, nhay, cui, nga nguoi, quay mat, nhun theo buoc
+const _dauTu = st => { const s = st.s || 1, nhun = st.walk != null ? -Math.abs(Math.sin(st.walk * TAU)) * 9 * (st.run ? 2.2 : 1) : 0;
+  return [(st.x || 0) / s + (st.lean || 0) * 250 + (st.headDx || 0) + clamp(st.face || 0, -1, 1) * 14, (st.y || 0) / s + (st.crouch || 0) * 70 + (st.sit || 0) * 90 + nhun + (st.headDy || 0)]; };
 const DT = {
+  // toc, dau tre va nay theo than. f(t) tra ve ca st cua actor tai giay t (ham thuan); o: { manh: 1, tanso, tat, tu: dau goc }
+  loXo: (f, t, o = {}) => {
+    const st = f(t), [lx, ly] = tre(tt => _dauTu(f(tt)), t, o), m = o.manh ?? 1;
+    const x = 40 * Math.tanh(lx / 40) * m, y = 24 * Math.tanh(ly / 55) * m; /* kep mem: khong khung dot ngot */
+    return { ...st, t: st.t ?? t, sway: (st.sway || 0) + x * 1.2, headDx: (st.headDx || 0) + x * .18, headDy: (st.headDy || 0) + y * .35, tilt: (st.tilt || 0) + x * .0028 };
+  },
   // dung tho, doi trong tam, lac dau nhe: trai vao moi nhan vat dang "cho"
   dung: (t, seed = 0) => { const p = t * 2.3 + seed * 1.7; return { sy: 1 + .014 * Math.sin(p), sx: 1 - .008 * Math.sin(p), lean: .025 * Math.sin(t * .9 + seed), tilt: .05 * Math.sin(t * 1.3 + seed * 2), sway: 4 * Math.sin(t * 1.3 + seed) }; },
   // nhay: ngoi lay da .18 s, bay .5 s, cham dat nhun .2 s
