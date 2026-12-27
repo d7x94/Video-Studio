@@ -77,6 +77,18 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   let truoc = null; for (let t = .5; t < 3; t += 1 / 30) { const o = DT.loXo(f, t); if (truoc) assert(Math.abs(o.sway - truoc.sway) < 45 && Math.abs(o.headDy - truoc.headDy) < 8, `loXo giat tai ${t.toFixed(2)}`); truoc = o; }
   assert(gan(tre(t => [t < 5 ? 900 : 0], 5.01, { tu: 5 })[0], 0), 'loXo lay mau truoc dau goc');
 }
+// tron dong tac: cong don khong ghi de; chuoi chuyen lien tuc, hai dau dung bang dong tac goc
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT }; })()`);
+  const c = DT.cong({ lean: .1, sy: 1.1, hl: [1, 1] }, { lean: .2, sy: .5, tilt: .3 });
+  assert(Math.abs(c.lean - .3) < 1e-9 && Math.abs(c.sy - .55) < 1e-9 && c.tilt === .3 && c.hl[0] === 1);
+  const A = () => ({ lean: 0, expr: 'happy' }), B = () => ({ lean: .4, hl: [-100, -90], hr: [100, -90], expr: 'scared' }), ds = [[0, A], [1, B], [2, A]];
+  assert.strictEqual(DT.chuoi(.9, ds).expr, 'happy'); assert.strictEqual(DT.chuoi(1.6, ds).lean, .4);
+  let truoc = null;
+  for (let t = .8; t < 2.6; t += 1 / 30) { const o = DT.chuoi(t, ds), tay = o.hl || [-12, 130]; if (truoc) { assert(Math.abs(o.lean - truoc.lean) < .09, `chuoi: lean nhay tai ${t.toFixed(2)}`); assert(Math.hypot(tay[0] - truoc.tay[0], tay[1] - truoc.tay[1]) < 90, `chuoi: tay nhay tai ${t.toFixed(2)}`); } truoc = { lean: o.lean, tay }; }
+}
 // phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
 {
   const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);

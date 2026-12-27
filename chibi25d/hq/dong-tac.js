@@ -20,7 +20,26 @@ function tre(f, t, o = {}) {
 // vi tri dau suy tu st (don vi than nhan vat): di chuyen, nhay, cui, nga nguoi, quay mat, nhun theo buoc
 const _dauTu = st => { const s = st.s || 1, nhun = st.walk != null ? -Math.abs(Math.sin(st.walk * TAU)) * 9 * (st.run ? 2.2 : 1) : 0;
   return [(st.x || 0) / s + (st.lean || 0) * 250 + (st.headDx || 0) + clamp(st.face || 0, -1, 1) * 14, (st.y || 0) / s + (st.crouch || 0) * 70 + (st.sit || 0) * 90 + nhun + (st.headDy || 0)]; };
+
+// ----- tron dong tac -----
+const _CONG = ['y', 'rot', 'lean', 'tilt', 'sway', 'headDx', 'headDy', 'crouch', 'nod'], _NHAN = ['sx', 'sy'];
+// chuyen muot tu st a sang st b (k 0..1): so noi suy, ban tay di theo cung quanh vai, bieu cam va dang chan doi o giua
+function _chuyen(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  const r = { ...(k < .5 ? a : b) };
+  for (const key of [..._CONG, ..._NHAN, 'sit', 'face', 'x', 's']) { if (a[key] == null && b[key] == null) continue; const d = _NHAN.includes(key) || key === 's' ? 1 : 0; r[key] = lerp(a[key] ?? d, b[key] ?? d, k); }
+  for (const [key, sd] of [['hl', 1], ['hr', -1]]) { if (!a[key] && !b[key]) continue; const nghi = [sd * _BUONG[0], _BUONG[1]]; r[key] = _noi(a[key] || nghi, b[key] || nghi, k); }
+  return r;
+}
 const DT = {
+  // cong dong tac phu len dong tac nen: do nghieng, nhun, lac cong don, co gian nhan voi nhau; tay, mat, chan lay lop sau
+  cong: (...lop) => lop.reduce((r, l) => { const o = { ...r, ...l }; for (const k of _CONG) if (r[k] != null && l[k] != null) o[k] = r[k] + l[k]; for (const k of _NHAN) if (r[k] != null && l[k] != null) o[k] = r[k] * l[k]; return o; }, {}),
+  // noi tiep cac dong tac, moi lan doi thi chuyen muot trong `dai` giay. ds: [[giay bat dau, t => st], ...] theo thu tu thoi gian
+  chuoi: (t, ds, dai = .25) => {
+    let i = 0; while (i + 1 < ds.length && t >= ds[i + 1][0]) i++;
+    const moi = ds[i][1](t); if (!i) return moi;
+    const k = sm(seg(t, ds[i][0], ds[i][0] + dai)); return k >= 1 ? moi : _chuyen(ds[i - 1][1](t), moi, k);
+  },
   // toc, dau tre va nay theo than. f(t) tra ve ca st cua actor tai giay t (ham thuan); o: { manh: 1, tanso, tat, tu: dau goc }
   loXo: (f, t, o = {}) => {
     const st = f(t), [lx, ly] = tre(tt => _dauTu(f(tt)), t, o), m = o.manh ?? 1;
