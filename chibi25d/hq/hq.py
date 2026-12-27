@@ -2,6 +2,7 @@
   bat-dau | kich-ban kb.json | giong v1.. | xem v1 [t1,t2..] | xem-lo v1.. | dong v1.. | giao kb.json
   thu-nhac v1 "Ten bai,khong"  (ban nghe thu 25 s de so sanh)
   thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (doc lai cau kho nghe, chon ban ro nhat)
+  loi v1.. (quet khung nem loi; xuat, giao tu chay truoc khi render) | ram v1 t0,t1 (do RAM)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
 HQ_TIENG_DONG (thu muc .wav tuy chon)."""
@@ -228,7 +229,7 @@ def thu_nhac(v, ds, giay=25):
 
 def xuat(vs):
     for v in vs:
-        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
+        node(v, "loi"); node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
         ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
@@ -297,6 +298,9 @@ if __name__ == "__main__":
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
     elif c == "dong": dong(a)
+    elif c == "loi":
+        for v in a: node(v, "loi")
+    elif c == "ram": node(a[0], "ram", a[1])
     elif c == "xuat": xuat(a)
     elif c == "goi": goi(a[0])
     elif c == "giao": giao(a[0])

@@ -36,17 +36,19 @@ MOC.forEach(sc => { const ws = sc.sub || sc.words; let ve = []; const ves = [];
   ves.forEach(v => _chiaVe(v).forEach(c => CUM.push({ w: c, s: c[0].s, e: c[c.length - 1].e })));
 });
 CUM.forEach((c, i) => c.hide = Math.min(CUM[i + 1] ? CUM[i + 1].s : TOTAL, c.e + .45));
+// tieng thu i trong cum co dang sang khong: tat dung luc tieng sau bat, khong bao gio hai tieng cung sang
+function dangSang(ws, i, t) { const sau = ws[i + 1]; return t >= ws[i].s - .03 && t < Math.min(ws[i].e + .05, sau ? sau.s - .03 : Infinity); }
 function phuDe(g, t) {
   const c = CUM.find(c => t >= c.s - .06 && t < c.hide - .06); if (!c) return;
   let size = 70; const y0 = VIDEO.subY || 1470; g.save(); g.font = FONT(size, 900); { const tw = c.w.reduce((a, w) => a + g.measureText(w.w).width, 0) + 18 * (c.w.length - 1); if (tw > 860 && tw < 1060) { size = Math.floor(70 * 858 / tw); g.font = FONT(size, 900); } }
-  const words = c.w.map(w => ({ w: w.w, s: w.s, e: w.e, wd: g.measureText(w.w).width }));
+  const words = c.w.map((w, i) => ({ w: w.w, on: dangSang(c.w, i, t), s: w.s, e: w.e, wd: g.measureText(w.w).width }));
   const sp = 18, max = 860; const rows = [[]]; let x = 0;
   for (const w of words) { if (x + w.wd > max && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(w); x += w.wd + sp; }
   const pop = .86 + .14 * back(seg(t, c.s - .06, c.s + .14));
   g.translate(W / 2, y0); g.scale(pop, pop);
   const acc = VIDEO.accent || '#ffd84a';
   rows.forEach((r, ri) => { const tw = r.reduce((a, w) => a + w.wd, 0) + sp * (r.length - 1); let x = -tw / 2; const y = (ri - (rows.length - 1) / 2) * 92;
-    for (const w of r) { const on = t >= w.s - .03 && t < (r.w_next ?? w.e + .05); const said = t >= w.s - .03; const k = on ? 1 + .09 * Math.sin(Math.PI * seg(t, w.s, w.s + .22)) : 1;
+    for (const w of r) { const on = w.on; const said = t >= w.s - .03; const k = on ? 1 + .09 * Math.sin(Math.PI * seg(t, w.s, w.s + .22)) : 1;
       chu(g, w.w, x + w.wd / 2, y, size, { s: k, fill: on ? acc : said ? '#ffffff' : '#ece6f6', lw: 16, stroke: '#1d0f2e' }); x += w.wd + sp; } });
   g.restore();
 }

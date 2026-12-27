@@ -194,6 +194,16 @@ def put(buf, x, at, gain):
     i = int(max(0, at) * SR); n = min(len(x), len(buf) - i)
     if n > 0: buf[i:i + n] += x[:n] * gain
 
+def nen_canh(ds, total, N):
+    """cong cac tieng nen (audio() cua vN.js: amb); ten la thi canh bao roi bo qua nhu sfx"""
+    fx = np.zeros(N)
+    for t0, t1, name, gain in ds:
+        if name not in AMB:
+            print(f"[CANH BAO] khong co tieng nen '{name}' (ten co san: {', '.join(sorted(AMB))})"); continue
+        t1 = min(t1, total)
+        if t1 - t0 > 0.3: put(fx, AMB[name](t1 - t0), t0, gain)
+    return fx
+
 NHAC_DUOI_GIONG = 19  # dB
 MUC_TIENG_DONG = 0.3  # co dinh, bang muc cu luc dang doc
 
@@ -242,10 +252,7 @@ def main(v):
     (d / "nhac.json").write_text(json.dumps({"ten": ten, "ghi_cong": NG.ghi_cong(ten) if ten else None}, ensure_ascii=False), encoding="utf-8")
     if ev.get("silence"):
         print("[CANH BAO] bo qua 'silence': nhac giu mot muc, khong khoang nin")
-    fx = np.zeros(N)
-    for t0, t1, name, gain in ev.get("amb", []):
-        t1 = min(t1, total)
-        if t1 - t0 > 0.3: put(fx, AMB[name](t1 - t0), t0, gain)
+    fx = nen_canh(ev.get("amb", []), total, N)
     cache = {}
     for t, name, gain in ev.get("sfx", []):
         if name in NH.SFX and that: x = NH.SFX[name]()

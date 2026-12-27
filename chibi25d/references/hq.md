@@ -188,7 +188,7 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 - Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
 - `duoi` (giây, 0 đến 3): giữ hình sau lời cuối cho một cú chốt chỉ có hình và tiếng động.
 - `HQ_LUONG` số đoạn dựng song song (mặc định 2).
-- Trong thư mục làm việc: `node SKILL/hq/render.js v1 loi` quét khung ném lỗi; `... v1 ram t0,t1` đo RAM.
+- `python3 $H loi v1` vẽ thử ảnh bìa và mỗi 0,1 giây một khung, in khung ném lỗi (`giao` tự chạy trước khi render); `python3 $H ram v1 t0,t1` đo RAM. Không gọi thẳng `node .../render.js`: thiếu biến môi trường của studio.
 - Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
 
 ## Chưa có

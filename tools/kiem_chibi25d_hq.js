@@ -60,6 +60,34 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
     }
   }
 }
+// phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
+{
+  const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);
+  const ws = [{ s: 0, e: .3 }, { s: .3, e: .5 }, { s: .52, e: .7 }, { s: 1.5, e: 1.8 }], lan = [0, 0, 0, 0];
+  for (let t = -.1; t < 2; t += .005) { const on = ws.map((_, i) => c.f(ws, i, t)); assert(on.filter(Boolean).length <= 1, `hai tieng cung sang tai ${t.toFixed(2)}`); on.forEach((x, i) => { lan[i] += x; }); if (t > .8 && t < 1.4) assert(!on.some(Boolean)); }
+  assert(lan.every(n => n > 20), 'co tieng khong sang');
+}
+// quet khung hong: cac doan noi lien, du moi khung, khong doan nao qua 8 s
+{
+  const c = vm.createContext({}); vm.runInContext(lay('render.js', 'function doanQuet(') + '; this.f = doanQuet;', c);
+  for (const [total, n] of [[4, 40], [8, 80], [8.05, 81], [56.939, 570], [60, 600]]) { const ds = c.f(total); let truoc = 0; for (const [a, z] of ds) { assert(a === truoc && z > a && z - a <= 80, `doan quet sai: ${a}-${z}`); truoc = z; } assert(truoc === n, `quet ${total} s: ${truoc} khung, can ${n}`); }
+}
+// actor: hands tra ve phai trung cho tay da ve. Canvas gia chi theo doi ma tran bien doi; tay thuc lay tu ham `or`
+{
+  const giaCanvas = () => { let m = [1, 0, 0, 1, 0, 0]; const ngan = [];
+    const nhan = (a, b, c, d, e, f) => { m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; };
+    const that = { save: () => ngan.push(m), restore: () => { m = ngan.pop(); }, translate: (x, y) => nhan(1, 0, 0, 1, x, y), scale: (x, y) => nhan(x, 0, 0, y, 0, 0), rotate: a => nhan(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0), diem: (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]] };
+    return new Proxy({}, { get: (_, k) => that[k] || (() => ({ addColorStop() {} })), set: () => true }); };
+  const c = vm.createContext({ Path2D: class {}, CanvasRenderingContext2D: class {}, document: { createElement: () => ({ getContext: giaCanvas }) } });
+  vm.runInContext([...['e.js', 'chars.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')), 'this.X = { nv, actor, makeCam };'].join('\n'), c);
+  const { nv, actor, makeCam } = c.X, A = nv({ age: 'adult', seed: 2 });
+  for (const [ten, st] of Object.entries({ thang: {}, lean: { lean: .2 }, rot: { rot: .3 }, squash: { squash: 1 }, chay: { walk: .3, run: true, face: .8 }, gop: { lean: -.2, rot: .25, flip: true, sx: 1.2, sy: .8, squash: .5, crouch: .5 }, ngoi: { sit: 1, seat: 60, lean: .15 } })) {
+    let tay, dau; const g = giaCanvas(), B = { ...A, headFn: x => { dau = x.diem(0, 0); } };
+    const r = actor(g, makeCam({ x: 0, y: -300, z: 1.5 }), B, { t: 0, x: 40, hr: [60, -60], ...st, or: (x, X, Y) => { tay = x.diem(X, Y); } });
+    assert(Math.hypot(tay[0] - r.hands.r[0], tay[1] - r.hands.r[1]) < .5, `actor ${ten}: hands lech tay ${tay} / ${r.hands.r}`);
+    assert(Math.hypot(dau[0] - r.head[0], dau[1] - r.head[1]) < 30, `actor ${ten}: head lech dau ${dau} / ${r.head}`);
+  }
+}
 // cong kich ban: trung tieu de 2 dong, mo dau cam, nguon
 const py = `
 import sys, json, os, tempfile; sys.path.insert(0, sys.argv[1]); import hq
@@ -100,6 +128,20 @@ with tempfile.TemporaryDirectory() as td:
     for dat, ra in ((False, b'goc' * 9), (True, b'nen')):
         hq.run_kiem = lambda *a, dat=dat: dat
         hq.nen_giao(f, v / 'timeline.json', 5); assert f.read_bytes() == ra and not (v / 'a.nen.mp4').exists()
+# khung hong thi xuat dung truoc khi render; ten tieng nen la thi canh bao, khong dung
+import importlib, subprocess; importlib.reload(hq); goi_node = []
+def node_gia(v, mode, *a, **k):
+    goi_node.append(mode)
+    if mode == 'loi': raise subprocess.CalledProcessError(1, 'node')
+hq.node = node_gia
+try: hq.xuat(['v1']); assert False, 'xuat phai dung khi co khung hong'
+except subprocess.CalledProcessError: assert goi_node == ['loi']
+try: import numpy, soundfile
+except ImportError: print('bo qua kiem mix.py: thieu numpy, soundfile', file=sys.stderr)
+else:
+    import mix
+    assert not mix.nen_canh([[0, 1, 'gio', .5]], 1, mix.SR).any()
+    assert mix.nen_canh([[0, 1, 'gio', .5], [0, 1, 'wind', .5]], 1, mix.SR).any()
 `;
 require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(HQ, '..', 'vi-du', 'hq-mau', 'kb.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
 console.log('kiem chibi25d hq: DAT');
