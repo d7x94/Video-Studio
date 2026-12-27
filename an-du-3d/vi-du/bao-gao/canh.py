@@ -1,5 +1,5 @@
 """Video mau: 100 trieu cat tu la mot bao gao, lam phat la dan mot. Moi canh mot ham (t: giay trong canh, g: giay ca video, F: khung)."""
-from kit import *
+from kit import *; from vat_ly import *
 SACK = Sack()
 FLAGPOLE = tube([(0, 0, 0), (0, .5, 0), (0, 1, 0)], .016, 8)
 
@@ -85,13 +85,14 @@ def s06(t, g, F):
     money_stack(F, M(T(0, drop, .1), Rz(wob), Sc((1 + sq * .6) * .72, (1 - sq) * .72, (1 + sq * .6) * .72) if t < pop else Sc(0)))
     burst(F, t, .28, (0, .05, .3), 30, 1.2, .018)
     burst(F, t, pop, (0, .3, .25), 70, 2.8, .045, seed=13, g=1.5, life=.34)
-    burst(F, t, pop, (0, .5, .1), 30, 2.2, .9, seed=14, mesh=GRAIN_LO, mat_='rice', g=6, life=.45)
-    vis = t >= pop; u = t - pop
-    hop = max(0, math.sin(clip(u / (land - pop)) * PI)) * .55 if vis else 0
-    s = key(u, [(0, .25), (.26, 1.0, 'qua')]) if vis else 0.0001
-    sqs = spring(t - land, 2.8, 5) * .2 - (.14 if 0 < u < .2 else 0)
+    hat(F, t, pop, (0, .5, .1), 34, v=(0, 2.4, .5), toa=1.1, mesh=GRAIN_LO, mat_='rice', co=.9, song=3, r=.02, vat=[('san', 0)], seed=14)  # gao vang ra, nay tren san roi nam lai
+    vis = t >= pop
+    def than(a):  # than bao theo giay canh: hai dau day buoc co vung theo cu nhay va cu xoay
+        u = a - pop; hien = u >= 0
+        return dict(y=max(0, math.sin(clip(u / (land - pop)) * PI)) * .55 if hien else 0, yaw=(1 - EASE['ra'](clip(u / .42))) * -5.0 if hien else 0,
+                    sq=spring(a - land, 2.8, 5) * .2 - (.14 if 0 < u < .2 else 0), scale=key(u, [(0, .25), (.26, 1.0, 'qua')]) if hien else 0.0001)
     arms = pose(t, [(0, 'rest'), (pop, 'cheer'), (land + .3, 'hips')])
-    SACK.draw(F, x=0, z=.1, y=hop, yaw=(1 - EASE['ra'](clip(u / .42))) * -5.0 if vis else 0, f=1.0, sq=sqs, arms=arms, scale=s, occ=vis)
+    SACK.draw(F, x=0, z=.1, f=1.0, arms=arms, occ=vis, **than(t), lac=(t, than))
     cam_move(F, t, [(0, (.0, 1.5, 3.7)), (pop - .1, (-.25, 1.2, 3.3)), (pop + .3, (.2, 1.35, 4.9), 'ra'), (2.2, (.42, 1.32, 4.55))], [(0, (0, .4, 0)), (pop - .1, (0, .42, 0)), (pop + .35, (0, .92, 0), 'ra')], fov=36, ap=.007, shake=.03 * math.exp(-8 * max(0, t - pop)) * (t > pop))
     F.shadow = (0, 1., -1., 3.6)
 @shot('Mỗi lon')
@@ -120,7 +121,7 @@ def s08(t, g, F):
     kitchen(F, g); gobo(F, F.env['sun'])
     SACK.draw(F, x=.55, z=-1.45, f=1.0, yaw=-.25, arms=pose(t, [(0, 'proud'), (.5, 'panic'), (1.2, 'head')]), sq=spring(t - .5, 3, 5) * .14, y=max(0, math.sin(clip((t - .5) / .35) * PI)) * .22)
     lead = lambda u: (-.2 + .06 * u, -.45 + 1.0 * EASE['ra'](clip(u / 1.5)))
-    walker(F, t, lead, s=1.75, speed=4.5, carry=False, rear=.45 * sm(.3, .6, t))
+    walker(F, t, lead, s=1.75, speed=4.5, carry=False, rear=.45 * sm(.3, .6, t), rau=True)
     p = lead(t)
     up = key(t, [(0, .2), (.35, .2), (.65, 1., 'qua')])
     top = np.array([p[0] + .06, .34 + .48 * up, p[1] + .2])
@@ -145,7 +146,8 @@ def s31(t, g, F):
     L = .5; R_ = moc('đem đi') - moc('hay đem') + .12; E_ = R_ + .8
     yaw = key(t, [(0, 0.), (L, 0.), (L + .3, -.45, 'qua'), (R_ - .1, -.45), (R_ + .2, .45, 'qua'), (E_, .45), (E_ + .3, 0, 'qua')])
     arms = pose(t, [(0, 'hips'), (L, 'offerL'), (R_, 'offerR'), (E_, 'proud')])
-    SACK.draw(F, x=0, z=-.1, f=.9, arms=arms, yaw=yaw, sq=spring(t - E_, 2.6, 4) * .08, roll=math.sin(t * 2) * .015)
+    SACK.draw(F, x=0, z=-.1, f=.9, arms=arms, yaw=yaw, sq=spring(t - E_, 2.6, 4) * .08, roll=math.sin(t * 2) * .015,
+              tay=((-.6, .44, -.13, sm(L, L + .3, t)), (.6, .44, -.13, sm(R_, R_ + .3, t))))  # moi tay nam mot coc bien
     a = key(t, [(0, 0.), (L - .1, 0.), (L + .25, 1., 'qua')]); b = key(t, [(0, 0.), (R_ - .1, 0.), (R_ + .25, 1., 'qua')])
     board(F, M(T(-.45, 1.86, -.15), Ry(.16), Rz(spring(t - L, 2, 4) * .1 + .03), Sc(max(.0001, a))), 'giu', ['GIỮ', 'TRONG BAO'], .74, .47, bg='#f6ecd2', fg='#5a2a10', weights=[.6, .4])
     board(F, M(T(.45, 1.86, -.15), Ry(-.16), Rz(spring(t - R_, 2, 4) * -.1 - .03), Sc(max(.0001, b))), 'gieo', ['ĐEM', 'ĐI GIEO?'], .74, .47, bg='#2f6b32', fg='#fff3cf', weights=[.6, .4])

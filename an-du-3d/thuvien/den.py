@@ -6,6 +6,7 @@ from assets import *
 from sets import _leafblade, rope, POT
 from props import board
 from dong_tac import chan, manh
+from vat_ly import day, khop, dich_tay, tron_khuyu
 PI = math.pi
 
 def dyn(m):
@@ -117,8 +118,10 @@ def arm(t, ks):
     return A + (B - A) * k
 
 def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 0.), arms=None, walk=None, legs=True,
-            scale=1., hop=0., g=0., light=1., halo=1., legh=.27, hang=False, seed=0):
-    """y: mat san. tra ve dict vi tri the gioi: c (tam den), hl, hr (ban tay), top"""
+            scale=1., hop=0., g=0., light=1., halo=1., legh=.27, hang=False, seed=0, tay=None, lac=None):
+    """y: mat san. tra ve dict vi tri the gioi: c (tam den), hl, hr (ban tay), top.
+    tay: (tay ben -x, tay ben +x) diem can cham trong the gioi, moi ben None | (x, y, z) | (x, y, z, k 0..1): khuyu tu gap.
+    lac: (t, f) voi f(giay) -> dict(x=, z=, y=, hop=, yaw=, sq=, lean=) theo thoi gian: tua den vung theo quan tinh"""
     arms = arms if arms is not None else np.array(A_['rest'], float)
     bob = 0 if walk is None else abs(math.sin(walk * PI)) * .045 * manh(walk)
     root = M(T(x, y + hop, z), Ry(yaw), Sc(scale))
@@ -139,8 +142,18 @@ def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 
     sw = math.sin(g * 2.3 + seed) * .07 + lean[0] * -.8 + (0 if walk is None else math.sin(walk * PI + 1) * .18 * manh(walk))
     bot = M(body, T(0, -HL / 2 - .095, 0))
     F.add(BALL, 'trim', M(bot, T(0, -.012, 0), Sc(.030)))
-    F.add(TAS[0], 'threadred', M(bot, T(0, -.02, 0), Rz(sw), Rx(math.sin(g * 1.7) * .05)), seed=.2)
-    F.add(TAS[1], 'thread', M(bot, T(0, -.02, 0), Rz(sw * 1.35), Sc(.8)), seed=.6)
+    if lac is None: q0 = q1 = None
+    else:
+        nen = dict(x=x, z=z, y=y, hop=hop, yaw=yaw, sq=sq, lean=lean)
+        def treo(u):
+            a = {**nen, **lac[1](u)}; sq_ = a['sq']; le = a['lean']
+            return (M(T(a['x'], a['y'] + a['hop'], a['z']), Ry(a['yaw']), Sc(scale), T(0, cy + bob - max(0, sq_) * .14, 0), Rz(le[0]), Rx(le[1]), Sc(1 + sq_ * .55, 1 - sq_, 1 + sq_ * .55)) @ np.array([0, -HL / 2 - .115, 0, 1.]))[:3]
+        def quay(P):  # dat tua theo huong day, giu huong mat cua den
+            yy = nz(P[0] - P[1]); xx = nz(np.cross(yy, [math.sin(yaw), 0, math.cos(yaw)])); r_ = I(); r_[:3, 0], r_[:3, 1], r_[:3, 2] = xx, yy, np.cross(xx, yy); return r_
+        q0, q1 = (quay(day(lac[0], treo, dai=dd * scale, n=1, can=3.5)) for dd in (.20, .13))
+    gt = M(T((M(bot, T(0, -.02, 0)))[:3, 3])); lay = Rx(math.sin(g * 1.7) * .05)
+    F.add(TAS[0], 'threadred', M(bot, T(0, -.02, 0), Rz(sw), lay) if q0 is None else M(gt, q0, lay, Sc(scale)), seed=.2)
+    F.add(TAS[1], 'thread', M(bot, T(0, -.02, 0), Rz(sw * 1.35), Sc(.8)) if q1 is None else M(gt, q1, Sc(.8 * scale)), seed=.6)
     # tay
     hands = []
     for q, sg in enumerate((-1, 1)):
@@ -153,6 +166,8 @@ def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 
         front = R_ @ np.array([0, 0, 1.])
         end = end + front * max(0, -h[0]) * .22 * scale
         mid = (sh + end) / 2 + out * (.11 + max(0, -h[0]) * .2) * scale + np.array([0, -.045 * scale, 0]) + front * max(0, -h[0]) * .2 * scale
+        if tay is not None and (dich := dich_tay(tay[q], end + nz(end - mid) * .075 * scale)) is not None:
+            cu = mid; mid, ban = khop(sh, dich, .30 * scale, .365 * scale, out - R_ @ np.array([0, .5, .1])); mid = tron_khuyu(tay[q], cu, mid); end = ban - nz(ban - mid) * .075 * scale
         F.add(dyn(tube([sh, mid, end], [.030 * scale, .024 * scale, .020 * scale], 10, n=16)), 'limb', I())
         F.add(BALL, 'capwood', M(T(sh), Sc(.040 * scale)), cast=False)
         F.add(BALL, 'trim', M(T(mid), Sc(.028 * scale)), cast=False)

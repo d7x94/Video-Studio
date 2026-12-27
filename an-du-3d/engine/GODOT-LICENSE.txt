@@ -1,5 +1,6 @@
-Hai doan trong thu muc nay chuyen the tu Godot Engine 4.8 (https://github.com/godotengine/godot, tag 4.8-stable, commit 6b1d9928daae3867beddb1110a99468b4b09cf34):
-ham agx, awp trong r.cpp (servers/rendering/renderer_rd/shaders/effects/tonemap.glsl, servers/rendering/storage/environment_storage.cpp) va ham _nay trong lib.py (scene/animation/easing_equations.h).
+Cac doan sau chuyen the tu Godot Engine 4.8 (https://github.com/godotengine/godot, tag 4.8-stable, commit 6b1d9928daae3867beddb1110a99468b4b09cf34):
+ham agx, awp trong r.cpp (servers/rendering/renderer_rd/shaders/effects/tonemap.glsl, servers/rendering/storage/environment_storage.cpp) va ham _nay trong lib.py (scene/animation/easing_equations.h);
+ham khop, day, _ra trong ../thuvien/vat_ly.py (scene/3d/two_bone_ik_3d.cpp, spring_bone_simulator_3d.cpp, spring_bone_collision_sphere_3d.cpp, spring_bone_collision_capsule_3d.cpp).
 
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
 Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.

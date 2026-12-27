@@ -216,13 +216,20 @@ def texture(key_, img):
 
 # ---------------- khung va may ----------------
 class Frame:
-    def __init__(s): s.it = []; s.occ = []; s.pts = []; s.cam = None; s.shadow = (0, .5, 0, 4.5); s.env = {}; s.mem = []; s.bien = []; s.chinh = []
+    def __init__(s): s.it = []; s.occ = []; s.pts = []; s.cam = None; s.shadow = (0, .5, 0, 4.5); s.env = {}; s.mem = []; s.bien = []; s.chinh = []; s.decal = []
     def soft(s, pos, r, color, a=.5, add=False, noise=.6, seed=0.):
         """hat mem (lua, khoi, bui, hoi nuoc): dom tron mo co nhieu, bi vat gan hon che. add=True: cong sang"""
         if a > 0 and r > 0: s.mem.append((*pos, r, *rgb(color), a, 1. if add else 0., noise, seed))
-    def add(s, mesh, mat_, m=None, cast=True, static=False, two=False, noshadow=False, recv=True, seed=0., shadow_only=False, noreflect=False, tag=None):
-        fl = (1 if cast else 0) | (2 if two else 0) | (4 if noshadow else 0) | (16 if static else 0) | (0 if recv else 64) | (128 if shadow_only else 0) | (32 if noreflect else 0)
+    def add(s, mesh, mat_, m=None, cast=True, static=False, two=False, noshadow=False, recv=True, seed=0., shadow_only=False, noreflect=False, tag=None, nhandan=True):
+        fl = (1 if cast else 0) | (2 if two else 0) | (4 if noshadow else 0) | (16 if static else 0) | (0 if recv else 64) | (128 if shadow_only else 0) | (32 if noreflect else 0) | (0 if nhandan else 256)
         s.it.append((mesh, MATS[mat_], fl, seed, np.eye(4) if m is None else m))
+    def dan(s, m, khoa, anh, a=1., rough=None):
+        """Dan anh (PIL RGBA) len moi be mat nam trong hop don vi cua m (x, y tu -.5 den .5; chieu theo -z cua m, sau -.5 den .5): vet ban, vet nut, chu tren mat cong.
+        khoa: ten anh, moi anh mot khoa. rough: do nham moi cho cho dan. Vat khong nhan: F.add(..., nhandan=False). Toi da 16"""
+        if abs(np.linalg.det(m[:3, :3])) < 1e-14: return  # ty le 0: dang an
+        im = anh.convert('RGBA')
+        do = im.getchannel('A').point([round(255 * (12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055)) for x in np.arange(256) / 255])  # r_tex doi moi anh tu sRGB: ma hoa truoc de do mo giu dung, 50% van la 50%
+        s.decal.append((np.linalg.inv(m), texture('dc_' + khoa, im), texture('da_' + khoa, do), a, -1. if rough is None else rough))
     def nhan_vat(s, ten, tam):
         """danh dau nhan vat chinh (tam the gioi) de soi.py bao khi tam nam duoi phu de; khong anh huong hinh"""
         s.chinh.append((ten, np.asarray(tam, float)))
@@ -278,6 +285,7 @@ class Renderer:
         lib.r_env(fp(ev), fp(pts), len(F.pts), fp(occ), len(F.occ))
         rows = s.items(F, Fp, H)
         mem = np.array(F.mem or [[0] * 11], np.float32); lib.r_soft(len(F.mem), fp(mem))
+        dc = np.array([[*q[0][:3].ravel(), *q[1:]] for q in F.decal[:16]] or [[0] * 16], np.float32); lib.r_dan(min(16, len(F.decal)), fp(dc))
         if not TIA and not s.baked:
             sun = np.array(nz(np.array(e['sun'], float)), np.float32); lib.r_bake(fp(rows), len(rows), fp(sun), fp(np.array(e['sunc'], np.float32)), fp(np.array(e['sky'], np.float32)), 96, C.c_float(.7)); s.baked = True
         out = np.zeros((H, W, 3), np.uint8); shc = np.array(F.shadow, np.float32)

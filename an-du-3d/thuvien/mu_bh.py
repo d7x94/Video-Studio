@@ -2,6 +2,7 @@
 import math, numpy as np
 from lib import *
 from dong_tac import chan
+from vat_ly import khop, dich_tay, tron_khuyu
 PI = math.pi
 
 COLORS = ['#f4b913', '#b8382b', '#1f7a78', '#ece3cf', '#27426b', '#8aa878', '#d9879b', '#e7e9ee', '#73777f', '#d9601f', '#2a2c31',
@@ -107,8 +108,9 @@ POSE = dict(
 )
 
 def mu(F, m, i=1, walk=0.0, run=1.0, brake=0.0, pose='chay', pose2=None, pk=0.0, hop=0.0, lean=0.0, tilt=0.0, sq=0.0,
-       paint_=None, antenna=0.0, legh=.20, t=0.0, lights=True, scale=1.0, look=0.0, occ=True, chinh=None):
-    """m: ma tran dat chan (mat ve +z). walk: pha buoc (rad). run 0..1: do manh buoc chay. brake 0..1: den do sau gay.
+       paint_=None, antenna=0.0, legh=.20, t=0.0, lights=True, scale=1.0, look=0.0, occ=True, chinh=None, tay=None):
+    """tay: (tay ben -x, tay ben +x) diem can cham trong the gioi, moi ben None | (x, y, z) | (x, y, z, k 0..1): khuyu tu gap.
+    m: ma tran dat chan (mat ve +z). walk: pha buoc (rad). run 0..1: do manh buoc chay. brake 0..1: den do sau gay.
     pose/pose2/pk: tron hai dang tay. Tra ve vi tri the gioi {c (tam mu), top, lamp}"""
     pm = paint_ or f'mu_{i % 22}'
     base = M(m, Sc(max(scale, 1e-3)))
@@ -150,7 +152,7 @@ def mu(F, m, i=1, walk=0.0, run=1.0, brake=0.0, pose='chay', pose2=None, pk=0.0,
         F.add(SHOE, 'mu_giay', fm); F.add(SOLE, 'mu_de', M(fm, T(0, -.026, .002)))
     # tay
     hands = []
-    for sg in (-1, 1):
+    for q, sg in enumerate((-1, 1)):
         sw = math.sin(walk + (PI if sg > 0 else 0))
         run_h = np.array([sg * .262, -.07 + .06 * max(0, sw) * run, sw * .16 * run + .02])
         def get(name):
@@ -160,6 +162,8 @@ def mu(F, m, i=1, walk=0.0, run=1.0, brake=0.0, pose='chay', pose2=None, pk=0.0,
         if 'vay' in (pose, pose2) and sg > 0: h = h + [math.sin(t * 13) * .05 * (pk if pose2 == 'vay' else 1), 0, 0]
         sh = np.array([sg * .185, -.035, .0])
         el = (sh + h) / 2 + np.array([sg * .05, -.035, -.025])
+        if tay is not None and (dich := dich_tay(tay[q], (body @ np.r_[h, 1])[:3])) is not None:
+            cu = el; el, h = khop(sh, np.linalg.solve(body[:3, :3], dich - body[:3, 3]), .16, .16, (sg, -.6, -.3)); el = tron_khuyu(tay[q], cu, el)
         S_, E_, H_ = [(body @ np.r_[v, 1])[:3] for v in (sh, el, h)]
         _limb(F, S_, E_, .021 * scale, 'mu_da'); _limb(F, E_, H_, .019 * scale, 'mu_da')
         hm = M(body, T(h))
