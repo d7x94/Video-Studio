@@ -62,7 +62,7 @@ def s04(t, g, F):
     cabinet(F, T(0, 0, -.55), op, lk if t > .84 else 0)
     money_stack(F, M(T(0, .845, -.42), Sc(.72)))
     puff(F, t, .63, (0, .02, .1), 24, .09, spd=2.2, seed=11)
-    cam_move(F, t, [(0, (1.3, 1.65, 5.0)), (.6, (.5, 1.4, 4.5), 'ra'), (1.7, (.08, 1.18, 3.3))], [(0, (0, 1.1, -.3)), (1.7, (0, 1.08, -.2))], fov=36, ap=.007, shake=.016 * math.exp(-9 * max(0, t - .62)) * (t > .62) + .008 * math.exp(-10 * max(0, t - 1.13)) * (t > 1.13))
+    cam_move(F, t, [(0, (1.3, 1.65, 5.0)), (.6, (.5, 1.4, 4.5), 'ra'), (1.7, (.08, 1.18, 3.3))], [(0, (0, 1.1, -.3)), (1.7, (0, 1.08, -.2))], fov=36, ap=.007, muot=True, cham=[(.62, .8), (1.13, .5)])
     F.shadow = (0, 1.0, -.6, 3.4)
 @shot('Vậy hai')
 def s05(t, g, F):
@@ -78,7 +78,7 @@ def s05(t, g, F):
     F.shadow = (.4, .4, .0, 2.2)
 @shot('Hình dung')
 def s06(t, g, F):
-    kit(F, g)
+    kit(F, g, light='xien'); motes(F, g)  # nang xien qua cua so luc bao gao hien ra; vung bong phai trum ca cua so
     pop = moc('bao gạo') - moc('Hình dung') + .12; land = pop + .44
     drop = max(0, .28 - t) ** 2 * 18; sq = spring(t - .28, 3, 6) * .16 + key(t, [(0, 0.), (pop - .42, 0.), (pop, .42, 'vao')])
     wob = math.sin(t * 34) * .09 * clip((t - pop + .5) / .5)
@@ -93,7 +93,7 @@ def s06(t, g, F):
     arms = pose(t, [(0, 'rest'), (pop, 'cheer'), (land + .3, 'hips')])
     SACK.draw(F, x=0, z=.1, y=hop, yaw=(1 - EASE['ra'](clip(u / .42))) * -5.0 if vis else 0, f=1.0, sq=sqs, arms=arms, scale=s, occ=vis)
     cam_move(F, t, [(0, (.0, 1.5, 3.7)), (pop - .1, (-.25, 1.2, 3.3)), (pop + .3, (.2, 1.35, 4.9), 'ra'), (2.2, (.42, 1.32, 4.55))], [(0, (0, .4, 0)), (pop - .1, (0, .42, 0)), (pop + .35, (0, .92, 0), 'ra')], fov=36, ap=.007, shake=.03 * math.exp(-8 * max(0, t - pop)) * (t > pop))
-    F.shadow = (0, .7, -.3, 3.2)
+    F.shadow = (0, 1., -1., 3.6)
 @shot('Mỗi lon')
 def s07(t, g, F):
     kit(F, g)

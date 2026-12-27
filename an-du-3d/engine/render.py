@@ -18,6 +18,9 @@ from lib import Frame, Renderer, NGANG
 KHO = (1920, 1080) if NGANG else (1080, 1920); DUOI = '_ngang' if NGANG else ''  # ban 16:9 nam rieng: build/cuoi_ngang, thu_ngang_N.jpg...
 import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
 (P / 'build').mkdir(exist_ok=True); lib.BAO_HOA = float(kit.N.get('bao_hoa', 1))
+if (mp := kit.N.get('mau_phim')) is not None:
+    if mp != 'agx' and not isinstance(mp, (int, float)): sys.exit(f'[LOI] mau_phim chi nhan "agx" hoac so tu 0 den 1, dang la {mp!r}')
+    lib.AGX = 1. if mp == 'agx' else float(mp)
 
 def spans():
     S = kit.SHOTS
@@ -37,7 +40,7 @@ def khoa(fn, st, en, extra):
     if inspect.isfunction(b) and not re.search(r'\bbia\s*\(', goc.replace(inspect.getsource(b), '')): goc = goc.replace(inspect.getsource(b), '')
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
     tia = 'tia' if os.environ['AN_DU_TIA'] == '1' else ''
-    h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}{DUOI}{sub.PD if NGANG else ""}{kit.N.get("bao_hoa", "")}').encode())
+    h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}{DUOI}{sub.PD if NGANG else ""}{kit.N.get("bao_hoa", "")}{kit.N.get("mau_phim", "")}').encode())
     for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py'), *(P / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
     for c in kit.N['cum']:
         if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())

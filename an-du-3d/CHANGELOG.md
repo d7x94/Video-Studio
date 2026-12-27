@@ -1,5 +1,26 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.13.0] - 2026-12-27
+Kỹ thuật ánh sáng, màu và chuyển động học từ mã nguồn Godot Engine 4.8. Vẫn dùng bộ render C++ riêng, không cần cài Godot.
+
+### Thêm
+- Sương thể tích: `suong`, `suong_g`, `suong_cao`, `suong_nang`, `suong_den` trong `F.env`; vệt nắng qua cửa sổ, quầng quanh bóng đèn. Mặc định tắt.
+- `kit(F, g, light='xien')`: bếp có nắng xiên từ cửa sổ sau nhà.
+- Đèn điểm đổ bóng khi không dò tia: `bong_den`, tối đa 8 đèn.
+- Màu phim AgX: `"mau_phim": "agx"` hoặc số từ 0 đến 1 trong `scenes.json`. Mặc định tắt.
+- `cam_move(..., muot=True)` và `key_muot`: đi qua các mốc giữa mà không khựng, không vượt mốc. `cam_move(..., cham=[(giây, mạnh)])`: rung máy khi va chạm, tự tắt. Kiểu `'nay'` (nảy), `'dan'` (dây thun) cho `key`.
+
+### Đổi
+- Bối cảnh trong đầu, phòng ngủ, sân đêm bật sẵn bóng đèn điểm: **dự án cũ dùng ba bối cảnh này dựng lại (không dò tia) sẽ có thêm bóng đổ và chậm hơn**, muốn như cũ đặt `bong_den` bằng 0 trong `F.env`.
+- `vi-du/bao-gao`: `s04` dùng `muot`, `cham`; `s06` dùng `xien`.
+
+### Đã thử
+- Máy 4 lõi, `vi-du/bao-gao` 9:16 không dò tia: chạy trọn `tieng`, `thu`, `nhap`, `cuoi`, `bia`, `kiem`, `giao`. `kiem` còn hai mục `[XEM]` có từ trước: 5 số chính và lặp cỡ cảnh.
+- Chỉ xem khung thử, chưa dựng trọn: có dò tia (`s04`, `s06`, `s28`), 16:9 (`s06`), `mau_phim` cả video mẫu, `den-long`, `caphe`, `ket-xe`.
+- Khung 1080x1920 không dò tia: cảnh quán có 8 đèn 1,31 thành 2,09 giây/khung (4 đèn 1,51); bật sương 1,06 thành 1,52. Không bật thì tốc độ như 0.12.0.
+- Đã thử và bỏ: giảm nhấp nháy đốm sáng bằng cách tăng độ nhám theo độ cong (cách của Godot), đo không bớt nhấp nháy.
+- Máy 2 lõi chưa thử.
+
 ## [0.12.0] - 2026-12-27
 Khổ 16:9, chuyển động nhân vật dùng chung, cảnh ruộng nhẹ hơn, màu bớt gắt.
 

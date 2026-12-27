@@ -587,7 +587,7 @@ GY3 = _gyri(9, -3.0, -4.2, 4.2, [2.5, 2.8, 3.1, 3.4, 3.7, 4.0, 4.35, 4.7], .12, 
 
 HEADENV = dict(sun=(-.45, .66, .60), sunc=(.62, .70, 1.25), sky=(.14, .12, .30), gnd=(.10, .05, .09), filld=(.8, .28, .45),
                fillc=(.55, .25, .60), exposure=1.02, sat=1.05, vig=.46, bloom=.34, warm=.0, soft=.09, contrast=.15, lift=.012,
-               skyt=(.006, .006, .030), skyh=(.055, .030, .12), clouds=.25, fog=0., refl=0, ngoai=1)
+               skyt=(.006, .006, .030), skyh=(.055, .030, .12), clouds=.25, fog=0., refl=0, ngoai=1, bong_den=8)
 
 
 def head(F, t, dim=0., tint=None, sparks=True):
@@ -772,7 +772,7 @@ def bedroom(F, t, lamp_on=0., day=0., turn=0.):
     """phong ngu ban dem, nhin tu cuoi giuong ve dau giuong. day 0..1: trang sang; turn: tro minh"""
     night = dict(sun=(.55, .55, .62), sunc=(.42, .66, 1.35), sky=(.12, .15, .32), gnd=(.07, .05, .07), filld=(-.7, .3, .5),
                  fillc=(.22, .24, .52), exposure=1.08, sat=1.02, vig=.5, bloom=.32, warm=-.01, soft=.10, contrast=.16, lift=.012,
-                 skyt=(.01, .015, .06), skyh=(.04, .06, .16), clouds=.0, fog=0., refl=0, ngoai=0)
+                 skyt=(.01, .015, .06), skyh=(.04, .06, .16), clouds=.0, fog=0., refl=0, ngoai=0, bong_den=2)
     if day > 0:
         night.update(sunc=(.42 + 2.9 * day, .66 + 1.8 * day, 1.35 - .2 * day), sky=(.12 + .3 * day, .15 + .3 * day, .32 + .3 * day),
                      fillc=(.22 + .25 * day, .24 + .2 * day, .52 + .1 * day), exposure=1.08 - .16 * day)

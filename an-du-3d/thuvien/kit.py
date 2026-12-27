@@ -54,8 +54,17 @@ def flying_grains(F, t, t0, src, vel, n=60, spread=.45, rate=.008, floor=.02, se
             p = p + v * uu; p[1] -= g * uu * uu / 2; s = scale if u < die else 0
         F.add(GRAIN_LO, 'rice', M(T(p), Ry(k[i, 0] * 6.28 + min(u, .6) * 9 * (u > 0)), Rx(k[i, 1] * .5 + max(0, min(u, .5)) * 6), Sc(s)), cast=s > 0, seed=(i * .17) % 1)
 
-def cam_move(F, t, ks_pos, ks_tgt, fov=36, ap=.006, focus=None, shake=0., roll=0.):
-    p = np.array(key(t, ks_pos), float); q = np.array(key(t, ks_tgt), float)
+def rung(t, t0, manh=.6, tat=.5, hz=9., seed=0):
+    """Rung may khi va cham: goc lech (ngang, doc, nghieng) bang radian. Do rung la binh phuong cua do manh con lai nen dau gat, cuoi em; duong rung la nhieu tron, khong lap deu nhu sin"""
+    u = t - t0
+    if not 0 <= u < tat: return 0., 0., 0.
+    k = (manh * (1 - u / tat)) ** 2 * clip(u / .02); r = rng(977 + seed); a = r.uniform(-1, 1, (3, int(tat * hz) + 3)); a[:, 0] = np.where(r.random(3) < .5, -1, 1); i = int(u * hz); x = sm(0, 1, u * hz - i)
+    d = a[:, i] * (1 - x) + a[:, i + 1] * x; return .035 * k * d[0], .045 * k * d[1], .03 * k * d[2]
+def cam_move(F, t, ks_pos, ks_tgt, fov=36, ap=.006, focus=None, shake=0., roll=0., muot=False, cham=()):
+    """muot=True: may troi lien qua cac moc, khong khung lai (key_muot). cham=[(giay, manh)]: rung khi va cham, tu tat trong khoang nua giay, manh 0..1 (xem rung)"""
+    k = key_muot if muot else key; p = np.array(k(t, ks_pos), float); q = np.array(k(t, ks_tgt), float)
+    for i, (t0, manh_) in enumerate(cham):
+        dx, dy, r = rung(t, t0, manh_, seed=i); f = nz(q - p); ngang = nz(np.cross(f, [0, 1., 0])); q = q + (ngang * dx + np.cross(ngang, f) * dy) * np.linalg.norm(q - p); roll += r
     if shake:
         p = p + np.array([math.sin(t * 71), math.cos(t * 83), 0]) * shake; q = q + np.array([math.sin(t * 67 + 1), math.cos(t * 59), 0]) * shake
     F.camera(p, q, fov=fov(t) if callable(fov) else fov, ap=ap, focus=focus, roll=roll)
@@ -73,7 +82,7 @@ def lia(F, t, g, ra=.2, vao=.2, goc=.45, huong=1):
         p = F.cam[:3].astype(float); d = F.cam[3:6] - p; c, s = math.cos(a), math.sin(a)
         F.cam[3:6] = p + np.array([c * d[0] - s * d[2], d[1], s * d[0] + c * d[2]])
 def kit(F, g, light='sang', cal=('NĂM', '2026', 'bây giờ'), bars=True, **kw):
-    F.env = dict(LIGHT[light]); kitchen(F, g, cal=cal, **kw); gobo(F, F.env['sun'], bars=bars)
+    F.env = dict(LIGHT[light]); kitchen(F, g, cal=cal, **kw); gobo(F, F.env['sun'], bars=bars) if light != 'xien' else gobo(F, F.env['sun'], at=(-1.48, 2.03, -3.), dist=3., w=1.5, h=1.62, bars=bars)
 
 # nuoc ban: hat va vong lan tren mat ruong
 WAVE = tube([(math.sin(a), 0, math.cos(a)) for a in np.linspace(0, 2 * PI, 48)], .011, 5, caps=False)

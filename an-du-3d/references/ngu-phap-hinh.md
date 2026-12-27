@@ -19,8 +19,11 @@ Hàm cảnh phải **chỉ phụ thuộc t và g**: không cộng dồn, không 
 ## Công cụ
 - Thời gian: `moc('cụm từ', lần)` là giây của tiếng trong lời; trong cảnh dùng hiệu `moc('b') - moc('a')` để cú chạm trùng tiếng khóa.
 - `key(t, [(giây, giá trị, kiểu)])` kiểu `'ra'`, `'vao'`, `'qua'` (vượt đích rồi về); `sm(a, b, x)`; `spring(t - c, tần số, độ tắt)`; `lerp`, `clip`.
+- `key` giảm tốc về 0 ở mỗi mốc nên máy quay khựng lại rồi mới đi tiếp. Đường máy từ ba mốc trở lên muốn trôi liền thì `cam_move(..., muot=True)`, hoặc `key_muot(t, ks)` cho vật; không vượt quá giá trị của mốc nào và bỏ qua kiểu `'ra'`, `'em'`.
+- Kiểu thêm cho `key`: `'nay'` (rơi rồi nảy ba lần, chạm lần đầu ở 36% quãng thời gian: đặt tiếng động ở đó), `'dan'` (dây thun rung quanh đích).
+- Rung máy khi va chạm: `cam_move(..., cham=[(giây, mạnh)])`, mạnh từ 0 đến 1 (0,5 là khóa bập, 0,8 là cửa tủ đóng sầm), tự tắt trong nửa giây. Dùng thay cho `shake=` viết tay bằng `math.exp`.
 - Ma trận: `T, Sc, Rx, Ry, Rz, M(...)`. Vật mới: `rbox, lathe, tube, ellipsoid, surf, heightfield, merge`, chất liệu `mat(tên, ...)`, rồi `F.add(mesh, 'tên', M(...))`.
-- Ánh sáng bếp `LIGHT['sang'|'vang'|'toi']`; ruộng `paddy(F, g, 'sang'|'bao'|...)` theo khóa trong `PADDY`.
+- Ánh sáng bếp `LIGHT['sang'|'vang'|'toi'|'xien']` (`xien`: nắng xiên từ cửa sổ sau nhà, xem mục "Sương, vệt nắng, bóng đèn"); ruộng `paddy(F, g, 'sang'|'bao'|...)` theo khóa trong `PADDY`.
 - Đèn điểm `F.pts`, bóng tiếp đất `F.occ`, vùng bóng `F.shadow`.
 - Lia nhòe qua điểm cắt: `lia(F, t, g, ra=.2, vao=0)` cuối cảnh trước, `lia(F, t, g, ra=0, vao=.25)` đầu cảnh sau, cùng `huong`; gọi sau `cam_move`. Dùng khi đổi bối cảnh hoặc đổi hồi, không dùng ở mọi điểm cắt (clip mẫu hai: khoảng năm lần trong 215 giây).
 
@@ -53,6 +56,14 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 
 ## Bố cục khổ dọc
 Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Đặt `phu_de.y` khác thì vùng trống dời theo (`soi.py` đọc cùng giá trị). Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
+
+## Sương, vệt nắng, bóng đèn
+Đặt trong `F.env` sau khi gọi hàm dựng nền; chạy cả khi có và không có dò tia, trừ chỗ ghi rõ.
+
+- **Vệt nắng qua cửa sổ:** `kit(F, g, light='xien'); motes(F, g)` rồi `F.shadow = (0, 1., -1., 3.6)`: vùng bóng phải trùm cả cửa sổ, không thì mất vệt nắng. Hợp cảnh hiện ra, cảnh lặng; mẫu ở `s06` của `vi-du/bao-gao`. Đừng dùng cho cảnh có biển cần đọc xa máy: sương làm chữ nhạt đi.
+- **Sương thể tích:** `suong` là độ đặc mỗi mét (0 là tắt; 0,02 đến 0,03 là vừa, từ 0,05 thì cả khung đục như sữa), `suong_cao` độ dày lớp sương sát đất tính bằng mét (0 là đều), `suong_g` độ dồn sáng về phía nguồn (0,25 đến 0,5), `suong_nang` và `suong_den` nhân phần do nắng và do đèn điểm. Chỉ muốn quầng quanh bóng đèn: `suong=.03, suong_nang=0`. Trời sáng ngoài trời thì nắng phủ khắp nên cả khung bạc đi: dùng `fog` như trước.
+- **Bóng của đèn điểm** (bản không dò tia; bản dò tia đã có sẵn): `bong_den` là số đèn mạnh nhất được đổ bóng, tối đa 8, chỉ tính đèn có tầm (số cuối của `F.pts`) trên 0,3. Bật sẵn ở bối cảnh trong đầu, phòng ngủ, sân đêm. Đặt đủ cho mọi đèn trong cảnh: ít hơn mà đèn tắt mở thì bóng nhảy từ đèn này sang đèn kia.
+- **Màu phim AgX:** `"mau_phim": "agx"` trong `scenes.json` (hoặc số từ 0 đến 1 để pha) làm vùng rất sáng ngả dần về trắng thay vì bệt thành mảng vàng, đỏ. Áp dụng cho cả video, đổi thì soi lại màu mọi cảnh. Mặc định tắt.
 
 ## Dò tia và chất liệu mới
 `"do_tia": true` trong `scenes.json` đổi ánh sáng dội nướng sẵn thành dò tia mỗi khung (Embree): khe kẹt, chân vật tối tự nhiên, vật bóng phản chiếu vật quanh nó; tường, sứ và vật bóng dùng vân khác một chút. Bỏ cờ thì hình như bản không dò tia. Bối cảnh ngoài trời tự dựng phải đặt `F.env['ngoai'] = 1` để vật phản chiếu trời; không đặt thì phản chiếu một cửa sổ trong nhà.

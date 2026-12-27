@@ -108,8 +108,10 @@ def nhip(P):
         doan.sort(key=lambda x: x[0]); doan[0][0] = 0.; kq["nhac"] = {**kq["nhac"], "doan": doan}; la = {k for _, k in kq["nhac"]["doan"]} - {"tuoi", "len", "cang", "am", "nghi"}
         if la: sys.exit(f"[LOI] nhac.doan: khong co kieu {sorted(la)} (co: tuoi, len, cang, am, nghi)")
     if D.get("do_tia"): kq["do_tia"] = True
-    for k in ("bao_hoa", "phu_de_ngang"):
+    for k in ("bao_hoa", "mau_phim", "phu_de_ngang"):
         if k in D: kq[k] = D[k]
+    mp = kq.get("mau_phim", 0)
+    if mp != "agx" and not (isinstance(mp, (int, float)) and 0 <= mp <= 1): sys.exit(f'[LOI] mau_phim chi nhan "agx" hoac so tu 0 den 1, dang la {mp!r}')
     (P / "nhip.json").write_text(json.dumps(kq, ensure_ascii=False, indent=0), encoding="utf-8"); return kq
 def srt(P, N):
     f = lambda t: f"{int(t // 3600):02}:{int(t // 60 % 60):02}:{int(t % 60):02},{int(t * 1000 % 1000):03}"; C = N["cum"]
