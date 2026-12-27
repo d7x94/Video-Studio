@@ -24,6 +24,12 @@ assert.throws(() => ddGt({ la: 1 }, 1, u, h), /gia tri sai/);
 const st = ddSt({ expr: 'a', di: { tu: 1, den: 2 }, khi: [{ tu: '+1', expr: 'b' }] }, 2, u, h);
 assert.strictEqual(st.expr, 'b');
 assert.strictEqual(st.di.den, 2); // lenh di khong bi tinh thanh so
+// diem tay, danh sach tay ve truoc: [a, b] la toa do / danh sach, khong noi suy thanh mot so (tung lam mat canh tay)
+const tay = ddSt({ x: [0, 10], hl: [50, -30], hr: [{ song: [7, 0, 1] }, 52], armFront: [-1, 1], khi: [{ tu: '+1', hl: [60, [0, 10]] }] }, 2, u, h);
+assert.strictEqual(tay.x, 5);
+assert.deepStrictEqual([...tay.hl], [60, 5]);
+assert.deepStrictEqual([...tay.hr], [7, 52]);
+assert.deepStrictEqual([...tay.armFront], [-1, 1]);
 // file mau: moc dung cu phap, ten boi canh, do vat, hieu ung deu co trong thu vien
 const tv = nguon('thu-vien.js');
 const co = (nhom, ten) => new RegExp(`DD\\.${nhom}(\\.${ten}\\b|\\['${ten}'\\])`).test(tv) || Object.prototype.hasOwnProperty.call(ctx.DD[nhom] || {}, ten);

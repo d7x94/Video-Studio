@@ -29,7 +29,7 @@ Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như n�
 
 ## Soát hình trước khi xuất
 
-`python3 hq/hq.py soat v1` (vài chục giây; `xuat` và `giao` tự chạy). Dùng được cho cả `v1.js`. `TAY-GIAT` làm `xuat` dừng với dự án có `vN.canh.json` (đã xem khung hình và đúng ý thì đặt `HQ_BO_SOAT=1`); các mã khác chỉ cảnh báo. `TAY-NHAY` cũng báo ở động tác nhanh (ngã, ném, giật mình): xem khung hình rồi quyết.
+`python3 hq/hq.py soat v1` (vài chục giây; `xuat` và `giao` tự chạy). Dùng được cho cả `v1.js`. `TAY-GIAT` làm `xuat` dừng với dự án có `vN.canh.json` (đã xem khung hình và đúng ý thì đặt `HQ_BO_SOAT=1`; mẫu `hq-mau-canh` cần đặt vì có cảnh lau ghế, đóng đinh); các mã khác chỉ cảnh báo. `TAY-NHAY` cũng báo ở động tác nhanh (ngã, ném, giật mình): xem khung hình rồi quyết.
 
 | Mã | Nghĩa | Ngưỡng |
 |---|---|---|
@@ -74,7 +74,7 @@ Bối cảnh `london` (`dem`, `mui`), `xuong-bia`, `phong`, `ngoai-o`. Đồ v�
 
 | Viết | Nghĩa |
 |---|---|
-| `[a, b]` | chạy đều hết góc quay, êm hai đầu |
+| `[a, b]` | chạy đều hết góc quay, êm hai đầu (trừ `hl`, `hr`, `fl`, `fr`, `look`, `armFront`, `behind`, `box`: là tọa độ hoặc danh sách, từng phần tử có thể là giá trị động) |
 | `{"tu": a, "den": b, "luc": mốc, "dai": giây, "em": "deu\|muot\|mem\|vao\|ra"}` | đổi từ a sang b |
 | `{"song": [giữa, biên, tần số]}` | dao động sin |
 | `{"nhun": [giữa, biên, tần số]}` | dao động một phía (nhún, nhảy) |
