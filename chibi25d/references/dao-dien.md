@@ -27,6 +27,23 @@ Tùy chọn chung: `luc` (mốc bắt đầu), `mat` (`trai`, `phai`, `thang`), 
 
 Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như níu hơn là ôm chặt (đầu chibi to, ôm sát thì che mặt).
 
+## Soát hình trước khi xuất
+
+`python3 hq/hq.py soat v1` (vài giây; `giao` tự chạy). Chỉ cảnh báo, không chặn. Dùng được cho cả `v1.js`.
+
+| Mã | Nghĩa | Ngưỡng |
+|---|---|---|
+| `MAT-BI-CHE` | nhân vật vẽ sau che mặt | 0,4 s |
+| `MAT-NGOAI-KHUNG` | mặt sát hoặc ngoài mép | 0,8 s |
+| `CHU-DE-MAT` | phụ đề, tiêu đề đè mặt | 0,4 s |
+| `TAY-CHE-MAT` | bàn tay nằm trên mặt | 0,4 s |
+| `TAY-QUA-TAM` | tay duỗi quá tầm | 0,4 s |
+| `DUNG-YEN` | không nhân vật nào đổi vị trí, đầu, mặt, tay; không ai nói | 2 s |
+
+Không soát được: đồ vật che mặt, bàn tay vẽ xấu hay sai ngón, đồ vật bay, ảnh bìa. Vẫn phải xem khung hình.
+
+Trong `dien`, các việc `dung`, `ngoi`, `khoanhtay` và lúc chờ ném tự diễn nhẹ; tùy chọn `yen` để tắt.
+
 ## Khung file
 
 ```json

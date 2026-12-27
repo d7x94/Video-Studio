@@ -10,7 +10,7 @@
   {"t": "s2:Đó", "boi": "san", "may": {"can": "NAM"}, "dien": [["NAM", "dung", 0, {"expr": "sad", "cam": "dep"}]], "in": "dissolve"},
   {"t": "s3", "in": "whip", "boi": "duong", "may": {"co": "toan"}, "dien": [["TEO", "chay", "-420>120", {"luc": "+0.2", "dai": 1.9}]]},
   {"t": "s3:vấp", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "nga", 110, {"mat": "trai"}]]},
-  {"t": "s3:Bà", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "ngoi", 110, {"luc": "+0", "expr": "scared", "mat": "trai"}], ["NAM", "di", "-420>-90", {"expr": "worry", "mat": "phai"}]]},
+  {"t": "s3:Bà", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "ngoi", 110, {"luc": "+0", "expr": "scared", "mat": "trai"}], ["NAM", "di", "-330>-90", {"expr": "worry", "mat": "phai"}]]},
   {"t": "s3:giơ", "boi": "duong", "may": {"co": "vua"}, "dien": [["TEO", "ngoi", 110, {"luc": "-1", "expr": "scared", "mat": "trai"}], ["NAM", "gio", -90, {"toi": "TEO", "ha": "s3:hạ", "expr": "worry"}]]},
   {"t": "s4", "boi": "san", "may": {"co": "vua"}, "dien": [["MA", "noi", -150, {"expr": "grumpy", "mat": "phai"}], ["TEO", "khoanhtay", 150, {"expr": "sad", "mat": "trai"}]], "in": "whip"},
   {"t": "s4:Tèo#1", "boi": "san", "may": {"can": "TEO"}, "dien": [["TEO", "khoanhtay", 60, {"expr": "sad"}]]},

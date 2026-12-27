@@ -50,3 +50,13 @@ for (const s of M.goc) {
   for (const o of [...(s.lop || []), ...(s.tren || [])]) if (o.vat) assert(co('vat', o.vat), 'vat ' + o.vat);
 }
 console.log('[OK] dao-dien: moc, gia tri dong, lop y dinh, file canh mau');
+// bo soat hinh: du lieu gia co loi phai bat, khung sach khong duoc bao
+const { phanTich, BUOC } = require('../chibi25d/hq/soat.js');
+const ng = (ten, x, y, them) => ({ ten, x, y, r: 100, tay: [[x - 150, y + 250], [x + 150, y + 250]], dai: 0, noi: 0, nghieng: 0, quay: 0, mat: '', ...them });
+const chuoi = f => Array.from({ length: 15 }, (_, i) => ({ t: i * BUOC, goc: 1, chuyen: false, ng: f(i), chu: [] }));
+const loi = f => phanTich(chuoi(f)).map(x => x.loi.split(' ')[0]);
+assert.deepStrictEqual(loi(i => [ng('A', 300 + i * 30, 700)]), []);
+assert.deepStrictEqual(loi(() => [ng('A', 540, 700)]), ['DUNG-YEN']);
+assert.deepStrictEqual(loi(i => [ng('A', 540, 700, { noi: .5 }), ng('B', 560, 720, { quay: i % 2 })]), ['MAT-BI-CHE']);
+assert.deepStrictEqual(loi(() => [ng('A', 10, 700, { noi: .5 })]), ['MAT-NGOAI-KHUNG']);
+console.log('[OK] soat: bat dung loi che mat, ngoai khung, dung yen');

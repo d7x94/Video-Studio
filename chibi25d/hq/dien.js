@@ -11,14 +11,21 @@ function ddVoi(ch, sd, x0, X, Y, face) {
   return n > 150 ? [p[0] * 150 / n, p[1] * 150 / n] : p;
 }
 
+// dien nhe khi cho: ngo quanh, nghieng dau, nhun (tat bang opts yen)
+function ddCho2(c, t, st, nhun) {
+  if (c.o.yen) return st;
+  const n = (f, p) => Math.tanh(3 * Math.sin(t * f + c.ch.seed * p));
+  return { ...st, face: (st.face ?? c.mat) + .28 * n(2.3, 1), tilt: (st.tilt || 0) + .09 * n(1.7, 2), ...(nhun ? { crouch: .12 * Math.max(0, n(3.1, 3)) } : {}) };
+}
+
 // moi viec tra ve {vi: t => x, st: (t) => manh st, cuoi: x cuoi, them: [lop phu]}
 const VIEC = {
-  dung: (c) => ({ st: t => ({ ...DT.dung(t, c.ch.seed), face: c.mat }) }),
+  dung: (c) => ({ st: t => ddCho2(c, t, { ...DT.dung(t, c.ch.seed), face: c.mat }, true) }),
   noi: (c) => ({ st: t => { const k = noi(t, c.canh), v = Math.sin(t * 5 + c.ch.seed); return { ...DT.dung(t, c.ch.seed), face: c.mat, talk: k, ...(c.mat >= 0 ? { hr: [46 + 12 * v, 40 - 30 * k] } : { hl: [-46 - 12 * v, 40 - 30 * k] }) }; } }),
   di: (c) => ddDi(c, 'di'),
   chay: (c) => ddDi(c, 'chay'),
-  ngoi: (c) => ({ st: t => ({ face: c.mat, sit: eio(seg(t, c.luc, c.luc + .5)), ...(c.o.ghe != null ? { seat: 150 } : {}), tilt: .04 * Math.sin(t * 1.4) }) }),
-  khoanhtay: (c) => ({ st: t => ({ ...DT.dung(t, c.ch.seed), face: c.mat, tilt: .06 * (c.mat >= 0 ? 1 : -1), hl: [c.ch.D.sw * .7, 58], hr: [-c.ch.D.sw * .7, 72], armFront: [-1, 1] }) }),
+  ngoi: (c) => ({ st: t => ddCho2(c, t, { face: c.mat, sit: eio(seg(t, c.luc, c.luc + .5)), ...(c.o.ghe != null ? { seat: 150 } : {}) }) }),
+  khoanhtay: (c) => ({ st: t => ddCho2(c, t, { ...DT.dung(t, c.ch.seed), face: c.mat, hl: [c.ch.D.sw * .7, 58], hr: [-c.ch.D.sw * .7, 72], armFront: [-1, 1] }, true) }),
   // gio <toi: nhan vat kia>: gio tay ve phia dau ho (coc, xoa dau); opts ha: moc ha tay xuong
   gio: (c) => {
     const d = c.kia.cuoi >= c.x ? 1 : -1, sd = d, ha = c.ha;
@@ -40,6 +47,7 @@ const VIEC = {
       st: t => {
         const k1 = sm(seg(t, c.luc, c.luc + .28)), k2 = eout(seg(t, ra - .12, ra + .1)), ve = sm(seg(t, ra + .45, ra + .8));
         const p = [lerp(lerp(30, -70, k1), 130, k2), lerp(lerp(90, -90, k1), -40, k2)], q = [lerp(p[0], 14, ve), lerp(p[1], 130, ve)];
+        if (t < c.luc - .1) return ddCho2(c, t, { face: d * .5, ...DD.cam[ten]({ ben: d }) }, true); // lam le, ngo truoc khi nem
         return { face: d * .7, lean: d * (-.16 * k1 + .34 * k2) * (1 - ve), crouch: .25 * k1 * (1 - k2), [tay]: [d * q[0], q[1]], ...(t < ra ? DD.cam[ten]({ ben: d }) : { [d > 0 ? 'or' : 'ol']: undefined }) };
       },
       them: [{ vat: 'bay', cua: ten, p0: tu, p1: c.dich, luc: ra, dai: c.o.dai_bay ?? .75, cao: c.o.cao ?? 260 }],

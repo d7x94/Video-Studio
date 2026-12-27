@@ -22,6 +22,7 @@ function html() {
   const src = [...truoc.map(f => path.join(LIB, f)), ...giua].map(f => fs.readFileSync(f, 'utf8'));
   if (fs.existsSync(canh)) src.push(`const VIDEO = daoDien(${JSON.stringify(JSON.parse(fs.readFileSync(canh, 'utf8'))).replace(/</g, '\\u003c')});`);
   src.push(fs.readFileSync(path.join(LIB, 'main.js'), 'utf8'));
+  if (MODE === 'soat') src.push(fs.readFileSync(path.join(LIB, 'soat.js'), 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
@@ -65,6 +66,12 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
       if (r.length >= 12) break;
     }
     if (r.length) { console.error(`[LOI] ${V} khung hong:\n${r.slice(0, 12).join('\n')}`); process.exit(1); } console.log(V, 'khong loi');
+  } else if (MODE === 'soat') { // soat hinh: chi canh bao, khong chan xuat
+    const { phanTich, BUOC } = require('./soat.js'); const total = JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)).total; const n = Math.ceil(total / BUOC - 1e-6), mau = [];
+    for (let a = 0; a < n; a += 40) { const { b, p } = await open(); try { mau.push(...await p.evaluate((a, z) => layMau(a, z), a, Math.min(n, a + 40))); } finally { await b.close(); } }
+    const r = phanTich(mau);
+    for (const x of r) console.log(`[SOAT] ${x.tu.toFixed(1)}-${x.den.toFixed(1)}s goc ${x.goc} ${x.loi}`);
+    console.log(V, 'soat:', r.length ? `${r.length} cho can xem` : 'khong thay loi', `(${mau.length} khung)`);
   } else if (MODE === 'kiem') {
     const { b, p } = await open(); console.log(await p.evaluate(() => kiemDung())); await b.close();
   } else if (MODE === 'goc') {

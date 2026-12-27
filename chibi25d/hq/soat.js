@@ -1,0 +1,66 @@
+// soat.js - soat hinh truoc khi xuat: che mat, mat ra ngoai khung, chu de mat, tay che mat, tay qua tam, dung yen.
+// Trong trang: layMau(a, z) ve moi BUOC giay va ghi vi tri dau, tay cua tung nhan vat. Trong node: phanTich(mau).
+const BUOC = 0.2;
+
+function layMau(a, z) {
+  if (!window._gocActor) {
+    window._gocActor = actor;
+    actor = function (g, C, ch, st, L) {
+      const r = window._gocActor(g, C, ch, st, L);
+      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || '') });
+      return r;
+    };
+  }
+  const ds = [], lines = (VIDEO.title || '').split('|'), co = VIDEO.titleSize || 92;
+  const day = (VIDEO.titleY || 300) + (lines.length - 1) * co * 1.18 + co * .6;
+  for (let i = a; i < z; i++) {
+    const t = i * BUOC; let k = SHOTS.length - 1; while (k > 0 && SHOTS[k].t > t) k--;
+    window._ghi = []; renderAt(t);
+    const chu = [];
+    if (CUM.some(c => t >= c.s - .06 && t < c.hide - .06)) chu.push(['phu de', (VIDEO.subY || 1470) - 80, (VIDEO.subY || 1470) + 80]);
+    if (VIDEO.title && t <= 1.7) chu.push(['tieu de', (VIDEO.titleY || 300) - co * .6, day]);
+    // dang chuyen canh thi khung co ca hai goc: bo qua
+    ds.push({ t, goc: k + 1, chuyen: k > 0 && (SHOTS[k].in || 'cut') !== 'cut' && t - SHOTS[k].t < .5, ng: window._ghi, chu });
+  }
+  window._ghi = null;
+  return ds;
+}
+
+const _mat = n => ({ x: n.x, y: n.y + n.r * .15, r: n.r * .65 });
+const _cach = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function _loiKhung(m) {
+  const l = [];
+  m.ng.forEach((n, i) => {
+    const f = _mat(n);
+    for (const k of m.ng.slice(i + 1)) if (f.r + k.r * .95 - _cach(f, k) > f.r * .6) l.push(`MAT-BI-CHE ${n.ten} bi ${k.ten} che`);
+    if (f.x < f.r * .6 || f.x > 1080 - f.r * .6 || f.y < f.r * .3) l.push(`MAT-NGOAI-KHUNG ${n.ten}`);
+    for (const [ten, tren, duoi] of m.chu) if (f.y + f.r * .8 > tren && f.y - f.r * .8 < duoi) l.push(`CHU-DE-MAT ${ten} de ${n.ten}`);
+    for (const k of m.ng) for (const h of k.tay) if (h && Math.hypot(h[0] - f.x, h[1] - f.y) < f.r * .7) l.push(`TAY-CHE-MAT tay ${k.ten} tren mat ${n.ten}`);
+    if (n.dai > 175) l.push(`TAY-QUA-TAM ${n.ten} (${Math.round(n.dai)}/150)`);
+  });
+  return [...new Set(l)];
+}
+// toi thieu (giay) moi bao, de bo qua loi thoang qua
+const TOI_THIEU = { 'MAT-BI-CHE': .4, 'MAT-NGOAI-KHUNG': .8, 'CHU-DE-MAT': .4, 'TAY-CHE-MAT': .4, 'TAY-QUA-TAM': .4, 'DUNG-YEN': 2 };
+function _dungYen(a, b) {
+  return a.goc === b.goc && a.ng.length === b.ng.length && a.ng.every((n, i) => {
+    const k = b.ng[i];
+    return n.ten === k.ten && !k.noi && n.mat === k.mat && Math.abs((n.nghieng || 0) - (k.nghieng || 0)) < .07 && Math.abs((n.quay || 0) - (k.quay || 0)) < .25 && _cach(n, k) < 22 && n.tay.every((h, j) => Math.hypot(h[0] - k.tay[j][0], h[1] - k.tay[j][1]) < 22);
+  });
+}
+function phanTich(mau) {
+  const ra = [], mo = new Map();
+  const dong = (khoa, x) => { const loai = khoa.split(' ')[0]; if (x.den - x.tu + BUOC >= TOI_THIEU[loai] - 1e-6) ra.push({ tu: x.tu, den: x.den + BUOC, goc: x.goc, loi: khoa }); mo.delete(khoa); };
+  for (const m of mau) {
+    const co = m.chuyen ? [] : _loiKhung(m);
+    for (const [k, x] of [...mo]) if (!co.includes(k) || x.goc !== m.goc) dong(k, x);
+    for (const k of co) mo.has(k) ? (mo.get(k).den = m.t) : mo.set(k, { tu: m.t, den: m.t, goc: m.goc });
+  }
+  for (const [k, x] of [...mo]) dong(k, x);
+  for (let i = 0; i < mau.length;) {
+    let j = i + 1; while (j < mau.length && mau[i].ng.length && _dungYen(mau[i], mau[j])) j++;
+    if ((j - i) * BUOC >= TOI_THIEU['DUNG-YEN'] - 1e-6) { ra.push({ tu: mau[i].t, den: mau[j - 1].t + BUOC, goc: mau[i].goc, loi: `DUNG-YEN ${mau[i].ng.map(n => n.ten).join(', ')}` }); i = j; } else i++;
+  }
+  return ra.sort((a, b) => a.tu - b.tu);
+}
+if (typeof module !== 'undefined') module.exports = { phanTich, BUOC };

@@ -89,7 +89,7 @@ DD.hieu = {
 
 // ---------- dung VIDEO ----------
 function daoDien(K) {
-  const dv = {}; for (const k in K.nhan_vat || {}) dv[k] = nv(K.nhan_vat[k]);
+  const dv = {}; for (const k in K.nhan_vat || {}) { dv[k] = nv(K.nhan_vat[k]); dv[k].ten = k; }
   const boi = x => { const o = typeof x === 'string' ? { ten: x } : x, f = o && DD.boi[o.ten]; if (!f) throw new Error(`khong co boi canh "${o && o.ten}"`); return (g, C, t) => f(g, C, t, o); };
   const lop = (g, C, t, u, h, s) => {
     boi(s.boi)(g, C, t);

@@ -278,7 +278,9 @@ def giao(f):
     V = json.loads(Path(f).read_text()); xong, loi = {}, []
     for v, m in V.items():
         if kiem_nguon(m): loi.append(v); print(f"[LOI] {v} " + "; ".join(kiem_nguon(m))); continue  # chan truoc khi render
-        try: xuat([v]); xong[v] = m
+        try:
+            node(v, "soat")  # canh bao hinh truoc khi render
+            xuat([v]); xong[v] = m
         except subprocess.CalledProcessError as e: loi.append(v); print(f"[LOI] {v} xuat: ma {e.returncode}")
     tam = Path(f).with_suffix(".xong.json"); tam.write_text(json.dumps(xong, ensure_ascii=False))
     goi(tam)
@@ -295,6 +297,8 @@ if __name__ == "__main__":
     elif c == "giong": giong(a)
     elif c == "thu-giong": thu_giong(a[0], a[1], int(a[2]) if len(a) > 2 else 5)
     elif c == "chon-giong": chon_giong(a[0], a[1], a[2])
+    elif c == "soat":
+        for v in a: node(v, "soat")
     elif c == "xem": xem(a[0], a[1] if len(a) > 1 else None)
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
