@@ -1,7 +1,7 @@
 // dao-dien.js - engine khai bao canh: doc vN.canh.json va dung VIDEO cho main.js, khong phai viet vN.js.
 // Schema va cach dung: references/dao-dien.md. Moi thu la ham thuan cua t.
 // Mo rong: DD.boi.ten = (g, C, t, o) => {}, DD.vat.ten = {ve(x, o)} | {canh(g, C, t, o, u)}, DD.cam.ten = o => ({...st}).
-const DD = { boi: {}, vat: {}, cam: {}, dong: {} };
+const DD = { boi: {}, vat: {}, cam: {}, dong: {}, sang: {} };
 
 // ---------- moc thoi gian ----------
 // "s3" dau canh 3 | "s1:lau#2" tieng "lau" lan 2 cua canh 1 | "...>" cuoi tieng | them "+0.5"/"-0.2" o duoi
@@ -77,7 +77,8 @@ function ddNv(g, C, t, u, h, dv, o) {
 function ddVat(g, C, t, u, h, o) {
   const s = ddSt(o, t, u, h), v = DD.vat[s.vat];
   if (!v) throw new Error(`khong co vat "${s.vat}"`);
-  if (v.canh) v.canh(g, C, t, s, u, h); else at(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, x => v.ve(x, s, t));
+  if (v.canh) v.canh(g, C, t, s, u, h); else if (v.hop) vatSang(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, v.hop, x => v.ve(x, s, t));
+  else at(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, x => v.ve(x, s, t));
 }
 const ddDiem = (C, o) => proj(C, o.x ?? 0, o.y ?? 0, o.z ?? 0);
 DD.hieu = {
@@ -105,6 +106,8 @@ function daoDien(K) {
       else throw new Error(`lop phai co "ai", "vat" hoac "hieu": ${JSON.stringify(o)}`);
     }
   };
+  // "anh_sang" o goc file hoac tung goc quay: ten, {ten, ...}, null/false (tat), hoac "tu-dong" (theo boi canh)
+  const asCua = s => { const x = s.anh_sang !== undefined ? s.anh_sang : K.anh_sang; if (x !== 'tu-dong') return x; const o = typeof s.boi === 'string' ? { ten: s.boi } : s.boi; return DD.sang[o.ten] ? DD.sang[o.ten](o) : 'nang'; };
   const v = { title: K.title, accent: K.accent ?? '#ffd84a', titleY: K.titleY ?? 300, titleSize: K.titleSize ?? 108, subY: K.subY ?? 1470, music: K.music ?? 'nhe-nhang' };
   v.shots = (Q, QE, SC) => {
     const h = { Q, QE, SC };
@@ -116,7 +119,7 @@ function daoDien(K) {
         const r = ddDien(s, dv, h, dau[i], ket);
         if (!(s.may && s.may.kieu)) may = r.may; /* kieu day, lui, lia: giu may da khai */ goc = { ...s, lop: [...(s.lop || []), ...r.lop, ...(s.tren || [])] };
       }
-      return { t: dau[i], in: s.in, draw(g, t, u) {
+      return { t: dau[i], in: s.in, anhSang: asCua(s) ?? null, draw(g, t, u) {
         const c = typeof may === 'function' ? may(t) : ddSt(may, t, u, h);
         lop(g, makeCam(c), t, u, h, goc); vignette(g);
       } };
@@ -126,6 +129,7 @@ function daoDien(K) {
     const h = { Q, QE, SC }, m = x => x === 'het' ? 999 : ddMoc(x, 0, h), a = K.tieng || {};
     return { amb: (a.nen || []).map(([x, y, ten, to]) => [m(x), m(y), ten, to]), sfx: (a.sfx || []).map(([x, ten, to]) => [m(x), ten, to]), silence: [] };
   };
+  v.anhSangBia = K.bia ? asCua(K.bia) ?? null : null;
   v.cover = g => {
     const s = K.bia, C = makeCam(s.may), u = { k: 0, s: 0, e: 1, d: 1, a: 0 }, t = s.t ?? .4, h = { Q: () => 0, QE: () => 0, SC: () => 0 };
     lop(g, C, t, u, h, s);

@@ -61,7 +61,7 @@ function tieuDe(g, t) {
 }
 
 let _prev;
-function drawShot(g, i, t) { const s = SHOTS[i]; g.save(); g.clearRect(0, 0, W, H); s.draw(g, t, { k: seg(t, s.t, s.end), s: s.t, e: s.end, d: s.end - s.t, a: t - s.t }); g.restore(); }
+function drawShot(g, i, t) { const s = SHOTS[i]; g.save(); g.clearRect(0, 0, W, H); ASANG = docAnhSang(s.anhSang !== undefined ? s.anhSang : VIDEO.anhSang); g.save(); s.draw(g, t, { k: seg(t, s.t, s.end), s: s.t, e: s.end, d: s.end - s.t, a: t - s.t }); g.restore(); hauKySang(g, t); ASANG = null; g.restore(); }
 function frame(t, subs = true) {
   let i = SHOTS.length - 1; while (i > 0 && SHOTS[i].t > t) i--;
   const s = SHOTS[i], a = t - s.t, tr = s.in || 'cut';
@@ -76,7 +76,7 @@ function frame(t, subs = true) {
   if (t > TOTAL - .35) { CTX.fillStyle = rgba('#0c0618', seg(t, TOTAL - .35, TOTAL)); CTX.fillRect(0, 0, W, H); }
 }
 window.renderAt = t => frame(t);
-window.renderCover = () => { CTX.save(); CTX.clearRect(0, 0, W, H); VIDEO.cover(CTX); CTX.restore(); hatFilm(CTX); };
+window.renderCover = () => { CTX.save(); CTX.clearRect(0, 0, W, H); ASANG = docAnhSang(VIDEO.anhSangBia !== undefined ? VIDEO.anhSangBia : VIDEO.anhSang); CTX.save(); VIDEO.cover(CTX); CTX.restore(); ASANG = null; CTX.restore(); hatFilm(CTX); };
 window.audioSpec = () => { const a = VIDEO.audio(Q, QE, SC); return JSON.stringify(Object.assign({ total: TOTAL, music: VIDEO.music, sfx: [], amb: [], silence: [] }, a)); };
 window.kiemDung = () => `dung OK: ${SHOTS.length} goc, ${TOTAL.toFixed(1)} s, goc dai nhat ${Math.max(...SHOTS.map(s => s.end - s.t)).toFixed(1)} s`;
 window.ready = Promise.all(['ẤỆử', 'abc', 'ąđ'].flatMap(c => [document.fonts.load('800 60px BVP', c), document.fonts.load('700 60px BVP', c)])).then(() => document.fonts.load('900 60px BVP', 'ẤỆử')).then(() => document.fonts.load('900 60px BVP', 'abc')).then(() => true);

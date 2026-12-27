@@ -234,7 +234,7 @@ def xuat(vs):
         except subprocess.CalledProcessError as e:
             if e.returncode != 3: print(f"[CANH BAO] {v} khong soat duoc hinh: ma {e.returncode}")
             elif Path(f"{v}.canh.json").exists() and os.environ.get("HQ_BO_SOAT") != "1": sys.exit(f"[DUNG] {v}: tay chuyen dong loi (TAY-GIAT). Sua canh roi chay lai; xem khung hinh thay co chu y thi dat HQ_BO_SOAT=1.")
-        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
+        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG") or ("3" if (os.cpu_count() or 2) >= 4 else "2")); node(v, "cover")
         ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")

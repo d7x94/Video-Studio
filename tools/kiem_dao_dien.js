@@ -70,6 +70,23 @@ const vung = f => i => [ng('A', 540, 700, { noi: .5, tay: [[390, 950], [690, 950
 assert(loi(vung(t => 60 * Math.sin(t * 25))).includes('TAY-GIAT'));
 assert(loi(vung(t => (t > 1 ? -200 : 0))).includes('TAY-NHAY'));
 assert.deepStrictEqual(loi(vung(t => -150 * Math.min(1, t / .5))), []);
+// anh sang: moi ten trong bang tu dong phai co that; ten sai phai bao loi
+{
+  const doc = f => fs.readFileSync(path.join(__dirname, '../chibi25d/hq', f), 'utf8'), as = vm.runInNewContext(doc('anh-sang.js') + ';({ ANH_SANG, docAnhSang })', { clamp: x => x });
+  const bang = doc('thu-vien.js').match(/Object\.assign\(DD\.sang, (\{.*?\})\);/)[1], sg = vm.runInNewContext(`(${bang})`);
+  for (const k in sg) for (const o of [{}, { mua: 1 }, { chieu: 1 }, { dem: 1 }]) assert(as.ANH_SANG[sg[k](o)], `boi canh ${k}: khong co anh sang ${sg[k](o)}`);
+  assert.throws(() => as.docAnhSang('nangg'), /khong co anh sang/);
+  assert.strictEqual(as.docAnhSang(null), null);
+  assert.strictEqual(as.docAnhSang({ ten: 'dem', bong: false }).bong, null);
+  assert.strictEqual(as.docAnhSang('nang'), as.docAnhSang('nang'));
+  // chieu khong co tia san: ghi de mot phan van phai du truong, tia den tu cung phia nguon sang (phai)
+  const tia = as.docAnhSang({ ten: 'chieu', tia: { a: .1 } }).tia; assert.strictEqual(tia.a, .1); assert(tia.col && tia.dai && tia.xoe && tia.x > 1080 && Math.cos(tia.goc) < 0);
+  assert.strictEqual(as.docAnhSang({ ten: 'nang', tia: null }).tia, null);
+  // null, false o mot goc phai tat anh sang chung; khong khai thi theo goc file
+  const goc = [{}, { anh_sang: null }, { anh_sang: false }, { anh_sang: 'dem' }].map((x, i) => ({ t: 's' + (i + 1), boi: 'san', may: {}, lop: [], ...x }));
+  assert.deepStrictEqual([...ctx.daoDien({ title: '', anh_sang: 'nang', goc }).shots(h.Q, h.QE, h.SC)].map(s => s.anhSang || null), ['nang', null, null, 'dem']);
+  console.log('[OK] anh sang: ten, bang tu dong, tat tung goc, tia');
+}
 console.log('[OK] soat: bat dung loi che mat, ngoai khung, dung yen, tay giat, tay nhay');
 // buoc chan: khi cham dat, ban chan phai dung yen tren mat dat (than tien bao nhieu, chan lui bay nhieu), khong thi nhin nhu di lui
 {

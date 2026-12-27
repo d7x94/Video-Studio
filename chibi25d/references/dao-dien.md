@@ -66,6 +66,8 @@ Bối cảnh `london` (`dem`, `mui`), `xuong-bia`, `phong`, `ngoai-o`. Đồ v�
 
 `lop` vẽ theo thứ tự ghi (sau đè trước). Mỗi lớp là một trong `ai` (nhân vật), `vat` (đồ vật), `hieu` (hiệu ứng), có thể giới hạn bằng `tu`, `den` (mốc).
 
+`"anh_sang"` ở gốc file: `"tu-dong"` (theo bối cảnh, nên dùng cho video mới) hoặc tên, đối tượng như `anhSang` trong `references/hq.md`; ghi trong một góc hoặc `bia` thì đè lên, `null` để tắt ở góc đó. Bối cảnh tự thêm: khai `DD.sang.ten = o => 'chieu'`, không khai thì lấy `nang`. Đồ vật tự thêm có `hop: [x0, y0, x1, y1]` thì được đổ khối và bóng.
+
 ## Mốc
 
 `"s3"` đầu cảnh 3. `"s1:lau#2"` tiếng "lau" lần 2 của cảnh 1 (tiếng xuất hiện nhiều lần thì bắt buộc ghi lần). Thêm `>` lấy cuối tiếng. Cộng trừ giây ở đuôi: `"s6+0.5"`. `"+1.25"` là giây tính từ đầu góc quay.

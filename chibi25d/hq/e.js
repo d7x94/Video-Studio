@@ -1,5 +1,6 @@
 // e.js - loi 2.5D: toan hoc, may quay phoi canh, lop nen co do sau, hau ky, hat, chu. Moi thu la ham thuan cua t.
 const W = 1080, H = 1920, F = 1000;
+let ASANG = null; // (anh-sang.js) anh sang cua goc dang ve; main.js dat lai truoc moi lan ve goc
 for (const fn of ["arc","ellipse"]) { const goc = CanvasRenderingContext2D.prototype[fn]; CanvasRenderingContext2D.prototype[fn] = function (...a) { a[2] = Math.max(0, a[2]); if (fn === "ellipse") a[3] = Math.max(0, a[3]); return goc.apply(this, a); }; }
 const TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -54,12 +55,12 @@ function camMix(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), 
 const _layers = new Map();
 // box = [x0, y0, x1, y1] toa do the gioi cua lop; paint(g) ve bang toa do the gioi
 function layer(g, C, id, Z, box, paint, o = {}) {
-  const blur = o.blur || 0, res = o.res || clamp(1.35 * F / (F + Z), .3, 1.6);
-  const key = id + '|' + blur + '|' + res + '|' + (o.co || 0);
+  const blur = o.blur ?? asMo(Z), res = o.res || clamp(1.35 * F / (F + Z), .3, 1.6);
+  const key = id + '|' + blur + '|' + res + '|' + (o.co || 0) + (ASANG ? '|' + ASANG.ma : '');
   let L = _layers.get(key);
   if (!L) {
     const [x0, y0, x1, y1] = box; const c = cv((x1 - x0) * res, (y1 - y0) * res); const x = c.getContext('2d');
-    x.scale(res, res); x.translate(-x0, -y0); paint(x);
+    x.scale(res, res); x.translate(-x0, -y0); paint(x); if (ASANG) asSuong(x, c.width, c.height, Z);
     let out = o.co ? netCo(c, o.co) : c;
     if (blur) { out = cv(c.width, c.height); const y = out.getContext('2d'); y.filter = `blur(${blur * res}px)`; y.drawImage(o.co ? netCo(c, o.co) : c, 0, 0); }
     L = { c: out }; _layers.set(key, L);
@@ -69,7 +70,8 @@ function layer(g, C, id, Z, box, paint, o = {}) {
 }
 
 // ---------- mat dat phoi canh ----------
-function dat(g, C, col0, col1, zFar = 12000, y = 0) {
+function dat(g, C, col0, col1, zFar = 12000, y = 0, o = {}) {
+  if (ASANG && ASANG.dat !== false) return matDatSang(g, C, col0, col1, { y, xa: zFar, ...o });
   const top = proj(C, 0, y, zFar)[1]; if (top > H) return;
   g.fillStyle = lg(g, 0, top, 0, Math.max(top + 10, H), [[0, col0], [.35, mix(col0, col1, .65)], [1, col1]]);
   g.fillRect(0, top, W, H - top + 2);
