@@ -76,7 +76,7 @@ Bối cảnh: chọn một bảng màu `BANG.*` khác cho mỗi video, dựng ba
 
 ## Chuyển động phụ, trộn động tác, đèn, hạt, máy bám
 
-Năm thứ dưới đây chỉ chạy khi gọi tới; không gọi thì hình như bản 0.16.0. Tất cả là hàm thuần của `t`.
+Năm thứ dưới đây chỉ chạy khi gọi tới; không gọi thì hình như bản 0.16.0. Tất cả là hàm thuần của `t`. Đo một lần trên máy 4 nhân, video mẫu `hq-dien` 1717 khung: bật `lo_xo` mọi nhân vật và `tre` mọi góc thì lệnh `xuat` in 219 giây so với 187 giây khi tắt.
 
 - **Lò xo** (tóc, đầu trễ và nảy theo thân): viết trạng thái thành hàm của giây rồi bọc lại, `const st = t => ({ t, x: ..., ...DT.nhay(t, 2) }); actor(g, C, A, DT.loXo(st, t, { tu: u.s }))`. `tu` là giây đầu góc (không kéo theo vị trí của góc trước). `manh` chỉnh độ mạnh, `tanso` (Hz, 2.2), `tat` (0.3, nhỏ thì nảy lâu). Tóc `bob long raincoat pigtails pony` mới thấy phần tóc; kiểu khác chỉ thấy đầu. Trong `vN.canh.json`: thêm `"lo_xo": true` vào tùy chọn của nhân vật trong `dien`. Đồ vật riêng cần trễ: `tre(tt => [x(tt), y(tt)], t)` trả độ lệch `[dx, dy]`.
 - **Trộn động tác**: `DT.cong(DT.dung(t, A.seed), DT.chi(t, t0))` cộng dồn nghiêng, nhún, co giãn thay vì ghi đè (tay, mặt, chân lấy lớp sau). `DT.chuoi(t, [[0, a], [2.4, b], [3.4, c]], .25)` với `a, b, c` là hàm `t => st`: đổi động tác thì chuyển trong 0,25 giây, không nhảy tay.
