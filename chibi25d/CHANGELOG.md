@@ -10,7 +10,8 @@ Bộ `hq`, thử nghiệm:
 - Lớp viết theo ý định `dien` (`hq/dien.js`): đứng, nói, đi, chạy, ngồi, nhảy, ném, rượt, ôm, giơ tay, khoanh tay; máy quay toàn, vừa, cận, theo. Thêm đồ vật `dep`, `mam`, vật cầm `om-dep`. Mẫu `vi-du/hq-dien/`.
 - Thư viện cảnh châu Âu thế kỷ 19: London, xưởng bia, phòng họp, ngoại ô; máy bơm, xe chở chai, bản đồ ca bệnh, cốc, ly.
 - Soát hình trước khi xuất (`hq.py soat`, `hq/soat.js`): che mặt, mặt ngoài khung, chữ đè mặt, tay, đứng yên. `giao` tự chạy.
-- Tay nhân vật: cử chỉ khi nói giữ yên rồi hạ (không bám nhịp miệng), nhịp bước chậm lại, biên độ vung tay nhỏ hơn, giơ tay theo cung quanh vai, khuỷu chuyển liên tục. Soát thêm `TAY-GIAT`, `TAY-NHAY`; `TAY-GIAT` làm `xuat` dừng với dự án `vN.canh.json`. Thay đổi về tay áp dụng cả cho dự án `vN.js`.
+- Tay nhân vật: cử chỉ khi nói giữ yên rồi hạ (không bám nhịp miệng), nhịp bước chậm lại, biên độ vung tay nhỏ hơn, giơ tay theo cung quanh vai, khuỷu chuyển liên tục. Soát thêm `TAY-GIAT`, `TAY-NHAY`; `TAY-GIAT` làm `xuat` dừng với dự án `vN.canh.json`.
+- Dáng đi: chân chạm đất đứng yên khi thân đi qua (hết cảm giác đi lùi), đi chạm đất 60% chu kỳ, chạy 35%; tay ngược chân cùng bên; sải bước theo chiều dài chân và tốc độ. `chay` chậm dưới 250 đơn vị mỗi giây thì thành đi bộ. Thay đổi về tay áp dụng cả cho dự án `vN.js`.
 
 ## [0.13.1] - 2026-12-26
 

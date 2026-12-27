@@ -46,6 +46,8 @@ Không soát được: đồ vật che mặt, bàn tay vẽ xấu hay sai ngón,
 
 Cử chỉ của `noi`: đưa tay lên, giữ, hạ rồi nghỉ; không bám nhịp mở miệng.
 
+Dáng đi: `di`, `chay` tự tính sải bước để chân không trượt; `chay` mà quãng ngắn so với `dai` (dưới 250 đơn vị mỗi giây) thì thành đi bộ, muốn chạy thì kéo dài quãng hoặc giảm `dai`.
+
 Trong `dien`, các việc `dung`, `ngoi`, `khoanhtay` và lúc chờ ném tự diễn nhẹ; tùy chọn `yen` để tắt.
 
 ## Thư viện châu Âu thế kỷ 19

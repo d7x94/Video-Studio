@@ -65,3 +65,15 @@ assert(loi(vung(t => 60 * Math.sin(t * 25))).includes('TAY-GIAT'));
 assert(loi(vung(t => (t > 1 ? -200 : 0))).includes('TAY-NHAY'));
 assert.deepStrictEqual(loi(vung(t => -150 * Math.min(1, t / .5))), []);
 console.log('[OK] soat: bat dung loi che mat, ngoai khung, dung yen, tay giat, tay nhay');
+// buoc chan: khi cham dat, ban chan phai dung yen tren mat dat (than tien bao nhieu, chan lui bay nhieu), khong thi nhin nhu di lui
+{
+  const src = fs.readFileSync(path.join(__dirname, '../chibi25d/hq/chars.js'), 'utf8'), a = src.indexOf('function buocChan'), f = vm.runInNewContext('const sm = x => x * x * (3 - 2 * x);' + src.slice(a, src.indexOf('\n}\n', a) + 2) + '; buocChan');
+  for (const [L, chay, chan] of [[256, false, 142], [150, false, 82], [460, true, 142], [800, true, 82]]) for (const sd of [-1, 1]) {
+    let truoc = null;
+    for (let w = 0; w < 2; w += .01) { const b = f(w, sd, L, chay, chan), dat = w * L + b.off;
+      assert(Math.abs(b.off) <= chan * .61, 'chan duoi qua xa');
+      if (b.nhac === 0 && truoc && truoc.nhac === 0 && b.off < truoc.off) assert(Math.abs(dat - truoc.dat) < 1e-6, 'chan truot tren mat dat');
+      truoc = { dat, off: b.off, nhac: b.nhac }; }
+  }
+  console.log('[OK] buoc chan: chan tru khong truot');
+}

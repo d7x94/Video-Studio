@@ -2,10 +2,12 @@
 // engine tu tinh toa do, huong mat, tay, thoi luong va may quay. Tra ve cac lop cap thap cho dao-dien.
 const CHO = { 'ngoai-trai': -620, trai: -200, giua: 0, phai: 200, 'ngoai-phai': 620 };
 const TOC_DO = { di: 230, chay: 520 }; // don vi the gioi moi giay
-const NHIP = { di: 200, chay: 360 }; // quang duong cua mot vong buoc (trai + phai)
+const NHIP = { di: 1.8, chay: 3.2 }; // quang mot chu ky buoc (trai + phai), tinh theo chieu dai chan
 
-// chay gap trong goc ngan thi buoc dai ra, khong tang nhip (toi da ~1,3 vong moi giay)
-const ddNhip = (kieu, quang, dai) => Math.max(NHIP[kieu], quang / Math.max(.1, dai) / 1.3);
+// quang mot chu ky buoc theo toc do that: giu nhip trong khoang 0,8 den 1,3 vong moi giay (qua nhanh thi buoc dai, qua cham thi buoc ngan)
+const ddNhip = (ch, kieu, quang, dai) => { const chan = -ch.D.hy2, v = quang / Math.max(.1, dai); return Math.max(.7 * chan, Math.min(Math.max(NHIP[kieu] * chan, v / 1.3), v / .8)); };
+// "chay" ma toc do thap thi thanh di bo: dang chay ma nhich cham nhin nhu chay tai cho
+const CHAY_TOI_THIEU = 250;
 const ddCho = x => { if (typeof x === 'number') return x; if (!(x in CHO)) throw new Error(`cho dung sai: "${x}" (${Object.keys(CHO).join(', ')} hoac so)`); return CHO[x]; };
 const ddDuong = x => String(x).split('>').map(v => ddCho(/^-?\d+$/.test(v) ? Number(v) : v));
 // tay cua ch (dang dung o x0, mat face) vuon toi diem (X the gioi, Y), khong vuot tam tay
@@ -77,9 +79,9 @@ const VIEC = {
     return {
       cuoi: sat,
       st: t => {
-        const b = diBo(t, c.luc, tc, c.x, sat, ddNhip('di', Math.abs(sat - c.x), tc - c.luc)), k = eio(seg(t, tc - .15, tc + .35)), Y = c.kia.ch.D.sy + 70;
+        const L = ddNhip(c.ch, 'di', Math.abs(sat - c.x), tc - c.luc), b = diBo(t, c.luc, tc, c.x, sat, L), k = eio(seg(t, tc - .15, tc + .35)), Y = c.kia.ch.D.sy + 70;
         const tay = sd => { const p = ddVoi(c.ch, sd, b.x, c.kia.cuoi + sd * d * 10, Y + sd * 16, d * .8); return [lerp(sd * 14, p[0], k), lerp(130, p[1], k)]; };
-        return { x: b.x, walk: b.walk, face: d * .8, lean: d * .2 * k, tilt: -d * .12 * k, hl: tay(-1), hr: tay(1), armFront: k > .5 ? [-1, 1] : [], expr: k > .5 ? 'calm' : undefined };
+        return { x: b.x, walk: b.walk, chuky: L, face: d * .8, lean: d * .2 * k, tilt: -d * .12 * k, hl: tay(-1), hr: tay(1), armFront: k > .5 ? [-1, 1] : [], expr: k > .5 ? 'calm' : undefined };
       },
     };
   },
@@ -89,7 +91,7 @@ const VIEC = {
     const vi = t => { const a = k.luc + .25; return lerp(c.x, k.cuoi - d * cach, seg(t, a, a + k.dai)); };
     return {
       cuoi: k.cuoi - d * cach,
-      st: t => { const x = vi(t), dang = t > k.luc + .25 && t < k.luc + .25 + k.dai, w = Math.abs(x - c.x) / ddNhip('chay', Math.abs(k.cuoi - d * cach - c.x), k.dai); return { x, walk: dang ? w : null, run: dang, vung: ddVung(t, k.luc + .25, k.luc + .25 + k.dai), face: d * .85, [d > 0 ? 'hr' : 'hl']: [d * 112, -12 + (dang ? 7 * Math.sin(w * TAU * 2) : 0)] }; },
+      st: t => { const x = vi(t), dang = t > k.luc + .25 && t < k.luc + .25 + k.dai, L = ddNhip(c.ch, 'chay', Math.abs(k.cuoi - d * cach - c.x), k.dai), w = Math.abs(x - c.x) / L; return { x, chuky: L, walk: dang ? w : null, run: dang, vung: ddVung(t, k.luc + .25, k.luc + .25 + k.dai), face: d * .85, [d > 0 ? 'hr' : 'hl']: [d * 112, -12] }; },
     };
   },
 };
@@ -97,7 +99,8 @@ function ddDi(c, kieu) {
   const [a, b] = c.duong, dai = c.o.dai ?? Math.min(Math.abs(b - a) / TOC_DO[kieu], Math.max(.4, c.ket - c.luc - .15)), d = b >= a ? 1 : -1;
   return {
     cuoi: b, dai,
-    st: t => { const m = diBo(t, c.luc, c.luc + dai, a, b, ddNhip(kieu, Math.abs(b - a), dai)); const quay = eio(seg(t, c.luc + dai, c.luc + dai + .35)); return { x: m.x, walk: m.walk, run: kieu === 'chay' && m.moving, ...(m.moving ? { vung: ddVung(t, c.luc, c.luc + dai), ...(kieu === 'chay' ? { tl: 1 - ddVung(t, c.luc, c.luc + dai), tr: 1 - ddVung(t, c.luc, c.luc + dai) } : {}) } : {}), face: m.moving ? d * .85 : lerp(d * .85, c.matCuoi ?? d * .4, quay), ...(kieu === 'chay' && m.moving ? { lean: d * .1 } : {}) }; },
+    st: t => { if (kieu === 'chay' && Math.abs(b - a) / Math.max(.1, dai) < CHAY_TOI_THIEU) kieu = 'di';
+  const L = ddNhip(c.ch, kieu, Math.abs(b - a), dai), m = diBo(t, c.luc, c.luc + dai, a, b, L); const quay = eio(seg(t, c.luc + dai, c.luc + dai + .35)); return { x: m.x, walk: m.walk, chuky: L, run: kieu === 'chay' && m.moving, ...(m.moving ? { vung: ddVung(t, c.luc, c.luc + dai), ...(kieu === 'chay' ? { tl: 1 - ddVung(t, c.luc, c.luc + dai), tr: 1 - ddVung(t, c.luc, c.luc + dai) } : {}) } : {}), face: m.moving ? d * .85 : lerp(d * .85, c.matCuoi ?? d * .4, quay), ...(kieu === 'chay' && m.moving ? { lean: d * .1 * ddVung(t, c.luc, c.luc + dai) } : {}) }; },
   };
 }
 

@@ -304,6 +304,15 @@ function gocNghieng(st) { return (st.lean || 0) + (st.walk != null && st.run ? c
 function raNgoaiThan(p, ch, st) { const D = ch.D, hong = D.hy2 + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55, q = st.squash || 0, [x, y] = _quay([p[0], p[1] - hong], gocNghieng(st)); return [x * (1 + q * .1), (y + hong) * (1 - q * .1)]; }
 function raManHinh(p, st) { return _quay([p[0] * (st.sx || 1) * (st.flip ? -1 : 1), p[1] * (st.sy || 1)], st.rot || 0); }
 
+// vi tri mot ban chan trong chu ky buoc (khi co st.chuky = quang duong than di trong MOT chu ky trai + phai).
+// Cham dat (p < s): chan lui dung bang quang than tien, nen dung yen tren mat dat. Nhac (p >= s): vung ra truoc.
+// Di: cham dat 60% chu ky; chay: 35% (co luc ca hai chan tren khong). Buoc qua dai so voi chan thi giam s, khong duoi chan.
+function buocChan(walk, sd, L, chay, chan) {
+  const p = ((walk + (sd > 0 ? .5 : 0)) % 1 + 1) % 1, s = Math.min(chay ? .35 : .6, chan * (chay ? 1.2 : 1.1) / L), nua = s * L / 2;
+  if (p < s) return { off: nua - p * L, nhac: 0, s };
+  const u = (p - s) / (1 - s);
+  return { off: -nua + 2 * nua * sm(u), nhac: Math.sin(u * Math.PI) * chan * (chay ? .36 : .18), s };
+}
 // ve toan than tai goc (0,0) = giua hai ban chan
 function drawBody(g, ch, st) {
   const D = ch.D, t = st.t, turn = clamp(st.face || 0, -1, 1), back = st.view === 'back';
@@ -312,7 +321,8 @@ function drawBody(g, ch, st) {
   const sit = st.sit || 0, crouch = st.crouch || 0;
   const drop = sit * (-D.hy2 - (st.seat ?? 26)) + crouch * -D.hy2 * .55;
   let bob = 0; const walk = st.walk;
-  if (walk != null) bob = -Math.abs(Math.sin(walk * TAU)) * 9 * (st.run ? 2.2 : 1) + 5;
+  // cao nhat khi than di qua chan tru (di) hoac luc bay (chay)
+  if (walk != null) bob = -Math.abs(Math.sin((walk - (st.chuky && st.run ? buocChan(0, -1, st.chuky, 1, -D.hy2).s / 2 : 0)) * TAU)) * 9 * (st.run ? 2.2 : 1) + 5;
   const squash = st.squash || 0;
   g.save(); g.scale(1 + squash * .1, 1 - squash * .1);
   const hipY = D.hy2 + drop, sy = D.sy + drop + br * 1.6 + bob;
@@ -322,13 +332,14 @@ function drawBody(g, ch, st) {
     if (walk != null) { const p = ((walk + (sd > 0 ? .5 : 0)) % 1 + 1) % 1, L = D.stride * (st.run ? 1.35 : 1), side = Math.abs(turn) > .3;
       const off = p < .5 ? .25 - p : p - .75, lift = p < .5 ? 0 : Math.sin((p - .5) * 2 * Math.PI) * (st.run ? 46 : 24);
       if (side) { x = sd * D.hw * .1 + Math.sign(turn) * off * L; y = -lift; } else y = -lift; }
+    if (walk != null && st.chuky && Math.abs(turn) > .3) { const b = buocChan(walk, sd, st.chuky / (st.s || 1), st.run, -D.hy2); x = sd * D.hw * .1 + Math.sign(turn) * b.off; y = -b.nhac; }
     const o = sd < 0 ? st.fl : st.fr; if (o) { x = o[0]; y = o[1]; }
     else if (sit > .5) { x = sd * D.hw * .34 + turn * 34; }
     return [x, y];
   });
   const legCol = ch.shorts || ch.shirtType === 'dress' ? ch.skin : ch.pants;
   const drawLegs = () => { [-1, 1].forEach((sd, i) => {
-    const [fx, fy] = feet[i], hx = sd * D.hw * .22, ly = hipY + bob - 4;
+    const [fx, fy] = feet[i], hx = sd * D.hw * (walk != null && Math.abs(turn) > .3 ? .08 : .22), ly = hipY + bob - 4;
     let knee = [(hx + fx) / 2 + sd * crouch * 9 + (st.view === "back" ? 0 : turn * crouch * 24) + Math.sign(turn || sd) * (walk != null ? -fy * .5 : 0), (ly + fy - 14) / 2];
     if (sit > .5) knee = [sd * D.hw * .42 + turn * 46, hipY + 20];
     limb(g, [[hx, ly], knee, [fx, fy - 15]], D.lw, legCol, toi(legCol, .5));
@@ -344,7 +355,7 @@ function drawBody(g, ch, st) {
     if (h) { const q = typeof h === 'function' ? h(t) : h; return [S0[0] + q[0] * (D.a + D.b) / 150, S0[1] + q[1] * (D.a + D.b) / 150]; }
     // khong cho hl/hr: ban tay buong ngang hong moi lua tuoi (dai theo tay thi em be cham goi)
     let x = S0[0] + sd * 10 + turn * 10, y = S0[1] + Math.min(D.hy2 - D.sy - 4, D.a + D.b - 6) + br * 2;
-    if (walk != null) { const g = st.vung ?? 1, sw = Math.sin(walk * TAU) * sd * g; x += sw * (Math.abs(turn) > .3 ? 28 * (st.run ? 1.4 : 1) : 6); y -= Math.abs(sw) * 10 + (st.run ? 24 * g : 0); }
+    if (walk != null) { const g = st.vung ?? 1, sw = Math.cos(walk * TAU) * sd * g; x += sw * (Math.abs(turn) > .3 ? Math.sign(turn) * 28 * (st.run ? 1.4 : 1) : 6); /* tay nguoc chan cung ben */ y -= st.run ? 24 * g : Math.abs(sw) * 8; }
     return [x, y]; };
   const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: (sd < 0 ? st.tl : st.tr) ?? +(!(sd < 0 ? st.hl : st.hr) && !st.run) };
     const c = st.cam && st.cam[sd < 0 ? 'l' : 'r']; if (c) { o.chinh = 1; o.kind = 'cam'; o.over = null; o.buong = 0; }
