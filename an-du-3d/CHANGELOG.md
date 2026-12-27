@@ -1,5 +1,42 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.11.0] - 2026-12-27
+Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` không đổi.
+
+### Đổi
+- 12 tia sáng dội của mỗi điểm chia thành 4 phần xen kẽ: mỗi khung bắn lại một phần, ba phần kia chiếu lại từ khung trước theo vị trí thật của điểm trên vật. Chỗ vừa lộ ra (máy lia, vật đi qua) và khung đầu mỗi cảnh bắn đủ 12 tia.
+- Phần bắn lại dùng đúng các tia cũ, nên hiệu số với lần trước cho biết ánh sáng vừa đổi: ô 8x8 điểm lệch từ 6% thì bắn đủ tia ngay trong khung đó.
+- `thu`, `bia` và ảnh từng giây không dùng lịch sử.
+
+### Sửa
+- Không dò tia: thêm bớt vật giữa cảnh không còn làm vật tĩnh mất bóng khuất đã nướng (ngăn tủ từng sáng lên đột ngột). `cabinet` có thêm `static`: tủ di chuyển trong cảnh thì gọi `static=False`.
+- Vị trí lấy mẫu sáng dội tính bằng số nguyên; trước đó phép chia làm tròn có thể lệch một mẫu ở mép vật tùy lần biên dịch.
+
+### Đã thử
+- Máy 4 lõi, khung 1080x1920, so với 0.10.0 (giây/khung; trong ngoặc là riêng phần sáng dội): cảnh tủ `s03` 2,25 còn 1,94 (0,56 còn 0,24); cảnh ruộng `s28` lúc máy lia 3,81 còn 3,55 (0,87 còn 0,62); 5 khung cuối `s08` lúc máy lia không nhanh hơn, 2,85 và 2,86 (0,76 còn 0,54).
+- Sai số so với bản chuẩn 160 tia không lọc, khung 540x960, năm đoạn 10 đến 16 khung: ánh sáng dội 2,9 đến 6,2%, 0.10.0 là 2,8 đến 6,1%; ảnh cuối tăng 0,002 đến 0,02 trên thang 255. Nhấp nháy giữa các khung tăng tối đa khoảng 5%, nhiều nhất ở cảnh cửa tủ sập.
+- Bóng ma khi `lia` (`s08` sang `s28`): sai số từng khung ngang 0.10.0 (lệch tối đa 0,1 điểm phần trăm), ảnh hiệu số chỉ có nhiễu mịn, không thấy hình vật kéo theo; khung đầu cảnh mới giống hệt bản bắn đủ tia.
+- `vi-du/bao-gao` có `do_tia` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi` (546 khung, 18,6 phút), `bia`, `kiem`, `giao`. Cùng máy, 0.10.0 dựng `cuoi` 21,8 phút: nhanh hơn 15%, từng cảnh 10 đến 19%. Hai video so từng khung: PSNR trung bình 47,3 dB, thấp nhất 43,8 dB. Còn `[XEM]` độ bão hòa 0,64, 5 số chính và lặp cỡ cảnh như trước.
+- Chưa thử: máy 2 lõi; các ví dụ khác có dò tia.
+
+## [0.10.0] - 2026-12-27
+Cải tiến bộ dựng hình `engine/r.cpp`: nhanh hơn và sạch hơn, cách viết `canh.py` không đổi.
+
+### Đổi
+- Tô bóng gom mẫu: hình học lấy 2x2 mẫu mỗi điểm ảnh (trước là 1,5x1,5), các mẫu cùng bề mặt chỉ tô bóng một lần; chỗ màu đổi gấp (chữ, viền bóng) tô đủ mọi mẫu, vùng đã mờ do xa tiêu điểm thì không. Áp dụng khi `ss` là bội của 10 và từ 20 trở lên; `cuoi`, `thu`, `uoc` dùng 20, `bia` dùng 30.
+- Bộ tô tam giác chiếu mỗi đỉnh một lần rồi chia theo băng ngang; bộ nhớ khung được dùng lại giữa các khung.
+- Bóng mềm dừng sớm khi vùng quanh điểm kín hẳn hoặc hở hẳn; phản chiếu yếu khi dò tia chỉ bắn một tia.
+
+### Sửa
+- Không dò tia: vỏ con mọt hết vệt xước (dùng chung công thức với bản dò tia).
+- Không dò tia: lòng tủ và khe khuất hết ám sáng hồng xanh. Phản chiếu và viền sáng nay xét độ khuất và độ nhám, thân tủ được nướng bóng khuất.
+
+### Đã thử
+- Máy 4 lõi: `vi-du/bao-gao` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi`, `bia`, `kiem`, `giao`. Còn `[XEM]` độ bão hòa 0,60 (0.4.0 là 0,58), 5 số chính và lặp cỡ cảnh, hai mục sau do kịch bản mẫu.
+- So với bản chuẩn 4x4 mẫu tô đủ, không dò tia: sai số trung bình 0,3 đến 0,7 trên thang 255, trước là 0,2 đến 0,6. Dò tia: 0,6 đến 1,1, trước là 0,5 đến 0,8. Nhấp nháy giữa các khung liên tiếp ngang bản cũ.
+- `vi-du/caphe`, `ket-xe`: mỗi cảnh một khung, `den-long`: 6 khung, so với 0.9.0 không thấy lỗi mới.
+- Chưa thử: máy 2 lõi; bản cuối có dò tia dựng trọn video.
+
 ## [0.9.0] - 2026-12-26
 Rút từ một video 93 giây về đất lún làm bằng 0.8.0; người dùng chấm kịch bản 6/10 trong khi agent chấm 8/10.
 

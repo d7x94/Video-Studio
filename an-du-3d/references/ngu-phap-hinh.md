@@ -25,7 +25,7 @@ Hàm cảnh phải **chỉ phụ thuộc t và g**: không cộng dồn, không 
 - Lia nhòe qua điểm cắt: `lia(F, t, g, ra=.2, vao=0)` cuối cảnh trước, `lia(F, t, g, ra=0, vao=.25)` đầu cảnh sau, cùng `huong`; gọi sau `cam_move`. Dùng khi đổi bối cảnh hoặc đổi hồi, không dùng ở mọi điểm cắt (clip mẫu hai: khoảng năm lần trong 215 giây).
 
 ## Vật có sẵn
-`Sack().draw(...)` (dáng trong `ARM`: hips, panic, proud, limp, shrug, think, pointL, pointR, offerL, offerR, cheer, shield, hug, push, scoop, fling, wave); `weevil_at`, `walker` (mọt); `can` (lon gạo), `flying_grains`; `money_stack`, `cabinet`; `board(F, m, khóa, [dòng], rộng, cao)` biển chữ (`khóa` khác nhau cho mỗi nội dung); `kitchen`, `paddy`, `rain`, `palm`, `treeline`, `bamboo`.
+`Sack().draw(...)` (dáng trong `ARM`: hips, panic, proud, limp, shrug, think, pointL, pointR, offerL, offerR, cheer, shield, hug, push, scoop, fling, wave); `weevil_at`, `walker` (mọt); `can` (lon gạo), `flying_grains`; `money_stack`, `cabinet` (tủ di chuyển trong cảnh: `static=False`); `board(F, m, khóa, [dòng], rộng, cao)` biển chữ (`khóa` khác nhau cho mỗi nội dung); `kitchen`, `paddy`, `rain`, `palm`, `treeline`, `bamboo`.
 
 Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng trong nắng), `mist` (sương xa), `F.soft(vị trí, bán kính, màu, a, add, noise, seed)` cho khói, tia lửa. `burst` cho mảnh cứng văng, `splash_rings` cho nước.
 

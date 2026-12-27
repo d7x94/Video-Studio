@@ -50,8 +50,8 @@ def _cab():
 CAB, CABBACK, DOOR = _cab()
 KNOB = ellipsoid(.045, .045, .045, 20, 14)
 LOCK = merge([rbox(.17, .14, .07, .03), tube([(-.05, .06, 0), (-.05, .13, 0), (0, .165, 0), (.05, .13, 0), (.05, .06, 0)], .018, 10, n=20)])
-def cabinet(F, m, open_=1., lock=0.):
-    F.add(CAB, 'cabwood', m); F.add(CABBACK, 'cabdark', m)
+def cabinet(F, m, open_=1., lock=0., static=True):
+    F.add(CAB, 'cabwood', m, static=static); F.add(CABBACK, 'cabdark', m, static=static)  # tinh: long tu duoc nuong bong khuat theo vi tri o khung dau; tu di chuyen thi static=False
     dw = 1.7 / 2 - .02
     for sg in (-1, 1):
         dm = M(m, T(sg * (1.7 / 2 - .01), 1.08, .41), Ry(sg * open_ * 2.0), T(-sg * dw / 2, 0, 0))

@@ -109,33 +109,51 @@ static inline Cam mkcam(const float*c){Cam k;k.p=v3(c[0],c[1],c[2]);V3 t=v3(c[3]
 struct Xf{std::vector<V3> w;std::vector<V3> n;std::vector<V3> pw;};
 // tam giac trong khong gian camera (x phai, y len, z phia truoc), kem trong so barycentric goc de cat mat phang gan
 struct CV{float x,y,z;float b1,b2;};
+// Luot 1 chieu moi dinh dung mot lan, cat, bo tam giac ngoai khung roi xep vao bang ngang; luot 2 moi luong to mot bang, theo dung thu tu vat nen ket qua khong doi theo so luong
+struct TG{float sx[3],sy[3],iz[3],b1[3],b2[3],ia;int it,tri;};
 static void raster(std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,int n,std::vector<Xf>&XF,bool mirror,float my){
- float tx=C.ty*asp;
- #pragma omp parallel
- { int nt=omp_get_num_threads(),id=omp_get_thread_num();
-  // chia bang ngang xen ke 16 dong de can tai
-  for(int k=0;k<n;k++){const float*it=items+k*NI;int fl=(int)it[2];if((fl&128)||(mirror&&(fl&32)))continue;Mesh&m=M_[(int)it[0]];Xf&x=XF[k];
-   for(int t=0;t<m.nt;t++){CV v[3],o[4];int no=0;for(int j=0;j<3;j++){int q=m.T[t*3+j];V3 p=x.w[q];if(mirror)p.y=2*my-p.y;V3 d=p-C.p;v[j]={dot(d,C.r),dot(d,C.u),dot(d,C.f),j==1?1.f:0.f,j==2?1.f:0.f};}
-    const float nz=.05f;if(v[0].z<nz&&v[1].z<nz&&v[2].z<nz)continue;
-    // loai nhanh ngoai khung
+ const int BG=16,KH=512;int nb=(H+BG-1)/BG;float tx=C.ty*asp;const float nz=.05f;
+ std::vector<std::vector<V3>>CS(n);
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int k=0;k<n;k++){int fl=(int)items[k*NI+2];if((fl&128)||(mirror&&(fl&32)))continue;const Mesh&m=M_[(int)items[k*NI]];const Xf&x=XF[k];std::vector<V3>&cs=CS[k];cs.resize(m.nv);int a=0,b=0,c=0,d=0,e=0;
+  for(int q=0;q<m.nv;q++){V3 p=x.w[q];if(mirror)p.y=2*my-p.y;V3 r=p-C.p;V3 v=v3(dot(r,C.r),dot(r,C.u),dot(r,C.f));cs[q]=v;if(v.z<nz){e++;continue;}a+=v.x>v.z*tx;b+=v.x<-v.z*tx;c+=v.y>v.z*C.ty;d+=v.y<-v.z*C.ty;}
+  if(e==m.nv||(!e&&(a==m.nv||b==m.nv||c==m.nv||d==m.nv)))cs.clear();}
+ std::vector<std::pair<int,int>>KD; // khuc: vat, tam giac dau
+ for(int k=0;k<n;k++)if(!CS[k].empty())for(int t=0,nt=M_[(int)items[k*NI]].nt;t<nt;t+=KH)KD.push_back({k,t});
+ // gop nhieu khuc nho thanh nhom de khoi cap phat vun
+ int nk=(int)KD.size(),ng=std::min(nk,128);if(!nk)return;static std::vector<std::vector<TG>>D(128);static std::vector<std::vector<std::vector<int>>>B(128);
+ #pragma omp parallel for schedule(dynamic,1)
+ for(int g=0;g<ng;g++){std::vector<TG>&L=D[g];auto&bin=B[g];L.clear();if((int)bin.size()<nb)bin.resize(nb);for(auto&b:bin)b.clear();
+  for(int c=(int)((long)nk*g/ng);c<(int)((long)nk*(g+1)/ng);c++){int k=KD[c].first;const Mesh&m=M_[(int)items[k*NI]];const V3*cs=CS[k].data();int het=std::min(m.nt,KD[c].second+KH);
+   for(int t=KD[c].second;t<het;t++){CV v[3],o[4];int no=0;for(int j=0;j<3;j++){V3 p=cs[m.T[t*3+j]];v[j]={p.x,p.y,p.z,j==1?1.f:0.f,j==2?1.f:0.f};}
+    if(v[0].z<nz&&v[1].z<nz&&v[2].z<nz)continue;
     {int a=0,b=0,c=0,d=0;for(int j=0;j<3;j++){float zz=std::max(v[j].z,nz);a+=v[j].x>zz*tx;b+=v[j].x<-zz*tx;c+=v[j].y>zz*C.ty;d+=v[j].y<-zz*C.ty;}if((a==3||b==3||c==3||d==3)&&v[0].z>nz&&v[1].z>nz&&v[2].z>nz)continue;}
     for(int j=0;j<3;j++){CV A=v[j],B=v[(j+1)%3];bool ia=A.z>=nz,ib=B.z>=nz;if(ia)o[no++]=A;if(ia!=ib){float s=(nz-A.z)/(B.z-A.z);o[no++]={A.x+(B.x-A.x)*s,A.y+(B.y-A.y)*s,nz,A.b1+(B.b1-A.b1)*s,A.b2+(B.b2-A.b2)*s};}}
-    for(int f=1;f+1<no;f++){CV tv[3]={o[0],o[f],o[f+1]};float sx[3],sy[3],iz[3];for(int j=0;j<3;j++){iz[j]=1/tv[j].z;sx[j]=(tv[j].x*iz[j]/tx*.5f+.5f)*W;sy[j]=(.5f-tv[j].y*iz[j]/C.ty*.5f)*H;}
-     float area=(sx[1]-sx[0])*(sy[2]-sy[0])-(sx[2]-sx[0])*(sy[1]-sy[0]);if(fabsf(area)<1e-9f)continue;
-     int x0=std::max(0,(int)floorf(std::min({sx[0],sx[1],sx[2]}))),x1=std::min(W-1,(int)ceilf(std::max({sx[0],sx[1],sx[2]})));
-     int y0=std::max(0,(int)floorf(std::min({sy[0],sy[1],sy[2]}))),y1=std::min(H-1,(int)ceilf(std::max({sy[0],sy[1],sy[2]})));
-     if(x0>x1||y0>y1)continue;float ia=1/area;
-     for(int y=y0;y<=y1;y++){if(((y>>4)%nt)!=id){y|=15;continue;}float py=y+.5f;
-      float A0=-(sy[2]-sy[1])*ia,A1=-(sy[0]-sy[2])*ia,A2=-(sy[1]-sy[0])*ia;
-      float px0=x0+.5f;float e0=((sx[2]-sx[1])*(py-sy[1])-(sy[2]-sy[1])*(px0-sx[1]))*ia,e1=((sx[0]-sx[2])*(py-sy[2])-(sy[0]-sy[2])*(px0-sx[2]))*ia,e2=((sx[1]-sx[0])*(py-sy[0])-(sy[1]-sy[0])*(px0-sx[0]))*ia;
-      Pix*row=&G[(size_t)y*W];
-      for(int xx=x0;xx<=x1;xx++,e0+=A0,e1+=A1,e2+=A2){if(e0<-1e-5f||e1<-1e-5f||e2<-1e-5f)continue;float izp=e0*iz[0]+e1*iz[1]+e2*iz[2];float z=1/izp;Pix&P=row[xx];if(z>=P.z)continue;
-       float w0=e0*iz[0]*z,w1=e1*iz[1]*z,w2=e2*iz[2]*z;P.z=z;P.it=k;P.tri=t;P.b1=w0*tv[0].b1+w1*tv[1].b1+w2*tv[2].b1;P.b2=w0*tv[0].b2+w1*tv[1].b2+w2*tv[2].b2;}}}
-   }}
- }}
+    for(int f=1;f+1<no;f++){const CV*tv[3]={&o[0],&o[f],&o[f+1]};TG q;for(int j=0;j<3;j++){q.iz[j]=1/tv[j]->z;q.sx[j]=(tv[j]->x*q.iz[j]/tx*.5f+.5f)*W;q.sy[j]=(.5f-tv[j]->y*q.iz[j]/C.ty*.5f)*H;q.b1[j]=tv[j]->b1;q.b2[j]=tv[j]->b2;}
+     float area=(q.sx[1]-q.sx[0])*(q.sy[2]-q.sy[0])-(q.sx[2]-q.sx[0])*(q.sy[1]-q.sy[0]);if(fabsf(area)<1e-9f)continue;
+     // tam giac lot giua cac tam diem anh: bo som (co hat dong tam giac con nho hon mot diem anh). Chua le .01 vi phep thu canh ben duoi co sai so
+     float xa=std::min({q.sx[0],q.sx[1],q.sx[2]}),xb=std::max({q.sx[0],q.sx[1],q.sx[2]}),ya=std::min({q.sy[0],q.sy[1],q.sy[2]}),yb=std::max({q.sy[0],q.sy[1],q.sy[2]});
+     if(floorf(xa-.51f)==floorf(xb-.49f)||floorf(ya-.51f)==floorf(yb-.49f)||xb<0||yb<0||xa>W||ya>H)continue;
+     int y0=std::max(0,(int)floorf(ya)),y1=std::min(H-1,(int)ceilf(yb));if(y0>y1)continue;
+     q.ia=1/area;q.it=k;q.tri=t;int id=(int)L.size();L.push_back(q);for(int b=y0/BG;b<=y1/BG;b++)bin[b].push_back(id);}}}}
+ #pragma omp parallel for schedule(dynamic,1)
+ for(int bg=0;bg<nb;bg++)for(int g=0;g<ng;g++)for(int id:B[g][bg]){const TG&q=D[g][id];const float*sx=q.sx,*sy=q.sy,*iz=q.iz;float ia=q.ia;
+  int x0=std::max(0,(int)floorf(std::min({sx[0],sx[1],sx[2]}))),x1=std::min(W-1,(int)ceilf(std::max({sx[0],sx[1],sx[2]})));if(x0>x1)continue;
+  int y0=std::max(bg*BG,(int)floorf(std::min({sy[0],sy[1],sy[2]}))),y1=std::min(std::min(H,(bg+1)*BG)-1,(int)ceilf(std::max({sy[0],sy[1],sy[2]})));
+  float A0=-(sy[2]-sy[1])*ia,A1=-(sy[0]-sy[2])*ia,A2=-(sy[1]-sy[0])*ia;
+  for(int y=y0;y<=y1;y++){float py=y+.5f;
+   float px0=x0+.5f;float e0=((sx[2]-sx[1])*(py-sy[1])-(sy[2]-sy[1])*(px0-sx[1]))*ia,e1=((sx[0]-sx[2])*(py-sy[2])-(sy[0]-sy[2])*(px0-sx[2]))*ia,e2=((sx[1]-sx[0])*(py-sy[0])-(sy[1]-sy[0])*(px0-sx[0]))*ia;
+   Pix*row=&G[(size_t)y*W];
+   for(int xx=x0;xx<=x1;xx++,e0+=A0,e1+=A1,e2+=A2){if(e0<-1e-5f||e1<-1e-5f||e2<-1e-5f)continue;float izp=e0*iz[0]+e1*iz[1]+e2*iz[2];float z=1/izp;Pix&P=row[xx];if(z>=P.z)continue;
+    float w0=e0*iz[0]*z,w1=e1*iz[1]*z,w2=e2*iz[2]*z;P.z=z;P.it=q.it;P.tri=q.tri;P.b1=w0*q.b1[0]+w1*q.b1[1]+w2*q.b1[2];P.b2=w0*q.b2[0]+w1*q.b2[1]+w2*q.b2[2];}}}
+}
+// dung lai bo nho giua cac khung: cap phat moi hang tram MB moi khung ton hon ca viec to tam giac
+template<class T>static void xoa(std::vector<T>&a,size_t n,T v){a.resize(n);T*p=a.data();
+ #pragma omp parallel for
+ for(long i=0;i<(long)n;i++)p[i]=v;}
 // ---------- bong do ----------
 struct Sh{int S;V3 c,r,u,f;float rad;std::vector<float> d;};
-static void shadowmap(Sh&s,const float*items,int n,std::vector<Xf>&XF){int S=s.S;s.d.assign((size_t)S*S,1e9f);float k=S/(2*s.rad);
+static void shadowmap(Sh&s,const float*items,int n,std::vector<Xf>&XF){int S=s.S;xoa(s.d,(size_t)S*S,1e9f);float k=S/(2*s.rad);
  #pragma omp parallel
  {int nt=omp_get_num_threads(),id=omp_get_thread_num();
  for(int i=0;i<n;i++){const float*it=items+i*NI;if(!((int)it[2]&1))continue;Mesh&m=M_[(int)it[0]];Xf&x=XF[i];
@@ -150,7 +168,8 @@ static inline float shadow(const Sh&s,V3 p,V3 n,float soft,float rot){V3 d=(p+n*
  float search=soft*1.2f*k;float bs=0;int bn=0;for(int i=0;i<12;i++){float ox=PD[i*5%64][0],oy=PD[i*5%64][1];int ix=(int)(x+(ox*cr-oy*sr)*search),iy=(int)(y+(ox*sr+oy*cr)*search);ix=ix<0?0:ix>=S?S-1:ix;iy=iy<0?0:iy>=S?S-1:iy;float D=s.d[(size_t)iy*S+ix];if(D<z-.01f){bs+=D;bn++;}}
  {float D=s.d[(size_t)(int)y*S+(int)x];if(D<z-.01f){bs+=D;bn++;}}
  if(!bn)return 1;float pen=clampf((z-bs/bn)*soft*.42f,soft*.06f,soft)*k;pen=std::max(pen,1.3f);
- float lit=0;const int N=28;for(int i=0;i<N;i++){float ox=PD[i][0],oy=PD[i][1];float fx=x+(ox*cr-oy*sr)*pen-.5f,fy=y+(ox*sr+oy*cr)*pen-.5f;fx=clampf(fx,0,S-2);fy=clampf(fy,0,S-2);int ix=(int)fx,iy=(int)fy;float a=fx-ix,b=fy-iy;const float*q=&s.d[(size_t)iy*S+ix];
+ float lit=0;const int N=28;for(int i=0;i<N;i++){if(i==10&&(lit<.001f||lit>9.999f))return lit>5?1:0; // 10 diem dau trai deu ca dia (buoc 11): cung kin hoac cung ho thi thoi
+  int e=i*11%28;float ox=PD[e][0],oy=PD[e][1];float fx=x+(ox*cr-oy*sr)*pen-.5f,fy=y+(ox*sr+oy*cr)*pen-.5f;fx=clampf(fx,0,S-2);fy=clampf(fy,0,S-2);int ix=(int)fx,iy=(int)fy;float a=fx-ix,b=fy-iy;const float*q=&s.d[(size_t)iy*S+ix];
    float zz=z-pen/k*.25f;lit+=mixf(mixf(q[0]>zz,q[1]>zz,a),mixf(q[S]>zz,q[S+1]>zz,a),b);}
  return lit/N;}
 
@@ -205,11 +224,7 @@ static void material(const Mat&m,V3 op,V3 wp,float u,float v,float seed,float fp
  case 7:{ // hat gao
   float a=h31((int)(seed*97),(int)(seed*31),1);float b=fbm(q*2.f,2,f*2);s.alb=mix3(m.col2,m.col,sat(a*.8f+b*.5f));s.trans=.25f;}break;
  case 8:{ // vo mot
-#ifndef TIA
-  float r=fbm(v3(q.x*9,q.y*9,q.z*2),3,f*9);float a=fbm(q*2.f,3,f*2);s.alb=mix3(m.col2,m.col,sat((a-.5f)*2+.6f));float grv=fbm(v3(q.x*40,q.y*40,q.z*40),2,fp*40);float k=sat(1-fp*40);s.alb=s.alb*(1-.3f*smooth(.55f,.75f,grv)*k);s.n=bumpn(s.n,op,sc*6,m.bump,3,fp);s.rough=m.rough+(r-.5f)*.2f;}break;
-#else
   float r=fbm(v3(q.x*9,q.y*9,q.z*2),3,f*9);float a=fbm(q*2.f,3,f*2);s.alb=mix3(m.col2,m.col,sat((a-.5f)*2+.6f));float grv=fbm(v3(q.x*40,q.y*40,q.z*40),2,fp*40);float k=sat(1-fp*40);s.alb=s.alb*(1-.08f*smooth(.55f,.75f,grv)*k);s.n=bumpn(s.n,op,sc*1.6f,m.bump*.25f,2,fp);s.rough=m.rough+(r-.5f)*.05f;}break;
-#endif
  case 9:{ // la
   float a=fbm(q*3.f,3,f*3);float mid=fabsf(u-.5f);float vein=smooth(.85f,1.f,fabsf(sinf((v*11+mid*9)*3.14159f)))*sat(1-fp*60)+ (1-smooth(0.f,.045f,mid));s.alb=mix3(m.col2,m.col,sat(a*.7f+v*.45f+h31((int)(seed*53),2,2)*.3f-.15f));s.alb=s.alb*(1+.35f*vein);s.trans=.6f;}break;
  case 10:{ // dat / bun
@@ -294,15 +309,53 @@ static V3 hitrad(const RTCRayHit&h,V3 o,V3 d,bool spec){int k=h.hit.instID[0];co
  V3 r=al*L;if(mt.emis>0)r=r+al*mt.emis;if(spec&&mt.spec>0){V3 R=n*(-2*dot(n,d))+d;float f=.04f+.96f*powf(1-sat(-dot(n,d)),5);r=r+envR(R,mt.rough)*(f*mt.spec);}return r;}
 static inline V3 ban_tia(V3 o,V3 d,unsigned mask,bool spec,float ro,float*dis){RTCRayHit h;h.ray.org_x=o.x;h.ray.org_y=o.y;h.ray.org_z=o.z;h.ray.dir_x=d.x;h.ray.dir_y=d.y;h.ray.dir_z=d.z;h.ray.tnear=.0015f;h.ray.tfar=60;h.ray.time=0;h.ray.mask=mask;h.ray.flags=0;h.ray.id=0;h.hit.geomID=RTC_INVALID_GEOMETRY_ID;h.hit.instID[0]=RTC_INVALID_GEOMETRY_ID;rtcIntersect1(TL,&h);
  if(h.hit.geomID==RTC_INVALID_GEOMETRY_ID){if(dis)*dis=60;return spec?envR(d,ro):envL(d);}if(dis)*dis=h.ray.tfar;return hitrad(h,o,d,spec);}
-// anh sang doi nua phan giai: mau nua cau xoay theo o 4x4 roi loc theo do sau, phap tuyen
+// anh sang doi nua phan giai: mau nua cau xoay theo o 4x4, gom voi ket qua khung truoc, roi loc theo do sau, phap tuyen
 struct GI{int w,h;std::vector<float>c,z;std::vector<V3>n;};static GI GG;
-static void gipass(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,std::vector<Xf>&XF,int OW,int OH){GI&g=GG;g.w=OW/2;g.h=OH/2;int w=g.w,h=g.h;size_t S=(size_t)w*h;g.c.assign(S*4,0);g.z.assign(S,1e6f);g.n.assign(S,v3(0,1,0));std::vector<V3>P(S);float fx=(float)W/w,fy=(float)H/h;
+// Lich su: RTN tia cua moi diem chia thanh RTK phan xen ke, moi khung chi ban lai mot phan, cac phan kia chieu lai tu khung truoc
+// (theo vi tri that cua diem tren vat, dung vat, dung mat, dung huong). Canh dung yen cho ket qua y het ban du tia; vat hay den doi thi tre toi da RTK-1 khung.
+// Diem khong co lich su (dau canh, cho vua lo ra) ban du RTN tia. noi=0: khung sau khong noi tiep khung truoc, bo het
+struct LS{int noi=0,co=0,w=0,h=0,fr=0,K=0;Cam C;float tx=0;std::vector<float>c,moi;std::vector<V3>P,n;std::vector<int>it;std::vector<float>items;std::vector<std::vector<V3>>dong;};static LS HS;
+// Phan vua ban lai dung dung cac tia cua chinh no K khung truoc: hieu so cong theo o 8x8 (nhieu triet tieu) lon hon DOI thi anh sang o do vua doi, ban du tia ngay
+static int RTK=4;static float DOI=.06f;
+EX void r_noi(int k){HS.noi=k;}
+EX void r_lich_su(int k,float doi){RTK=k;DOI=doi;} // k=1: tat, moi khung ban du tia
+static void gipass(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,int n_,std::vector<Xf>&XF,int OW,int OH){GI&g=GG;g.w=OW/2;g.h=OH/2;int w=g.w,h=g.h;size_t S=(size_t)w*h;g.c.assign(S*4,0);g.z.assign(S,1e6f);g.n.assign(S,v3(0,1,0));std::vector<V3>P(S);
+ LS&L=HS;const int K=RTK>1&&RTN%RTK==0?RTK:1;bool bat=K>1,co=bat&&L.noi&&L.co&&L.w==w&&L.h==h&&L.K==K;if(!co)L.fr=0;int fr=L.fr++%K;
+ // vat thu k cua khung nay co phai vat thu k cua khung truoc khong
+ std::vector<uint8_t>kh(n_,0);if(co)for(int k=0;k<n_&&(size_t)k*NI<L.items.size();k++){const float*a=items+k*NI,*b=&L.items[k*NI];kh[k]=a[0]==b[0]&&a[1]==b[1]&&(a[0]<16000||L.dong[k].size()==(size_t)M_[(int)a[0]].nv);}
+ std::vector<float>&hc=L.moi;std::vector<int>I(bat?S:0,-1);if(bat)hc.resize(S*4*K);
+ std::vector<float>dl(co?S:0),da(co?S:0);std::vector<uint8_t>cc(co?S:0,0);
+ // ban phan thu f (tia f, f+K, ...) cua diem q; o: anh sang trung binh va do ho
+ auto ban=[&](size_t q,int x,int y,int f,float*o){V3 n=g.n[q],wp=P[q];V3 T=norm(cross(fabsf(n.y)<.9f?v3(0,1,0):v3(1,0,0),n)),B=cross(n,T);int cell=((x&3)*5+(y&3)*7+((x>>1)^(y))*3)&15;float rot=cell*(6.2832f/16)+.1f,du=(cell*7%16+.5f)/16;V3 s=v3(0,0,0);float a=0;
+  for(int i=f;i<RTN;i+=K){float u=(i+du)/RTN,r=sqrtf(u),an=i*2.399963f+rot;V3 d=T*(r*cosf(an))+B*(r*sinf(an))+n*sqrtf(1-u);float ds;V3 l=ban_tia(wp+n*.004f,d,2,false,0,&ds);float mx=std::max({l.x,l.y,l.z});if(mx>3.f)l=l*(3.f/mx);s=s+l;a+=ds<.35f?1-ds/.35f:0;}
+  float c=(float)K/RTN;o[0]=s.x*c;o[1]=s.y*c;o[2]=s.z*c;o[3]=1-a*c;};
  #pragma omp parallel for schedule(dynamic,4)
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){const Pix&p=G[(size_t)((y+.5f)*fy)*W+(size_t)((x+.5f)*fx)];size_t q=(size_t)y*w+x;if(p.it<0)continue;const float*it=items+p.it*NI;Mesh&m=M_[(int)it[0]];Xf&X=XF[p.it];int i0=m.T[p.tri*3],i1=m.T[p.tri*3+1],i2=m.T[p.tri*3+2];float b0=1-p.b1-p.b2;
-  V3 wp=X.w[i0]*b0+X.w[i1]*p.b1+X.w[i2]*p.b2,n=norm(X.n[i0]*b0+X.n[i1]*p.b1+X.n[i2]*p.b2);if(dot(n,C.p-wp)<0)n=n*-1.f;P[q]=wp;g.z[q]=p.z;g.n[q]=n;if((int)MT_[(int)it[1]].type==12)continue;
-  V3 T=norm(cross(fabsf(n.y)<.9f?v3(0,1,0):v3(1,0,0),n)),B=cross(n,T);int cell=((x&3)*5+(y&3)*7+((x>>1)^(y))*3)&15;float rot=cell*(6.2832f/16)+.1f,du=(cell*7%16+.5f)/16;V3 s=v3(0,0,0);float a=0;
-  for(int i=0;i<RTN;i++){float u=(i+du)/RTN,r=sqrtf(u),an=i*2.399963f+rot;V3 d=T*(r*cosf(an))+B*(r*sinf(an))+n*sqrtf(1-u);float ds;V3 L=ban_tia(wp+n*.004f,d,2,false,0,&ds);float mx=std::max({L.x,L.y,L.z});if(mx>3.f)L=L*(3.f/mx);s=s+L;a+=ds<.35f?1-ds/.35f:0;}
-  g.c[q*4]=s.x/RTN;g.c[q*4+1]=s.y/RTN;g.c[q*4+2]=s.z/RTN;g.c[q*4+3]=1-a/RTN;}
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){const Pix&p=G[(size_t)((2*y+1)*H/(2*h))*W+(2*x+1)*W/(2*w)];size_t q=(size_t)y*w+x;if(p.it<0)continue;const float*it=items+p.it*NI;Mesh&m=M_[(int)it[0]];Xf&X=XF[p.it];int i0=m.T[p.tri*3],i1=m.T[p.tri*3+1],i2=m.T[p.tri*3+2];float b0=1-p.b1-p.b2;
+  V3 wp=X.w[i0]*b0+X.w[i1]*p.b1+X.w[i2]*p.b2,n=norm(X.n[i0]*b0+X.n[i1]*p.b1+X.n[i2]*p.b2);bool lat=dot(n,C.p-wp)<0;if(lat)n=n*-1.f;P[q]=wp;g.z[q]=p.z;g.n[q]=n;if((int)MT_[(int)it[1]].type==12)continue;
+  if(bat)I[q]=p.it;
+  bool cu=false;float*hq=bat?&hc[q*4*K]:nullptr;
+  if(co&&kh[p.it]){const float*Y=&L.items[p.it*NI+4];V3 v,vn=n;
+   if(it[0]>=16000){const V3*d=L.dong[p.it].data();v=d[i0]*b0+d[i1]*p.b1+d[i2]*p.b2;}
+   else{auto lp=[&](int i){return v3(m.P[i*3],m.P[i*3+1],m.P[i*3+2]);};auto ln=[&](int i){return v3(m.N[i*3],m.N[i*3+1],m.N[i*3+2]);};v=xp(Y,lp(i0)*b0+lp(i1)*p.b1+lp(i2)*p.b2);
+    if(memcmp(Y,it+4,48)){float cf[9];cof(Y,cf);vn=norm(xn(cf,ln(i0))*b0+xn(cf,ln(i1))*p.b1+xn(cf,ln(i2))*p.b2);if(lat)vn=vn*-1.f;}}
+   V3 d=v-L.C.p;float z=dot(d,L.C.f);if(z>.05f){float px=(dot(d,L.C.r)/z/L.tx*.5f+.5f)*w-.5f,py=(.5f-dot(d,L.C.u)/z/L.C.ty*.5f)*h-.5f;int ix=(int)floorf(px),iy=(int)floorf(py);float ax=px-ix,ay=py-iy,ws=0,tol=.004f*z+.003f;
+    if(ix>=-1&&iy>=-1&&ix<w&&iy<h){float a[64]={0};for(int j=0;j<2;j++)for(int i=0;i<2;i++){int xx=ix+i,yy=iy+j;if(xx<0||yy<0||xx>=w||yy>=h)continue;size_t e=(size_t)yy*w+xx;
+       if(L.it[e]!=p.it||dot(L.n[e],vn)<.9f||fabsf(dot(L.P[e]-v,vn))>tol)continue;float k=(i?ax:1-ax)*(j?ay:1-ay);const float*b=&L.c[e*4*K];for(int c=0;c<4*K;c++)a[c]+=b[c]*k;ws+=k;}
+     if(ws>.1f){cu=true;for(int c=0;c<4*K;c++)hq[c]=a[c]/ws;}}}}
+  if(!bat){float o[4];ban(q,x,y,0,o);for(int k=0;k<4;k++)g.c[q*4+k]=o[k];continue;}
+  if(!cu){for(int f=0;f<K;f++)ban(q,x,y,f,hq+f*4);continue;}
+  float o[4];ban(q,x,y,fr,o);float*a=hq+fr*4;dl[q]=o[0]+o[1]+o[2]-a[0]-a[1]-a[2];da[q]=o[3]-a[3];cc[q]=1;for(int k=0;k<4;k++)a[k]=o[k];}
+ if(co){const int B8=8;
+  #pragma omp parallel for collapse(2) schedule(dynamic,8)
+  for(int by=0;by<h;by+=B8)for(int bx=0;bx<w;bx+=B8){float d=0,a=0,l=0;int m=0;int ye=std::min(h,by+B8),xe=std::min(w,bx+B8);
+   for(int y=by;y<ye;y++)for(int x=bx;x<xe;x++){size_t q=(size_t)y*w+x;if(!cc[q])continue;const float*o=&hc[q*4*K+fr*4];d+=dl[q];a+=da[q];l+=o[0]+o[1]+o[2];m++;}
+   if(!m||(fabsf(d)<DOI*l&&fabsf(a)<DOI*m))continue;
+   for(int y=by;y<ye;y++)for(int x=bx;x<xe;x++){size_t q=(size_t)y*w+x;if(cc[q])for(int f=0;f<K;f++)if(f!=fr)ban(q,x,y,f,&hc[(q*K+f)*4]);}}}
+ if(bat){
+  #pragma omp parallel for
+  for(long q=0;q<(long)S;q++)if(I[q]>=0)for(int k=0;k<4;k++){float v=0;for(int f=0;f<K;f++)v+=hc[(q*K+f)*4+k];g.c[q*4+k]=v/K;}
+ }
+ if(bat){L.co=1;L.w=w;L.h=h;L.K=K;L.C=C;L.tx=C.ty*asp;L.c.swap(L.moi);L.P=P;L.n=g.n;L.it.swap(I);L.items.assign(items,items+(size_t)n_*NI);L.dong.resize(n_);for(int k=0;k<n_;k++){if(items[k*NI]>=16000)L.dong[k]=XF[k].w;else L.dong[k].clear();}}
  std::vector<float>t(S*4);
  for(int ps=0;ps<3;ps++){int st=ps==0?1:ps==1?2:3;int R=2;
   #pragma omp parallel for schedule(dynamic,8)
@@ -316,13 +369,14 @@ static inline void gilay(float fx,float fy,float z,V3 n,float*o){const GI&g=GG;f
  for(int k=0;k<4;k++)o[k]/=ws+1e-20f;}
 #endif
 // ---------- to bong ----------
-static std::vector<float> HDR,DEP,VEL,AOB,REFL;
-static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,std::vector<Xf>&XF,const Sh&sh,std::vector<float>&out,const std::vector<float>*ao,const std::vector<float>*refl,int rw,int rh,bool mirror){
- float tx=C.ty*asp;float pixa=2*C.ty/H;
- #pragma omp parallel for schedule(dynamic,4)
- for(int y=0;y<H;y++)for(int x=0;x<W;x++){const Pix&P=G[(size_t)y*W+x];float*o=&out[((size_t)y*W+x)*3];
+static float NGUONG=.03f;static int GOM=1;
+EX void r_gom(int bat,float nguong){GOM=bat;NGUONG=nguong;} // tat gom mau de so chat luong
+static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,const float*items,std::vector<Xf>&XF,const Sh&sh,std::vector<float>&out,const std::vector<float>*ao,const std::vector<float>*refl,int rw,int rh,bool mirror,int K=1,float focus=1,float apert=0){
+ // K>1: moi diem anh xuat gom K*K mau hinh hoc, cac mau cung be mat chi to bong mot lan (xem cuoi ham); dau chan hoa van tinh theo do thua do
+ float tx=C.ty*asp;float pixa=2*C.ty/H*(K>1?K/1.5f:1.f);
+ auto to=[&](int x,int y){const Pix&P=G[(size_t)y*W+x];float*o=&out[((size_t)y*W+x)*3];
   float nx=((x+.5f)/W*2-1)*tx,ny=(1-(y+.5f)/H*2)*C.ty;V3 rd=norm(C.f+C.r*nx+C.u*ny);
-  if(P.it<0){V3 d=rd;V3 c=skycol(d);if(E.fog>0)c=mix3(c,E.fogc,sat(1-d.y*3)*.5f);o[0]=c.x;o[1]=c.y;o[2]=c.z;continue;}
+  if(P.it<0){V3 d=rd;V3 c=skycol(d);if(E.fog>0)c=mix3(c,E.fogc,sat(1-d.y*3)*.5f);o[0]=c.x;o[1]=c.y;o[2]=c.z;return;}
   const float*it=items+P.it*NI;int fl=(int)it[2];Mesh&m=M_[(int)it[0]];const Mat&mt=MT_[(int)it[1]];float seed=it[3];Xf&X=XF[P.it];
   int i0=m.T[P.tri*3],i1=m.T[P.tri*3+1],i2=m.T[P.tri*3+2];float b1=P.b1,b2=P.b2,b0=1-b1-b2;
   V3 wp=X.w[i0]*b0+X.w[i1]*b1+X.w[i2]*b2;V3 n=norm(X.n[i0]*b0+X.n[i1]*b1+X.n[i2]*b2);
@@ -340,7 +394,7 @@ static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,con
    else{V3 e1=X.w[i1]-X.w[i0],e2=X.w[i2]-X.w[i0];float du1=m.UV[i1*2]-m.UV[i0*2],du2=m.UV[i2*2]-m.UV[i0*2],dv1=m.UV[i1*2+1]-m.UV[i0*2+1],dv2=m.UV[i2*2+1]-m.UV[i0*2+1];float dt=du1*dv2-du2*dv1;ex=norm((e1*dv2-e2*dv1)*(dt<0?-1.f:1.f));ey=v3(0,0,0);}
    n=norm(n+ex*s.gx+ey*s.gy);s.n=n;}
   s.alb=s.alb*v3(vc[0],vc[1],vc[2]);
-  if(mt.type==12){V3 c=s.alb*(1+s.emis);o[0]=c.x;o[1]=c.y;o[2]=c.z;continue;}
+  if(mt.type==12){V3 c=s.alb*(1+s.emis);o[0]=c.x;o[1]=c.y;o[2]=c.z;return;}
   float AO=s.ao;float cont=1;
 #ifndef TIA
   if(ao&&!mirror){AO*=(*ao)[(size_t)(y/2)*(W/2)+std::min(x/2,W/2-1)];}
@@ -378,16 +432,17 @@ static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,con
   if(s.spec>0){V3 h=norm(E.sun+Vd);float nh=sat(dot(n,h));float a=std::max(.03f,s.rough*s.rough);float a2=a*a;float d=a2/(3.14159f*powf(nh*nh*(a2-1)+1,2)+1e-7f);float fr=.04f+.96f*powf(1-sat(dot(Vd,h)),5);col=col+E.sunc*(std::min(d*fr*.8f,6.f)*s.spec*vis*sat(ndl*4));
 #ifndef TIA
    V3 R=n*(2*dot(n,Vd))-Vd;float fz=.04f+.96f*powf(1-sat(dot(n,Vd)),5);V3 env=mix3(E.gndc,E.skyc,smooth(-.3f,.5f,R.y))*1.6f;float win=sat((dot(R,E.filld)-(1-.22f*(s.rough+.3f)))*9);env=env+(E.fillc*1.5f+E.sunc*.35f)*(win*(1-s.rough));env=env+E.sunc*(powf(sat(dot(R,E.sun)),14.f/(s.rough*s.rough+.05f))*.2f);
-   float ff=fz*s.spec*(1-s.rough*.7f);if(mt.type==5){col=col*.25f+env*s.alb*(.9f*AO)+E.sunc*s.alb*(std::min(d*.25f,5.f)*vis);}else col=col+env*(ff*AO*cont);}
+   /* mat nham khong len vien Fresnel het co; goc nhin xien trong cho khuat thi khong thay troi */fz=.04f+std::max(0.f,(1-s.rough)-.04f)*powf(1-sat(dot(n,Vd)),5);float che=AO*cont;che=sat(powf(sat(dot(n,Vd))+che,exp2f(-16*s.rough-1))-1+che);
+   float ff=fz*s.spec*(1-s.rough*.7f);if(mt.type==5){col=col*.25f+env*s.alb*(.9f*AO)+E.sunc*s.alb*(std::min(d*.25f,5.f)*vis);}else col=col+env*(ff*che);}
 #else
    V3 R=n*(2*dot(n,Vd))-Vd;{float g=dot(R,gn);if(g<.02f)R=norm(R+gn*(.02f-g));}float fz=.04f+.96f*powf(1-sat(dot(n,Vd)),5);bool kl=mt.type==5;float ff=kl?1:fz*s.spec*(1-s.rough*.6f)*1.6f;
-   V3 env;if(mirror||(s.rough>.62f&&!kl))env=envR(R,s.rough)*gi[3];else{int nr=s.rough<.12f?1:s.rough<.3f?2:3;env=v3(0,0,0);V3 T=norm(cross(fabsf(R.y)<.9f?v3(0,1,0):v3(1,0,0),R)),B=cross(R,T);float ja=h31(x,y,3)*6.2832f,jr=h31(x,y,4);
+   V3 env;if(mirror||(s.rough>.62f&&!kl))env=envR(R,s.rough)*gi[3];else{int nr=s.rough<.12f||(ff<.04f&&!kl)?1:s.rough<.3f?2:3; /* phan chieu yeu: mot tia la du */env=v3(0,0,0);V3 T=norm(cross(fabsf(R.y)<.9f?v3(0,1,0):v3(1,0,0),R)),B=cross(R,T);float ja=h31(x,y,3)*6.2832f,jr=h31(x,y,4);
      for(int q=0;q<nr;q++){float rr=sqrtf((q+jr)/nr)*s.rough*s.rough*1.1f,an=ja+q*2.4f;V3 d=norm(R+T*(rr*cosf(an))+B*(rr*sinf(an)));V3 L=ban_tia(wp+gn*.004f,d,4,true,s.rough,nullptr);float mx=std::max({L.x,L.y,L.z});if(mx>5.f)L=L*(5.f/mx);env=env+L;}env=env*(1.f/nr);}
    if(kl){col=col*.2f+env*s.alb*(.95f*AO)+E.sunc*s.alb*(std::min(d*.25f,5.f)*vis);}else col=col+env*(ff*AO);}
 #endif
   // vien sang nguoc nhe
 #ifndef TIA
-  float rim=powf(1-sat(dot(n,Vd)),3.f);col=col+E.fillc*(rim*.35f*ao2*sat(dot(n,E.filld)*.5f+.6f))*(s.alb*1.5f+v3(.05f,.05f,.05f));
+  float rim=powf(1-sat(dot(n,Vd)),3.f);col=col+E.fillc*(rim*.35f*sat(powf(sat(dot(n,Vd))+ao2,2.f)-1+ao2)*sat(dot(n,E.filld)*.5f+.6f))*(s.alb*1.5f+v3(.05f,.05f,.05f));
 #else
   float rim=powf(1-sat(dot(n,Vd)),3.f);col=col+E.fillc*(rim*.22f*ao2*gi[3]*sat(dot(n,E.filld)*.5f+.6f))*(s.alb*1.5f+v3(.05f,.05f,.05f));
 #endif
@@ -405,10 +460,32 @@ static void shade(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,con
    V3 base=mt.col*(E.sunc*(vis*.6f)+E.skyc)*.6f;col=mix3(base,rc,sat(fr+.12f));V3 h=norm(E.sun+Vd);col=col+E.sunc*(powf(sat(dot(wn,h)),600.f)*3.f*vis);}
   if(E.fog>0){float f=1-expf(-std::max(0.f,dist-5.f)*E.fog);col=mix3(col,E.fogc,f);}
   o[0]=col.x;o[1]=col.y;o[2]=col.z;
- }}
+ };
+ if(K<=1){
+  #pragma omp parallel for schedule(dynamic,4)
+  for(int y=0;y<H;y++)for(int x=0;x<W;x++)to(x,y);
+  return;}
+ // luot 1: moi nhom mau (cung vat, cung huong mat) to bong mot mau, cac mau kia chep lai: vien vat van du K*K mau
+ int bw=W/K,bh=H/K,KK=K*K;static std::vector<uint8_t>da;xoa(da,(size_t)W*H,(uint8_t)0);
+ auto pn=[&](const Pix&p){const Mesh&m=M_[(int)items[p.it*NI]];const Xf&X=XF[p.it];const int*t=&m.T[p.tri*3];return norm(X.n[t[0]]*(1-p.b1-p.b2)+X.n[t[1]]*p.b1+X.n[t[2]]*p.b2);};
+ #pragma omp parallel for schedule(dynamic,2)
+ for(int Y=0;Y<bh;Y++)for(int X=0;X<bw;X++){int rep[16],nr=0;for(int k=0;k<KK;k++){size_t q=(size_t)(Y*K+k/K)*W+X*K+k%K;const Pix&p=G[q];int r=-1;
+   for(int j=0;j<nr&&r<0;j++){const Pix&a=G[rep[j]];if(a.it==p.it&&(p.it<0||a.tri==p.tri||(fabsf(a.z-p.z)<.02f*p.z&&dot(pn(a),pn(p))>.97f)))r=rep[j];}
+   if(r<0){to(X*K+k%K,Y*K+k/K);da[q]=1;if(nr<16)rep[nr++]=(int)q;}
+   else for(int j=0;j<3;j++)out[q*3+j]=out[(size_t)r*3+j];}}
+ // luot 2: cho net ma mau doi gap so voi diem anh canh ben tren cung mot vat (chu, vien bong, dom sang) thi to bong du moi mau. Vung da mo vi xa tieu diem thi bo qua
+ std::vector<float>l((size_t)bw*bh);
+ #pragma omp parallel for
+ for(int Y=0;Y<bh;Y++)for(int X=0;X<bw;X++){const float*c=&out[((size_t)Y*K*W+X*K)*3];float v=(.3f*c[0]+.6f*c[1]+.1f*c[2])*E.exposure;l[(size_t)Y*bw+X]=sqrtf(std::max(0.f,v/(1+v)));}
+ #pragma omp parallel for schedule(dynamic,2)
+ for(int Y=0;Y<bh;Y++)for(int X=0;X<bw;X++){const Pix&p=G[(size_t)Y*K*W+X*K];if(p.it<0||fabsf(apert*bh*(1-focus/p.z))>2.f)continue;float a=l[(size_t)Y*bw+X],d=0;
+  for(int k=0;k<4;k++){int xx=X+(k==0)-(k==1),yy=Y+(k==2)-(k==3);if(xx<0||yy<0||xx>=bw||yy>=bh||G[(size_t)yy*K*W+xx*K].it!=p.it)continue;d=std::max(d,fabsf(l[(size_t)yy*bw+xx]-a));}
+  if(d>NGUONG)for(int k=0;k<KK;k++){int x=X*K+k%K,y=Y*K+k/K;if(!da[(size_t)y*W+x])to(x,y);}}
+}
 
 // ---------- SSAO nua phan giai ----------
 static void ssao(const std::vector<Pix>&G,int W,int H,const Cam&C,float asp,std::vector<float>&ao,float rad){int w=W/2,h=H/2;std::vector<float>z(w*(size_t)h),a(w*(size_t)h);float tx=C.ty*asp;
+ #pragma omp parallel for
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){const Pix&p=G[(size_t)(y*2)*W+x*2];z[(size_t)y*w+x]=p.it<0?1e5f:p.z;}
  auto P=[&](int x,int y){float zz=z[(size_t)y*w+x];return v3(((x+.5f)/w*2-1)*tx*zz,(1-(y+.5f)/h*2)*C.ty*zz,zz);};
  #pragma omp parallel for schedule(dynamic,8)
@@ -505,21 +582,21 @@ EX void r_frame(const float*items,int n,const float*cam,const float*camp,int OW,
  for(int k=0;k<n;k++){const float*it=items+k*NI;Mesh&m=M_[(int)it[0]];Xf&x=XF[k];x.w.resize(m.nv);x.n.resize(m.nv);x.pw.resize(m.nv);const float*X=it+4,*Xp=it+16;float cf[9];cof(X,cf);const float*pp=m.PP.empty()?m.P.data():m.PP.data();
   for(int q=0;q<m.nv;q++){x.w[q]=xp(X,v3(m.P[q*3],m.P[q*3+1],m.P[q*3+2]));x.n[q]=xn(cf,v3(m.N[q*3],m.N[q*3+1],m.N[q*3+2]));x.pw[q]=xp(Xp,v3(pp[q*3],pp[q*3+1],pp[q*3+2]));}}
  static Sh sh;sh.S=shres;sh.c=v3(shc[0],shc[1],shc[2]);sh.rad=shc[3];sh.f=E.sun*-1.f;sh.r=norm(cross(sh.f,fabsf(sh.f.y)<.99f?v3(0,1,0):v3(1,0,0)));sh.u=cross(sh.r,sh.f);shadowmap(sh,items,n,XF);
- std::vector<Pix>G((size_t)W*H,Pix{1e9f,-1,0,0,0});raster(G,W,H,C,asp,items,n,XF,false,0);
+ static std::vector<Pix>G;xoa(G,(size_t)W*H,Pix{1e9f,-1,0,0,0});raster(G,W,H,C,asp,items,n,XF,false,0);
 #ifndef TIA
  std::vector<float>ao;ssao(G,W,H,C,asp,ao,.16f);
 #else
- std::vector<float>ao;ssao(G,W,H,C,asp,ao,.07f);tlas(items,n);gipass(G,W,H,C,asp,items,XF,OW,OH);
+ std::vector<float>ao;ssao(G,W,H,C,asp,ao,.07f);tlas(items,n);gipass(G,W,H,C,asp,items,n,XF,OW,OH);
 #endif
  std::vector<float>refl;int rw=OW/2,rh=OH/2;
- if(E.refl){std::vector<Pix>GR((size_t)rw*rh,Pix{1e9f,-1,0,0,0});
+ if(E.refl){static std::vector<Pix>GR;xoa(GR,(size_t)rw*rh,Pix{1e9f,-1,0,0,0});
    // anh guong: lat hinh hoc qua mat nuoc
    raster(GR,rw,rh,C,asp,items,n,XF,true,E.water_y);std::vector<Xf>XM=XF;for(int k=0;k<n;k++){for(auto&p:XM[k].w)p.y=2*E.water_y-p.y;for(auto&q:XM[k].n)q.y=-q.y;}refl.assign((size_t)rw*rh*3,0);
    // to bong voi hinh hoc goc (bong do, anh sang dung), tia nhin lay tu camera guong
    shade(GR,rw,rh,C,asp,items,XF,sh,refl,nullptr,nullptr,0,0,true);}
- std::vector<float>hdr((size_t)W*H*3);shade(G,W,H,C,asp,items,XF,sh,hdr,&ao,E.refl?&refl:nullptr,rw,rh,false);
+ static std::vector<float>hdr;hdr.resize((size_t)W*H*3);shade(G,W,H,C,asp,items,XF,sh,hdr,&ao,E.refl?&refl:nullptr,rw,rh,false,GOM&&ss10%10==0&&ss10<=40?ss10/10:1,cam[8],cam[9]);
  // thu nho ve phan giai xuat (loc hop co trong so), kem do sau va van toc
- std::vector<float>img((size_t)OW*OH*3),dep((size_t)OW*OH),vel((size_t)OW*OH*2,0);
+ static std::vector<float>img,dep,vel;img.resize((size_t)OW*OH*3);dep.resize((size_t)OW*OH);xoa(vel,(size_t)OW*OH*2,0.f);
  float tx=C.ty*asp,ptx=Cp.ty*asp;
  #pragma omp parallel for
  for(int y=0;y<OH;y++)for(int x=0;x<OW;x++){float x0=x*ss,x1=(x+1)*ss,y0=y*ss,y1=(y+1)*ss;float s[3]={0,0,0},ws=0;float zmin=1e9f;

@@ -205,20 +205,23 @@ class Renderer:
     def _mesh(s, i, m, PP=None):
         lib.r_mesh(i, len(m.P), len(m.T), fp(m.P), fp(m.N), fp(m.C) if m.C is not None else None, fp(m.UV) if m.UV is not None else None, ip(m.T), fp(PP) if PP is not None else None)
     def items(s, F, Fp):
-        rows = np.zeros((len(F.it), 28), np.float32)
+        rows = np.zeros((len(F.it), 28), np.float32); lan = {}  # lan thu may luoi tinh nay xuat hien trong khung: khoa theo no, khong theo so thu tu vat, de them bot vat khac giua canh khong mat phan da nuong
         for k, (mesh, mi, fl, seed, m) in enumerate(F.it):
             pm, pM = (Fp.it[k][0], Fp.it[k][4]) if Fp is not None and len(Fp.it) == len(F.it) else (mesh, m)
             if pM is not m and abs(np.linalg.det(pM[:3, :3])) < 1e-6 * abs(np.linalg.det(m[:3, :3])): pM = m  # khung truoc con an (ty le 0): khong nhoe tu mot diem ra
             if mesh.dyn:
                 i = 16000 + k; PP = pm.P if pm.P.shape == mesh.P.shape else None; s._mesh(i, mesh, PP)
             else:
-                key_ = id(mesh) if not (fl & 16 and not fl & 64) else (id(mesh), k)
+                key_ = id(mesh)
+                if fl & 16 and not fl & 64: lan[key_] = lan.get(key_, -1) + 1; key_ = (key_, lan[key_])
                 if key_ not in s.reg:
                     s.reg[key_] = (len(s.reg), mesh); s._mesh(s.reg[key_][0], mesh)
                 i = s.reg[key_][0]
             rows[k, :4] = i, mi, fl, seed; rows[k, 4:16] = m[:3].ravel(); rows[k, 16:28] = pM[:3].ravel()
         return rows
-    def render(s, F, Fp, W, H, ss=15, shres=2560):
+    def render(s, F, Fp, W, H, ss=15, shres=2560, noi=False):
+        """noi=True: khung nay noi tiep khung vua dung (cung canh, cach mot nhip), ban do tia dung lai anh sang doi cua khung truoc"""
+        if TIA: lib.r_noi(int(noi))
         e = dict(ENV); e.update(F.env)
         ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'], e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
         pts = np.array(F.pts or [[0] * 7], np.float32).ravel(); occ = np.array(F.occ or [[0] * 4], np.float32).ravel()
