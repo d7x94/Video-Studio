@@ -114,7 +114,9 @@ function denDiem(g, o) {
     m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, w, h); m.scale(1 / q, 1 / q);
     const col = d.col || '#ffd9a0', a = clamp(d.a ?? 1), to = () => { m.fillStyle = rg(m, d.x, d.y, 0, d.r, [[0, rgba(col, a)], [.45, rgba(col, a * .6)], [1, rgba(col, 0)]]); m.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2); };
     to();
-    for (const p of o.che || []) {
+    // vat xa den truoc, gan den sau: bong vat gan phu duoc len mat vat xa
+    const cach = p => Math.hypot(p.reduce((s, v) => s + v[0], 0) / p.length - d.x, p.reduce((s, v) => s + v[1], 0) / p.length - d.y);
+    for (const p of [...(o.che || [])].sort((a, b) => cach(b) - cach(a))) {
       // bong: keo tung canh da giac ra xa nguon sang
       m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000';
       const xa = ([x, y]) => { const dx = x - d.x, dy = y - d.y, l = Math.hypot(dx, dy) || 1; return [x + dx / l * d.r * 2, y + dy / l * d.r * 2]; };

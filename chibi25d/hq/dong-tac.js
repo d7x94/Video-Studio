@@ -10,8 +10,8 @@ const _haiTay = p => ({ hl: p, hr: [-p[0], p[1]] });
 
 // ----- lo xo (chuyen dong phu) -----
 // tich chap tin hieu qua khu voi dap ung xung cua lo xo tat dan: van la ham thuan cua t, dung song song tung doan khong lech.
-// f(t) tra ve mang so; tre() tra ve do lech (lo xo - dich) tung phan tu. o: { tanso: Hz, tat: 0..1 (nho thi nay lau), tu: khong lay mau truoc giay nay }
-function tre(f, t, o = {}) {
+// f(t) tra ve mang so; loXoTre() tra ve do lech (lo xo - dich) tung phan tu. o: { tanso: Hz, tat: 0..1 (nho thi nay lau), tu: khong lay mau truoc giay nay }
+function loXoTre(f, t, o = {}) {
   const w = TAU * (o.tanso ?? 2.2), z = clamp(o.tat ?? .3, .05, .95), wd = w * Math.sqrt(1 - z * z), buoc = 1 / 60, n = Math.ceil(4.6 / (z * w) / buoc), tu = o.tu ?? -Infinity;
   const dich = f(t), tong = dich.map(() => 0); let chuan = 0;
   for (let i = 0; i < n; i++) { const a = (i + .5) * buoc, h = Math.exp(-z * w * a) * Math.sin(wd * a), q = f(Math.max(tu, t - a)); chuan += h; q.forEach((v, j) => { tong[j] += h * v; }); }
@@ -24,7 +24,7 @@ function camTre(f, t, o = {}) {
   let x, y;
   for (let i = 0; i <= n; i++) { const c = f(Math.min(t, tu + i * buoc)); x = i ? clamp(x, c.x - vx, c.x + vx) : c.x; y = i ? clamp(y, c.y - vy, c.y + vy) : c.y; ds.push([x, y, c.z]); }
   const lay = tt => { const p = clamp((tt - tu) / buoc, 0, n), i = Math.floor(p), a = ds[i], b = ds[Math.min(n, i + 1)]; return a.map((v, j) => lerp(v, b[j], p - i)); };
-  const dich = lay(t), lech = tre(lay, t, { tanso: o.tanso ?? 1.4, tat: o.tat ?? .85, tu });
+  const dich = lay(t), lech = loXoTre(lay, t, { tanso: o.tanso ?? 1.4, tat: o.tat ?? .85, tu });
   return { ...f(t), x: dich[0] + lech[0], y: dich[1] + lech[1], z: dich[2] + lech[2] };
 }
 // vi tri dau suy tu st (don vi than nhan vat): di chuyen, nhay, cui, nga nguoi, quay mat, nhun theo buoc
@@ -45,14 +45,20 @@ const DT = {
   // cong dong tac phu len dong tac nen: do nghieng, nhun, lac cong don, co gian nhan voi nhau; tay, mat, chan lay lop sau
   cong: (...lop) => lop.reduce((r, l) => { const o = { ...r, ...l }; for (const k of _CONG) if (r[k] != null && l[k] != null) o[k] = r[k] + l[k]; for (const k of _NHAN) if (r[k] != null && l[k] != null) o[k] = r[k] * l[k]; return o; }, {}),
   // noi tiep cac dong tac, moi lan doi thi chuyen muot trong `dai` giay. ds: [[giay bat dau, t => st], ...] theo thu tu thoi gian
+  // dong tac khong khai x thi dung tai x cua dong tac khai x gan nhat truoc no (lay luc no ket thuc)
   chuoi: (t, ds, dai = .25) => {
     let i = 0; while (i + 1 < ds.length && t >= ds[i + 1][0]) i++;
-    const moi = ds[i][1](t); if (!i) return moi;
-    const k = sm(seg(t, ds[i][0], ds[i][0] + dai)); return k >= 1 ? moi : _chuyen(ds[i - 1][1](t), moi, k);
+    const lay = n => {
+      const st = ds[n][1](t); if (st.x != null) return st;
+      for (let j = n - 1; j >= 0; j--) { const p = ds[j][1](ds[j + 1][0]); if (p.x != null) return { ...st, x: p.x }; }
+      return st;
+    };
+    const moi = lay(i); if (!i) return moi;
+    const k = sm(seg(t, ds[i][0], ds[i][0] + dai)); return k >= 1 ? moi : _chuyen(lay(i - 1), moi, k);
   },
   // toc, dau tre va nay theo than. f(t) tra ve ca st cua actor tai giay t (ham thuan); o: { manh: 1, tanso, tat, tu: dau goc }
   loXo: (f, t, o = {}) => {
-    const st = f(t), [lx, ly] = tre(tt => _dauTu(f(tt)), t, o), m = o.manh ?? 1;
+    const st = f(t), [lx, ly] = loXoTre(tt => _dauTu(f(tt)), t, o), m = o.manh ?? 1;
     const x = 40 * Math.tanh(lx / 40) * m, y = 24 * Math.tanh(ly / 55) * m; /* kep mem: khong khung dot ngot */
     return { ...st, t: st.t ?? t, sway: (st.sway || 0) + x * 1.2, headDx: (st.headDx || 0) + x * .18, headDy: (st.headDy || 0) + y * .35, tilt: (st.tilt || 0) + x * .0028 };
   },

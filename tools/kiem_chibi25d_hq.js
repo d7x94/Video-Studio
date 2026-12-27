@@ -64,18 +64,18 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
 {
   const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
   const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
-  const { DT, tre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT, tre }; })()`);
+  const { DT, loXoTre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT, loXoTre }; })()`);
   const gan = (a, b, e = 1e-6) => Math.abs(a - b) < e;
-  assert(gan(tre(() => [120, -5], 3)[0], 0), 'dung yen ma van lech');
+  assert(gan(loXoTre(() => [120, -5], 3)[0], 0), 'dung yen ma van lech');
   const chay = t => [400 * Math.min(t, 2)];
-  assert(tre(chay, 1.9)[0] < -10, 'di deu phai tre phia sau');
-  let vuot = 0; for (let t = 2; t < 2.8; t += 1 / 30) vuot = Math.max(vuot, tre(chay, t)[0]);
+  assert(loXoTre(chay, 1.9)[0] < -10, 'di deu phai tre phia sau');
+  let vuot = 0; for (let t = 2; t < 2.8; t += 1 / 30) vuot = Math.max(vuot, loXoTre(chay, t)[0]);
   assert(vuot > 5, 'dung lai phai vuot qua');
-  assert(Math.abs(tre(chay, 4)[0]) < .5, 'lo xo khong tat');
+  assert(Math.abs(loXoTre(chay, 4)[0]) < .5, 'lo xo khong tat');
   const f = t => ({ t, x: 0, ...DT.nhay(t, 1) }), a = DT.loXo(f, 1.5), b = (DT.loXo(f, .4), DT.loXo(f, 2.6), DT.loXo(f, 1.5));
   assert.deepStrictEqual(a, b, 'loXo phu thuoc thu tu goi');
   let truoc = null; for (let t = .5; t < 3; t += 1 / 30) { const o = DT.loXo(f, t); if (truoc) assert(Math.abs(o.sway - truoc.sway) < 45 && Math.abs(o.headDy - truoc.headDy) < 8, `loXo giat tai ${t.toFixed(2)}`); truoc = o; }
-  assert(gan(tre(t => [t < 5 ? 900 : 0], 5.01, { tu: 5 })[0], 0), 'loXo lay mau truoc dau goc');
+  assert(gan(loXoTre(t => [t < 5 ? 900 : 0], 5.01, { tu: 5 })[0], 0), 'loXo lay mau truoc dau goc');
 }
 // tron dong tac: cong don khong ghi de; chuoi chuyen lien tuc, hai dau dung bang dong tac goc
 {
@@ -86,6 +86,9 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   assert(Math.abs(c.lean - .3) < 1e-9 && Math.abs(c.sy - .55) < 1e-9 && c.tilt === .3 && c.hl[0] === 1);
   const A = () => ({ lean: 0, expr: 'happy' }), B = () => ({ lean: .4, hl: [-100, -90], hr: [100, -90], expr: 'scared' }), ds = [[0, A], [1, B], [2, A]];
   assert.strictEqual(DT.chuoi(.9, ds).expr, 'happy'); assert.strictEqual(DT.chuoi(1.6, ds).lean, .4);
+  // dong tac sau khong khai x thi giu x cua dong tac truoc, khong truot ve 0
+  const giu = [[0, t => ({ x: 300 * Math.min(t, 1) })], [1, B], [2, A]];
+  for (let t = 1; t < 3; t += 1 / 30) assert(Math.abs(DT.chuoi(t, giu).x - 300) < 1e-9, `chuoi: mat x tai ${t.toFixed(2)}`);
   let truoc = null;
   for (let t = .8; t < 2.6; t += 1 / 30) { const o = DT.chuoi(t, ds), tay = o.hl || [-12, 130]; if (truoc) { assert(Math.abs(o.lean - truoc.lean) < .09, `chuoi: lean nhay tai ${t.toFixed(2)}`); assert(Math.hypot(tay[0] - truoc.tay[0], tay[1] - truoc.tay[1]) < 90, `chuoi: tay nhay tai ${t.toFixed(2)}`); } truoc = { lean: o.lean, tay }; }
 }
