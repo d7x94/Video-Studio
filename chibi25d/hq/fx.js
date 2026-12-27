@@ -117,9 +117,9 @@ function denDiem(g, o) {
     // vat xa den truoc, gan den sau: bong vat gan phu duoc len mat vat xa
     const cach = p => Math.hypot(p.reduce((s, v) => s + v[0], 0) / p.length - d.x, p.reduce((s, v) => s + v[1], 0) / p.length - d.y);
     for (const p of [...(o.che || [])].sort((a, b) => cach(b) - cach(a))) {
-      // bong: keo tung canh da giac ra xa nguon sang
+      // bong: keo tung canh da giac ra xa nguon sang; keo that xa vi den sat vat rong thi hai tia gan nguoc nhau, day cung lot vao trong tam den
       m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000';
-      const xa = ([x, y]) => { const dx = x - d.x, dy = y - d.y, l = Math.hypot(dx, dy) || 1; return [x + dx / l * d.r * 2, y + dy / l * d.r * 2]; };
+      const xa = ([x, y]) => { const dx = x - d.x, dy = y - d.y, l = Math.hypot(dx, dy) || 1; return [x + dx / l * d.r * 40, y + dy / l * d.r * 40]; };
       for (let i = 0; i < p.length; i++) { const A = p[i], B = p[(i + 1) % p.length], C = xa(B), D = xa(A); m.beginPath(); m.moveTo(...A); m.lineTo(...B); m.lineTo(...C); m.lineTo(...D); m.closePath(); m.fill(); }
       // mat cua vat che van nhan sang
       m.globalCompositeOperation = 'source-over'; m.save(); m.beginPath(); p.forEach((v, i) => i ? m.lineTo(...v) : m.moveTo(...v)); m.closePath(); m.clip(); m.clearRect(d.x - d.r * 3, d.y - d.r * 3, d.r * 6, d.r * 6); to(); m.restore();

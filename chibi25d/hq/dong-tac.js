@@ -53,8 +53,9 @@ const DT = {
       for (let j = n - 1; j >= 0; j--) { const p = ds[j][1](ds[j + 1][0]); if (p.x != null) return { ...st, x: p.x }; }
       return st;
     };
-    const moi = lay(i); if (!i) return moi;
-    const k = sm(seg(t, ds[i][0], ds[i][0] + dai)); return k >= 1 ? moi : _chuyen(lay(i - 1), moi, k);
+    // doi tiep khi lan truoc chua xong (cach nhau duoi `dai`): tron tu the dang tron do, khong tu dong tac goc, neu khong thi giat
+    const tron = n => { const moi = lay(n), k = n ? sm(seg(t, ds[n][0], ds[n][0] + dai)) : 1; return k >= 1 ? moi : _chuyen(tron(n - 1), moi, k); };
+    return tron(i);
   },
   // toc, dau tre va nay theo than. f(t) tra ve ca st cua actor tai giay t (ham thuan); o: { manh: 1, tanso, tat, tu: dau goc }
   loXo: (f, t, o = {}) => {

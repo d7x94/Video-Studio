@@ -92,6 +92,24 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   let truoc = null;
   for (let t = .8; t < 2.6; t += 1 / 30) { const o = DT.chuoi(t, ds), tay = o.hl || [-12, 130]; if (truoc) { assert(Math.abs(o.lean - truoc.lean) < .09, `chuoi: lean nhay tai ${t.toFixed(2)}`); assert(Math.hypot(tay[0] - truoc.tay[0], tay[1] - truoc.tay[1]) < 90, `chuoi: tay nhay tai ${t.toFixed(2)}`); } truoc = { lean: o.lean, tay }; }
 }
+// chuoi: hai lan doi cach nhau ngan hon `dai` van lien tuc
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT }; })()`);
+  const ds = [[0, () => ({ lean: 0 })], [1, () => ({ lean: 1 })], [1.1, () => ({ lean: 0 })]];
+  let truoc = null; for (let t = .9; t < 1.6; t += 1 / 300) { const v = DT.chuoi(t, ds).lean; if (truoc != null) assert(Math.abs(v - truoc) < .05, `chuoi: doi nhanh bi giat tai ${t.toFixed(3)}`); truoc = v; }
+}
+// den diem: bong phai phu het tam den ke ca khi den sat vat rong (bat cac tu giac bong, xem diem sau vat co nam trong khong)
+{
+  const tu = []; let p = [];
+  const m = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'beginPath' ? () => { p = []; } : k === 'moveTo' || k === 'lineTo' ? (x, y) => p.push([x, y]) : k === 'fill' ? () => tu.push(p) : () => {}, set: (o, k, v) => { o[k] = v; return true; } });
+  const c = vm.createContext({ cv: () => ({ getContext: () => m }), W: 1080, H: 1920, rg: () => 0, rgba: () => '', clamp: x => Math.max(0, Math.min(1, x)) });
+  vm.runInContext('let _denNen, _denMot;' + lay('fx.js', 'function denDiem(') + ';this.f = denDiem;', c);
+  c.f(m, { den: [{ x: 540, y: 900, r: 700 }], che: [[[545, 700], [545, 1100], [605, 1100], [605, 700]]] });
+  const trong = (x, y, q) => { let r = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) r = !r; return r; };
+  for (let x = 610; x < 1235; x += 25) assert(tu.some(q => trong(x, 901, q)), `den diem: lot sang sau vat tai x=${x}`);
+}
 // he hat: chi hat dang song, khong phu thuoc thu tu goi, phun lien tuc khong tang mai, het doi thi het
 {
   const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
