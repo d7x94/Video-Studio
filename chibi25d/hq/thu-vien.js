@@ -89,7 +89,7 @@ DD.boi['xuong-bia'] = (g, C, t) => {
     for (let r = 0; r < 18; r++) for (let i = -8; i < 8; i++) R(x, i * 140 + (r % 2) * 70, -r * 66 - 60, 130, 58, 6, r % 3 ? '#8e4f37' : '#9c5a3e');
     for (const [bx, by] of [[-640, -80], [-420, -80], [-530, -270], [430, -80], [650, -80], [540, -270]]) { E(x, bx, by, 108, 100, '#8a5a30'); St(x, 12, '#4a2c1a'); E(x, bx, by, 66, 62, '#a9713e'); St(x, 8, '#3b3f4a'); E(x, bx, by, 14, 14, '#3b2416'); }
     R(x, -180, -760, 360, 330, 160, '#2b3a52'); St(x, 18, '#d9b98a'); line(x, [[0, -760], [0, -430]], 9, '#d9b98a'); line(x, [[-180, -590], [180, -590]], 9, '#d9b98a'); });
-  dat(g, C, '#9a6a44', '#5a3628');
+  dat(g, C, '#9a6a44', '#5a3628', undefined, 0, { kind: 'hem' });
   glow(g, 540, 620, 560, '#ffc061', .28 + .05 * Math.sin(t * 5));
 };
 DD.boi.phong = (g, C, t) => { // phong hop op go, cua so cao
@@ -98,7 +98,7 @@ DD.boi.phong = (g, C, t) => { // phong hop op go, cua so cao
     for (let i = -6; i < 6; i++) { R(x, i * 200 + 10, -420, 180, 400, 10, '#6a4432'); St(x, 7, '#43291f'); R(x, i * 200 + 40, -380, 120, 320, 8, '#7a5038'); }
     for (const cx of [-360, 360]) { R(x, cx - 110, -1000, 220, 440, 100, '#a9c4d8'); St(x, 18, '#43291f'); line(x, [[cx, -1000], [cx, -560]], 9, '#43291f'); line(x, [[cx - 110, -780], [cx + 110, -780]], 9, '#43291f'); }
     R(x, -90, -900, 180, 240, 10, '#c9a24a'); R(x, -70, -880, 140, 200, 8, '#3b4a5c'); });
-  dat(g, C, '#7a5240', '#43291f');
+  dat(g, C, '#7a5240', '#43291f', undefined, 0, { kind: 'gach' });
 };
 DD.boi['ngoai-o'] = (g, C, t) => { // Hampstead: doi co, nha da, cay tan tron
   troi(g, ['#7fb8de', '#cfe4e8', '#f6ecc8']); may(g, 260 + t * 9, 300, 1.2, 6); may(g, 820 + t * 6, 480, .9, 2);

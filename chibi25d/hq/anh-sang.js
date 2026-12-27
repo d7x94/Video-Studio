@@ -16,7 +16,7 @@ function docAnhSang(x) {
   if (!x) return null; const k = JSON.stringify(x); let r = _asDm.get(k); if (r) return r;
   const o = typeof x === 'string' ? { ten: x } : x, goc = ANH_SANG[o.ten || 'nang'];
   if (!goc) throw new Error(`khong co anh sang "${o.ten}": ${Object.keys(ANH_SANG).join(', ')}`);
-  r = { ...goc, ...o, bong: o.bong === false ? null : { ...goc.bong, ...o.bong } }; if (o.tia && goc.tia) r.tia = { ...goc.tia, ...o.tia };
+  r = { ...goc, ...o, bong: o.bong === false ? null : { ...goc.bong, ...o.bong } }; if (o.tia) { const n = ANH_SANG.nang.tia, phai = r.huong[0] > 0; r.tia = { ...(goc.tia || { ...n, x: phai ? 1080 - n.x : n.x, goc: phai ? Math.PI - n.goc : n.goc, col: goc.sang }), ...o.tia }; } // chieu, dem, mua khong co tia san: lay tia cua nang, dat cung phia nguon sang
   const l = Math.hypot(...r.huong) || 1; r.huong = r.huong.map(v => v / l);
   r.ma = [r.suong, r.kSuong, r.mo].join(); _asDm.set(k, r); return r;
 }

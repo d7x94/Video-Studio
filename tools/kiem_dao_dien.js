@@ -79,7 +79,13 @@ assert.deepStrictEqual(loi(vung(t => -150 * Math.min(1, t / .5))), []);
   assert.strictEqual(as.docAnhSang(null), null);
   assert.strictEqual(as.docAnhSang({ ten: 'dem', bong: false }).bong, null);
   assert.strictEqual(as.docAnhSang('nang'), as.docAnhSang('nang'));
-  console.log('[OK] anh sang: ten, bang tu dong');
+  // chieu khong co tia san: ghi de mot phan van phai du truong, tia den tu cung phia nguon sang (phai)
+  const tia = as.docAnhSang({ ten: 'chieu', tia: { a: .1 } }).tia; assert.strictEqual(tia.a, .1); assert(tia.col && tia.dai && tia.xoe && tia.x > 1080 && Math.cos(tia.goc) < 0);
+  assert.strictEqual(as.docAnhSang({ ten: 'nang', tia: null }).tia, null);
+  // null, false o mot goc phai tat anh sang chung; khong khai thi theo goc file
+  const goc = [{}, { anh_sang: null }, { anh_sang: false }, { anh_sang: 'dem' }].map((x, i) => ({ t: 's' + (i + 1), boi: 'san', may: {}, lop: [], ...x }));
+  assert.deepStrictEqual([...ctx.daoDien({ title: '', anh_sang: 'nang', goc }).shots(h.Q, h.QE, h.SC)].map(s => s.anhSang || null), ['nang', null, null, 'dem']);
+  console.log('[OK] anh sang: ten, bang tu dong, tat tung goc, tia');
 }
 console.log('[OK] soat: bat dung loi che mat, ngoai khung, dung yen, tay giat, tay nhay');
 // buoc chan: khi cham dat, ban chan phai dung yen tren mat dat (than tien bao nhieu, chan lui bay nhieu), khong thi nhin nhu di lui

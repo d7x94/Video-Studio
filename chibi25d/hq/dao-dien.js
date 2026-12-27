@@ -106,8 +106,8 @@ function daoDien(K) {
       else throw new Error(`lop phai co "ai", "vat" hoac "hieu": ${JSON.stringify(o)}`);
     }
   };
-  // "anh_sang" o goc file hoac tung goc quay: ten, {ten, ...}, false, hoac "tu-dong" (theo boi canh)
-  const asCua = s => { const x = s.anh_sang ?? K.anh_sang; if (x !== 'tu-dong') return x; const o = typeof s.boi === 'string' ? { ten: s.boi } : s.boi; return DD.sang[o.ten] ? DD.sang[o.ten](o) : 'nang'; };
+  // "anh_sang" o goc file hoac tung goc quay: ten, {ten, ...}, null/false (tat), hoac "tu-dong" (theo boi canh)
+  const asCua = s => { const x = s.anh_sang !== undefined ? s.anh_sang : K.anh_sang; if (x !== 'tu-dong') return x; const o = typeof s.boi === 'string' ? { ten: s.boi } : s.boi; return DD.sang[o.ten] ? DD.sang[o.ten](o) : 'nang'; };
   const v = { title: K.title, accent: K.accent ?? '#ffd84a', titleY: K.titleY ?? 300, titleSize: K.titleSize ?? 108, subY: K.subY ?? 1470, music: K.music ?? 'nhe-nhang' };
   v.shots = (Q, QE, SC) => {
     const h = { Q, QE, SC };
