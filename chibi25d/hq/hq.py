@@ -127,11 +127,11 @@ def may_nghe():
 THIEU_NGHE = "Chua co faster-whisper hoac mo hinh (bash SKILL/scripts/setup.sh --nghe)"
 
 def so_tieng(loi, nghe):
-    """(ti le tieng nghe dung theo thu tu, cac cho lech 'doc>nghe')"""
+    """(ti le tieng nghe dung theo thu tu, cac cho lech 'doc>nghe'); tieng thua hoac lap cung tru diem"""
     a, b = chuan(loi).split(), chuan(nghe).split()
     m = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    lech = [f"{' '.join(a[i1:i2])}>{' '.join(b[j1:j2]) or '(mat)'}" for t, i1, i2, j1, j2 in m.get_opcodes() if t in ("replace", "delete")]
-    return sum(x.size for x in m.get_matching_blocks()) / max(1, len(a)), lech
+    lech = [f"{' '.join(a[i1:i2]) or '(thua)'}>{' '.join(b[j1:j2]) or '(mat)'}" for t, i1, i2, j1, j2 in m.get_opcodes() if t != "equal"]
+    return sum(x.size for x in m.get_matching_blocks()) / max(1, len(a), len(b)), lech
 
 def thu_giong(v, ids, n=5, nghe=None):
     """moi lan doc ra mot ban khac: doc n ban cho tung canh; co may nghe thi tra ve {canh: (diem, k)} ban ro nhat"""
