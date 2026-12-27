@@ -7,7 +7,62 @@ const _BUONG = [-12, 130];
 // di theo cung quanh vai (goc + ban kinh): di thang thi ban tay chui qua vai, khuyu bat va tay quat vong
 const _noi = (p, q, k) => { const a = Math.atan2(p[1], p[0]); let d = Math.atan2(q[1], q[0]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); const r = lerp(Math.hypot(p[0], p[1]), Math.hypot(q[0], q[1]), k); return [Math.cos(a + d * k) * r, Math.sin(a + d * k) * r]; };
 const _haiTay = p => ({ hl: p, hr: [-p[0], p[1]] });
+
+// ----- lo xo (chuyen dong phu) -----
+// tich chap tin hieu qua khu voi dap ung xung cua lo xo tat dan: van la ham thuan cua t, dung song song tung doan khong lech.
+// f(t) tra ve mang so; loXoTre() tra ve do lech (lo xo - dich) tung phan tu. o: { tanso: Hz, tat: 0..1 (nho thi nay lau), tu: khong lay mau truoc giay nay }
+function loXoTre(f, t, o = {}) {
+  const w = TAU * (o.tanso ?? 2.2), z = clamp(o.tat ?? .3, .05, .95), wd = w * Math.sqrt(1 - z * z), buoc = 1 / 60, n = Math.ceil(4.6 / (z * w) / buoc), tu = o.tu ?? -Infinity;
+  const dich = f(t), tong = dich.map(() => 0); let chuan = 0;
+  for (let i = 0; i < n; i++) { const a = (i + .5) * buoc, h = Math.exp(-z * w * a) * Math.sin(wd * a), q = f(Math.max(tu, t - a)); chuan += h; q.forEach((v, j) => { tong[j] += h * v; }); }
+  return tong.map((v, j) => v / chuan - dich[j]);
+}
+// may quay bam muot: f(t) tra ve { x, y, z, ... } (cam de dua vao makeCam). Lo xo gan toi han nen khong nay; vung: [dx, dy] la vung chet,
+// chu the di trong do thi may dung yen. tu: giay dau goc (bat buoc dung goc cua minh: may khong keo theo vi tri cua goc truoc)
+function camTre(f, t, o = {}) {
+  const buoc = 1 / 60, tu = o.tu ?? 0, [vx, vy] = o.vung || [0, 0], n = Math.max(0, Math.ceil((t - tu) / buoc - 1e-6)), ds = [];
+  let x, y;
+  for (let i = 0; i <= n; i++) { const c = f(Math.min(t, tu + i * buoc)); x = i ? clamp(x, c.x - vx, c.x + vx) : c.x; y = i ? clamp(y, c.y - vy, c.y + vy) : c.y; ds.push([x, y, c.z]); }
+  const lay = tt => { const p = clamp((tt - tu) / buoc, 0, n), i = Math.floor(p), a = ds[i], b = ds[Math.min(n, i + 1)]; return a.map((v, j) => lerp(v, b[j], p - i)); };
+  const dich = lay(t), lech = loXoTre(lay, t, { tanso: o.tanso ?? 1.4, tat: o.tat ?? .85, tu });
+  return { ...f(t), x: dich[0] + lech[0], y: dich[1] + lech[1], z: dich[2] + lech[2] };
+}
+// vi tri dau suy tu st (don vi than nhan vat): di chuyen, nhay, cui, nga nguoi, quay mat, nhun theo buoc
+const _dauTu = st => { const s = st.s || 1, nhun = st.walk != null ? -Math.abs(Math.sin(st.walk * TAU)) * 9 * (st.run ? 2.2 : 1) : 0;
+  return [(st.x || 0) / s + (st.lean || 0) * 250 + (st.headDx || 0) + clamp(st.face || 0, -1, 1) * 14, (st.y || 0) / s + (st.crouch || 0) * 70 + (st.sit || 0) * 90 + nhun + (st.headDy || 0)]; };
+
+// ----- tron dong tac -----
+const _CONG = ['y', 'rot', 'lean', 'tilt', 'sway', 'headDx', 'headDy', 'crouch', 'nod'], _NHAN = ['sx', 'sy'];
+// chuyen muot tu st a sang st b (k 0..1): so noi suy, ban tay di theo cung quanh vai, bieu cam va dang chan doi o giua
+function _chuyen(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  const r = { ...(k < .5 ? a : b) };
+  for (const key of [..._CONG, ..._NHAN, 'sit', 'face', 'x', 's']) { if (a[key] == null && b[key] == null) continue; const d = _NHAN.includes(key) || key === 's' ? 1 : 0; r[key] = lerp(a[key] ?? d, b[key] ?? d, k); }
+  for (const [key, sd] of [['hl', 1], ['hr', -1]]) { if (!a[key] && !b[key]) continue; const nghi = [sd * _BUONG[0], _BUONG[1]]; r[key] = _noi(a[key] || nghi, b[key] || nghi, k); }
+  return r;
+}
 const DT = {
+  // cong dong tac phu len dong tac nen: do nghieng, nhun, lac cong don, co gian nhan voi nhau; tay, mat, chan lay lop sau
+  cong: (...lop) => lop.reduce((r, l) => { const o = { ...r, ...l }; for (const k of _CONG) if (r[k] != null && l[k] != null) o[k] = r[k] + l[k]; for (const k of _NHAN) if (r[k] != null && l[k] != null) o[k] = r[k] * l[k]; return o; }, {}),
+  // noi tiep cac dong tac, moi lan doi thi chuyen muot trong `dai` giay. ds: [[giay bat dau, t => st], ...] theo thu tu thoi gian
+  // dong tac khong khai x thi dung tai x cua dong tac khai x gan nhat truoc no (lay luc no ket thuc)
+  chuoi: (t, ds, dai = .25) => {
+    let i = 0; while (i + 1 < ds.length && t >= ds[i + 1][0]) i++;
+    const lay = n => {
+      const st = ds[n][1](t); if (st.x != null) return st;
+      for (let j = n - 1; j >= 0; j--) { const p = ds[j][1](ds[j + 1][0]); if (p.x != null) return { ...st, x: p.x }; }
+      return st;
+    };
+    // doi tiep khi lan truoc chua xong (cach nhau duoi `dai`): tron tu the dang tron do, khong tu dong tac goc, neu khong thi giat
+    const tron = n => { const moi = lay(n), k = n ? sm(seg(t, ds[n][0], ds[n][0] + dai)) : 1; return k >= 1 ? moi : _chuyen(tron(n - 1), moi, k); };
+    return tron(i);
+  },
+  // toc, dau tre va nay theo than. f(t) tra ve ca st cua actor tai giay t (ham thuan); o: { manh: 1, tanso, tat, tu: dau goc }
+  loXo: (f, t, o = {}) => {
+    const st = f(t), [lx, ly] = loXoTre(tt => _dauTu(f(tt)), t, o), m = o.manh ?? 1;
+    const x = 40 * Math.tanh(lx / 40) * m, y = 24 * Math.tanh(ly / 55) * m; /* kep mem: khong khung dot ngot */
+    return { ...st, t: st.t ?? t, sway: (st.sway || 0) + x * 1.2, headDx: (st.headDx || 0) + x * .18, headDy: (st.headDy || 0) + y * .35, tilt: (st.tilt || 0) + x * .0028 };
+  },
   // dung tho, doi trong tam, lac dau nhe: trai vao moi nhan vat dang "cho"
   dung: (t, seed = 0) => { const p = t * 2.3 + seed * 1.7; return { sy: 1 + .014 * Math.sin(p), sx: 1 - .008 * Math.sin(p), lean: .025 * Math.sin(t * .9 + seed), tilt: .05 * Math.sin(t * 1.3 + seed * 2), sway: 4 * Math.sin(t * 1.3 + seed) }; },
   // nhay: ngoi lay da .18 s, bay .5 s, cham dat nhun .2 s

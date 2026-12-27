@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.17.0] - 2026-12-27
+
+Năm cách làm lấy ý từ engine game, viết bằng JS trong bộ `hq` (không dùng Godot). Chỉ chạy khi gọi tới:
+
+- `DT.loXo`, `"lo_xo"`: tóc và đầu trễ, nảy theo thân.
+- `DT.cong`, `DT.chuoi`: cộng động tác và chuyển mượt giữa hai động tác.
+- `denDiem`, `vatChe`, `denVien`: đèn điểm và vật che sáng cho cảnh tối.
+- `veHat`: hệ hạt dùng chung (bụi, lá, giấy vụn, tia lửa).
+- `camTre`, `"may": {"tre": true}`: máy bám mượt, có vùng chết.
+
 ## [0.16.0] - 2026-12-27
 
 Ánh sáng kiểu engine 3D trong bộ `hq` (`hq/anh-sang.js`):

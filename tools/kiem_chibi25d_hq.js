@@ -60,6 +60,79 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
     }
   }
 }
+// lo xo: dung yen thi khong lech; di deu thi tre phia sau; dung lai thi vuot qua roi tat; khong phu thuoc thu tu goi; khong lay mau truoc `tu`
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT, loXoTre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT, loXoTre }; })()`);
+  const gan = (a, b, e = 1e-6) => Math.abs(a - b) < e;
+  assert(gan(loXoTre(() => [120, -5], 3)[0], 0), 'dung yen ma van lech');
+  const chay = t => [400 * Math.min(t, 2)];
+  assert(loXoTre(chay, 1.9)[0] < -10, 'di deu phai tre phia sau');
+  let vuot = 0; for (let t = 2; t < 2.8; t += 1 / 30) vuot = Math.max(vuot, loXoTre(chay, t)[0]);
+  assert(vuot > 5, 'dung lai phai vuot qua');
+  assert(Math.abs(loXoTre(chay, 4)[0]) < .5, 'lo xo khong tat');
+  const f = t => ({ t, x: 0, ...DT.nhay(t, 1) }), a = DT.loXo(f, 1.5), b = (DT.loXo(f, .4), DT.loXo(f, 2.6), DT.loXo(f, 1.5));
+  assert.deepStrictEqual(a, b, 'loXo phu thuoc thu tu goi');
+  let truoc = null; for (let t = .5; t < 3; t += 1 / 30) { const o = DT.loXo(f, t); if (truoc) assert(Math.abs(o.sway - truoc.sway) < 45 && Math.abs(o.headDy - truoc.headDy) < 8, `loXo giat tai ${t.toFixed(2)}`); truoc = o; }
+  assert(gan(loXoTre(t => [t < 5 ? 900 : 0], 5.01, { tu: 5 })[0], 0), 'loXo lay mau truoc dau goc');
+}
+// tron dong tac: cong don khong ghi de; chuoi chuyen lien tuc, hai dau dung bang dong tac goc
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT }; })()`);
+  const c = DT.cong({ lean: .1, sy: 1.1, hl: [1, 1] }, { lean: .2, sy: .5, tilt: .3 });
+  assert(Math.abs(c.lean - .3) < 1e-9 && Math.abs(c.sy - .55) < 1e-9 && c.tilt === .3 && c.hl[0] === 1);
+  const A = () => ({ lean: 0, expr: 'happy' }), B = () => ({ lean: .4, hl: [-100, -90], hr: [100, -90], expr: 'scared' }), ds = [[0, A], [1, B], [2, A]];
+  assert.strictEqual(DT.chuoi(.9, ds).expr, 'happy'); assert.strictEqual(DT.chuoi(1.6, ds).lean, .4);
+  // dong tac sau khong khai x thi giu x cua dong tac truoc, khong truot ve 0
+  const giu = [[0, t => ({ x: 300 * Math.min(t, 1) })], [1, B], [2, A]];
+  for (let t = 1; t < 3; t += 1 / 30) assert(Math.abs(DT.chuoi(t, giu).x - 300) < 1e-9, `chuoi: mat x tai ${t.toFixed(2)}`);
+  let truoc = null;
+  for (let t = .8; t < 2.6; t += 1 / 30) { const o = DT.chuoi(t, ds), tay = o.hl || [-12, 130]; if (truoc) { assert(Math.abs(o.lean - truoc.lean) < .09, `chuoi: lean nhay tai ${t.toFixed(2)}`); assert(Math.hypot(tay[0] - truoc.tay[0], tay[1] - truoc.tay[1]) < 90, `chuoi: tay nhay tai ${t.toFixed(2)}`); } truoc = { lean: o.lean, tay }; }
+}
+// chuoi: hai lan doi cach nhau ngan hon `dai` van lien tuc
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { DT } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { DT }; })()`);
+  const ds = [[0, () => ({ lean: 0 })], [1, () => ({ lean: 1 })], [1.1, () => ({ lean: 0 })]];
+  let truoc = null; for (let t = .9; t < 1.6; t += 1 / 300) { const v = DT.chuoi(t, ds).lean; if (truoc != null) assert(Math.abs(v - truoc) < .05, `chuoi: doi nhanh bi giat tai ${t.toFixed(3)}`); truoc = v; }
+}
+// den diem: bong phai phu het tam den ke ca khi den sat vat rong (bat cac tu giac bong, xem diem sau vat co nam trong khong)
+{
+  const tu = []; let p = [];
+  const m = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'beginPath' ? () => { p = []; } : k === 'moveTo' || k === 'lineTo' ? (x, y) => p.push([x, y]) : k === 'fill' ? () => tu.push(p) : () => {}, set: (o, k, v) => { o[k] = v; return true; } });
+  const c = vm.createContext({ cv: () => ({ getContext: () => m }), W: 1080, H: 1920, rg: () => 0, rgba: () => '', clamp: x => Math.max(0, Math.min(1, x)) });
+  vm.runInContext('let _denNen, _denMot;' + lay('fx.js', 'function denDiem(') + ';this.f = denDiem;', c);
+  c.f(m, { den: [{ x: 540, y: 900, r: 700 }], che: [[[545, 700], [545, 1100], [605, 1100], [605, 700]]] });
+  const trong = (x, y, q) => { let r = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) r = !r; return r; };
+  for (let x = 610; x < 1235; x += 25) assert(tu.some(q => trong(x, 901, q)), `den diem: lot sang sau vat tai x=${x}`);
+}
+// he hat: chi hat dang song, khong phu thuoc thu tu goi, phun lien tuc khong tang mai, het doi thi het
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const c = vm.createContext({});
+  vm.runInContext([...doc('e.js').split('\n').filter(l => /^(const|function) (TAU|clamp|lerp|rng)\b/.test(l)), lay('fx.js', 'function hatDangSong(')].join('\n') + ';this.f = hatDangSong;', c);
+  const o = { n: 30, song: 1, goc: -1.57, xoe: 1, toc: [100, 200], trongLuc: 500, can: 2 };
+  assert.strictEqual(c.f(-.1, o).length, 0); assert.strictEqual(c.f(1.2, o).length, 0); assert(c.f(.3, o).length === 30);
+  const a = JSON.stringify(c.f(.5, o)); c.f(.1, o); assert.strictEqual(JSON.stringify(c.f(.5, o)), a, 'hat phu thuoc thu tu goi');
+  const p = { moiGiay: 20, song: 1, toc: [100, 100] }; assert(c.f(500, p).length <= 21 && c.f(500, p).length > 8, 'phun lien tuc sai so hat'); assert.strictEqual(c.f(5, { ...p, den: 2 }).length, 0);
+  const x = c.f(.5, o)[0], y = c.f(.5001, o).find(q => q.i === x.i); assert(Math.abs((y.x - x.x) / .0001 - x.vx) < 2 && Math.abs((y.y - x.y) / .0001 - x.vy) < 2, 'van toc khong khop quy dao');
+}
+// may quay bam muot: dau goc trung dich, trong vung chet thi dung yen, di xa thi bam theo ma khong vuot nhieu, khong giat
+{
+  const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');
+  const toan = doc('e.js').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  const { camTre } = vm.runInNewContext(`(() => { ${toan}\n${doc('dong-tac.js')}\nreturn { camTre }; })()`);
+  const lac = t => ({ x: 30 * Math.sin(t * 20), y: -300, z: 1.5 }), di = t => ({ x: t < 1 ? 0 : 500, y: -300, z: 1.5 });
+  assert(Math.abs(camTre(di, 0).x) < 1e-6);
+  for (let t = 0; t < 2; t += .1) assert(Math.abs(camTre(lac, t, { vung: [40, 30] }).x) < 1e-6, 'trong vung chet ma may van lac');
+  let truoc = 0, lon = 0; for (let t = .5; t < 4; t += 1 / 30) { const c = camTre(di, t, { vung: [40, 30] }); assert(Math.abs(c.x - truoc) < 70, `may giat tai ${t.toFixed(2)}`); truoc = c.x; lon = Math.max(lon, c.x); }
+  assert(Math.abs(truoc - 460) < 2 && lon < 470, `may khong dung o mep vung chet: ${truoc} ${lon}`);
+  assert.strictEqual(camTre(di, 1.5).x, (camTre(di, 3), camTre(di, 1.5).x), 'camTre phu thuoc thu tu goi');
+}
 // phu de: moi luc sang nhieu nhat mot tieng, tieng nao cung co luc sang; khoang nghi dai thi tat
 {
   const c = vm.createContext({}); vm.runInContext(lay('main.js', 'function dangSang(') + '; this.f = dangSang;', c);

@@ -142,8 +142,12 @@ function ddDien(s, dv, h, bd, ket) {
     if (o.mat) c.matCuoi = c.mat;
     const r = f(c), a = { ai, ch, ruot: viec === 'ruot' ? cho : null, x: c.x, cuoi: r.cuoi ?? c.x, luc: c.luc, dai: r.dai ?? 0 };
     a.vi = t => r.st(t).x ?? c.x;
-    a.lop = { ai, x: c.x, _dong: t => { const st = { ...r.st(t) }; if (o.expr && (!o.doi_luc || t >= ddMoc(o.doi_luc, bd, h))) st.expr = o.expr; if (o.cam && !st.or) Object.assign(st, DD.cam[o.cam]({ ben: c.mat >= 0 ? 1 : -1 }, ch)); return st; } };
+    const goc = t => { const st = { ...r.st(t) }; if (o.expr && (!o.doi_luc || t >= ddMoc(o.doi_luc, bd, h))) st.expr = o.expr; if (o.cam && !st.or) Object.assign(st, DD.cam[o.cam]({ ben: c.mat >= 0 ? 1 : -1 }, ch)); return st; };
+    // opts lo_xo: toc, dau tre theo than (dong-tac.js); khong lay mau truoc dau goc
+    a.lop = { ai, x: c.x, _dong: o.lo_xo ? t => DT.loXo(tt => ({ x: c.x, ...goc(tt) }), t, { tu: bd, manh: typeof o.lo_xo === 'number' ? o.lo_xo : 1 }) : goc };
     ds.push(a); them.push(...(r.them || []));
   }
-  return { may: ddMayDien(s.may, ds, bd, ket), lop: [...ds.map(a => a.lop), ...them] };
+  // may { tre: true }: bam muot, co vung chet (dong-tac.js camTre)
+  const may0 = ddMayDien(s.may, ds, bd, ket), may = s.may && s.may.tre ? t => camTre(may0, t, { tu: bd, vung: [40, 30] }) : may0;
+  return { may, lop: [...ds.map(a => a.lop), ...them] };
 }
