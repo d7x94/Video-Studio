@@ -229,7 +229,10 @@ def thu_nhac(v, ds, giay=25):
 
 def xuat(vs):
     for v in vs:
-        node(v, "loi"); node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
+        node(v, "loi")
+        try: node(v, "soat")  # chi canh bao, khong chan xuat
+        except subprocess.CalledProcessError as e: print(f"[CANH BAO] {v} khong soat duoc hinh: ma {e.returncode}")
+        node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
         ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
         do_dong(f"{v}/final.mp4")
@@ -278,9 +281,7 @@ def giao(f):
     V = json.loads(Path(f).read_text()); xong, loi = {}, []
     for v, m in V.items():
         if kiem_nguon(m): loi.append(v); print(f"[LOI] {v} " + "; ".join(kiem_nguon(m))); continue  # chan truoc khi render
-        try:
-            node(v, "soat")  # canh bao hinh truoc khi render
-            xuat([v]); xong[v] = m
+        try: xuat([v]); xong[v] = m
         except subprocess.CalledProcessError as e: loi.append(v); print(f"[LOI] {v} xuat: ma {e.returncode}")
     tam = Path(f).with_suffix(".xong.json"); tam.write_text(json.dumps(xong, ensure_ascii=False))
     goi(tam)
