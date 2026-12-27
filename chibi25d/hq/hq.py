@@ -230,8 +230,10 @@ def thu_nhac(v, ds, giay=25):
 def xuat(vs):
     for v in vs:
         node(v, "loi")
-        try: node(v, "soat")  # chi canh bao, khong chan xuat
-        except subprocess.CalledProcessError as e: print(f"[CANH BAO] {v} khong soat duoc hinh: ma {e.returncode}")
+        try: node(v, "soat")
+        except subprocess.CalledProcessError as e:
+            if e.returncode != 3: print(f"[CANH BAO] {v} khong soat duoc hinh: ma {e.returncode}")
+            elif Path(f"{v}.canh.json").exists() and os.environ.get("HQ_BO_SOAT") != "1": sys.exit(f"[DUNG] {v}: tay chuyen dong loi (TAY-GIAT). Sua canh roi chay lai; xem khung hinh thay co chu y thi dat HQ_BO_SOAT=1.")
         node(v, "kiem"); node(v, "audio"); run(PY_, L / "mix.py", v); node(v, "video", os.environ.get("HQ_LUONG", "2")); node(v, "cover")
         ghep_am(v)
         run(PY_, SC / "check_output.py", f"{v}/timeline.json", f"{v}/final.mp4", "--chuan-am")
@@ -283,6 +285,7 @@ def giao(f):
         if kiem_nguon(m): loi.append(v); print(f"[LOI] {v} " + "; ".join(kiem_nguon(m))); continue  # chan truoc khi render
         try: xuat([v]); xong[v] = m
         except subprocess.CalledProcessError as e: loi.append(v); print(f"[LOI] {v} xuat: ma {e.returncode}")
+        except SystemExit as e: loi.append(v); print(e)
     tam = Path(f).with_suffix(".xong.json"); tam.write_text(json.dumps(xong, ensure_ascii=False))
     goi(tam)
     print("XONG", 1 if loi else 0, "loi: " + ", ".join(loi) if loi else "")
@@ -299,7 +302,10 @@ if __name__ == "__main__":
     elif c == "thu-giong": thu_giong(a[0], a[1], int(a[2]) if len(a) > 2 else 5)
     elif c == "chon-giong": chon_giong(a[0], a[1], a[2])
     elif c == "soat":
-        for v in a: node(v, "soat")
+        for v in a:
+            try: node(v, "soat")
+            except subprocess.CalledProcessError as e:
+                if e.returncode != 3: raise
     elif c == "xem": xem(a[0], a[1] if len(a) > 1 else None)
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)

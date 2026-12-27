@@ -166,11 +166,12 @@ function khopTay(S0, T, a, b, side, o) {
   const duoi = sm((dy / d - .1) / .6), sat = duoi * (1 - sm((dx * side / d - .3) / .3));
   // dich duoi vai ma qua gan vai thi dua ban tay ra xa them, khong thu thanh nam dam duoi cam. Sat than (chong hong, chap tay
   // truoc nguc) thi chi day it, ban tay toi dung dich
-  const toiThieu = o.buong || o.chinh ? 0 : full * lerp(.76, .46, sat) * duoi;
+  const tha = +o.buong || 0;
+  const toiThieu = o.chinh ? 0 : full * lerp(.76, .46, sat) * duoi * (1 - tha);
   if (d < toiThieu) { dx *= toiThieu / d; dy *= toiThieu / d; d = toiThieu; }
   // sat than thi giu doan tay gan du dai de khuyu gap ra ngoai; cho khac dich gan thi co ngan. Tay buong (o.buong) thi gan thang:
   // khuyu be ra hai ben nhin nhu gu lung
-  const sum = clamp(o.buong ? d * 1.03 : Math.max(d * 1.2, full * .84 * sat), full * .5, full), k = sum / full; a *= k; b *= k;
+  const sum = clamp(lerp(Math.max(d * 1.2, full * .84 * sat), d * 1.03, tha), full * .5, full), k = sum / full; a *= k; b *= k;
   const vx = dx / d || 0, vy = vx || dy ? dy / d : 1;
   d = clamp(d, Math.abs(a - b) + 1, sum - .5);
   const Hd = [S0[0] + vx * d, S0[1] + vy * d];
@@ -343,9 +344,9 @@ function drawBody(g, ch, st) {
     if (h) { const q = typeof h === 'function' ? h(t) : h; return [S0[0] + q[0] * (D.a + D.b) / 150, S0[1] + q[1] * (D.a + D.b) / 150]; }
     // khong cho hl/hr: ban tay buong ngang hong moi lua tuoi (dai theo tay thi em be cham goi)
     let x = S0[0] + sd * 10 + turn * 10, y = S0[1] + Math.min(D.hy2 - D.sy - 4, D.a + D.b - 6) + br * 2;
-    if (walk != null) { const sw = Math.sin(walk * TAU) * sd; x += sw * (Math.abs(turn) > .3 ? 46 * (st.run ? 1.6 : 1) : 8); y -= Math.abs(sw) * 14 + (st.run ? 30 : 0); }
+    if (walk != null) { const g = st.vung ?? 1, sw = Math.sin(walk * TAU) * sd * g; x += sw * (Math.abs(turn) > .3 ? 28 * (st.run ? 1.4 : 1) : 6); y -= Math.abs(sw) * 10 + (st.run ? 24 * g : 0); }
     return [x, y]; };
-  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: !(sd < 0 ? st.hl : st.hr) && !st.run };
+  const doArm = sd => { const o = { kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: (sd < 0 ? st.tl : st.tr) ?? +(!(sd < 0 ? st.hl : st.hr) && !st.run) };
     const c = st.cam && st.cam[sd < 0 ? 'l' : 'r']; if (c) { o.chinh = 1; o.kind = 'cam'; o.over = null; o.buong = 0; }
     // st.nam = { l|r: { truc, kep, do, m, luon } }: ngon tay om len do vat ve bang ol/or (do vat van bam theo tay)
     const n = st.nam && st.nam[sd < 0 ? 'l' : 'r']; if (n && (o.over || n.luon)) { const goc = o.over; o.kind = 'cam'; o.over = (gg, x, y, a) => { if (goc) goc(gg, x, y, a); if (n.do) ngonDo(gg, x, y, ch.D.hand, ch.skin, n.m || sd); else ngonCam(gg, x, y, n.truc || 0, ch.D.hand, ch.skin, n.m || -sd, n.kep); }; } hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };

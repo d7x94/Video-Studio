@@ -1,6 +1,6 @@
 // soat.js - soat hinh truoc khi xuat: che mat, mat ra ngoai khung, chu de mat, tay che mat, tay qua tam, dung yen.
 // Trong trang: layMau(a, z) ve moi BUOC giay va ghi vi tri dau, tay cua tung nhan vat. Trong node: phanTich(mau).
-const BUOC = 0.2;
+const BUOC = 1 / 15;
 
 function layMau(a, z) {
   if (!window._gocActor) {
@@ -48,6 +48,34 @@ function _dungYen(a, b) {
     return n.ten === k.ten && !k.noi && n.mat === k.mat && Math.abs((n.nghieng || 0) - (k.nghieng || 0)) < .07 && Math.abs((n.quay || 0) - (k.quay || 0)) < .25 && _cach(n, k) < 22 && n.tay.every((h, j) => Math.hypot(h[0] - k.tay[j][0], h[1] - k.tay[j][1]) < 22);
   });
 }
+// TAY-GIAT: tay doi chieu lien tuc (>= 4 lan trong 1 s). TAY-NHAY: tay doi cho dot ngot giua hai khung.
+function _chuyenTay(mau) {
+  const ra = [], day = new Map();
+  for (const m of mau) {
+    if (m.chuyen) continue;
+    for (const n of m.ng) for (let j = 0; j < 2; j++) {
+      const h = n.tay[j]; if (!h) continue; const k = `${m.goc}|${n.ten}|${j}`;
+      if (!day.has(k)) day.set(k, []);
+      day.get(k).push({ t: m.t, x: (h[0] - n.x) / n.r, y: (h[1] - n.y) / n.r, goc: m.goc, ten: n.ten });
+    }
+  }
+  for (const d of day.values()) {
+    let nhay = null, giat = null;
+    for (const truc of ['x', 'y']) {
+      const doi = []; let huong = 0, cuc = d[0][truc];
+      for (let i = 1; i < d.length; i++) {
+        const v = d[i][truc];
+        if (huong >= 0 && v > cuc) { cuc = v; huong = 1; } else if (huong <= 0 && v < cuc) { cuc = v; huong = -1; }
+        else if (Math.abs(v - cuc) > .2) { doi.push(d[i].t); huong = -huong; cuc = v; }
+      }
+      for (let i = 0; i + 3 < doi.length && !giat; i++) if (doi[i + 3] - doi[i] <= 1) giat = [doi[i], doi[i + 3]];
+    }
+    for (let i = 1; i < d.length; i++) if (d[i].t - d[i - 1].t < BUOC * 1.5 && Math.hypot(d[i].x - d[i - 1].x, d[i].y - d[i - 1].y) > .7) { nhay = d[i].t; break; }
+    if (giat) ra.push({ tu: giat[0], den: giat[1], goc: d[0].goc, loi: `TAY-GIAT ${d[0].ten}` });
+    if (nhay != null) ra.push({ tu: nhay, den: nhay + BUOC, goc: d[0].goc, loi: `TAY-NHAY ${d[0].ten}` });
+  }
+  return ra.filter((x, i) => ra.findIndex(y => y.loi === x.loi && y.goc === x.goc) === i);
+}
 function phanTich(mau) {
   const ra = [], mo = new Map();
   const dong = (khoa, x) => { const loai = khoa.split(' ')[0]; if (x.den - x.tu + BUOC >= TOI_THIEU[loai] - 1e-6) ra.push({ tu: x.tu, den: x.den + BUOC, goc: x.goc, loi: khoa }); mo.delete(khoa); };
@@ -61,6 +89,7 @@ function phanTich(mau) {
     let j = i + 1; while (j < mau.length && mau[i].ng.length && _dungYen(mau[i], mau[j])) j++;
     if ((j - i) * BUOC >= TOI_THIEU['DUNG-YEN'] - 1e-6) { ra.push({ tu: mau[i].t, den: mau[j - 1].t + BUOC, goc: mau[i].goc, loi: `DUNG-YEN ${mau[i].ng.map(n => n.ten).join(', ')}` }); i = j; } else i++;
   }
+  ra.push(..._chuyenTay(mau));
   return ra.sort((a, b) => a.tu - b.tu);
 }
 if (typeof module !== 'undefined') module.exports = { phanTich, BUOC };

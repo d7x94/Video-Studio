@@ -29,7 +29,7 @@ Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như n�
 
 ## Soát hình trước khi xuất
 
-`python3 hq/hq.py soat v1` (vài giây; `giao` tự chạy). Chỉ cảnh báo, không chặn. Dùng được cho cả `v1.js`.
+`python3 hq/hq.py soat v1` (vài chục giây; `xuat` và `giao` tự chạy). Dùng được cho cả `v1.js`. `TAY-GIAT` làm `xuat` dừng với dự án có `vN.canh.json` (đã xem khung hình và đúng ý thì đặt `HQ_BO_SOAT=1`); các mã khác chỉ cảnh báo. `TAY-NHAY` cũng báo ở động tác nhanh (ngã, ném, giật mình): xem khung hình rồi quyết.
 
 | Mã | Nghĩa | Ngưỡng |
 |---|---|---|
@@ -38,9 +38,13 @@ Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như n�
 | `CHU-DE-MAT` | phụ đề, tiêu đề đè mặt | 0,4 s |
 | `TAY-CHE-MAT` | bàn tay nằm trên mặt | 0,4 s |
 | `TAY-QUA-TAM` | tay duỗi quá tầm | 0,4 s |
+| `TAY-GIAT` | bàn tay đổi chiều liên tục theo một trục | 4 lần trong 1 s |
+| `TAY-NHAY` | bàn tay dời xa hơn 0,7 bán kính đầu giữa hai khung đo (1/15 s) | một lần |
 | `DUNG-YEN` | không nhân vật nào đổi vị trí, đầu, mặt, tay; không ai nói | 2 s |
 
 Không soát được: đồ vật che mặt, bàn tay vẽ xấu hay sai ngón, đồ vật bay, ảnh bìa. Vẫn phải xem khung hình.
+
+Cử chỉ của `noi`: đưa tay lên, giữ, hạ rồi nghỉ; không bám nhịp mở miệng.
 
 Trong `dien`, các việc `dung`, `ngoi`, `khoanhtay` và lúc chờ ném tự diễn nhẹ; tùy chọn `yen` để tắt.
 
