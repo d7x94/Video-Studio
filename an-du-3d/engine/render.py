@@ -47,7 +47,7 @@ def thu(arg):
         for g in [float(x) for x in arg.split(',')]:
             if not 0 <= g < kit.DUR: sys.exit(f'[LOI] giay {g} ngoai video (0 den {kit.DUR})')
             n, st, en, fn = next(x for x in spans() if x[1] <= g < x[2]); R.reset()
-            cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 15), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
+            cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 20), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
         return
     if arg:
         only = arg.split(','); la = set(only) - {x[0] for x in spans()}
@@ -59,7 +59,7 @@ def thu(arg):
         if not only and f.exists() and fk.exists() and fk.read_text() == k: tiles.append(cv2.imread(str(f))); continue
         R.reset(); hai = []
         for q in (.3, .85):
-            g = st + (en - st) * q; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 12), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
+            g = st + (en - st) * q; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 20), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
             for col, th in (((0, 0, 0), 4), ((255, 255, 255), 1)): cv2.putText(a, f'{n} {g:.1f}', (8, 22), 0, .65, col, th)
             hai.append(a)
         hang = np.hstack(hai); cv2.imwrite(str(f), hang); fk.write_text(k); tiles.append(hang); print(n, flush=True)
@@ -87,7 +87,7 @@ def video(W, H, fps, ss, ten, only):
     (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
 
-def bia(ra, W=1080, ss=25):
+def bia(ra, W=1080, ss=30):
     """ham bia(t, g, F) trong canh.py: khung dung rieng cho anh bia, khong phu de"""
     if not callable(getattr(canh, 'bia', None)): sys.exit('[LOI] canh.py chua co ham bia(t, g, F)')
     cv2.imwrite(ra, khung(Renderer(), canh.bia, 0., 0., W, W * 16 // 9, ss)[:, :, ::-1]); print('[OK]', ra)
@@ -96,8 +96,8 @@ def uoc():
     """giay/khung cua ban cuoi, do tren 3 canh trai deu (moi canh mot khung lam nong, mot khung tinh gio)"""
     R = Renderer(); S = spans(); ts = []
     for k in sorted({len(S) // 6, len(S) // 2, len(S) * 5 // 6}):
-        n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, 1080, 1920, 15)
-        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 15), g + 1 / 30); ts.append(time.time() - t0)
+        n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, 1080, 1920, 20)
+        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 20), g + 1 / 30); ts.append(time.time() - t0)
     print(f'UOC {sum(ts) / len(ts):.2f}')
 
 if sys.argv[2] == 'uoc': uoc()

@@ -182,7 +182,7 @@ def main():
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
     elif v == "nhap": nhip(P); render(P, "video", "360", "640", "15", "10", "nhap"); ghep(P, "nhap.mp4", "nhap.mp4"); do_sang(P / "renders/nhap.mp4")
-    elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "15", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
+    elif v == "cuoi": srt(P, nhip(P)); render(P, "video", "1080", "1920", "30", "20", "cuoi", *(x.split(",") if x else [])); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "tron": nhip(P); ghep(P, "cuoi.mp4", "final_portrait.mp4")
     elif v == "uoc": nhip(P); uoc(P)
     elif v == "kiem": sys.exit(1 if kiem(P) else 0)

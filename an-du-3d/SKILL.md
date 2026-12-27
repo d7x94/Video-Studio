@@ -5,7 +5,7 @@ description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) giải th�
 
 # an-du-3d
 
-Phiên bản skill: 0.9.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.10.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Biến một vấn đề khô (tiền, dân số, thói quen, công nghệ) thành **một thế giới ẩn dụ** và diễn số liệu bằng hành động của đồ vật. Hình dựng bằng bộ render C++ riêng chạy trên CPU (bóng mềm, sáng dội nướng sẵn, phản chiếu nước, nhòe chuyển động, xóa phông, hạt mềm cho lửa, khói, bụi, sương), cảnh viết bằng Python trên thư viện `thuvien/`. Giọng VieNeu, mốc từng tiếng và chuẩn hóa âm lượng lấy từ `video-studio` đang cài. Nhạc và tiếng động tổng hợp bằng code. Phông Be Vietnam Pro tải lần đầu từ google/fonts (ghim commit và sha256). Cần `g++` có OpenMP, ffmpeg, numpy, OpenCV, Pillow, scipy.
 
@@ -58,6 +58,8 @@ Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật
 |---|---|---|---|
 | nháp 360x640, 15 khung/giây | khoảng 0,8 giây/khung | 3,5 phút | khoảng 12 phút |
 | cuối 1080x1920, 30 khung/giây | 3 đến 6 giây/khung | 33 đến 50 phút | 110 đến 150 phút |
+
+Đo ngày 27/12/2026 trên máy 4 lõi (bản 0.10.0, video mẫu 18 giây, không dò tia): `nhap` 1,6 phút, `cuoi` 10,6 phút (543 khung, khoảng 1,1 giây/khung). Các số bên dưới đo bằng bản cũ hơn. Cùng máy, cùng khung 1080x1920, so với 0.9.0: không dò tia 1,19 còn 0,84 giây (cảnh bếp), 2,11 còn 1,78 giây (cảnh ruộng); dò tia 3,45 còn 2,23 giây và 4,13 còn 3,40 giây.
 
 Đo ngày 25/12/2026 trên máy 2 lõi (video 97 giây, 38 cảnh, vòng xuyến nhiều nhân vật): không dò tia bản cuối 2916 khung, trung bình 2,9 giây/khung, khoảng 2,4 giờ; một cảnh bật dò tia 9,4 giây/khung. Máy và cảnh khác nhau nhiều: đo bằng `uoc`.
 

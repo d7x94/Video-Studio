@@ -1,5 +1,23 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.10.0] - 2026-12-27
+Cải tiến bộ dựng hình `engine/r.cpp`: nhanh hơn và sạch hơn, cách viết `canh.py` không đổi.
+
+### Đổi
+- Tô bóng gom mẫu: hình học lấy 2x2 mẫu mỗi điểm ảnh (trước là 1,5x1,5), các mẫu cùng bề mặt chỉ tô bóng một lần; chỗ màu đổi gấp (chữ, viền bóng) tô đủ mọi mẫu, vùng đã mờ do xa tiêu điểm thì không. Áp dụng khi `ss` là bội của 10 và từ 20 trở lên; `cuoi`, `thu`, `uoc` dùng 20, `bia` dùng 30.
+- Bộ tô tam giác chiếu mỗi đỉnh một lần rồi chia theo băng ngang; bộ nhớ khung được dùng lại giữa các khung.
+- Bóng mềm dừng sớm khi vùng quanh điểm kín hẳn hoặc hở hẳn; phản chiếu yếu khi dò tia chỉ bắn một tia.
+
+### Sửa
+- Không dò tia: vỏ con mọt hết vệt xước (dùng chung công thức với bản dò tia).
+- Không dò tia: lòng tủ và khe khuất hết ám sáng hồng xanh. Phản chiếu và viền sáng nay xét độ khuất và độ nhám, thân tủ được nướng bóng khuất.
+
+### Đã thử
+- Máy 4 lõi: `vi-du/bao-gao` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi`, `bia`, `kiem`, `giao`. Còn `[XEM]` độ bão hòa 0,60 (0.4.0 là 0,58), 5 số chính và lặp cỡ cảnh, hai mục sau do kịch bản mẫu.
+- So với bản chuẩn 4x4 mẫu tô đủ, không dò tia: sai số trung bình 0,3 đến 0,7 trên thang 255, trước là 0,2 đến 0,6. Dò tia: 0,6 đến 1,1, trước là 0,5 đến 0,8. Nhấp nháy giữa các khung liên tiếp ngang bản cũ.
+- `vi-du/caphe`, `ket-xe`: mỗi cảnh một khung, `den-long`: 6 khung, so với 0.9.0 không thấy lỗi mới.
+- Chưa thử: máy 2 lõi; bản cuối có dò tia dựng trọn video.
+
 ## [0.9.0] - 2026-12-26
 Rút từ một video 93 giây về đất lún làm bằng 0.8.0; người dùng chấm kịch bản 6/10 trong khi agent chấm 8/10.
 
