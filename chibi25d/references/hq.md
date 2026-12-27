@@ -74,6 +74,16 @@ Nhân vật không đứng chờ: trải `DT.*` (`hq/dong-tac.js`) vào `st` c�
 
 Bối cảnh: chọn một bảng màu `BANG.*` khác cho mỗi video, dựng ba lớp bằng `boiCanh(g, C, t, {bang, id, xa, giua, gan, troiMua})` (`hq/canh-vat.js`); mỗi cảnh đổi ít nhất một vật mốc và vị trí mặt trời.
 
+## Chuyển động phụ, trộn động tác, đèn, hạt, máy bám
+
+Năm thứ dưới đây chỉ chạy khi gọi tới; không gọi thì hình như bản 0.16.0. Tất cả là hàm thuần của `t`.
+
+- **Lò xo** (tóc, đầu trễ và nảy theo thân): viết trạng thái thành hàm của giây rồi bọc lại, `const st = t => ({ t, x: ..., ...DT.nhay(t, 2) }); actor(g, C, A, DT.loXo(st, t, { tu: u.s }))`. `tu` là giây đầu góc (không kéo theo vị trí của góc trước). `manh` chỉnh độ mạnh, `tanso` (Hz, 2.2), `tat` (0.3, nhỏ thì nảy lâu). Tóc `bob long raincoat pigtails pony` mới thấy phần tóc; kiểu khác chỉ thấy đầu. Trong `vN.canh.json`: thêm `"lo_xo": true` vào tùy chọn của nhân vật trong `dien`. Đồ vật riêng cần trễ: `tre(tt => [x(tt), y(tt)], t)` trả độ lệch `[dx, dy]`.
+- **Trộn động tác**: `DT.cong(DT.dung(t, A.seed), DT.chi(t, t0))` cộng dồn nghiêng, nhún, co giãn thay vì ghi đè (tay, mặt, chân lấy lớp sau). `DT.chuoi(t, [[0, a], [2.4, b], [3.4, c]], .25)` với `a, b, c` là hàm `t => st`: đổi động tác thì chuyển trong 0,25 giây, không nhảy tay.
+- **Đèn điểm** (cảnh tối): vẽ cảnh xong gọi `denDiem(g, { toi: '#2b3368', den: [{ x, y, r, col, a }], che: [vatChe(C, X, Z, rộng, cao)] })`, tọa độ màn hình (`proj`). Vẽ lửa, trăng, màn hình, `glow` **sau** lời gọi để không bị làm tối. `denVien(den, x, y)` cho ra tham số `L` của `actor` (viền sáng phía đèn gần nhất). Vật che đổ bóng ra xa đèn; mặt trước của nó vẫn sáng. Không dùng cùng `anhSang` ban ngày.
+- **Hạt**: `veHat(g, t, 'bui'|'la'|'giay'|'tiaLua', { x, y, t0 })`, tọa độ màn hình. `bui`, `giay` nổ một lần tại `t0`; `la`, `tiaLua` phun liên tục từ `t0` đến `den`. `la` cần `t0` sớm hơn góc khoảng 12 giây thì lá đã ở khắp khung (`y` đặt trên mép trên). Ghi đè được mọi khóa của mẫu; hình riêng: `ve(g, co, mau, u)`.
+- **Máy bám mượt**: `const C = makeCam(camTre(tt => ({ x: ..., y: -270, z: 1.4 }), t, { tu: u.s, vung: [40, 30] }))`. Máy trễ sau chủ thể, đứng yên khi chủ thể chỉ xê dịch trong `vung`. Trong `vN.canh.json`: `"may": { "co": "theo", "tre": true }`. Chủ thể nhanh (nhảy cao) có thể sát mép khung: xem lại khung ở đỉnh. Đừng đặt tên biến là `may` ở ngoài cùng (trùng hàm vẽ mây).
+
 ## Ánh sáng (`anhSang`)
 
 Video mới khai cho **mọi góc**: `{ t: SC(2), anhSang: 'nang', draw... }`, hoặc một giá trị chung ở `VIDEO.anhSang` (góc nào khác thì ghi đè; `null` để tắt). Ảnh bìa dùng `VIDEO.anhSangBia`, không có thì theo `VIDEO.anhSang`. Không khai gì thì hình như bản trước 0.16.0.
