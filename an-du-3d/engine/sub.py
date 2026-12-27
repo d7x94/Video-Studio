@@ -2,12 +2,13 @@ import json, numpy as np, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import chuan_bi
 N = json.load(open(os.path.join(os.environ['DU_AN'], 'nhip.json')))
-BW = 1080
+NGANG = os.environ.get('AN_DU_KHO') == 'ngang'; BW = 1920 if NGANG else 1080
 def F(px): return ImageFont.truetype(str(chuan_bi.FONT_DIR / 'BeVietnamPro-Black.ttf'), px)
 COL = {'': (255, 255, 255), 'v': (255, 210, 63), 'd': (255, 82, 62)}
 CUM = N['cum']; C = {}
 # phu_de trong scenes.json: co (px chu o khung 1080x1920, mac dinh 72), y (tam dong chu theo chieu cao, mac dinh 0,752), rong (px toi da mot dong, mac dinh 900)
-PD = N.get('phu_de') or {}; CO = int(PD.get('co', 72)); Y = float(PD.get('y', .752)); RONG = int(PD.get('rong', 900))
+# kho 16:9 doc phu_de_ngang: mac dinh co 60, y 0,875, rong 1500 (tinh theo khung 1920x1080)
+PD = N.get('phu_de_ngang' if NGANG else 'phu_de') or {}; CO = int(PD.get('co', 60 if NGANG else 72)); Y = float(PD.get('y', .875 if NGANG else .752)); RONG = int(PD.get('rong', 1500 if NGANG else 900))
 def _layout(i):
     words = [w['w'].upper() for w in CUM[i]['tu']]; px = CO
     d = ImageDraw.Draw(Image.new('L', (1, 1)))

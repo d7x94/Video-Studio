@@ -1,5 +1,34 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.12.0] - 2026-12-27
+Khổ 16:9, chuyển động nhân vật dùng chung, cảnh ruộng nhẹ hơn, màu bớt gắt.
+
+### Thêm
+- Khổ 16:9: thêm chữ `ngang` vào các lệnh dựng, xem, kiểm của `chay.py`, hoặc `"kho": "ngang"` trong `scenes.json`. Cùng `canh.py` và cùng tiếng, tệp dựng riêng; `giao` lấy cả hai khổ. `phu_de_ngang` chỉnh phụ đề khổ ngang, biến `NGANG` để rẽ nhánh bố cục trong `canh.py`.
+- `thuvien/dong_tac.py`: `di` (chân bám đất), `nhay` (lấy đà, nhún), `dich` (lùi rồi vượt đích), `theo` (quán tính).
+- `"bao_hoa"` trong `scenes.json`: nhân độ bão hòa của mọi cảnh (mặc định 1).
+
+### Đổi
+- Chân của mọi nhân vật lùi đều khi chạm đất thay vì theo sin; `walker` tính bước theo quãng đường nên chân con mọt không trượt.
+- Đám lá ở xa (tán cây, tre, bụi, cỏ, cây phố) dùng lưới giản lược khi độ lệch chiếu lên khung không quá 1 điểm ảnh; vật có tỷ lệ 0 không còn được xử lý cả lưới.
+- Bớt bão hòa ở bếp (`LIGHT`) và ruộng nắng (`PADDY`): **dự án cũ dùng hai bối cảnh này dựng lại sẽ nhạt hơn trước**, muốn như cũ đặt `"bao_hoa": 1.2`. Bối cảnh khác giữ nguyên.
+- `giao` bỏ qua tệp cuối có độ dài lệch lời đọc trên 0,2 giây (bản cũ còn sót).
+
+### Sửa
+- `vi-du/bao-gao` `s02`: tờ lịch hiện 2027 ở đầu cảnh rồi mới về 2026.
+- Bếp: khe sáng mảnh giữa tường và chân tường đã kín.
+- Con mọt dừng lại không còn xoay mặt về phía trước.
+- Lá cây phố ở xa giữ được bề ngang khi dùng lưới giản lược.
+- Chạy 9:16 và 16:9 song song ngay lần đầu không còn lỗi thiếu tệp `.so.tmp`: hai tiến trình chờ nhau khi biên dịch và tải.
+- `vi-du/ket-xe` `s04` khổ ngang: hai biển kéo vào giữa, cột đèn không che chữ.
+
+### Đã thử
+- Máy 4 lõi, `vi-du/bao-gao` chạy trọn `tieng`, `thu`, `uoc`, `nhap`, `cuoi`, `bia`, `kiem`, `giao` hai lần: 9:16 có dò tia (`cuoi` 546 khung, 18,0 phút) và 16:9 không dò tia (`cuoi` 546 khung, 10,1 phút). `kiem` còn hai mục `[XEM]` có từ trước: 5 số chính và lặp cỡ cảnh.
+- Cảnh ruộng `s28`, khung 1080x1920: 20 triệu còn 3,9 triệu tam giác; không dò tia 1,97 còn 1,29 giây/khung, dò tia 3,17 còn 2,44. Ảnh lệch trung bình 0,07 trên thang 255 (điểm lệch nhất 17). Cảnh bếp không nhanh hơn.
+- Chân trụ trượt khi đi đều: bao gạo 0,51 còn 0,001 m/giây, con mọt 0,37 còn 0; năm nhân vật còn lại 0,003 khi dùng `di`. Lúc bao gạo bắt đầu đi và dừng hẳn còn trượt trung bình 0,05 m/giây.
+- Độ bão hòa bản cuối: 0,53 có dò tia (0.11.0 là 0,64), khoảng của clip mẫu 0,25 đến 0,55.
+- `ket-xe` dựng trọn `cuoi`, `kiem`, `giao` cả hai khổ (không dò tia). `caphe`, `den-long`: xem `thu ngang` mọi cảnh, chưa dựng trọn; ở khổ ngang sân đêm lộ mép tường, bối cảnh trong đầu lộ mép sàn. Máy 2 lõi chưa thử.
+
 ## [0.11.0] - 2026-12-27
 Bản dò tia giữ ánh sáng dội giữa các khung (`gipass` trong `engine/r.cpp`). Cách viết `canh.py` không đổi.
 

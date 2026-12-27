@@ -5,6 +5,7 @@ from lib import *
 from assets import *
 from sets import _leafblade, rope, POT
 from props import board
+from dong_tac import chan, manh
 PI = math.pi
 
 def dyn(m):
@@ -119,10 +120,10 @@ def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 
             scale=1., hop=0., g=0., light=1., halo=1., legh=.27, hang=False, seed=0):
     """y: mat san. tra ve dict vi tri the gioi: c (tam den), hl, hr (ban tay), top"""
     arms = arms if arms is not None else np.array(A_['rest'], float)
-    bob = 0 if walk is None else abs(math.sin(walk * PI)) * .045
+    bob = 0 if walk is None else abs(math.sin(walk * PI)) * .045 * manh(walk)
     root = M(T(x, y + hop, z), Ry(yaw), Sc(scale))
     cy = legh + .09 + HL / 2
-    body = M(root, T(0, cy + bob - max(0, sq) * .14, 0), Rz(lean[0] + (0 if walk is None else math.sin(walk * PI) * .06)), Rx(lean[1]), Sc(1 + sq * .55, 1 - sq, 1 + sq * .55))
+    body = M(root, T(0, cy + bob - max(0, sq) * .14, 0), Rz(lean[0] + (0 if walk is None else math.sin(walk * PI) * .06 * manh(walk))), Rx(lean[1]), Sc(1 + sq * .55, 1 - sq, 1 + sq * .55))
     flick = 1 + .035 * math.sin(g * 11.3 + seed) + .025 * math.sin(g * 23.7 + seed * 2) + .02 * math.sin(g * 5.1)
     glow = max(.02, glow) ** 2.3 if glow < 1 else glow
     lv = glow * flick
@@ -135,7 +136,7 @@ def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 
     top = M(body, T(0, HL / 2 + .09, 0))
     F.add(HANGER, 'trim', top)
     F.add(BALL, 'threadred', M(top, T(0, .165, 0), Sc(.032)))
-    sw = math.sin(g * 2.3 + seed) * .07 + lean[0] * -.8 + (0 if walk is None else math.sin(walk * PI + 1) * .18)
+    sw = math.sin(g * 2.3 + seed) * .07 + lean[0] * -.8 + (0 if walk is None else math.sin(walk * PI + 1) * .18 * manh(walk))
     bot = M(body, T(0, -HL / 2 - .095, 0))
     F.add(BALL, 'trim', M(bot, T(0, -.012, 0), Sc(.030)))
     F.add(TAS[0], 'threadred', M(bot, T(0, -.02, 0), Rz(sw), Rx(math.sin(g * 1.7) * .05)), seed=.2)
@@ -166,7 +167,7 @@ def lantern(F, x=0., z=0., y=0., yaw=0., glow=1., color='red', sq=0., lean=(0., 
     for q, sg in enumerate((-1, 1)):
         if legs:
             hip = (body @ np.array([sg * .11, -HL / 2 - .07, .0, 1.]))[:3]
-            step = 0 if walk is None else math.sin(walk * PI + q * PI); up = 0 if walk is None else max(0, math.cos(walk * PI + q * PI)) * .10
+            step, up = (0, 0) if walk is None else chan(walk * PI + q * PI, manh(walk)); up *= .10
             foot = (root @ np.array([sg * .19, .05 + up, .05 + step * .16, 1.]))[:3]
             if hop > 0: foot = foot + np.array([0, 0, 0])
             front = root[:3, :3] @ np.array([0, 0, 1.]) / scale

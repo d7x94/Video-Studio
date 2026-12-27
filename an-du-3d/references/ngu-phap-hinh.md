@@ -42,6 +42,15 @@ Hạt mềm: `flames` (lửa), `puff` (bụi khi chạm), `motes` (hạt sáng t
 - Phản diện có hành động riêng (rình, khiêng, trêu), không chỉ đi ngang.
 - Ít nhất một góc nhìn lạ mỗi 20 giây: trong tủ nhìn ra, ngang tầm con mọt, nhìn thẳng từ trên.
 
+## Chuyển động nhân vật (`dong_tac.py`)
+`from dong_tac import *` sau `from kit import *`. Mọi hàm chỉ phụ thuộc giây t, không nhớ trạng thái.
+
+- **Đi, chân bám đất:** `d = di(t, duong, SAI['bao'], s)`, với `duong(t)` trả `(x, z)`; rồi `B.draw(F, x=d.x, z=d.z, yaw=d.yaw, walk=d.walk, lean=(0, d.nga))`. Hạt cà phê, gối, lá gan truyền `step=d.walk` (hạt và gối thêm `pose='walk'`), đèn lồng truyền `walk=d.walk`; mũ bảo hiểm tính bằng radian: `walk=d.walk * PI, run=d.walk.k`. `SAI` có sẵn cho `bao`, `hat`, `goi`, `gan`, `den`, `mu`; `s` là tỷ lệ nhân vật. Bước tự ngắn lại khi đi chậm và chụm chân khi dừng; `d.nga` nghiêng theo quán tính lúc bắt đầu và lúc dừng. Dùng `key(..., 'em')` cho `duong` để vào, ra êm.
+- **Nhảy:** `y, sq = nhay(t, t0, cao=.5)`: nén xuống trước khi nhảy, vươn dài khi bay, bẹp khi chạm đất rồi nảy tắt dần. Đưa thẳng vào `y` và `sq`. Chạm đất ở `t0 + bay` (mặc định 0,45 giây): đặt tiếng động ở đó.
+- **Đưa vật, đổi dáng:** `dich(t, t0, t1, a, b)`: lùi lấy đà, vượt đích rồi về. Số hoặc vectơ.
+- **Quán tính:** `theo(t, f, hz, tat)` là vật nối lò xo vào `f(t)`; độ lắc là `theo(t, f) - f(t)`. Dùng cho dây, tua, vật cầm tay.
+- Con mọt: `walker` tự tính bước cho chân không trượt.
+
 ## Bố cục khổ dọc
 Vật chính giữa khung, 35 đến 60% chiều cao; phụ đề ở khoảng 76%: giữ vùng 72 đến 80% trống chữ. Đặt `phu_de.y` khác thì vùng trống dời theo (`soi.py` đọc cùng giá trị). Biển cách mép ít nhất 5% bề ngang; mép phải dưới chừa cho nút TikTok. Chạy `soi.py` rồi vẫn phải nhìn ảnh.
 

@@ -3,6 +3,8 @@ import chuan_bi
 from PIL import ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = lambda s, w='ExtraBold': ImageFont.truetype(str(chuan_bi.FONT_DIR / f'BeVietnamPro-{w}.ttf'), s)
+NGANG = os.environ.get('AN_DU_KHO') == 'ngang'  # kho 16:9, chay.py dat; goc nhin doc giu nguyen nen vat cao bang ban 9:16, chi thay them hai ben
+RONG_CAO = 16 / 9 if NGANG else 9 / 16
 TIA = os.environ.get('AN_DU_TIA') == '1'  # do tia (Embree): render.py dat theo "do_tia" trong scenes.json
 lib = C.CDLL(str(chuan_bi.thu_vien(TIA)))
 fp = lambda a: a.ctypes.data_as(C.POINTER(C.c_float)) if a is not None else None
@@ -71,6 +73,19 @@ def merge(ms):
         P.append(m.P); N.append(m.N); UV.append(m.UV if m.UV is not None else np.zeros((len(m.P), 2), np.float32))
         Cc.append(m.C if m.C is not None else np.ones((len(m.P), 4), np.float32)); Tt.append(m.T + o); o += len(m.P)
     return Mesh(np.vstack(P), np.vstack(Tt), np.vstack(N), np.vstack(UV), np.vstack(Cc))
+def them_xa(m, nu, nv, n, *muc):
+    """Gan luoi gian luoc cho dam la: n la dau cua m deu la luoi nu x nv dinh, phan con lai (than, loi tan) giu nguyen.
+    muc: [(cac cot giu, cac hang giu)], tu tho den min. Bo dung chi lay ban tho khi do lech cua no nho hon mot diem anh (xem Renderer._chon)"""
+    P = m.P[:n * nu * nv].reshape(n, nv, nu, 3); con = np.arange(n * nu * nv, len(m.P)); tc = m.T[(m.T >= n * nu * nv).all(1)]; m.xa = []
+    for cot, hang in muc:
+        cot, hang = np.array(cot), np.array(hang); Q = P[:, hang][:, :, cot]  # noi suy lai tu cac dinh giu, do lech xa nhat voi dinh goc
+        iv = np.clip(np.searchsorted(hang, np.arange(nv), 'right') - 1, 0, len(hang) - 2); b = ((np.arange(nv) - hang[iv]) / (hang[iv + 1] - hang[iv]))[None, :, None, None]
+        iu = np.clip(np.searchsorted(cot, np.arange(nu), 'right') - 1, 0, len(cot) - 2); a = ((np.arange(nu) - cot[iu]) / (cot[iu + 1] - cot[iu]))[None, None, :, None]
+        R = Q[:, iv] * (1 - b) + Q[:, iv + 1] * b; R = R[:, :, iu] * (1 - a) + R[:, :, iu + 1] * a; lech = float(np.linalg.norm(R - P, axis=-1).max())
+        giu = np.r_[(np.arange(n)[:, None, None] * nu * nv + hang[None, :, None] * nu + cot[None, None, :]).ravel(), con]
+        t = gridT(len(cot), len(hang)); k = len(cot) * len(hang); T_ = np.vstack([(np.arange(n)[:, None, None] * k + t[None]).reshape(-1, 3), tc - n * nu * nv + n * k])
+        m.xa.append((lech, Mesh(m.P[giu], T_, m.N[giu], None if m.UV is None else m.UV[giu], None if m.C is None else m.C[giu])))
+    c = (m.P.min(0) + m.P.max(0)) / 2; m.cau = (c.astype(float), float(np.linalg.norm(m.P - c, axis=1).max())); return m
 def gridT(nu, nv, flip=False):
     i = np.arange(nv - 1)[:, None] * nu + np.arange(nu - 1)[None, :]; i = i.ravel()
     a = np.stack([i, i + 1, i + nu + 1], 1); b = np.stack([i, i + nu + 1, i + nu], 1); t = np.vstack([a, b])
@@ -199,14 +214,25 @@ class Frame:
 ENV = dict(sun=(-.5, .72, .45), sunc=(3.1, 2.55, 1.85), sky=(.42, .50, .66), gnd=(.30, .19, .11), filld=(.7, .35, -.55), fillc=(.45, .55, .8), fogc=(.55, .6, .65), fog=0.,
            soft=.10, exposure=.95, sat=1.04, vig=.34, bloom=.16, warm=.015, skyt=(.12, .30, .62), skyh=(.62, .72, .82), clouds=.8, water_y=0., ript=0., refl=0, contrast=.14, lift=.012, ngoai=0)
 
+BAO_HOA = 1.  # nhan vao env sat cua moi canh; render.py dat theo "bao_hoa" trong scenes.json
+XA_PX = 1.  # do lech cho phep cua luoi gian luoc, tinh bang diem anh cua khung xuat
+DIEM = Mesh([[0, 0, 0], [1e-4, 0, 0], [0, 1e-4, 0]], [[0, 1, 2]], [[0, 0, 1.]] * 3)
 class Renderer:
     def __init__(s): s.reg = {}; s.dynP = {}; s.baked = False
     def reset(s): s.reg = {}; s.dynP = {}; s.baked = False
     def _mesh(s, i, m, PP=None):
         lib.r_mesh(i, len(m.P), len(m.T), fp(m.P), fp(m.N), fp(m.C) if m.C is not None else None, fp(m.UV) if m.UV is not None else None, ip(m.T), fp(PP) if PP is not None else None)
-    def items(s, F, Fp):
+    def _chon(s, mesh, m, cam, H):
+        """luoi gian luoc cho vat o xa: ban tho nhat co do lech chieu len khung duoi XA_PX diem anh"""
+        ty = np.linalg.norm(m[:3, :3], axis=0).max(); c, r = mesh.cau; d = np.linalg.norm(m[:3, :3] @ c + m[:3, 3] - cam[:3]) - r * ty
+        if d <= .1: return mesh
+        px = ty * H / (2 * math.tan(math.radians(cam[6]) / 2) * d)
+        return next((x for e, x in mesh.xa if e * px < XA_PX), mesh)
+    def items(s, F, Fp, H=1920):
         rows = np.zeros((len(F.it), 28), np.float32); lan = {}  # lan thu may luoi tinh nay xuat hien trong khung: khoa theo no, khong theo so thu tu vat, de them bot vat khac giua canh khong mat phan da nuong
         for k, (mesh, mi, fl, seed, m) in enumerate(F.it):
+            if getattr(mesh, 'xa', None) and not fl & 16: mesh = s._chon(mesh, m, F.cam, H)
+            if not fl & 16 and not mesh.dyn and abs(np.linalg.det(m[:3, :3])) < 1e-14: mesh = DIEM  # vat dang an (ty le 0): khoi chieu ca luoi
             pm, pM = (Fp.it[k][0], Fp.it[k][4]) if Fp is not None and len(Fp.it) == len(F.it) else (mesh, m)
             if pM is not m and abs(np.linalg.det(pM[:3, :3])) < 1e-6 * abs(np.linalg.det(m[:3, :3])): pM = m  # khung truoc con an (ty le 0): khong nhoe tu mot diem ra
             if mesh.dyn:
@@ -223,10 +249,10 @@ class Renderer:
         """noi=True: khung nay noi tiep khung vua dung (cung canh, cach mot nhip), ban do tia dung lai anh sang doi cua khung truoc"""
         if TIA: lib.r_noi(int(noi))
         e = dict(ENV); e.update(F.env)
-        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'], e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
+        ev = np.array([*e['sun'], *e['sunc'], *e['sky'], *e['gnd'], *e['filld'], *e['fillc'], *e['fogc'], e['fog'], e['soft'], e['exposure'], e['sat'] * BAO_HOA, e['vig'], e['bloom'], e['warm'], *e['skyt'], *e['skyh'], e['clouds'], e['water_y'], e['ript'], e['refl'], e['contrast'], e['lift'], e['ngoai']], np.float32)
         pts = np.array(F.pts or [[0] * 7], np.float32).ravel(); occ = np.array(F.occ or [[0] * 4], np.float32).ravel()
         lib.r_env(fp(ev), fp(pts), len(F.pts), fp(occ), len(F.occ))
-        rows = s.items(F, Fp)
+        rows = s.items(F, Fp, H)
         mem = np.array(F.mem or [[0] * 11], np.float32); lib.r_soft(len(F.mem), fp(mem))
         if not TIA and not s.baked:
             sun = np.array(nz(np.array(e['sun'], float)), np.float32); lib.r_bake(fp(rows), len(rows), fp(sun), fp(np.array(e['sunc'], np.float32)), fp(np.array(e['sky'], np.float32)), 96, C.c_float(.7)); s.baked = True

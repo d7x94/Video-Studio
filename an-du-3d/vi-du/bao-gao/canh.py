@@ -25,11 +25,11 @@ def s01(t, g, F):
 def s02(t, g, F):
     kit(F, g, cal=None, clean=True)
     n = key(t, [(0, 0.), (.2, 0.), (1.25, 10., 'em')]); i = int(n); fr = n - i
-    Y = 2026 + min(i + (1 if i < 10 else 0), 10)
+    Y = 2026 + min(i + (1 if 0 < n < 10 else 0), 10)  # n = 0: chua to nao bay, van la nam nay
     base = T(.36, 1.62, -2.90)
     F.add(rbox(1.36, .12, .09, .02), 'wooddark', T(.36, 2.43, -2.88))
     F.add(rbox(1.34, 1.66, .05, .02), 'white', T(.36, 1.6, -2.945))
-    F.add(BIGPAGE, cal_card(Y, 'mười năm sau' if Y == 2036 else 'năm sau nữa' if Y > 2027 else 'năm sau'), base, cast=False)
+    F.add(BIGPAGE, cal_card(Y, 'mười năm sau' if Y == 2036 else 'năm sau nữa' if Y > 2027 else 'năm sau' if Y == 2027 else 'bây giờ'), base, cast=False)
     for k in range(4):  # cac to dang bay
         j = i - k; u = (n - j) / 1.5
         if 0 <= j < 10 and 0 < u < 1:

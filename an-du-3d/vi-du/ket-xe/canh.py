@@ -57,8 +57,9 @@ def s03(t, g, F):
 def s04(t, g, F):
     pos, tgt = theo(t, g, g, 2.8, 1.2, 2.1)
     dan(F, g, g, pos, 'chieu'); may(F, pos, tgt)
-    bien_hud(F, pos, tgt, 40, -.45, .50, .42, .7, 'b_di', ['TRUYỀN', 'SÓNG ĐI?'], bg='#c32a1e', fg=['#ffffff', '#ffe48a'])
-    bien_hud(F, pos, tgt, 40, .45, .50, .42, .7, 'b_do', ['ĐỠ SÓNG', 'LẠI?'], bg='#1f7a46', fg=['#ffffff', '#ffe48a'], s=sm(1.0, 1.3, t))
+    nx = .27 if NGANG else .45  # kho ngang: keo hai bien vao giua, ngoai .45 cot den che chu
+    bien_hud(F, pos, tgt, 40, -nx, .50, .42, .7, 'b_di', ['TRUYỀN', 'SÓNG ĐI?'], bg='#c32a1e', fg=['#ffffff', '#ffe48a'])
+    bien_hud(F, pos, tgt, 40, nx, .50, .42, .7, 'b_do', ['ĐỠ SÓNG', 'LẠI?'], bg='#1f7a46', fg=['#ffffff', '#ffe48a'], s=sm(1.0, 1.3, t))
 
 def bia(t, g, F):
     pos, tgt = theo(0., 0., 0., 2.6, 1.4, 2.6)

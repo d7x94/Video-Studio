@@ -13,9 +13,11 @@ P = Path(sys.argv[1]).resolve(); os.environ['DU_AN'] = str(P)
 sys.path[:0] = [str(SK / 'engine'), str(P / 'thuvien'), str(SK / 'thuvien'), str(P)]
 os.environ['AN_DU_TIA'] = sys.argv[3] if sys.argv[2] == 'uoc' else '1' if json.loads((P / 'nhip.json').read_text(encoding='utf-8')).get('do_tia') else '0'
 import numpy as np, cv2
-from lib import Frame, Renderer
+import lib
+from lib import Frame, Renderer, NGANG
+KHO = (1920, 1080) if NGANG else (1080, 1920); DUOI = '_ngang' if NGANG else ''  # ban 16:9 nam rieng: build/cuoi_ngang, thu_ngang_N.jpg...
 import kit, canh, sub  # noqa: F401 (nap canh de dang ky SHOTS)
-(P / 'build').mkdir(exist_ok=True)
+(P / 'build').mkdir(exist_ok=True); lib.BAO_HOA = float(kit.N.get('bao_hoa', 1))
 
 def spans():
     S = kit.SHOTS
@@ -35,7 +37,7 @@ def khoa(fn, st, en, extra):
     if inspect.isfunction(b) and not re.search(r'\bbia\s*\(', goc.replace(inspect.getsource(b), '')): goc = goc.replace(inspect.getsource(b), '')
     for _, _, f in kit.SHOTS: goc = goc.replace(inspect.getsource(f), '')
     tia = 'tia' if os.environ['AN_DU_TIA'] == '1' else ''
-    h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}').encode())
+    h = hashlib.sha256((goc + src + tia + f'{st:.3f} {en:.3f} {extra} {kit.N.get("phu_de") or {}}{DUOI}{sub.PD if NGANG else ""}{kit.N.get("bao_hoa", "")}').encode())
     for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp', *(SK / 'thuvien').glob('*.py'), *(P / 'thuvien').glob('*.py')]): h.update(f.read_bytes())
     for c in kit.N['cum']:
         if c['e'] > st - .5 and c['s'] < en + .5: h.update(repr(c).encode())
@@ -47,27 +49,27 @@ def thu(arg):
         for g in [float(x) for x in arg.split(',')]:
             if not 0 <= g < kit.DUR: sys.exit(f'[LOI] giay {g} ngoai video (0 den {kit.DUR})')
             n, st, en, fn = next(x for x in spans() if x[1] <= g < x[2]); R.reset()
-            cv2.imwrite(str(P / f'build/at_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, 1080, 1920, 20), g)[:, :, ::-1]); print(n, P / f'build/at_{g:.2f}.png')
+            cv2.imwrite(str(P / f'build/at{DUOI}_{g:.2f}.png'), sub.draw(khung(R, fn, st, g, *KHO, 20), g)[:, :, ::-1]); print(n, P / f'build/at{DUOI}_{g:.2f}.png')
         return
     if arg:
         only = arg.split(','); la = set(only) - {x[0] for x in spans()}
         if la: sys.exit(f'[LOI] khong co canh {sorted(la)}')
-    cache = P / 'build/thu'; cache.mkdir(exist_ok=True); tiles = []; K = khoa_het('thu')
+    cache = P / f'build/thu{DUOI}'; cache.mkdir(exist_ok=True); tiles = []; K = khoa_het('thu')
     for n, st, en, fn in spans():
         if only and n not in only: continue
         f, fk = cache / f'{n}.png', cache / f'{n}.khoa'; k = K[n]
         if not only and f.exists() and fk.exists() and fk.read_text() == k: tiles.append(cv2.imread(str(f))); continue
         R.reset(); hai = []
         for q in (.3, .85):
-            g = st + (en - st) * q; a = cv2.resize(sub.draw(khung(R, fn, st, g, 540, 960, 20), g)[:, :, ::-1], (360, 640), interpolation=cv2.INTER_AREA)
+            g = st + (en - st) * q; a = cv2.resize(sub.draw(khung(R, fn, st, g, KHO[0] // 2, KHO[1] // 2, 20), g)[:, :, ::-1], (KHO[0] // 3, KHO[1] // 3), interpolation=cv2.INTER_AREA)
             for col, th in (((0, 0, 0), 4), ((255, 255, 255), 1)): cv2.putText(a, f'{n} {g:.1f}', (8, 22), 0, .65, col, th)
             hai.append(a)
         hang = np.hstack(hai); cv2.imwrite(str(f), hang); fk.write_text(k); tiles.append(hang); print(n, flush=True)
-    ten = 'chon' if only else 'thu'  # thu vai canh: khong xoa cac trang cua lan thu ca video
-    for cu in (P / 'build').glob(f'{ten}_*.jpg'): cu.unlink()
+    ten = ('chon' if only else 'thu') + DUOI  # thu vai canh: khong xoa cac trang cua lan thu ca video
+    for cu in (P / 'build').glob(f'{ten}_[0-9]*.jpg'): cu.unlink()
     for p in range(0, len(tiles), 8):
-        o = tiles[p:p + 8]; o += [np.zeros_like(tiles[0])] * (-len(o) % 4)
-        ra = P / f'build/{ten}_{p // 8 + 1}.jpg'; cv2.imwrite(str(ra), np.vstack([np.hstack(o[i:i + 4]) for i in range(0, len(o), 4)])); print('[OK]', ra)
+        o = tiles[p:p + 8]; n = 2 if NGANG else 4; o += [np.zeros_like(tiles[0])] * (-len(o) % n)
+        ra = P / f'build/{ten}_{p // 8 + 1}.jpg'; cv2.imwrite(str(ra), np.vstack([np.hstack(o[i:i + n]) for i in range(0, len(o), n)])); print('[OK]', ra)
 
 def video(W, H, fps, ss, ten, only):
     out = P / 'build' / ten; out.mkdir(exist_ok=True); R = Renderer()
@@ -77,7 +79,7 @@ def video(W, H, fps, ss, ten, only):
         if n not in only and f_mp4.exists() and f_k.exists() and f_k.read_text() == k: continue
         R.reset(); t0 = time.time(); tmp = out / f'{n}.tmp.mp4'
         p = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
-                      '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', *(('-preset', 'medium', '-crf', '16') if W >= 1080 else ('-preset', 'veryfast', '-crf', '19')),
+                      '-vf', f'scale={KHO[0]}:{KHO[1]}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', *(('-preset', 'medium', '-crf', '16') if min(W, H) >= 1080 else ('-preset', 'veryfast', '-crf', '19')),
                       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', str(tmp)], stdin=sp.PIPE)
         for i in range(a, b):
             g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss, noi=i > a), g).tobytes())
@@ -87,17 +89,17 @@ def video(W, H, fps, ss, ten, only):
     (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
 
-def bia(ra, W=1080, ss=30):
+def bia(ra, ss=30):
     """ham bia(t, g, F) trong canh.py: khung dung rieng cho anh bia, khong phu de"""
     if not callable(getattr(canh, 'bia', None)): sys.exit('[LOI] canh.py chua co ham bia(t, g, F)')
-    cv2.imwrite(ra, khung(Renderer(), canh.bia, 0., 0., W, W * 16 // 9, ss)[:, :, ::-1]); print('[OK]', ra)
+    cv2.imwrite(ra, khung(Renderer(), canh.bia, 0., 0., *KHO, ss)[:, :, ::-1]); print('[OK]', ra)
 
 def uoc():
     """giay/khung cua ban cuoi, do tren 3 canh trai deu (moi canh mot khung lam nong, mot khung tinh gio)"""
     R = Renderer(); S = spans(); ts = []
     for k in sorted({len(S) // 6, len(S) // 2, len(S) * 5 // 6}):
-        n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, 1080, 1920, 20)
-        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, 1080, 1920, 20, noi=True), g + 1 / 30); ts.append(time.time() - t0)
+        n, st, en, fn = S[k]; R.reset(); g = st + (en - st) * .5; khung(R, fn, st, g, *KHO, 20)
+        t0 = time.time(); sub.draw(khung(R, fn, st, g + 1 / 30, *KHO, 20, noi=True), g + 1 / 30); ts.append(time.time() - t0)
     print(f'UOC {sum(ts) / len(ts):.2f}')
 
 if sys.argv[2] == 'uoc': uoc()

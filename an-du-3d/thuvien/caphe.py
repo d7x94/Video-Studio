@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from lib import *
 from assets import card, hand, SHOE
+from dong_tac import chan, manh
 
 PI = math.pi
 
@@ -167,10 +168,10 @@ def bean(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, roll
         cy = BEAN_H * (1 - sq) - .012
         czl = -.02
     else:
-        bob = abs(math.sin(step * PI)) * .035 if (pose == 'walk' and step is not None) else math.sin(t * 2.6 + seed * 5) * .006
+        bob = abs(math.sin(step * PI)) * .035 * manh(step) if (pose == 'walk' and step is not None) else math.sin(t * 2.6 + seed * 5) * .006
         cy = legh + BEAN_H * (1 - sq) + bob - .03
         czl = 0.
-    body = M(root, T(0, cy, czl), Rz(roll + (math.sin(step * PI) * .09 if pose == 'walk' and step is not None else 0)), Rx(lean))
+    body = M(root, T(0, cy, czl), Rz(roll + (math.sin(step * PI) * .09 * manh(step) if pose == 'walk' and step is not None else 0)), Rx(lean))
     bm_ = M(body, Sc(1 + sq * .5, 1 - sq, 1 + sq * .5))
     F.add(BEAN, 'bean', bm_, seed=seed)
     F.add(CREASE, 'beancrease', bm_, cast=False)
@@ -186,7 +187,7 @@ def bean(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, roll
     if hands is None:
         sw = math.sin(t * 3 + seed * 7) * .012
         if pose == 'walk' and step is not None:
-            a = math.sin(step * PI)
+            a = math.sin(step * PI) * manh(step)
             hands = ((-.27, -.09, .02 + a * .11), (.27, -.09, .02 - a * .11))
         elif pose == 'sit':
             hands = ((-.235, -.17 + sw, .07), (.235, -.17 - sw, .07))
@@ -203,8 +204,7 @@ def bean(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, roll
             leg(F, hip, foot, knee, 'limbbean', r=(.038 * s, .030 * s, .026 * s), yaw=yaw + sg * .15, size=.62 * s, pitch=-ph * 2.5)
         else:
             hip = at((sg * .085, cy - BEAN_H * .80, 0))
-            st = 0 if step is None or pose != 'walk' else math.sin(step * PI + k * PI)
-            up = 0 if step is None or pose != 'walk' else max(0, math.cos(step * PI + k * PI)) * .085
+            st, up = (0, 0) if step is None or pose != 'walk' else chan(step * PI + k * PI, manh(step)); up *= .085
             foot = at((sg * .115, .033 + up, .005 + st * .13))
             knee = (hip + foot) / 2 + R3 @ np.array([sg * .02, 0, .05])
             leg(F, hip, foot, knee, 'limbbean', r=(.038 * s, .030 * s, .026 * s), yaw=yaw + sg * .22, size=.62 * s, pitch=-up * 3)
@@ -317,10 +317,10 @@ def pillow(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, ro
         cy = PH / 2 * (1 - sq) - .005
         czl = -.035
     else:
-        bob = abs(math.sin(step * PI)) * .045 if (pose == 'walk' and step is not None) else math.sin(t * 2.1 + seed * 6) * .006
+        bob = abs(math.sin(step * PI)) * .045 * manh(step) if (pose == 'walk' and step is not None) else math.sin(t * 2.1 + seed * 6) * .006
         cy = legh + PH / 2 * (1 - sq) + bob - .012
         czl = 0.
-    body = M(root, T(0, cy, czl), Rz(roll + (math.sin(step * PI) * .10 if pose == 'walk' and step is not None else 0)), Rx(lean))
+    body = M(root, T(0, cy, czl), Rz(roll + (math.sin(step * PI) * .10 * manh(step) if pose == 'walk' and step is not None else 0)), Rx(lean))
     bm = M(body, Sc(1 + sq * .55, 1 - sq, 1 + sq * .4))
     F.add(PIL_F, mt, bm, seed=seed)
     F.add(PIL_B, mt, bm, seed=seed)
@@ -341,7 +341,7 @@ def pillow(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, ro
     if hands is None:
         sw = math.sin(t * 2.4 + seed * 4) * .012
         if pose == 'walk' and step is not None:
-            a = math.sin(step * PI)
+            a = math.sin(step * PI) * manh(step)
             hands = ((-.31, -.12, .02 + a * .12), (.31, -.12, .02 - a * .12))
         elif pose == 'sit':
             hands = ((-.15, -.165, .15), (.15, -.165, .15))
@@ -360,8 +360,7 @@ def pillow(F, x=0., z=0., y=0., yaw=0., s=1., pose='stand', t=0., hands=None, ro
             leg(F, hip, foot, knee, 'limbpil', r=(.040 * s, .032 * s, .027 * s), shoe='sneakred', yaw=yaw + sg * .15, size=.64 * s)
         else:
             hip = at((sg * .10, cy - PH / 2 * (1 - sq) + .04, 0))
-            st = 0 if step is None or pose != 'walk' else math.sin(step * PI + k * PI)
-            up = 0 if step is None or pose != 'walk' else max(0, math.cos(step * PI + k * PI)) * .085
+            st, up = (0, 0) if step is None or pose != 'walk' else chan(step * PI + k * PI, manh(step)); up *= .085
             foot = at((sg * .125, .034 + up, .005 + st * .14))
             knee = (hip + foot) / 2 + R3 @ np.array([sg * .015, 0, .045])
             leg(F, hip, foot, knee, 'limbpil', r=(.040 * s, .032 * s, .027 * s), shoe='sneakred', yaw=yaw + sg * .2, size=.64 * s, pitch=-up * 3)
@@ -423,9 +422,9 @@ def liver(F, x=0., z=0., y=0., yaw=0., s=1., t=0., step=None, sq=0., roll=0., ha
     R3 = root[:3, :3]
     at = lambda p: R3 @ np.asarray(p, float) + root[:3, 3]
     legh = .20
-    bob = abs(math.sin(step * PI)) * .04 if step is not None else math.sin(t * 1.8 + seed * 3) * .008
+    bob = abs(math.sin(step * PI)) * .04 * manh(step) if step is not None else math.sin(t * 1.8 + seed * 3) * .008
     cy = legh + .245 * (1 - sq) + bob
-    body = M(root, T(0, cy, 0), Rz(roll + (math.sin(step * PI) * .08 if step is not None else 0)))
+    body = M(root, T(0, cy, 0), Rz(roll + (math.sin(step * PI) * .08 * manh(step) if step is not None else 0)))
     bm = M(body, Sc(.90 * (1 + sq * .5), 1.34 * (1 - sq), 1 + sq * .4))
     F.add(LIVER, 'liver', bm, seed=seed)
     if tag:
@@ -453,8 +452,7 @@ def liver(F, x=0., z=0., y=0., yaw=0., s=1., t=0., step=None, sq=0., roll=0., ha
             tay_dai(F, shl[k], (body @ np.array([*hands[k], 1.]))[:3], sg, 'liverlimb', r=(.036 * s, .028 * s, .024 * s), bend=.07 * s, mr=.047 * s)
     for k, sg in enumerate((-1, 1)):
         hip = at((sg * .13, cy - .15 + (.08 if sg > 0 else 0), 0))
-        st = 0 if step is None else math.sin(step * PI + k * PI)
-        up = 0 if step is None else max(0, math.cos(step * PI + k * PI)) * .08
+        st, up = (0, 0) if step is None else chan(step * PI + k * PI, manh(step)); up *= .08
         foot = at((sg * .165, .036 + up, .01 + st * .13))
         knee = (hip + foot) / 2 + R3 @ np.array([sg * .02, 0, .05])
         leg(F, hip, foot, knee, 'liverlimb', r=(.048 * s, .038 * s, .032 * s), shoe='shoe', yaw=yaw + sg * .25, size=.75 * s)

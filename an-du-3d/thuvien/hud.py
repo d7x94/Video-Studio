@@ -6,12 +6,12 @@ from xe import sign, STICK
 from do_dem import bang_led
 
 def _dat(pos, tgt, fov, nx, ny, d, wf):
-    """diem man hinh (nx, ny trong -1..1) -> (ma tran quay mat ve may, be rong bang). d: ti le khoang may-dich; wf: be rong theo man hinh"""
+    """diem man hinh (nx, ny trong -1..1) -> (ma tran quay mat ve may, be rong bang). d: ti le khoang may-dich; wf: be rong theo man hinh 9:16 (kho 16:9 giu nguyen co that, nx tinh theo khung rong)"""
     pos = np.array(pos, float); tgt = np.array(tgt, float)
     f = nz(tgt - pos); r = nz(np.cross(f, [0, 1., 0])); u = np.cross(r, f)
     D = d * np.linalg.norm(tgt - pos); th = math.tan(math.radians(fov) / 2)
     m = np.eye(4); m[:3, 0] = r; m[:3, 1] = u; m[:3, 2] = -f
-    m[:3, 3] = pos + D * (f + r * nx * th * 9 / 16 + u * ny * th)
+    m[:3, 3] = pos + D * (f + r * nx * th * RONG_CAO + u * ny * th)
     return m, wf * 2 * D * th * 9 / 16
 def _cot(F, m, w, h):
     for sx in (-1, 1):
