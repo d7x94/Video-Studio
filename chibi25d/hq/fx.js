@@ -102,3 +102,34 @@ function veNhay(g, ve, t, t0, o) {
   if (p.pha === 'bay') for (let i = 3; i >= 1; i--) { const q = DT.cung(t - i * .045, t0, o); if (q.pha === 'bay') mot(q, .12 * (4 - i)); }
   mot(p, 1); return p;
 }
+// ----- den diem va vat che sang (canh toi) -----
+// goi SAU khi ve xong canh, TRUOC khi ve thu tu phat sang (lua, man hinh). Toa do man hinh.
+// o: { toi: mau nen khi khong co den (cang toi cang dam), den: [{ x, y, r, col, a }], che: [[[x, y], ...], ...] da giac che sang }
+let _denNen, _denMot;
+function denDiem(g, o) {
+  const q = 4, w = W / q, h = H / q; if (!_denNen) { _denNen = cv(w, h); _denMot = cv(w, h); }
+  const n = _denNen.getContext('2d'), m = _denMot.getContext('2d');
+  n.setTransform(1, 0, 0, 1, 0, 0); n.globalCompositeOperation = 'source-over'; n.fillStyle = o.toi || '#2a3060'; n.fillRect(0, 0, w, h); n.globalCompositeOperation = 'lighter';
+  for (const d of o.den || []) {
+    m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, w, h); m.scale(1 / q, 1 / q);
+    const col = d.col || '#ffd9a0', a = clamp(d.a ?? 1), to = () => { m.fillStyle = rg(m, d.x, d.y, 0, d.r, [[0, rgba(col, a)], [.45, rgba(col, a * .6)], [1, rgba(col, 0)]]); m.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2); };
+    to();
+    for (const p of o.che || []) {
+      // bong: keo tung canh da giac ra xa nguon sang
+      m.globalCompositeOperation = 'destination-out'; m.fillStyle = '#000';
+      const xa = ([x, y]) => { const dx = x - d.x, dy = y - d.y, l = Math.hypot(dx, dy) || 1; return [x + dx / l * d.r * 2, y + dy / l * d.r * 2]; };
+      for (let i = 0; i < p.length; i++) { const A = p[i], B = p[(i + 1) % p.length], C = xa(B), D = xa(A); m.beginPath(); m.moveTo(...A); m.lineTo(...B); m.lineTo(...C); m.lineTo(...D); m.closePath(); m.fill(); }
+      // mat cua vat che van nhan sang
+      m.globalCompositeOperation = 'source-over'; m.save(); m.beginPath(); p.forEach((v, i) => i ? m.lineTo(...v) : m.moveTo(...v)); m.closePath(); m.clip(); m.clearRect(d.x - d.r * 3, d.y - d.r * 3, d.r * 6, d.r * 6); to(); m.restore();
+    }
+    n.drawImage(_denMot, 0, 0);
+  }
+  g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(_denNen, 0, 0, W, H); g.restore();
+}
+// khung chu nhat dung tren dat (rong w, cao h don vi the gioi) thanh da giac man hinh cho `che`
+function vatChe(C, X, Z, w, h) { return [[X - w / 2, 0], [X - w / 2, -h], [X + w / 2, -h], [X + w / 2, 0]].map(([x, y]) => proj(C, x, y, Z).slice(0, 2)); }
+// L cho actor(): vien sang quay ve den gan nhat; (x, y) la cho dung cua dau tren man hinh
+function denVien(ds, x, y) {
+  let tot = null, manh = 0; for (const d of ds) { const k = (d.a ?? 1) * clamp(1 - Math.hypot(d.x - x, d.y - y) / d.r); if (k > manh) { manh = k; tot = d; } }
+  return tot ? { rim: tot.col || '#ffd9a0', ra: clamp(manh * 1.4), dir: tot.x < x ? -1 : 1 } : null;
+}
