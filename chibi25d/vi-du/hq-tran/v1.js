@@ -73,7 +73,7 @@ function tuongQuat(g, t, u, o) {
 }
 function ongLac(g, t, u) {
   nhinXuong(g, t, 'bao', -40 * u.k); TR.matThanh(g, 1330, { sz: 170, lech: 120 });
-  phong(g, 1.12, 560, 1500, () => TR.trongTran(g, 620, 1720, 640, t, NHIP, 'taTran'));
+  phong(g, 1.12, 560, 1040, () => TR.trongTran(g, 620, 1720, 640, t, NHIP, 'taTran'));
 }
 // phuc binh tu rung: xa (rung lay) va can (xong toi)
 function phucBinh(g, t, u) {

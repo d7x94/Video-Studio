@@ -161,6 +161,23 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
     assert(Math.hypot(dau[0] - r.head[0], dau[1] - r.head[1]) < 30, `actor ${ten}: head lech dau ${dau} / ${r.head}`);
   }
 }
+// tran.js: ten cungThu bay het duong; tay danh trong khong giat ngoai luc danh; matCat co loai mac dinh; vien khong cat hinh khi may dich
+{
+  const ve = [], g = new Proxy({ canvas: { width: 1080, height: 1920 } }, { get: (o, k) => k in o ? o[k] : k === 'getTransform' ? () => ({ a: 1, transformPoint: p => ({ x: p.x, y: p.y - 500 }) }) : k === 'drawImage' ? (...a) => ve.push(a) : () => ({ addColorStop() {}, width: 100 }), set: (o, k, v) => { o[k] = v; return true; } });
+  const c = vm.createContext({ g, Path2D: class {}, CanvasRenderingContext2D: class {}, document: { createElement: () => ({ getContext: () => g }) } });
+  vm.runInContext([...['e.js', 'chars.js', 'tran.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')), `
+    let nTen = 0, dui; const P0 = P, l0 = line;
+    P = (g, pts, mau) => { if (mau === '#cfd4da') nTen++; P0(g, pts, mau); };
+    line = (g, pts, w, mau) => { if (mau === '#a06c3e') dui = pts[0]; l0(g, pts, w, mau); };
+    this.ten = t => { nTen = 0; TR.cungThu(g, t, 0, { n: 1 }); return nTen; };
+    this.tay = (t, nhip) => { TR.trongTran(g, 500, 1500, 600, t, nhip); return dui; }; this.TR = TR;`].join('\n'), c);
+  let bay = 0; for (let t = 0; t < 1.6; t += .01) bay += c.ten(t) * .01;
+  assert(bay > .85 && bay < .95, `ten bay ${bay.toFixed(2)} s, can 0.9`);
+  const NH = [1, 1.35, 2.5]; let truoc = null;
+  for (let i = 0; i < 1050; i++) { const t = i / 300, v = c.tay(t, NH); if (truoc && !NH.some(x => t >= x - 1e-6 && t < x + .02)) assert(Math.hypot(v[0] - truoc[0], v[1] - truoc[1]) < 60, `tay trong giat tai ${t.toFixed(2)}`); truoc = v; }
+  c.TR.matCat(g, 1, { thuyen: [{ x: 540 }] });
+  ve.length = 0; c.TR.vien(g, () => {}); assert(ve.length && ve.every(a => a[2] === 0 && a[4] === 1920), 'vien cat hinh khi may dich');
+}
 // cong kich ban: trung tieu de 2 dong, mo dau cam, nguon
 const py = `
 import sys, json, os, tempfile; sys.path.insert(0, sys.argv[1]); import hq

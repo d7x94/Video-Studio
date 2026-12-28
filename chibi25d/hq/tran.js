@@ -27,7 +27,8 @@ function mayCum(mood, seed) {
   const M = MOOD[mood];
   return spr('may2' + mood + seed, 900, 300, g => {
     const r = rng(seed * 97 + 3);
-    const bong = (x, y, rx, ry, col, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = rg(g, 0, 0, 0, 1, [[0, rgba(col, a)], [.55, rgba(col, a * .72)], [1, rgba(col, 0)]]); g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); };
+    // giu vet tron trong sprite: tran ra ngoai thi lo mep cat thang
+    const bong = (x, y, rx, ry, col, a) => { x = clamp(x, rx, 900 - rx); g.save(); g.translate(x, y); g.scale(rx, ry); g.fillStyle = rg(g, 0, 0, 0, 1, [[0, rgba(col, a)], [.55, rgba(col, a * .72)], [1, rgba(col, 0)]]); g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); };
     for (let i = 0; i < 26; i++) { const u = r(); bong(120 + u * 660, 188 + (r() - .5) * 26, 70 + r() * 130, 16 + r() * 22, M.may[0], .55); }
     for (let i = 0; i < 60; i++) { const u = r(), cao = Math.pow(Math.sin(PI * u), 1.4) * (.3 + .7 * noise(u * 5, seed)+.35); bong(130 + u * 640, 178 - r() * 92 * Math.max(.2, cao), 30 + r() * 66, 16 + r() * 30, M.may[1], .5); }
     for (let i = 0; i < 40; i++) { const u = r(); bong(160 + u * 580, 165 - r() * 96 * Math.pow(Math.sin(PI * u), 1.2), 18 + r() * 44, 8 + r() * 17, M.may[2], .48); }
@@ -627,7 +628,8 @@ function cungThu(g, t, t0, o = {}) {
     // vi tri cung (tay truoc) sau khi xoay quanh hong
     const lx = h * .28, ly = -h * .62 + h * .4, bx = x + lx * Math.cos(rot) - ly * Math.sin(rot), by = y - h * .4 + lx * Math.sin(rot) + ly * Math.cos(rot);
     if (o.lua && pha > .1 && pha < .7) dongLua(g, bx + Math.cos(rot) * h * .1, by + Math.sin(rot) * h * .1 + 14, h * .09, h * .13, t, i + 3, .95);
-    for (let j = 0; j < 2; j++) { const tuoi = (pha - .7 + j) * chu_ky; if (q - j > .7 - .001) tenBan(g, bx, by, rot - .06 + H2(i, j) * .08, 1500, tuoi, h * .2, o.lua, t, i * 3 + j); }
+    // j = 0: ten cua chu ky nay, 1: ten chu ky truoc con dang bay; chi ve ten ban ra sau t0
+    for (let j = 0; j < 2; j++) { const tuoi = (pha - .7 + j) * chu_ky; if (Math.floor(q) - j + .7 >= i * .29 + .35) tenBan(g, bx, by, rot - .06 + H2(i, j) * .08, 1500, tuoi, h * .2, o.lua, t, i * 3 + j); }
   }
 }
 
@@ -678,7 +680,8 @@ function matCat(g, t, o = {}) {
   g.restore();
   P(g, nen_().map(p => [p[0], p[1] - 40]), rgba('#10333a', .5));
   // thuyen (than ngap mot phan)
-  for (const th of (o.thuyen || [])) {
+  for (const th_ of (o.thuyen || [])) {
+    const th = Object.assign({ loai: 'nau' }, th_);
     const s = th.s || .5, x = th.x - cx, y = wl + 70 * s / .5 + (th.dy || 0) + Math.sin(t * 2 + th.x) * 5, d = th.dir || 1;
     g.save(); g.translate(x, y); g.scale(s * d, s); g.rotate(th.tilt || 0);
     for (const [bx, i] of [[100, 0], [820, 1], [-700, 2]]) { const hs = [1500, 1150, 900][i], bs = buomSpr(th.loai, i); g.save(); g.translate(bx, DECK(bx) + 40); g.rotate((th.gay || 0) * (i === 0 ? 1 : .5)); g.drawImage(bs, -700, -hs - 30, 1000 / .62, bs.height / .62); laCo(g, 0, -hs - 90, 300, 90, t, i, THUYEN[th.loai].co, THUYEN[th.loai].vien, -1); g.restore(); }
@@ -876,8 +879,9 @@ function tiaLua(g, x, y, r, k, seed = 0) {
 // trong tran: nguoi danh dung ben trai; nhip = [giay] tung tieng trong (dat cung moc voi sfx)
 function trongTran(g, x, y, h, t, nhip = [], phe = 'ta') {
   const sau = nhip.filter(c => t >= c).pop(), a = sau == null ? 9 : t - sau, truoc = nhip.find(c => c > t), cho = truoc == null ? 1 : truoc - t;
-  const k = a < .14 ? 0 : clamp(1 - cho / .35, 0, 1);
-  linh(g, x - h * .52, y, h, { phe, kieu: 'vo', k: k === 0 && a >= .14 ? .55 : k, dir: 1, seed: 4 });
+  // k: 0 = dui cham mat trong, .55 = nghi, 1 = gio cao; nay len muot roi moi gio cho tieng sau
+  const nghi = .55 * sm(seg(a, .05, .3)), k = nghi + (1 - nghi) * clamp(1 - cho / .35, 0, 1) * sm(seg(a, .03, .16));
+  linh(g, x - h * .52, y, h, { phe, kieu: 'vo', k, dir: 1, seed: 4 });
   g.save(); g.translate(x + h * .12, y - h * .36); const rung = a < .25 ? 1 + .05 * Math.sin(a * 80) * (1 - a * 4) : 1; g.scale(rung, rung);
   for (const d of [-1, 1]) { line(g, [[d * h * .14, h * .02], [d * h * .26, h * .36]], h * .06, VIEN); line(g, [[d * h * .14, h * .02], [d * h * .26, h * .36]], h * .034, '#6a3a1e'); }
   E(g, 0, 0, h * .31, h * .33, VIEN); E(g, 0, 0, h * .29, h * .31, '#8c2416'); E(g, -h * .02, 0, h * .22, h * .25, '#d9b98a'); E(g, -h * .02, 0, h * .22, h * .25, rg(g, -h * .08, -h * .08, 0, h * .3, ['rgba(255,240,210,.6)', 'rgba(120,70,30,.35)']));
@@ -959,11 +963,11 @@ function taoTuong(o = {}) {
 }
 const _tam = [];
 function _lop(i, g) { if (!_tam[i]) _tam[i] = cv(g.canvas.width, g.canvas.height); const x = _tam[i].getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, _tam[i].width, _tam[i].height); return x; }
-// ve fn(g) roi boc mot vien dam nhu linh, de tuong (net mem) va linh cung mot kieu. box = [x0,y0,x1,y1] toa do hien tai
+// ve fn(g) roi boc mot vien dam nhu linh, de tuong (net mem) va linh cung mot kieu. box = [x0,y0,x1,y1] toa do hien tai, bo trong = ca khung
 function vien(g, fn, r = 6, box) {
   const a = _lop(0, g), m = g.getTransform(); a.setTransform(m); fn(a); a.setTransform(1, 0, 0, 1, 0, 0);
-  const b = _lop(1, g); let [x0, y0, x1, y1] = box || [0, 0, W, H];
-  const p = m.transformPoint({ x: x0, y: y0 }), q = m.transformPoint({ x: x1, y: y1 }); x0 = Math.max(0, Math.floor(p.x)); y0 = Math.max(0, Math.floor(p.y)); x1 = Math.min(a.canvas.width, Math.ceil(q.x)); y1 = Math.min(a.canvas.height, Math.ceil(q.y));
+  const b = _lop(1, g); let x0 = 0, y0 = 0, x1 = a.canvas.width, y1 = a.canvas.height;
+  if (box) { const p = m.transformPoint({ x: box[0], y: box[1] }), q = m.transformPoint({ x: box[2], y: box[3] }); x0 = Math.max(0, Math.floor(p.x)); y0 = Math.max(0, Math.floor(p.y)); x1 = Math.min(x1, Math.ceil(q.x)); y1 = Math.min(y1, Math.ceil(q.y)); }
   if (x1 - x0 < 2 || y1 - y0 < 2) return;
   b.drawImage(a.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); b.globalCompositeOperation = 'source-in'; b.fillStyle = VIEN; b.fillRect(x0, y0, x1 - x0, y1 - y0);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
