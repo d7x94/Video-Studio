@@ -202,6 +202,7 @@ _DCOT = merge([lathe([(0, .16), (.11, .16), (.11, .9), (.095, 1.76), (0, 1.76)],
 _DNEN = merge([rbox(6.6, .12, 1.9, .012, .5).xf(T(0, .06, -2.6))])
 _DXA = merge([rbox(6.3, .14, .12, .02, .3).xf(T(0, 1.68, -1.85))])
 _DVACH = merge([rbox(.62, 1.5, .06, .01, .2).xf(T(x, .87, -3.3)) for x in np.arange(-2.9, 3.0, .68)])
+_DTRONG = rbox(6.04, 1.62, .02, .005).xf(T(-.18, .93, -3.36))   # nen toi sau vach: khong thi thay troi, den lang xa qua khe van
 _DANH = ellipsoid(.15, .17, .15, 24, 16)
 _DAI = rbox(.14, .035, .14, .01)
 def den_long(F, p, g, pha=0.):
@@ -402,6 +403,7 @@ def dinh(F, X, g, den=True):
     for x, k in zip(_DMAI, _NGOI): F.add(x, k, m, two=True)
     F.add(_DGOC, 'lb_ngoi2', m, two=True)
     for x, k in ((_DNOC, 'lb_ngoi2'), (_DAO, 'lb_ngoi2'), (_BONOC, 'lb_ngoireu'), (_DCOT, 'lb_do_son'), (_DNEN, 'lb_gachxay'), (_DXA, 'lb_gotoi'), (_DVACH, 'lb_gotoi')): F.add(x, k, m)
+    F.add(_DTRONG, 'lb_cuatat', m, cast=False)
     if den:
         for i, x in enumerate((-2.0, -.68, .68, 2.0)): den_long(F, (X + x * .72, 1.16, -1.74), g, i * 1.7)
     cay_da(F, X - 2.45, -1.5, g, 1.15); cay(F, X + 2.9, -2.6, g, 1.55, 0); cay(F, X - 1.0, -5.0, g, 2.1, 1, 'leaf'); cay(F, X + 1.3, -5.4, g, 2.0, 2)
