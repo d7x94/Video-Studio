@@ -4,7 +4,7 @@ Báo người dùng trước khi nhận việc, đừng để tới lúc giao.
 
 ## Thời gian dựng (4 lõi, không GPU, đoạn 17,5 giây, cả hai khổ)
 - Bản xem trước 720p, 15 khung/giây: 0,41 đến 0,54 giây mỗi khung, khoảng 4 phút.
-- Bản cuối 1080p, 30 khung/giây: 0,79 đến 1,15 giây mỗi khung, 17 phút. Video dài hơn tăng theo số khung: khoảng 1 phút máy cho mỗi giây video.
+- Bản cuối 1080p, 30 khung/giây: 0,79 đến 1,15 giây mỗi khung, 17 phút. Video dài hơn tăng theo số khung: khoảng 1 phút máy cho mỗi giây video. Từ `an-du-3d` 0.15.0, sửa thư viện mà cảnh không đổi hình thì không dựng lại cảnh đó; sửa thứ có mặt ở mọi cảnh (nhân vật, ánh sáng) thì vẫn dựng lại hết.
 
 ## Hình
 - Ít chi tiết hơn clip mẫu: đàn ghe nền là lưới giản lược lặp lại, nhà và dừa vài kiểu.

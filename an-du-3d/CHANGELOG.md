@@ -1,5 +1,11 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.15.0] - 2026-12-28
+### Đổi
+- `nhap`, `cuoi`: mã chung đổi (`thuvien/`, phần dùng chung của `canh.py`) mà khung hình của một cảnh vẫn như cũ thì giữ hình cũ, không dựng lại. Máy dựng hình học của từng khung rồi so dấu nội dung (lưới, chất liệu, ảnh, máy, đèn, môi trường, lớp phụ đề và dòng nguồn) với lần dựng trước, khác ở khung nào thì dựng lại cả cảnh ngay. Sửa `engine/` vẫn dựng lại hết. Cảnh dựng bằng bản trước chưa có dấu nên lần đầu vẫn dựng lại.
+- Đo: trên mẫu 8 cảnh (bản xem trước) sửa mã mà hình không đổi mất 26 giây thay vì 144; video ghép từ cảnh giữ lại giống từng khung với bản dựng lại hoàn toàn. Soát hết một video 100 giây ở 1080p khoảng 3,4 phút.
+- Không soát được: mã gọi thẳng thư viện C++ (`lib.lib.r_*`) ngoài `engine/`; thư viện hiện có không làm vậy.
+
 ## [0.14.1] - 2026-12-28
 ### Thêm
 - Biến môi trường `AN_DU_NHAP=RỘNGxCAOxSS` đổi cỡ và mức khử răng cưa của bản xem trước (`nhap`). Không đặt thì như cũ: 360x640, ss 10. `thu-bong-3d` cần để xem lông.
