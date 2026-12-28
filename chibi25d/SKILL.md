@@ -5,7 +5,7 @@ description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan v
 
 # chibi25d
 
-Phiên bản skill: 0.18.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.19.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 
@@ -29,7 +29,7 @@ Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để 
 
 Mọi video mới dùng bộ `hq/` (không cần người dùng xin "chất lượng cao"): đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới.
 
-Chỉ dùng luồng SVG + HyperFrames ở các mục dưới khi: mở lại dự án đã có `tools/canh.js`; người dùng xin hình phẳng; cần nhiều giọng đọc trong một video; series nhiều tập chung nhân vật; video dài hơn hẳn 60 giây (cổng kịch bản của hq chỉ nhận 195 đến 245 tiếng). `canvas/` (`references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
+Chỉ dùng luồng SVG + HyperFrames ở các mục dưới khi: mở lại dự án đã có `tools/canh.js`; người dùng xin hình phẳng; cần nhiều giọng đọc trong một video; series nhiều tập chung nhân vật; video dài hơn 120 giây (hq nhận `muc_tieu` 60 đến 120). `canvas/` (`references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
 
 ## Tiết kiệm chi phí
 

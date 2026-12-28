@@ -41,3 +41,10 @@ Tên hàm ở mục này (nhất là `cam tay pha grade tx dua suong tuong`) là
 - Cận cảnh: người đứng cách tâm máy quá `540/z` là bị mép khung cắt; vật đang ôm không được che mặt.
 
 **Bàn tay cận cảnh** (thư viện tạm, chưa chốt): không tự ghép ngón, gọi `veTay(g, ten, { x, y, s, goc, lat, da, canh })`, neo ở cổ tay. `ten`: `xoe` (xòe lòng tay), `mu` (mu bàn tay), `nam` (nắm), `chi` (một ngón), `hai` (hai ngón), `cai` (ngón cái), `kep` (kẹp vật nhỏ), `ngua` (ngửa đỡ vật), `vay` (vẫy), `up` (úp). `s` là số px cho mỗi đơn vị của hình gốc 128x128; `goc` (radian) là hướng từ cổ tay tới ngón, bỏ trống thì giữ hướng của hình; `canh: { mau, tayAo, dai, goc }` vẽ cẳng tay. Đồ vật cầm: `vat(g)` vẽ sau tay, `tren(g)` vẽ trên tay. Hình ngón cố định: đổi dáng bằng cách đổi `ten`, không co duỗi dần được.
+
+## Trang phục lịch sử
+
+- Lên danh sách thứ cần vẽ theo từng thời kỳ, tìm ảnh hiện vật trước, tranh phục dựng sau. Công cụ tìm web không cho thấy ảnh: phải tải ảnh về và mở xem, mới được ghi "đã nhìn ảnh".
+- `mau.md` ghi loại bằng chứng của từng đặc điểm: hiện vật cùng thời, hiện vật đời sau, tranh phục dựng, hay tự suy. Thời kỳ không tìm được tư liệu thì nói rõ trong tin giao, không lấy đời sau làm chắc chắn.
+- Nguồn đã xem ảnh (2026-12-28), Việt Nam thời Lý, Trần: `https://daivietcophong.com/trang-phuc-va-trang-suc-thoi-ly-tran-qua-tu-lieu-khao-co-hoc/` (khăn bọc tóc, võ sĩ cởi trần đóng khố cầm khiên tròn, giáp Minh Quang, mũ đầu hổ); `https://quocsuquan92.blogspot.com/2016/07/trang-phuc-quan-oi-thoi-tran-trang-bi.html` (blog, tin cậy thấp hơn: tượng đất nung đội mũ đầu thú).
+- Lần tìm đó chưa thấy tư liệu ảnh về y phục thời Ngô (thế kỷ 10).

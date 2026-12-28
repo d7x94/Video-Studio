@@ -39,12 +39,13 @@ def kiem_nguon(d):
 
 def kiem_cot(d, lines):
     """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
-    "lat": canh co cu lat giua video (3..5), "dap": canh tra loi (7 hoac 8)}. "cot": false chi de dung lai du an cu."""
+    "lat": canh co cu lat giua video (8 canh: 3..5), "dap": canh tra loi (ap chot hoac cuoi)}. "cot": false chi de dung lai du an cu."""
     c = d.get("cot")
     if c is False: return []
     if not isinstance(c, dict): return ['THIEU-COT: khai "cot": {"mat", "hoi", "lat", "dap"} (references/hq.md, muc Cot truyen)']
     loi = [f"COT-THIEU-{x.upper()}" for x in ("mat", "hoi") if not str(c.get(x) or "").strip()]
-    if c.get("lat") not in (3, 4, 5): loi.append("COT-LAT: cu lat giua phai o canh 3, 4 hoac 5")
+    lo, hi = len(lines) * 3 // 8, (len(lines) * 5 + 7) // 8  # 8 canh: 3..5
+    if c.get("lat") not in range(lo, hi + 1): loi.append(f"COT-LAT: cu lat giua phai o canh {lo} den {hi}")
     if not (isinstance(c.get("dap"), int) and c["dap"] >= len(lines) - 1): loi.append("COT-DAP: loi giai giu toi canh ap chot hoac canh cuoi")
     return loi
 
@@ -52,9 +53,15 @@ def kiem_kich_ban(k, d):
     loi, canh = [], []
     if not 0 <= d.get("duoi", 0) <= 3: loi.append("DUOI: kb.json 'duoi' trong khoang 0..3 giay")
     lines = d["lines"]; all_ = " ".join(lines); n = len(all_.split())
+    muc = d.get("muc_tieu", 60); lang = d.get("lang") or {}
+    if not 60 <= muc <= 120: loi.append("MUC-TIEU: kb.json 'muc_tieu' trong khoang 60..120 giay")
+    sai = [f"{c}: {s}" for c, s in lang.items() if not (c.isdigit() and 1 <= int(c) <= len(lines) and 0 < s <= 8)]
+    if sai: loi.append(f"LANG: khoa la so canh 1..{len(lines)}, giay trong khoang 0..8 ({'; '.join(sai)})")
+    noi = muc - (0 if sai else sum(lang.values()))  # giay danh cho loi doc
+    it, nhieu = round(195 * noi / 60), round(245 * noi / 60)
     sent = [s.strip() for s in re.split(r"(?<=[.!?…])[”\"]?\s+", all_) if s.strip()]
-    if not 195 <= n <= 245: loi.append(f"DO-DAI {n} tieng (can 195..245 cho ~60 s, toc do 0.87)")
-    if len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
+    if not it <= n <= nhieu: loi.append(f"DO-DAI {n} tieng (can {it}..{nhieu} cho ~{muc} s" + (f", trong do {muc - noi:g} s khong loi" if lang else "") + ", toc do 0.87)")
+    if muc == 60 and len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
     if len(sent[0].split()) > (16 if d.get("cot") is False else 11): loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=11, doc het trong khoang 3 giay): neu ngay thu sap mat hoac su viec la")
     loi += kiem_cot(d, lines)
     for s in sent:
@@ -91,17 +98,23 @@ def kich_ban(f):
         def sub(x):
             for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
             return x
-        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), **({"nhac": d["nhac"]} if d.get("nhac") else {}), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}),
+        json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), **({"nhac": d["nhac"]} if d.get("nhac") else {}), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}), **({"lang": {f"s{int(c):02d}": s for c, s in d["lang"].items()}} if d.get("lang") else {}),
             "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
 
 def keo_duoi(v):
-    """"duoi" trong scenes.json: giu hinh them sau loi cuoi cho cu chot khong loi"""
-    d = json.loads(Path(f"{v}/scenes.json").read_text()).get("duoi", 0)
-    if not d: return
-    f = Path(f"{v}/timeline.json"); t = json.loads(f.read_text())
-    t["total"] = round(t["total"] + d, 3); c = t["scenes"][-1]; c["visual_duration"] = round(c["visual_duration"] + d, 3)
+    """chay ngay sau tts.py (moi lan ghi timeline.json moi): "lang" chen giay khong loi sau loi cua canh,
+    "duoi" giu hinh them sau loi cuoi"""
+    d = json.loads(Path(f"{v}/scenes.json").read_text()); lang, duoi = d.get("lang") or {}, d.get("duoi", 0)
+    if not (lang or duoi): return
+    f = Path(f"{v}/timeline.json"); t = json.loads(f.read_text()); don = 0.0
+    for c in t["scenes"]:
+        them = lang.get(c["id"], 0)
+        c["start"] = round(c["start"] + don, 3)
+        if c["visual_start"]: c["visual_start"] = c["start"]
+        c["visual_duration"] = round(c["visual_duration"] + them, 3); don += them
+    t["total"] = round(t["total"] + don + duoi, 3); c["visual_duration"] = round(c["visual_duration"] + duoi, 3)
     f.write_text(json.dumps(t, ensure_ascii=False, indent=2))
 
 def giong(vs):

@@ -1,0 +1,36 @@
+"""Kiem cong kich ban va khoang khong loi cua bo hq (chibi25d). Chay: python3 tools/kiem_hq_kich_ban.py"""
+import contextlib, io, json, sys, tempfile
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chibi25d" / "hq"))
+import hq
+
+def loi(d):
+    r = io.StringIO()
+    with contextlib.redirect_stdout(r): hq.kiem_kich_ban("v1", d)
+    return r.getvalue()
+
+def kb(so_canh, tieng, lat, **them):
+    lines = [" ".join(["tiếng"] * (tieng // so_canh)) + "." for _ in range(so_canh)]
+    return dict({"lines": lines, "title": "t", "slug": "s", "hu_cau": True, "cot": {"mat": "a", "hoi": "b", "lat": lat, "dap": so_canh}}, **them)
+
+# video 60 s giu nguyen nguong cu: 195..245 tieng, cu lat o canh 3..5
+assert "DO-DAI" not in loi(kb(8, 200, 3)) and "COT-LAT" not in loi(kb(8, 200, 5))
+assert "can 195..245" in loi(kb(8, 260, 4)) and "COT-LAT" in loi(kb(8, 200, 2)) and "COT-LAT" in loi(kb(8, 200, 6))
+# video dai: nguong theo so giay co loi
+dai = dict(muc_tieu=100, lang={"4": 8, "8": 8, "9": 8, "10": 8})
+assert "DO-DAI" not in loi(kb(11, 253, 7, **dai)) and "SO-CANH" not in loi(kb(11, 253, 7, **dai))
+assert "can 221..278" in loi(kb(11, 330, 4, **dai))
+assert "MUC-TIEU" in loi(kb(8, 200, 4, muc_tieu=200))
+assert "LANG" in loi(kb(8, 200, 4, lang={"9": 2})) and "LANG" in loi(kb(8, 200, 4, lang={"1": 9}))
+
+# lang: day canh sau, keo hinh canh truoc; duoi: keo canh cuoi
+with tempfile.TemporaryDirectory() as v:
+    Path(v, "scenes.json").write_text(json.dumps({"lang": {"s01": 2, "s02": 3}, "duoi": 1}))
+    canh = lambda i, s, vs, vd: {"id": i, "start": s, "visual_start": vs, "visual_duration": vd}
+    Path(v, "timeline.json").write_text(json.dumps({"total": 12, "scenes": [canh("s01", 0.2, 0.0, 4), canh("s02", 4, 4, 4), canh("s03", 8, 8, 4)]}))
+    hq.keo_duoi(v)
+    t = json.loads(Path(v, "timeline.json").read_text())
+    assert t["total"] == 18
+    assert [(c["start"], c["visual_start"], c["visual_duration"]) for c in t["scenes"]] == [(0.2, 0.0, 6), (6, 6, 7), (13, 13, 5)], t
+print("[OK] kiem hq kich ban")
