@@ -1,5 +1,9 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.14.1] - 2026-12-28
+### Thêm
+- Biến môi trường `AN_DU_NHAP=RỘNGxCAOxSS` đổi cỡ và mức khử răng cưa của bản xem trước (`nhap`). Không đặt thì như cũ: 360x640, ss 10. `thu-bong-3d` cần để xem lông.
+
 ## [0.14.0] - 2026-12-27
 Tay, dây, hạt và ảnh dán, học tiếp từ Godot Engine 4.8. Không dùng tham số mới thì hình như bản 0.13.0.
 

@@ -1,0 +1,432 @@
+{
+ "title": "Đi chợ nổi lúc 5 giờ sáng",
+ "voice": "Thái Sơn",
+ "speed": 1.12,
+ "rut_lang": 0.25,
+ "giu_cuoi": 1.3,
+ "seed": 16,
+ "bia": 0.6,
+ "phu_de": {
+  "y": 0.765,
+  "co": 70
+ },
+ "phu_de_ngang": {
+  "y": 0.885,
+  "co": 58
+ },
+ "thu_bong": {
+  "thu": true,
+  "tieng_giay": 3.7,
+  "tro_dua": [
+   {
+    "gi": "treo gì bán nấy",
+    "cai": "treo gì bán nấy",
+    "tra": "con trâu này nhiêu"
+   }
+  ],
+  "van": [
+   "trả giá",
+   "bán nấy",
+   "trâu này nhiêu",
+   "hai chục"
+  ],
+  "khung": {
+   "tu": "Tám năm sau",
+   "den": "Tui leo"
+  },
+  "soi_chi": {
+   "gi": "thẻ gỗ treo dây",
+   "canh": [
+    "s01",
+    "s04",
+    "s05",
+    "s08"
+   ]
+  },
+  "lop": {
+   "s01": {
+    "tien": "sào tre, nải chuối treo",
+    "trung": "trâu ôm đầu sào",
+    "hau": "sông, ghe và dãy nhà sàn sáng đèn",
+    "sang": "ánh hừng đông bên trái sau"
+   },
+   "s02": {
+    "tien": "đầu trâu nhìn từ sau lưng",
+    "trung": "dì Vịt và cây bẹo",
+    "hau": "ghe xa sáng đèn",
+    "sang": "bóng đèn tròn trong mui"
+   },
+   "s03": {
+    "tien": "mạn ghe, đống khóm",
+    "trung": "dì Vịt xòe tay",
+    "hau": "ghe xa",
+    "sang": "bóng đèn tròn trong mui"
+   },
+   "s04": {
+    "tien": "thẻ gỗ và đầu sào",
+    "trung": "đàn ghe",
+    "hau": "bờ dừa, nhà sàn",
+    "sang": "ánh hừng đông bên trái sau"
+   },
+   "s05": {
+    "tien": "thẻ gỗ và đầu sào",
+    "trung": "những chiếc ghe còn lại",
+    "hau": "bờ sông tối",
+    "sang": "vài ngọn đèn ghe còn sáng"
+   },
+   "s06": {
+    "tien": "chuối, khóm treo gần máy",
+    "trung": "trâu bám sào",
+    "hau": "sông thưa ghe, trời hửng",
+    "sang": "mặt trời sắp lên bên trái sau"
+   },
+   "s07": {
+    "tien": "lưng và chân trâu lơ lửng",
+    "trung": "dì Vịt trên sàn ghe",
+    "hau": "mặt sông, xuồng trống",
+    "sang": "nắng sớm bên trái"
+   },
+   "s08": {
+    "tien": "sào tre",
+    "trung": "mặt trâu và thẻ giá",
+    "hau": "sông vàng nắng",
+    "sang": "nắng sớm bên trái"
+   }
+  }
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "narration": "Năm giờ sáng, có người trả giá tui.",
+   "cum": "Năm giờ sáng, | có người | *trả giá* tui.",
+   "pause_before": 0,
+   "y": "một con trâu bị treo giá trên sào",
+   "viec": "thẻ giá rơi xuống ngực trâu",
+   "claims": [
+    {
+     "id": "k01",
+     "text": "Chợ nổi Cái Răng họp từ lúc rạng đông",
+     "nguon": "https://nhandan.vn/cho-noi-cai-rang-post429801.html"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "narration": "Chợ nổi mà, treo gì bán nấy.",
+   "cum": "*Chợ nổi* mà, | treo gì *bán nấy*.",
+   "pause_before": 0.15,
+   "y": "luật của chợ nổi",
+   "viec": "cây sào dựng lên, hàng bay vào treo",
+   "claims": [
+    {
+     "id": "k02",
+     "text": "Cây bẹo treo món gì thì ghe bán món đó",
+     "nguon": "https://hcmussh.edu.vn/static/document/ChonoiTayNamBo.pdf"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "narration": "Treo khóm, bán khóm. Treo bí, bán bí.",
+   "cum": "Treo *khóm*, | bán *khóm*. | Treo *bí*, | bán *bí*.",
+   "pause_before": 0.1,
+   "y": "ví dụ đúng y chang luật",
+   "viec": "khóm, bí rơi lên sào rồi mọc đầy sàn ghe",
+   "claims": []
+  },
+  {
+   "id": "s04",
+   "narration": "Năm hai ngàn mười sáu, năm trăm ghe.",
+   "cum": "Năm hai ngàn mười sáu, | *năm trăm* ghe.",
+   "pause_before": 0.2,
+   "y": "chợ từng đông cỡ nào",
+   "viec": "thẻ gỗ nhảy số tới 500, cả sông sáng đèn",
+   "claims": [
+    {
+     "id": "k03",
+     "text": "Chợ nổi Cái Răng khoảng 500 ghe năm 2016",
+     "nguon": "https://theleader.vn/sinh-ke-ven-cho-noi-mien-tay-truoc-nguy-co-bi-nhan-chim-d3601.html"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "narration": "Tám năm sau, còn chừng hai trăm.",
+   "cum": "Tám năm sau, | còn chừng !hai trăm!.",
+   "pause_before": 0.1,
+   "y": "chợ vơi đi",
+   "viec": "đèn tắt, ghe chìm dần, số tụt còn 200",
+   "claims": [
+    {
+     "id": "k04",
+     "text": "Chợ nổi Cái Răng còn khoảng 200 ghe hoạt động thường xuyên (2024)",
+     "nguon": "https://theleader.vn/sinh-ke-ven-cho-noi-mien-tay-truoc-nguy-co-bi-nhan-chim-d3601.html"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "narration": "Tui leo lên sào, coi còn ai hông.",
+   "cum": "Tui *leo* lên sào, | coi còn ai hông.",
+   "pause_before": 0.6,
+   "y": "trâu lo, đi tìm người ở lại",
+   "viec": "trâu leo sào từng nhịp",
+   "claims": []
+  },
+  {
+   "id": "s07",
+   "narration": "Dì Vịt ngó lên: con trâu này nhiêu?",
+   "cum": "Dì Vịt *ngó lên*: | con *trâu* này nhiêu?",
+   "pause_before": 0.1,
+   "y": "luật chợ áp lên chính trâu",
+   "viec": "dì Vịt ngửa cổ, chỉ tay lên sào",
+   "claims": []
+  },
+  {
+   "id": "s08",
+   "narration": "Dì trả có hai chục.",
+   "cum": "Dì trả có | !hai chục!.",
+   "pause_before": 0.4,
+   "y": "cú chốt: rẻ rề",
+   "viec": "thẻ giá rớt từ 990.000 xuống 20.000, trâu lườm",
+   "claims": [
+    {
+     "id": "k05",
+     "text": "Giá hai chục ngàn là chi tiết hư cấu",
+     "nguon": "không phải số liệu"
+    }
+   ]
+  }
+ ],
+ "nhac": {
+  "bpm": 100,
+  "tone": 57,
+  "to": 0.5,
+  "doan": [
+   [
+    "Năm giờ",
+    "len"
+   ],
+   [
+    "Treo khóm",
+    "tuoi"
+   ],
+   [
+    "Tám năm",
+    "nghi"
+   ],
+   [
+    "Tui leo",
+    "len"
+   ],
+   [
+    "Dì trả",
+    "tuoi"
+   ]
+  ],
+  "cat": [
+   [
+    "Tui leo",
+    -0.55,
+    0.55
+   ],
+   [
+    "Dì trả",
+    -0.38,
+    0.38
+   ]
+  ]
+ },
+ "tieng": [
+  [
+   "cop",
+   "trả giá",
+   0,
+   0.9
+  ],
+  [
+   "nuoc",
+   "Năm giờ",
+   0,
+   0.25,
+   2.0
+  ],
+  [
+   "vut",
+   "Chợ nổi",
+   -0.05,
+   0.6
+  ],
+  [
+   "buc",
+   "treo gì",
+   0,
+   0.9
+  ],
+  [
+   "la",
+   "bán nấy",
+   0,
+   0.8,
+   0.4
+  ],
+  [
+   "vut",
+   "Treo khóm",
+   -0.05,
+   0.45
+  ],
+  [
+   "bop",
+   [
+    "khóm",
+    1
+   ],
+   0,
+   0.8
+  ],
+  [
+   "la",
+   [
+    "khóm",
+    2
+   ],
+   0,
+   0.9,
+   0.4
+  ],
+  [
+   "vut",
+   "Treo bí",
+   -0.05,
+   0.4
+  ],
+  [
+   "bop",
+   [
+    "bí",
+    1
+   ],
+   0,
+   0.8
+  ],
+  [
+   "cop",
+   [
+    "bí",
+    2
+   ],
+   0,
+   0.8
+  ],
+  [
+   "vut",
+   "Năm hai",
+   -0.05,
+   0.7
+  ],
+  [
+   "lenday",
+   "năm trăm",
+   -0.7,
+   0.35,
+   0.7
+  ],
+  [
+   "xeng",
+   "năm trăm",
+   0,
+   0.7
+  ],
+  [
+   "vut",
+   "Tám năm",
+   0.12,
+   0.35
+  ],
+  [
+   "tich",
+   "hai trăm",
+   -0.36,
+   0.5
+  ],
+  [
+   "tich",
+   "hai trăm",
+   -0.18,
+   0.5
+  ],
+  [
+   "vong",
+   "hai trăm",
+   0,
+   0.8
+  ],
+  [
+   "vut",
+   "Tui leo",
+   -0.05,
+   0.5
+  ],
+  [
+   "rit",
+   "leo",
+   0,
+   0.9
+  ],
+  [
+   "cop",
+   "coi",
+   0,
+   0.7
+  ],
+  [
+   "vut",
+   "Dì Vịt",
+   -0.05,
+   0.7
+  ],
+  [
+   "giot",
+   "ngó lên",
+   0,
+   0.9
+  ],
+  [
+   "pip",
+   "trâu này",
+   0,
+   0.5
+  ],
+  [
+   "vut",
+   "Dì trả",
+   -0.05,
+   0.7
+  ],
+  [
+   "tich",
+   "hai chục",
+   -0.34,
+   0.6
+  ],
+  [
+   "tich",
+   "hai chục",
+   -0.17,
+   0.6
+  ],
+  [
+   "cop",
+   "hai chục",
+   0,
+   1.0
+  ],
+  [
+   "xeng",
+   "hai chục",
+   0.08,
+   0.7
+  ]
+ ]
+}
