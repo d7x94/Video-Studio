@@ -48,6 +48,7 @@ Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, 
 - `"muc_tieu": 100` (giây, 60 đến 120): khoảng tiếng cho phép tỉ lệ theo số giây có lời; bỏ cảnh báo số cảnh, `cot.lat` tính theo số cảnh (11 cảnh: 4 đến 7).
 - `"lang": {"4": 4.5, "8": 5}`: sau lời cảnh 4 chèn 4,5 giây không lời (tối đa 8 giây mỗi cảnh) cho đánh nhau, rượt đuổi, cảnh lớn. Đoạn này thuộc hình của cảnh 4; đặt góc quay từ `QE(4, 'tiếng cuối')` tới `SC(5)`, có tiếng động riêng, đổi góc mỗi 2 đến 5 giây. Không tự chèn khoảng lặng vào file giọng.
 - Đã thử một video 101 giây, 11 cảnh, 32 giây không lời.
+- Video có trận đánh: đọc `references/tran-danh.md` (bộ cảnh `TR` trong `hq/tran.js`, mẫu `vi-du/hq-tran`).
 
 ## Nhạc nền và trộn âm
 
