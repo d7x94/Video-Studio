@@ -10,7 +10,8 @@ Báo người dùng trước khi nhận việc, đừng để tới lúc giao.
 - Ít chi tiết hơn clip mẫu: đàn ghe nền là lưới giản lược lặp lại, nhà và dừa vài kiểu.
 - Lông là sợi mảnh gắn trên bề mặt, không rủ, không bay theo gió, chỉ thấy rõ ở cỡ cận.
 - Miệng đổi theo cảm xúc, không khớp âm. Tay là ống mềm, không có ngón.
-- Bối cảnh có sẵn chỉ có chợ nổi. Nơi khác phải viết thêm thư viện.
+- Bối cảnh có sẵn: chợ nổi và làng Bắc Bộ (sân nhà ngói, cổng làng, đình, bến sông). Nơi khác phải viết thêm thư viện.
+- Thư viện làng mới chụp thử khung tĩnh, chưa dựng trọn một video bằng nó.
 - Thú có ba loài. Loài mới phải thêm đầu trong `bong.py`.
 
 ## Tiếng

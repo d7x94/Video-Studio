@@ -1,5 +1,9 @@
 # Nhật ký thay đổi thu-bong-3d
 
+## [0.3.0] - 2026-12-28
+### Thêm
+- `thuvien/lang_bac.py`: làng Bắc Bộ (sân gạch, nhà ngói ba gian, cổng làng, đình, bến sông, làng xa lên đèn, dây phơi, cây đa, đào, hòe, rơm, đèn). Tách từ một dự án 100 giây về tranh Đông Hồ, bỏ phần riêng của truyện; cổng làng nhận chữ tùy ý, dây phơi nhận ảnh do dự án vẽ. Đã chụp thử khung cả hai khổ, chưa dựng trọn một video bằng thư viện này.
+
 ## [0.2.0] - 2026-12-28
 ### Thêm
 - Giao một khổ: `bang`, `xem`, `cham`, `giao` nhận `doc` hoặc `ngang` (trước chỉ `dung`, `tron`, `bia`, `xem`). Khổ không chọn không bị chấm, không bị kiểm, không vào gói giao. Không ghi khổ thì vẫn cả hai. Gõ sai tên khổ thì dừng, trước đây làm cả hai. `giao` dừng khi `bang-phan-canh.md` thiếu khổ sẽ giao, và không đưa `qa/cham.md` vào gói khi bảng đó chưa chấm đủ khổ.
