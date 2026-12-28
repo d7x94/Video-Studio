@@ -24,6 +24,11 @@ Thủy chiến: `songS`, `canhSong`, `hamDoi` (trả về danh sách, gọi `TR.
 
 ## Cách dùng chính
 
+- Ngựa: `TR.ngua(g,x,y,h,{t, dir, kieu: 'dung'|'di'|'phi'|'chom'|'nga', k, mau: 'nau'|'den'|'trang'|'hong'|'xam', seed, ky: {phe, tu: 'giu'|'dam'|'chem'|'cung'|'reo', vk}})`; `ky: null` là ngựa không người. `h` là chiều cao người cùng tỉ lệ, nên dùng cùng `h` với lính đứng cạnh. Đội kỵ: `TR.hangKy(g,t,{x, y, h, cot, hang, dir, phe, co, tien, seed})`.
+- Voi: `TR.voi(g,x,y,h,{t, dir, kieu: 'dung'|'di'|'xong'|'rong', phe, seed, linh: 0..2, banh, long, quanTuong})`. Voi cao hơn người rõ rệt: ở khổ dọc `h` 430 đã gần kín bề ngang. Đầu voi ở phía `dir`, chừa chỗ cho ngà và vòi.
+- Tiếng: `ngua_hi`, `voi_rong` (sfx), `vo_ngua` (amb, khi ngựa đang chạy).
+- Ngựa và voi vẽ theo hiểu biết chung, **chưa đối chiếu ảnh tham khảo** (bành, lọng, yên cương là hình vẽ chung). Video lịch sử thì tra tư liệu trước khi dùng.
+
 - Lính: `linh(g,x,y,h,{phe, kieu, dir, seed, khien})`. Luôn truyền `seed` khác nhau để da, áo, râu khác nhau. Phe mới: `TR.PHE.ten = {ao, ao2, quan, da, giap, mu: 'khan'|'khanDo'|'sat'|'chop', vayCa, khien}`.
 - `hangQuan` nhận `kieu` là một tên hoặc mảng tên để trộn tư thế; hàng gần `h` 300 đến 450, hàng xa 110 đến 200.
 - `giapLaCa` có tiến triển: mặt trận đi từ `x0` đến `x1`, bên thua ngã và nằm lại theo `ha`. Đừng tự viết vòng lặp đánh lại từ đầu.
@@ -41,4 +46,4 @@ Thủy chiến: `songS`, `canhSong`, `hamDoi` (trả về danh sách, gọi `TR.
 
 ## Chưa có
 
-Ngựa, voi, địa hình đèo núi, công cụ công thành lớn. Cần thì vẽ riêng trong `vN.js`.
+Địa hình đèo núi, công cụ công thành lớn, ngựa kéo xe. Cần thì vẽ riêng trong `vN.js`.

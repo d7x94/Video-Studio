@@ -1,4 +1,4 @@
-// Mau tran bo (hu cau) dung bo canh TR (references/tran-danh.md).
+// Mau tran bo (hu cau, co ngua va voi) dung bo canh TR (references/tran-danh.md).
 const DO = TR.taoTuong({ kieu: 'do' }), GIAC = TR.taoTuong({ kieu: 'cham' });
 // nhip trong: hai tieng roi ngung (cung moc cho hinh va tieng)
 const NHIP = [];
@@ -33,7 +33,8 @@ function doanGiac(g, t, u, o = {}) {
   dong_(g, t, o.mood); phong(g, 1.12 - .1 * eio(u.k), 540, 960, () => {
     TR.hangQuan(g, t, { x: 540, y: 1080, h: 150, cot: 11, hang: 4, phe: 'giacCham', kieu: 'di', dir: -1, co: '#2f5c9c', coMoi: 3, seed: 31 });
     TR.buiMu(g, 540, 1100, 1300, t, .7, 2);
-    TR.hangQuan(g, t, { x: 560, y: 1500, h: 330, cot: 6, hang: 2, phe: 'giacCham', kieu: 'di', dir: -1, co: '#2f5c9c', coMoi: 3, seed: 5, tien: 90 * u.k });
+    TR.hangQuan(g, t, { x: 270, y: 1500, h: 330, cot: 4, hang: 2, phe: 'giacCham', kieu: 'di', dir: -1, co: '#2f5c9c', coMoi: 3, seed: 5, tien: 90 * u.k });
+    TR.hangKy(g, t, { x: 850, y: 1420, h: 270, cot: 2, hang: 2, dx: 250, dir: -1, phe: 'giacCham', co: '#2f5c9c', seed: 52, tien: 200 * u.k });
     TR.buiMu(g, 540, 1540, 1200, t, .8, 9);
   });
 }
@@ -85,14 +86,25 @@ function phucBinh(g, t, u) {
     bui(g, 90, 1500, 2.2, ['#26401c', '#3f6a2a', '#6a9a3c'], 3); bui(g, 1000, 1540, 2.4, ['#26401c', '#3f6a2a', '#6a9a3c'], 4);
   });
 }
-function xungPhong(g, t, u) {
-  dong_(g, t, 'chieu', 520, 1900); lac(g, t, [u.s + .1], 24); TR.rungCay(g, t, 960, .4, 80);
-  TR.hangQuan(g, t, { x: 420, y: 1330, h: 300, cot: 5, hang: 2, phe: 'ta', phe2: 'taTran', kieu: ['reo', 'di'], co: '#d4301e', coMoi: 2, seed: 75, tien: 220 * u.k });
-  TR.hangQuan(g, t, { x: 320, y: 1800, h: 620, cot: 3, hang: 1, phe: 'taTran', phe2: 'ta', kieu: ['reo', 'chem'], khien: true, seed: 76, tien: 260 * u.k });
-  TR.buiMu(g, 500, 1830, 1300, t, .7, 8);
+// voi ra khoi rung roi ky binh vot len
+function voiRa(g, t, u) {
+  dong_(g, t, 'chieu', 520, 1900); lac(g, t, [u.s + .1, u.s + .8, u.s + 1.5], 20); TR.rungCay(g, t, 960, .8, 80);
+  const k = u.k;
+  TR.voi(g, 200 + 90 * k, 1120, 200, { t, kieu: 'xong', seed: 5, linh: 1 });
+  TR.voi(g, 370 + 120 * k, 1430, 430, { t, kieu: t < u.s + 1.3 ? 'rong' : 'xong', seed: 8 });
+  TR.buiMu(g, 540, 1520, 1300, t, .5, 8);
+}
+function kyXung(g, t, u) {
+  dong_(g, t, 'chieu', 660, 2900); lac(g, t, [u.s + .1], 24); TR.rungCay(g, t, 1000, .3, 90);
+  TR.hangKy(g, t, { x: 380, y: 1100, h: 180, cot: 4, hang: 2, co: '#d4301e', seed: 63, tien: 260 * u.k });
+  TR.buiMu(g, 500, 1110, 1300, t, .6, 14);
+  TR.ngua(g, 230 + 420 * u.k, 1470, 580, { t, kieu: 'phi', mau: 'nau', seed: 4, ky: { phe: 'ta', tu: 'dam' } });
+  TR.buiMu(g, 300 + 420 * u.k, 1500, 800, t, .55, 15);
 }
 function vayKin(g, t, u) {
   dong_(g, t); thanh(g, t, { y: 900, h: 300, pha: 1, linh: 8 });
+  TR.voi(g, 150 + 110 * u.k, 1180, 230, { t, kieu: 'xong', seed: 5 });
+  TR.ngua(g, 930 - 90 * u.k, 1140, 270, { t, kieu: 'chom', dir: -1, mau: 'hong', seed: 9, ky: { phe: 'ta', tu: 'chem' } });
   TR.hangQuan(g, t, { x: 180 + 60 * u.k, y: 1350, h: 270, cot: 3, hang: 3, phe: 'ta', kieu: 'dam', dir: 1, khien: true, seed: 81 });
   TR.hangQuan(g, t, { x: 900 - 60 * u.k, y: 1350, h: 270, cot: 3, hang: 3, phe: 'ta', phe2: 'taTran', kieu: 'dam', dir: -1, khien: true, seed: 83 });
   TR.hangQuan(g, t, { x: 540, y: 1250, h: 240, cot: 3, hang: 2, phe: 'giacCham', kieu: 'thu', khien: true, seed: 85 });
@@ -136,7 +148,8 @@ const VIDEO = {
       { t: SC(6), in: 'dissolve', draw: (g, t, u) => tuongGiac(g, t, u, { expr: 'surprise', tu: 'dung' }) },
       { t: Q(6, 'cả'), draw: (g, t, u) => phucBinh(g, t, u) },
       { t: Q(6, 'Hai'), in: 'whip', draw: (g, t, u) => ongLac(g, t, u) },
-      { t: SC(7), in: 'flash', draw: (g, t, u) => xungPhong(g, t, u) },
+      { t: SC(7), in: 'flash', draw: (g, t, u) => voiRa(g, t, u) },
+      { t: Q(7, 'kỵ'), draw: (g, t, u) => kyXung(g, t, u) },
       { t: Q(7, 'Trước'), draw: (g, t, u) => vayKin(g, t, u) },
       { t: QE(7, 'chạy') + .2, in: 'flash', draw: (g, t, u) => hon(g, t, u, { cham: hon_ }) },
       { t: SC(8), in: 'dissolve', draw: (g, t, u) => cuiDau(g, t, u, { cui: true }) },
@@ -148,9 +161,10 @@ const VIDEO = {
     for (const n of NHIP) if (n < SC(2) || (n >= SC(4) && n < SC(7))) sfx.push([n, 'trong_tran', n < 1 ? .8 : .5]);
     sfx.push([SC(2), 'tu_va', .6], [SC(3), 'loat_ten', .7], [SC(3) + 1.2, 'loat_ten', .5], [QE(3, 'cổng') + .2, 'ho_reo', .8]);
     for (const d of [.5, 1.7, 2.9]) sfx.push([QE(3, 'cổng') + d, 'va_manh', .7]);
+    sfx.push([SC(2) + .7, 'ngua_hi', .5], [SC(7) + .1, 'voi_rong', .9], [Q(7, 'kỵ'), 'ngua_hi', .6], [SC(7) + 1.4, 'voi_rong', .5]);
     sfx.push([vo, 'go_gay', .9], [vo + .05, 'va_manh', .9], [vo + .4, 'ho_reo', .7], [Q(6, 'cả'), 'tu_va', .7], [SC(7), 'ho_reo', .9]);
     for (const d of [4.2, 3.2, 2.2, 1.1]) sfx.push([SC(8) - d, 'guom', .5]);
-    return { amb: [[0, SC(2), 'drums', .25], [SC(3), SC(6), 'lua', .25], [SC(8), TL.total, 'birds', .4]], sfx };
+    return { amb: [[0, SC(2), 'drums', .25], [SC(2), Q(2, 'Tướng'), 'vo_ngua', .3], [SC(7), Q(7, 'Trước'), 'vo_ngua', .45], [SC(3), SC(6), 'lua', .25], [SC(8), TL.total, 'birds', .4]], sfx };
   },
   cover(g) {
     dong_(g, 2, 'chieu'); thanh(g, 2, { y: 1280, h: 560, linh: 10, chay: .8 });
