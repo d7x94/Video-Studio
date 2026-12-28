@@ -175,6 +175,28 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   assert(bay > .85 && bay < .95, `ten bay ${bay.toFixed(2)} s, can 0.9`);
   const NH = [1, 1.35, 2.5]; let truoc = null;
   for (let i = 0; i < 1050; i++) { const t = i / 300, v = c.tay(t, NH); if (truoc && !NH.some(x => t >= x - 1e-6 && t < x + .02)) assert(Math.hypot(v[0] - truoc[0], v[1] - truoc[1]) < 60, `tay trong giat tai ${t.toFixed(2)}`); truoc = v; }
+  // ngua, voi: moi kieu ve duoc, toa do huu han
+  const so = []; for (const f of ['moveTo', 'lineTo', 'bezierCurveTo', 'quadraticCurveTo', 'ellipse', 'arc', 'translate', 'rotate', 'fillRect']) g[f] = (...a) => { for (const v of a) if (typeof v === 'number') so.push(v); };
+  for (const t_ of [0, .37, 2.9]) {
+    for (const kieu of ['dung', 'di', 'phi', 'chom', 'nga']) for (const tu of ['giu', 'dam', 'chem', 'cung', 'reo']) c.TR.ngua(g, 500, 1500, 300, { t: t_, kieu, k: .6, ky: { phe: 'ta', tu } });
+    c.TR.ngua(g, 500, 1500, 300, { t: t_, kieu: 'phi', ky: null }); c.TR.hangKy(g, t_, { x: 500, y: 1500, co: '#d4301e' });
+    for (const kieu of ['dung', 'di', 'xong', 'rong']) c.TR.voi(g, 500, 1500, 300, { t: t_, kieu });
+  }
+  assert(so.length > 1000 && so.every(Number.isFinite), 'ngua, voi: toa do khong huu han');
+  // ngua nga: khong phan nao (ngua, ky si, vu khi) chim sau duoi mat dat; k = 1 thi nam sap han
+  {
+    let m = [1, 0, 0, 1, 0, 0], day = -Infinity, dinh = Infinity; const ngan = [];
+    const nhan = (a, b, c, d, e, f) => { m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; };
+    const diem = (x, y) => { const Y = m[1] * x + m[3] * y + m[5]; day = Math.max(day, Y); dinh = Math.min(dinh, Y); };
+    const that = { save: () => ngan.push(m), restore: () => { m = ngan.pop(); }, translate: (x, y) => nhan(1, 0, 0, 1, x, y), scale: (x, y) => nhan(x, 0, 0, y, 0, 0), rotate: a => nhan(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0), moveTo: diem, lineTo: diem };
+    const g2 = new Proxy({}, { get: (_, k) => that[k] || (() => ({ addColorStop() {} })), set: () => true });
+    for (const dir of [1, -1]) for (const tu of ['giu', 'dam', 'chem', 'cung', 'reo']) for (let seed = 1; seed < 5; seed++) for (let k = 0; k <= 1.001; k += .1) {
+      day = -Infinity; dinh = Infinity; c.TR.ngua(g2, 500, 1500, 300, { t: 1, dir, kieu: 'nga', k, seed, ky: { phe: 'ta', tu } });
+      assert(day < 1500 + 300 * .3, `ngua nga k=${k.toFixed(1)} ${tu}: chim ${(day - 1500).toFixed(0)} px duoi dat`);
+      if (k > .99) assert(dinh > 1500 - 300 * .75, `ngua nga k=1 ${tu}: con cao ${(1500 - dinh).toFixed(0)} px, chua nam xuong`);
+    }
+    assert.strictEqual(ngan.length, 0);
+  }
   c.TR.matCat(g, 1, { thuyen: [{ x: 540 }] });
   ve.length = 0; c.TR.vien(g, () => {}); assert(ve.length && ve.every(a => a[2] === 0 && a[4] === 1920), 'vien cat hinh khi may dich');
 }
