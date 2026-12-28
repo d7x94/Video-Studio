@@ -215,4 +215,4 @@ def main():
         nguon(P, O / "du-an-nguon.zip")
         print("[OK]", *[f.name for f in sorted(O.iterdir())])
     else: sys.exit(__doc__)
-main()
+if __name__ == "__main__": main()   # thu-bong-3d nap thieu_nguon tu day

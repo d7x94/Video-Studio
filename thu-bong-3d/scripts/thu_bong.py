@@ -55,8 +55,8 @@ def loi(P, im=False):
         for x in DICH:
             if x in s["narration"].lower(): C.append(f"{s['id']}: '{x}' nghe nhu van dich")
         if re.search(r"\d", s["narration"]): L.append(f"{s['id']}: viet so bang chu trong loi doc")
-        for c in s.get("claims") or []:
-            if not str(c.get("nguon") or "").strip(): L.append(f"{s['id']}: '{c.get('text')}' thieu nguon")
+    sys.path.append(str(AD() / "scripts")); from chay import thieu_nguon   # ca claims dang chuoi lan loi co so ma claims trong
+    L += [f"thieu nguon: {x}" for x in thieu_nguon(D)]
     def vt(cum, ten):
         k = goc(cum); v = [i for i in range(len(tu)) if tu[i:i + len(k)] == k]
         if not v: L.append(f"{ten}: khong thay cum '{cum}' trong loi doc"); return None
@@ -132,10 +132,13 @@ def bang(P):
     return X
 
 # ---------- cham ----------
+def cu(P, f):
+    """video dung truoc lan sua cuoi cua hinh, loi, phu de, am thanh"""
+    return f.stat().st_mtime < max(q.stat().st_mtime for q in (P / "canh.py", P / "scenes.json", P / "voiceover.wav", *(P / "thuvien").glob("*.py")))
 def video(P, kho):
-    for f, la in ((("renders/final_portrait.mp4", "renders/final_landscape.mp4")[kho == "ngang"], "ban cuoi"), (f"renders/nhap{'_ngang' if kho == 'ngang' else ''}.mp4", "ban xem truoc")):
-        if (P / f).exists(): return P / f, la
-    return None, None
+    """ban cuoi neu con moi, khong thi ban xem truoc con moi, khong nua thi ban cu (noi goi tu bao loi)"""
+    co = [(P / f, la) for f, la in ((("renders/final_portrait.mp4", "renders/final_landscape.mp4")[kho == "ngang"], "ban cuoi"), (f"renders/nhap{'_ngang' if kho == 'ngang' else ''}.mp4", "ban xem truoc")) if (P / f).exists()]
+    return next((x for x in co if not cu(P, x[0])), co[0] if co else (None, None))
 def do_hinh(f):
     """do bang diem anh: giay lao (luong quang hoc, phan tram canh ngan moi giay de hai kho cung mot thuoc), cu cat cung, do sang tung khung"""
     import cv2, numpy as np
@@ -166,7 +169,7 @@ def cham(P):
     for kho in ("doc", "ngang"):
         f, la = video(P, kho)
         if not f: dat(4, False, f"{kho}: chưa có video để đo"); continue
-        if f.stat().st_mtime < max((P / q).stat().st_mtime for q in ("canh.py", "voiceover.wav")): sys.exit(f"[LOI] {f.name} cu hon canh.py hoac giong doc: dung lai roi moi cham")
+        if cu(P, f): sys.exit(f"[LOI] {f.name} cu hon canh.py, scenes.json, thuvien/ hoac giong doc: chay lai xem hoac dung roi moi cham")
         fps, sang, cat, lao = do_hinh(f); L, _, tv, _ = soat_may(X[kho], kho)
         dat(4, not cat, f"{kho} ({la}): {len(cat)} cú cắt cứng" + (f" ở {', '.join('%.2f' % c for c in cat)}" if cat else "")); dat(4, 1.4 <= tv <= 3.2 and .03 <= lao <= .20, f"{kho}: nhịp hình trung vị {tv:.2f} giây, đo được máy lao {lao:.0%} thời gian")
         b = G(B["khung"]["den"]); tb = float(np.mean(sang)); lang = float(np.mean(sang[int((b - .6) * fps):int(b * fps)])); dat(7, lang <= tb * .75, f"{kho}: ngay trước cú lật sáng {lang:.2f}, trung bình {tb:.2f} ({lang / tb - 1:+.0%}, cần từ -25%)")
@@ -189,8 +192,7 @@ def giao(P):
         if not (P / f).exists(): sys.exit(f"[LOI] thieu {f}")
     for k in ("doc", "ngang"):
         f, la = video(P, k)
-        if la != "ban cuoi": sys.exit(f"[LOI] chua co ban cuoi {k}: chay dung")
-        if f.stat().st_mtime < max((P / q).stat().st_mtime for q in ("canh.py", "voiceover.wav")): sys.exit(f"[LOI] {f.name} cu hon canh.py hoac giong doc: chay lai dung")
+        if la != "ban cuoi" or cu(P, f): sys.exit(f"[LOI] ban cuoi {k} chua co hoac cu hon canh.py, scenes.json, thuvien/, giong doc: chay dung")
         ad(P, "kiem", k, dung=False)
     ad(P, "giao"); O = P / "output"; shutil.copy(P / "bang-phan-canh.md", O)
     if (P / "qa/cham.md").exists(): shutil.copy(P / "qa/cham.md", O)
