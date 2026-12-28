@@ -181,8 +181,47 @@ def snap():
     d = 0.2; t = t_(d); return norm(bp(noise(d), 900, 7000) * np.exp(-t * 60) + np.sin(2 * np.pi * 340 * t) * np.exp(-t * 40) * 0.6, 0.7)
 def gram():
     d = 1.3; t = t_(d); f = 92 + 26 * np.sin(np.pi * t / d); ph = 2 * np.pi * np.cumsum(f) / SR; s = sum(np.sin(ph * k + 0.4 * np.sin(2 * np.pi * 27 * t)) / k ** 0.6 for k in range(1, 9)) * (0.65 + 0.35 * np.sin(2 * np.pi * 31 * t)) + noise(d) * 0.8; return fade(norm(bp(s, 80, 1500) * np.sin(np.pi * t / d) ** 0.6, 0.85), 0.05, 0.3)
-SYN = dict(snap=snap, gram=gram, rocket=rocket, bip=bip, gong=gong, trong=trong, ket=ket, vu=vu, fanfare=fanfare, click=click, pop=pop_, whoosh=whoosh, sparkle=sparkle_, meow=meow, kitten=kitten, clink=clink, snore=snore, firework=firework, horn=horn, beepbeep=beepbeep, rev=rev, skid=skid, thud=thud, splash=splash, thunder=thunder, moo=moo, snort=snort, quack=quack, bang=bang, knock=knock, boing=boing, squeak=squeak, laugh_kids=laugh_kids, heartbeat=heartbeat, chirp=chirp)
-AMB = dict(space=space_amb, waves=waves_amb, bus=engine_bus, rain=rain_amb, engine=engine, crickets=crickets, birds=birds_amb, wind=wind_amb, city=city_amb, room=room_amb, kids=kids_amb, drums=drums)
+# ---------- tran danh ----------
+def _giong(f, d, rung):
+    t = t_(d); ph = 2 * np.pi * np.cumsum(f * (1 + rung * np.sin(2 * np.pi * 5 * t + rng.uniform(0, 6)))) / SR
+    return sum(np.sin(k * ph) / k ** .8 for k in range(1, 14))
+def trong_tran():  # trong lon, mot tieng
+    d = 1.1; t = t_(d); ph = 2 * np.pi * np.cumsum(68 * (1 + .7 * np.exp(-t * 30))) / SR
+    return fade(norm((np.sin(ph) + .4 * np.sin(1.6 * ph)) * np.exp(-t * 6) + bp(noise(d), 60, 700) * np.exp(-t * 22) * .8 + bp(noise(d), 1500, 5000) * np.exp(-t * 90) * .4, .9), .002, .1)
+def tu_va():
+    d = 2.0; t = t_(d); f = 146 * (1 + .05 * np.clip(t / .4, 0, 1)); return fade(norm(bp(_giong(f, d, .006) + .6 * _giong(f * 1.5, d, .006), 120, 1500), .7), .25, .6)
+def ho_reo():  # ca doan quan ho
+    d = 2.4; out = np.zeros(int(d * SR))
+    for _ in range(60):
+        dd = rng.uniform(.5, d * .8); t = t_(dd); f = rng.uniform(130, 300) * (1 + .35 * np.sin(np.pi * np.clip(t / dd, 0, 1)))
+        x = bp(_giong(f, dd, .03), rng.uniform(400, 700), rng.uniform(1100, 2400)) * np.sin(np.pi * t / dd) ** .6
+        i = int(rng.uniform(0, d - dd) * SR); out[i:i + len(x)] += x[:len(out) - i] * rng.uniform(.3, 1)
+    return fade(norm(out + bp(noise(d), 500, 2500) * np.sin(np.pi * t_(d) / d) * out.std() * .7, .8), .1, .4)
+def guom():  # vu khi cham nhau
+    t = t_(.9); return fade(norm(sum(np.sin(2 * np.pi * f * t) * np.exp(-t * r) for f, r in ((2110, 7), (2955, 9), (4380, 12), (5620, 16))) + bp(noise(.9), 2000, 8000) * np.exp(-t * 45) * 2, .6), .001, .15)
+def loat_ten():
+    d = 1.6; out = np.zeros(int(d * SR))
+    for _ in range(30):
+        dd = rng.uniform(.18, .4); t = t_(dd); x = bp(noise(dd), rng.uniform(1500, 2500), rng.uniform(4000, 7000)) * np.sin(np.pi * t / dd) ** 3
+        k = int(rng.uniform(0, d - dd) * SR); out[k:k + len(x)] += x * rng.uniform(.3, 1)
+    return fade(norm(out, .55), .02, .2)
+def go_gay():
+    d = 1.0; out = bp(noise(d), 200, 4000) * np.exp(-t_(d) * 14)
+    for _ in range(22):
+        k = int(rng.uniform(0, .55) * SR); tt = t_(.04); x = bp(noise(.04), 600, 6000) * np.exp(-tt * 130) * rng.uniform(.3, 1.2); out[k:k + len(x)] += x
+    return fade(norm(out, .9), .001, .2)
+def va_manh():  # va cham nang: cong do, thuyen dam
+    d = 1.6; t = t_(d); return fade(norm(np.sin(2 * np.pi * (55 - 18 * t) * t) * np.exp(-t * 3.2) * 1.3 + bp(noise(d), 40, 600) * np.exp(-t * 5) + bp(noise(d), 1200, 6000) * np.exp(-t * 24) * .5, .95), .002, .3)
+def nuoc_lon():
+    d = 1.8; t = t_(d); return fade(norm(bp(noise(d), 300, 7000) * (np.exp(-t * 3.5) + .4 * np.exp(-((t - .55) / .25) ** 2)) * np.clip(t / .02, 0, 1), .75), .01, .4)
+def lua_amb(d):
+    t = t_(d); out = bp(noise(d), 70, 900) * (1 + .35 * np.sin(2 * np.pi * 2.3 * t) + .25 * np.sin(2 * np.pi * 5.7 * t)) * .6
+    for _ in range(int(d * 30)):
+        k = int(rng.uniform(0, max(.01, d - .03)) * SR); tt = t_(.018); x = bp(noise(.018), 1200, 8000) * np.exp(-tt * 260) * rng.uniform(1, 4); out[k:k + len(x)] += x[:len(out) - k]
+    return fade(norm(out, .6), min(.5, d / 3), min(.9, d / 3))
+
+SYN = dict(trong_tran=trong_tran, tu_va=tu_va, ho_reo=ho_reo, guom=guom, loat_ten=loat_ten, go_gay=go_gay, va_manh=va_manh, nuoc_lon=nuoc_lon, snap=snap, gram=gram, rocket=rocket, bip=bip, gong=gong, trong=trong, ket=ket, vu=vu, fanfare=fanfare, click=click, pop=pop_, whoosh=whoosh, sparkle=sparkle_, meow=meow, kitten=kitten, clink=clink, snore=snore, firework=firework, horn=horn, beepbeep=beepbeep, rev=rev, skid=skid, thud=thud, splash=splash, thunder=thunder, moo=moo, snort=snort, quack=quack, bang=bang, knock=knock, boing=boing, squeak=squeak, laugh_kids=laugh_kids, heartbeat=heartbeat, chirp=chirp)
+AMB = dict(lua=lua_amb, space=space_amb, waves=waves_amb, bus=engine_bus, rain=rain_amb, engine=engine, crickets=crickets, birds=birds_amb, wind=wind_amb, city=city_amb, room=room_amb, kids=kids_amb, drums=drums)
 
 def lib(name):
     x, sr = sf.read(LIB / f"{name}.wav", dtype="float32")

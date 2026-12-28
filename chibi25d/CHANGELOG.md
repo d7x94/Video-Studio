@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.20.0] - 2026-12-28
+
+Tách phần dựng cảnh chiến từ video lịch sử ở 0.19.0 thành bộ dùng lại được.
+
+- `hq/tran.js` (gọi `TR.*`): lính theo phe (khai thêm được, mỗi người một khác), hàng quân, giáp lá cà có tiến triển, tướng giáp trụ viền cùng kiểu lính, thành lũy có cổng vỡ, trống, cung tên, lửa nhiều lớp; thuyền, cọc, triều rút, mặt cắt sông, bản đồ.
+- Tiếng trận trong `mix.py`: `trong_tran`, `tu_va`, `ho_reo`, `guom`, `loat_ten`, `go_gay`, `va_manh`, `nuoc_lon`, `lua`.
+- `references/tran-danh.md`, `vi-du/hq-tran`; `hq.py api TR. tran.js`.
+- Chưa có: ngựa, voi. Kiểu giáp, mũ là hình vẽ chung, không phải phục dựng theo thời.
+
 ## [0.19.0] - 2026-12-28
 
 Lấy từ một video lịch sử 101 giây có các đoạn đánh không lời (bộ `hq` chỉ nhận 60 giây nên phiên đó tự viết `scenes.json` và chèn khoảng lặng vào file giọng).

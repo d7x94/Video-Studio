@@ -292,11 +292,16 @@ def api(tim):
     n = 0
     for p in sorted(L.glob("*.js")):
         if p.name in ("render.js", "soat.js", "main.js"): continue
-        truoc = ""
-        for dong_ in p.read_text(encoding="utf-8").splitlines():
+        truoc = ""; chu_p = p.read_text(encoding="utf-8")
+        ra_ngoai = None  # tran.js boc trong TR: chi liet ke ten duoc xuat
+        if p.name == "tran.js": ra_ngoai = set(re.search(r"^return \{ (.*) \};$", chu_p, re.M).group(1).split(", "))
+        for dong_ in chu_p.splitlines():
             m = mau.match(dong_)
             if m:
                 ten = m[1] or m[3] or (f"DT.{m[5]}" if p.name == "dong-tac.js" else m[5]); ts = m[2] or m[4] or m[6]
+                if ra_ngoai is not None:
+                    if ten not in ra_ngoai: truoc = ""; continue
+                    ten = f"TR.{ten}"
                 if not ten.startswith(("_", "DT._")) and (not tim or any(t.lower() in ten.lower() or t == p.name for t in tim)):
                     chu = f"  // {truoc[:90]}" if truoc else ""
                     print(f"{p.name}: {ten}{ts[:160]}{chu}"); n += 1
