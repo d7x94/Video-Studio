@@ -1,5 +1,14 @@
 # Nhật ký thay đổi thu-bong-3d
 
+## [0.2.0] - 2026-12-28
+### Thêm
+- Giao một khổ: `bang`, `xem`, `cham`, `giao` nhận `doc` hoặc `ngang` (trước chỉ `dung`, `tron`, `bia`, `xem`). Khổ không chọn không bị chấm, không bị kiểm, không vào gói giao. Không ghi khổ thì vẫn cả hai. Gõ sai tên khổ thì dừng, trước đây làm cả hai.
+- `thu_bong.bia_chu`: `bia` tự chèn tiêu đề trong vùng an toàn; `giao` dựng lại ảnh bìa khi có khai trường này.
+- `cham` cảnh báo khung tối bất thường, in ra giây (không tính vào 7 yếu tố).
+
+### Sửa
+- `loi` ước khoảng cách câu vặn gồm cả khoảng nghỉ và `giu_cuoi`, cảnh báo trên 13,5 giây. Trước đây một bài 100 giây qua `loi` nhưng thu xong đo ra 15,9 giây; công thức mới ước 16,9 và chặn từ đầu. So với giọng thật trên bài đó và mẫu `cho-noi`, ước lệch nhiều nhất +1,0 giây.
+
 ## [0.1.0] - 2026-12-28
 Bản đầu.
 

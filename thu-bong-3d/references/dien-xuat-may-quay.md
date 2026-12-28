@@ -16,6 +16,9 @@ Mặt đổi đúng hoặc sau cú chạm một nhịp ngắn: giật mình, r�
 - `vong`: uốn đường lao để không xuyên qua vật.
 - Hai cú lao cách nhau ít nhất tổng nửa thời gian lao cộng 0,2 giây. Mốc quá sát thì dời một cú, đừng ép.
 
+## Khung gần đen
+`cham` cảnh báo đoạn tối hẳn so với trước và sau nó (thường do máy chui vào vật khi lao). Sửa bằng `vong=` hoặc dời `pos`. Đoạn tối cố ý trong `thu_bong.khung` được bỏ qua.
+
 ## Bố cục hai khổ
 | | 9:16 | 16:9 |
 |---|---|---|
