@@ -1,5 +1,14 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.19.0] - 2026-12-28
+
+Lấy từ một video lịch sử 101 giây có các đoạn đánh không lời (bộ `hq` chỉ nhận 60 giây nên phiên đó tự viết `scenes.json` và chèn khoảng lặng vào file giọng).
+
+- `kb.json` `"muc_tieu"` (60 đến 120 giây): cổng kịch bản tính khoảng tiếng theo số giây có lời, `cot.lat` theo số cảnh. Không khai thì như cũ.
+- `kb.json` `"lang"` (giây không lời sau lời từng cảnh, tối đa 8).
+- `hq.md`, `hq-them.md`: tra tư liệu trang phục lịch sử và xin phép trang bị chặn trước khi vẽ.
+- `tools/kiem_hq_kich_ban.py`: kiểm hai trường mới, chạy khi đóng gói.
+
 ## [0.18.0] - 2026-12-27
 
 Giảm số lượt gọi và phần phải đọc khi làm video bằng bộ `hq`, lấy từ bản ghi một lô 2 video (139 lượt, ước tính 8,69 USD): phiên tự viết script chép lời, chọn bản đọc, ghép khung liên tiếp và `grep` mã để tra hàm.
