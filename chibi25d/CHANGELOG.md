@@ -4,6 +4,7 @@
 
 - `TR.ngua`, `TR.hangKy`: ngựa đứng, đi, phi, chồm, ngã, kèm kỵ sĩ (cầm giáo, gươm, cung).
 - `TR.voi`: voi đứng, đi, xông, rống, có quản tượng, bành, lọng và lính trên lưng. `linh` thêm kiểu `cuoi`, vũ khí `moc`.
+- Ngựa ngã (`kieu: 'nga'`): `k` = 1 thì ngựa nằm sấp, kỵ sĩ văng khỏi yên, rơi vũ khí và nằm trên mặt đất.
 - Tiếng `ngua_hi`, `voi_rong`, `vo_ngua`; `vi-du/hq-tran` có thêm kỵ binh và voi.
 - Ngựa, voi chưa đối chiếu ảnh tham khảo (Commons, Openverse trả 429 lúc làm).
 

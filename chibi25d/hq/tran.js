@@ -839,20 +839,21 @@ const NGUA = { nau: ['#8a4a26', '#2a1610'], den: ['#3a2a2c', '#150e12'], trang: 
 function ngua(g, x, y, h, o = {}) {
   const kieu = o.kieu || 'dung', seed = o.seed || 1, t = o.t || 0, d = o.dir || 1, ph = o.ph == null ? t * (kieu === 'phi' ? 2.2 : 1.1) + H2(seed, 3) : o.ph;
   const [long_, bom] = NGUA[o.mau] || NGUA[Object.keys(NGUA)[Math.floor(H2(seed, 301) * 5)]], H_ = h * .62, vw = Math.max(1, h * .016);
-  const phi = kieu === 'phi', di = kieu === 'di', k = clamp(o.k == null ? 1 : o.k, 0, 1);
+  const phi = kieu === 'phi', di = kieu === 'di', k = clamp(o.k == null ? 1 : o.k, 0, 1), nem = kieu === 'nga' ? k : 0;
+  const ky = o.ky === null ? null : Object.assign({ phe: 'ta' }, o.ky);
   const nhun = phi ? Math.sin(TAU * ph) * H_ * .07 : di ? Math.abs(Math.sin(TAU * ph)) * H_ * .025 : Math.sin(t * 2 + seed) * H_ * .008;
-  const doc = phi ? Math.sin(TAU * ph + 1.3) * .08 : kieu === 'chom' ? -.55 - .06 * Math.sin(t * 6) : kieu === 'nga' ? .5 * k : 0;
+  const doc = phi ? Math.sin(TAU * ph + 1.3) * .08 : kieu === 'chom' ? -.55 - .06 * Math.sin(t * 6) : kieu === 'nga' ? .42 * Math.sin(PI * k) + .05 * k : 0;
   g.save(); g.translate(x, y); g.scale(d, 1); g.lineJoin = 'round';
   E(g, 0, 0, H_ * .95, H_ * .09, rgba('#140a06', .3));
   if (kieu === 'chom') { g.translate(-H_ * .5, 0); g.rotate(doc); g.translate(H_ * .5, 0); }
-  if (kieu === 'nga') { g.translate(H_ * .3, H_ * .3 * k); g.rotate(doc); g.translate(-H_ * .3, 0); }
-  const lung = -H_ + nhun, mong = [-H_ * .46, lung + H_ * .3], vaiN = [H_ * .42, lung + H_ * .3], L = H_ * .37;
+  if (kieu === 'nga') { g.translate(H_ * .3, H_ * .4 * k); g.rotate(doc); g.translate(-H_ * .3, 0); } // k = 1: nam sap, bung cham dat
+  const lung = -H_ + nhun, mong = [-H_ * .46, lung + H_ * .3], vaiN = [H_ * .42, lung + H_ * .3], L = H_ * (kieu === 'dung' ? .335 : .37);
   // chan: [goc, lech pha, ben gap (truoc gap goi ra truoc, sau gap khoeo ra sau), xa]
   const chanVe = (goc, off, truoc, xa) => {
     let bx = goc[0] + (truoc ? H_ * .04 : -H_ * .06), by = 0;
     if (phi || di) { const q = TAU * (ph + off), amp = H_ * (phi ? .46 : .2); bx += Math.cos(q) * amp; by = -Math.max(0, -Math.sin(q)) * H_ * (phi ? .36 : .12); }
     if (kieu === 'chom' && truoc) { bx = goc[0] + H_ * (.2 + .12 * Math.sin(t * 9 + off * 9)); by = -H_ * (.28 + .1 * Math.cos(t * 9 + off * 9)); }
-    if (kieu === 'nga') { bx = goc[0] + (truoc ? -H_ * .25 : -H_ * .3) * k; by = -H_ * .18 * k; }
+    if (kieu === 'nga') { bx = goc[0] + (truoc ? H_ * .56 : -H_ * .5) * k; by = -(H_ * .4 * k + (bx - H_ * .3) * Math.sin(doc)) / Math.cos(doc); } // vo o dung mat dat du than dang nghieng
     const mau = xa ? toi(long_, .3) : long_, [goi, chan] = _khop(goc, [bx + (xa ? H_ * .08 : 0), by - H_ * .06], L, truoc ? 1 : -1);
     chi(g, goc, goi, chan, H_ * .19, H_ * .1, H_ * .075, mau, vw);
     P(g, [[chan[0] - H_ * .05, chan[1]], [chan[0] + H_ * .05, chan[1]], [chan[0] + H_ * .08, chan[1] + H_ * .08], [chan[0] - H_ * .06, chan[1] + H_ * .08]], '#241812'); St(g, vw * 1.4, VIEN);
@@ -863,12 +864,12 @@ function ngua(g, x, y, h, o = {}) {
   const xoay = fn => { g.save(); g.translate(0, lung + H_ * .25); g.rotate(phi ? doc : 0); g.translate(0, -(lung + H_ * .25)); fn(); g.restore(); };
   xoay(() => {
     // duoi
-    for (const [j, col] of [[0, VIEN], [1, bom]]) { const vg = Math.sin(t * (phi ? 11 : 3) + seed) * H_ * (phi ? .1 : .04), w = H_ * .17 - j * vw * 2; curve(g, -H_ * .68, lung + H_ * .12, -H_ * .98, lung + H_ * (phi ? .02 : .2) + vg, -H_ * (phi ? 1.28 : .9), lung + H_ * (phi ? .28 : .74) - vg, w, col); }
+    for (const [j, col] of [[0, VIEN], [1, bom]]) { const vg = Math.sin(t * (phi ? 11 : 3) + seed) * H_ * (phi ? .1 : .04), w = H_ * .17 - j * vw * 2; curve(g, -H_ * .68, lung + H_ * .12, -H_ * .98, lung + H_ * (phi ? .02 : .2) + vg, -H_ * (phi ? 1.28 : .9), lung + H_ * (phi ? .28 : kieu === 'nga' ? .74 - .28 * k : .74) - vg, w, col); }
     const than = () => { g.beginPath(); g.moveTo(-H_ * .7, lung + H_ * .14); g.bezierCurveTo(-H_ * .62, lung - H_ * .1, -H_ * .28, lung + H_ * .06, 0, lung + H_ * .06); g.bezierCurveTo(H_ * .2, lung + H_ * .06, H_ * .36, lung - H_ * .06, H_ * .46, lung - H_ * .06); g.bezierCurveTo(H_ * .74, lung + H_ * .1, H_ * .72, lung + H_ * .42, H_ * .48, lung + H_ * .5); g.bezierCurveTo(H_ * .2, lung + H_ * .56, -H_ * .18, lung + H_ * .56, -H_ * .46, lung + H_ * .5); g.bezierCurveTo(-H_ * .74, lung + H_ * .46, -H_ * .78, lung + H_ * .28, -H_ * .7, lung + H_ * .14); g.closePath(); };
     than(); g.strokeStyle = VIEN; g.lineWidth = vw * 2.4; g.stroke(); g.fillStyle = long_; g.fill();
     g.save(); than(); g.clip(); g.fillStyle = lg(g, 0, lung, 0, lung + H_ * .55, [rgba('#ffe0b0', .22), rgba('#000000', 0), rgba('#000000', .34)]); g.fillRect(-H_, lung - H_ * .2, H_ * 2, H_); g.restore();
     // co va dau
-    const gat = phi ? Math.sin(TAU * ph + 2.4) * H_ * .05 : Math.sin(t * 1.7 + seed) * H_ * .025, dx = H_ * (phi ? .98 : .84), dy = lung - H_ * (phi ? .32 : .5) + gat;
+    const gat = phi ? Math.sin(TAU * ph + 2.4) * H_ * .05 : Math.sin(t * 1.7 + seed) * H_ * .025, cui = kieu === 'nga' ? k : 0, dx = H_ * ((phi ? .98 : .84) + .2 * cui), dy = lung - H_ * ((phi ? .32 : .5) - .46 * cui) + gat;
     const co = () => { g.beginPath(); g.moveTo(H_ * .3, lung + H_ * .02); g.quadraticCurveTo(H_ * .56, dy + H_ * .02, dx - H_ * .06, dy - H_ * .12); g.lineTo(dx + H_ * .1, dy + H_ * .06); g.quadraticCurveTo(H_ * .78, lung + H_ * .04, H_ * .64, lung + H_ * .34); g.closePath(); };
     co(); g.strokeStyle = VIEN; g.lineWidth = vw * 2.4; g.stroke(); g.fillStyle = long_; g.fill();
     // bom
@@ -882,19 +883,20 @@ function ngua(g, x, y, h, o = {}) {
     line(g, [[H_ * .22, -H_ * .12], [H_ * .2, H_ * .12]], H_ * .035, '#b8862a'); line(g, [[-H_ * .04, -H_ * .1], [-H_ * .02, H_ * .13]], H_ * .035, '#b8862a'); line(g, [[-H_ * .02, H_ * .02], [H_ * .21, H_ * .02]], H_ * .03, '#b8862a');
     g.restore();
     // day cuong
-    if (o.ky !== null) curve(g, dx + H_ * .1, dy + H_ * .2, H_ * .5, lung + H_ * .14, H_ * .1, lung - H_ * .1, H_ * .022, '#3a2416');
+    if (o.ky !== null) curve(g, dx + H_ * .1, dy + H_ * .2, H_ * .5, lung + H_ * .14, H_ * .1, lung - H_ * (nem ? -.04 : .1), H_ * .022, '#3a2416');
     // tam lot, yen
-    const ky = o.ky === null ? null : Object.assign({ phe: 'ta' }, o.ky), pc = ky && (typeof ky.phe === 'object' ? ky.phe : PHE[ky.phe]);
+    const pc = ky && (typeof ky.phe === 'object' ? ky.phe : PHE[ky.phe]);
     if (ky) { const mau = pc.ao || pc.quan; P(g, [[-H_ * .3, lung + H_ * .03], [H_ * .24, lung + H_ * .03], [H_ * .3, lung + H_ * .34], [-H_ * .36, lung + H_ * .34]], mau); St(g, vw * 1.6, VIEN); line(g, [[-H_ * .34, lung + H_ * .3], [H_ * .28, lung + H_ * .3]], H_ * .035, '#e8b83a'); R(g, -H_ * .2, lung - H_ * .03, H_ * .36, H_ * .11, H_ * .05, '#5a2c16'); St(g, vw * 1.4, VIEN); }
-    if (ky) {
-      const nem = kieu === 'nga' ? k : 0;
-      g.save(); g.translate(H_ * .7 * nem, -Math.sin(PI * nem) * H_ * .5); if (nem) { g.translate(0, lung); g.rotate(1.6 * nem); g.translate(0, -lung); }
-      linh(g, -H_ * .03, lung + h * .3 - H_ * .02 + (phi ? nhun * .3 : 0), h, { phe: ky.phe, kieu: 'cuoi', tu: ky.tu || 'giu', vk: ky.vk, seed: seed * 3 + 1, ph: t * 7 + seed, keo: ky.keo });
-      g.restore();
-    }
+    if (ky && !nem) linh(g, -H_ * .03, lung + h * .3 - H_ * .02 + (phi ? nhun * .3 : 0), h, { phe: ky.phe, kieu: 'cuoi', tu: ky.tu || 'giu', vk: ky.vk, seed: seed * 3 + 1, ph: t * 7 + seed, keo: ky.keo });
   });
   chanVe(mong, phi ? 0 : 0, false, false); chanVe(vaiN, phi ? .5 : .25, true, false);
   g.restore(); g.restore();
+  // ky si vang khoi yen: ve theo mat dat (khong theo khung xoay cua ngua), roi tay vu khi, k = 1 thi nam dai truoc mat ngua
+  if (ky && nem) {
+    const hx = lerp(-H_ * .03, H_ * 1.05, nem), hy = lerp(lung - H_ * .02, -h * .12, nem * nem) - Math.sin(PI * nem) * H_ * .25;
+    g.save(); g.translate(x, y); g.scale(d, 1); E(g, hx + h * .15 * nem, 0, h * .45, h * .05, rgba('#140a06', .3 * nem));
+    g.translate(hx, hy); g.rotate(PI / 2 * nem); linh(g, 0, h * .3, h, { phe: ky.phe, kieu: 'nga', seed: seed * 3 + 1, ph: seed + nem * 5 }); g.restore();
+  }
 }
 // doi ky binh. o: { x, y, h, cot, hang, dx, dir, kieu, tu (ten hoac mang), phe, tien, co, seed }
 function hangKy(g, t, o) {
