@@ -39,12 +39,13 @@ def kiem_nguon(d):
 
 def kiem_cot(d, lines):
     """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
-    "lat": canh co cu lat giua video (8 canh: 3..5), "dap": canh tra loi (ap chot hoac cuoi)}. "cot": false chi de dung lai du an cu."""
+    "lat": canh co cu lat giua video (3..5; video dai: theo so canh), "dap": canh tra loi (ap chot hoac cuoi)}. "cot": false chi de dung lai du an cu."""
     c = d.get("cot")
     if c is False: return []
     if not isinstance(c, dict): return ['THIEU-COT: khai "cot": {"mat", "hoi", "lat", "dap"} (references/hq.md, muc Cot truyen)']
     loi = [f"COT-THIEU-{x.upper()}" for x in ("mat", "hoi") if not str(c.get(x) or "").strip()]
-    lo, hi = len(lines) * 3 // 8, (len(lines) * 5 + 7) // 8  # 8 canh: 3..5
+    # khong khai muc_tieu: 3..5 nhu cu; video dai: theo so canh (8 canh cung ra 3..5)
+    lo, hi = (3, 5) if d.get("muc_tieu", 60) == 60 else (len(lines) * 3 // 8, (len(lines) * 5 + 7) // 8)
     if c.get("lat") not in range(lo, hi + 1): loi.append(f"COT-LAT: cu lat giua phai o canh {lo} den {hi}")
     if not (isinstance(c.get("dap"), int) and c["dap"] >= len(lines) - 1): loi.append("COT-DAP: loi giai giu toi canh ap chot hoac canh cuoi")
     return loi

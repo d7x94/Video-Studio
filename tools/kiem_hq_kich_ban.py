@@ -17,6 +17,9 @@ def kb(so_canh, tieng, lat, **them):
 # video 60 s giu nguyen nguong cu: 195..245 tieng, cu lat o canh 3..5
 assert "DO-DAI" not in loi(kb(8, 200, 3)) and "COT-LAT" not in loi(kb(8, 200, 5))
 assert "can 195..245" in loi(kb(8, 260, 4)) and "COT-LAT" in loi(kb(8, 200, 2)) and "COT-LAT" in loi(kb(8, 200, 6))
+# khong khai muc_tieu thi so canh khac 8 van giu 3..5
+assert "COT-LAT" not in loi(kb(6, 200, 5)) and "COT-LAT" in loi(kb(6, 200, 2))
+assert "COT-LAT" not in loi(kb(11, 200, 3)) and "COT-LAT" in loi(kb(11, 200, 7))
 # video dai: nguong theo so giay co loi
 dai = dict(muc_tieu=100, lang={"4": 8, "8": 8, "9": 8, "10": 8})
 assert "DO-DAI" not in loi(kb(11, 253, 7, **dai)) and "SO-CANH" not in loi(kb(11, 253, 7, **dai))
