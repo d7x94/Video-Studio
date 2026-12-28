@@ -1,13 +1,13 @@
-# Pull request: kiem tra script, lineart.js/chibi.js khop nguon, thu dong goi cac skill (video-studio, chibi25d, kinh-di-pov-3d, an-du-3d, hanh-trinh, tieu-pham-viet), khong dang gi.
+# Pull request: kiem tra script, lineart.js/chibi.js khop nguon, thu dong goi cac skill (video-studio, chibi25d, kinh-di-pov-3d, an-du-3d, hanh-trinh, tieu-pham-viet, thu-bong-3d), khong dang gi.
 # Push len main: kiem tra nhu tren, roi dong goi cac zip va dang len Release "latest"
 # de tai ve va upload vao claude.ai.
 name: Dong goi skill
 on:
   pull_request:
-    paths: ['video-studio/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'hanh-trinh/**', 'tieu-pham-viet/**', 'tools/**', '.github/workflows/package.yml']
+    paths: ['video-studio/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'hanh-trinh/**', 'tieu-pham-viet/**', 'thu-bong-3d/**', 'tools/**', '.github/workflows/package.yml']
   push:
     branches: [main]
-    paths: ['video-studio/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'hanh-trinh/**', 'tieu-pham-viet/**', 'tools/**', '.github/workflows/package.yml']
+    paths: ['video-studio/**', 'chibi25d/**', 'kinh-di-pov-3d/**', 'an-du-3d/**', 'hanh-trinh/**', 'tieu-pham-viet/**', 'thu-bong-3d/**', 'tools/**', '.github/workflows/package.yml']
   workflow_dispatch:
 concurrency:
   group: package-skill-${{ github.ref }}
@@ -25,13 +25,13 @@ jobs:
       - name: Kiem tra cu phap script
         run: |
           for f in video-studio/scripts/*.sh chibi25d/scripts/*.sh tools/*.sh; do bash -n "$f"; done
-          python3 -m py_compile video-studio/scripts/*.py video-studio/assets/diorama3d/*.py chibi25d/scripts/*.py kinh-di-pov-3d/scripts/*.py hanh-trinh/scripts/*.py tieu-pham-viet/scripts/*.py an-du-3d/scripts/*.py an-du-3d/engine/*.py an-du-3d/thuvien/*.py an-du-3d/vi-du/bao-gao/*.py
+          python3 -m py_compile video-studio/scripts/*.py video-studio/assets/diorama3d/*.py chibi25d/scripts/*.py kinh-di-pov-3d/scripts/*.py hanh-trinh/scripts/*.py tieu-pham-viet/scripts/*.py an-du-3d/scripts/*.py an-du-3d/engine/*.py an-du-3d/thuvien/*.py an-du-3d/vi-du/bao-gao/*.py thu-bong-3d/scripts/*.py thu-bong-3d/thuvien/*.py thu-bong-3d/vi-du/cho-noi/*.py
           g++ -O2 -fopenmp -shared -fPIC -o "$RUNNER_TEMP/an-du-r.so" an-du-3d/engine/r.cpp
       - name: Ruff (chi loi cu phap va Pyflakes, khong luat kieu dang)
         run: |
           python3 -m venv "$RUNNER_TEMP/ruff-venv"
           "$RUNNER_TEMP/ruff-venv/bin/pip" install -q ruff==0.16.9
-          "$RUNNER_TEMP/ruff-venv/bin/ruff" check --isolated --select E9,F --extend-exclude video-studio/scripts/vendor video-studio/scripts chibi25d/scripts kinh-di-pov-3d/scripts hanh-trinh/scripts tieu-pham-viet/scripts an-du-3d/scripts an-du-3d/engine tools
+          "$RUNNER_TEMP/ruff-venv/bin/ruff" check --isolated --select E9,F --extend-exclude video-studio/scripts/vendor video-studio/scripts chibi25d/scripts kinh-di-pov-3d/scripts hanh-trinh/scripts tieu-pham-viet/scripts an-du-3d/scripts an-du-3d/engine thu-bong-3d/scripts tools
       - name: Cai ffmpeg (smoke test bo qua phan hanh_trinh, nhac_nen khi thieu)
         run: |
           sudo apt-get update -q
@@ -68,6 +68,10 @@ jobs:
         run: |
           bash tools/package_tieu_pham_viet.sh dist/tieu-pham-viet.zip
           unzip -Z1 dist/tieu-pham-viet.zip | grep -v '^tieu-pham-viet/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
+      - name: Thu dong goi thu-bong-3d va kiem noi dung zip
+        run: |
+          bash tools/package_thu_bong_3d.sh dist/thu-bong-3d.zip
+          unzip -Z1 dist/thu-bong-3d.zip | grep -v '^thu-bong-3d/' && { echo "Zip co file ngoai thu muc skill"; exit 1; } || true
       - uses: actions/upload-artifact@v4
         with:
           name: skill-zips
@@ -78,6 +82,7 @@ jobs:
             dist/an-du-3d.zip
             dist/hanh-trinh.zip
             dist/tieu-pham-viet.zip
+            dist/thu-bong-3d.zip
           retention-days: 7
   venet-chu:
     # Kiem venet-chu.js khop phong Patrick Hand. Tach job rieng, khong chan phat hanh: ket qua phu thuoc phien ban Pillow, numpy, scipy, fonttools (chua ghim).
@@ -124,7 +129,8 @@ jobs:
           VERA=$(tr -d '[:space:]' < an-du-3d/VERSION)
           VERH=$(tr -d '[:space:]' < hanh-trinh/VERSION)
           VERT=$(tr -d '[:space:]' < tieu-pham-viet/VERSION)
-          gh release create latest dist/video-studio.zip dist/chibi25d.zip dist/kinh-di-pov-3d.zip dist/an-du-3d.zip dist/hanh-trinh.zip dist/tieu-pham-viet.zip \
+          VERB=$(tr -d '[:space:]' < thu-bong-3d/VERSION)
+          gh release create latest dist/video-studio.zip dist/chibi25d.zip dist/kinh-di-pov-3d.zip dist/an-du-3d.zip dist/hanh-trinh.zip dist/tieu-pham-viet.zip dist/thu-bong-3d.zip \
             --target "$GITHUB_SHA" \
-            --title "video-studio v$VER, chibi25d v$VER25, kinh-di-pov-3d v$VERK, an-du-3d v$VERA, hanh-trinh v$VERH, tieu-pham-viet v$VERT (ban moi nhat)" \
-            --notes "video-studio $VER, chibi25d $VER25, kinh-di-pov-3d $VERK, an-du-3d $VERA, hanh-trinh $VERH, tieu-pham-viet $VERT. Tu dong dong goi tu commit ${GITHUB_SHA::7}. Tai video-studio.zip, chibi25d.zip, kinh-di-pov-3d.zip, an-du-3d.zip, hanh-trinh.zip hoac tieu-pham-viet.zip, vao claude.ai > Settings > Skills de tai len thay ban cu."
+            --title "video-studio v$VER, chibi25d v$VER25, kinh-di-pov-3d v$VERK, an-du-3d v$VERA, hanh-trinh v$VERH, tieu-pham-viet v$VERT, thu-bong-3d v$VERB (ban moi nhat)" \
+            --notes "video-studio $VER, chibi25d $VER25, kinh-di-pov-3d $VERK, an-du-3d $VERA, hanh-trinh $VERH, tieu-pham-viet $VERT, thu-bong-3d $VERB. Tu dong dong goi tu commit ${GITHUB_SHA::7}. Tai video-studio.zip, chibi25d.zip, kinh-di-pov-3d.zip, an-du-3d.zip, hanh-trinh.zip, tieu-pham-viet.zip hoac thu-bong-3d.zip, vao claude.ai > Settings > Skills de tai len thay ban cu."

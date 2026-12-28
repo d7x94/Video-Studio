@@ -6,7 +6,7 @@ Dung:
   python3 chay.py DU_AN moc                # tinh lai moc tu tieng da co (sau giong.py hoac sua scenes.json phan phu de, am thanh)
   python3 chay.py DU_AN thu [1.2,3.4|s03]  # khong tham so: build/thu_N.jpg hai khung moi canh (co cache); giay: PNG co that; ma canh: chi canh do
   python3 chay.py DU_AN uoc                # do giay/khung co va khong do tia, uoc gio dung ban cuoi
-  python3 chay.py DU_AN nhap               # ban xem truoc ve 360x640, 15 khung/giay, co tieng
+  python3 chay.py DU_AN nhap               # ban xem truoc ve 360x640, 15 khung/giay, co tieng (bien AN_DU_NHAP=720x1280x20 de ve net hon)
   python3 chay.py DU_AN cuoi [s01,s07]     # ban cuoi 1080x1920, 30 khung/giay; chi dung lai canh da doi. Co ma canh thi ep dung lai
   python3 chay.py DU_AN tron               # chi tron lai nhac, tieng dong (khong dung hinh)
   python3 chay.py DU_AN kiem               # soat kich ban, phu de, nguon, bien cat mep, do dai canh, chop hinh, thong so tep cuoi
@@ -177,6 +177,7 @@ def nguon(P, ra):
             if p[0] == "build" and p[1] != "audio_goc": continue
             z.write(f, f.relative_to(P))
         z.writestr("phien-ban-an-du-3d.txt", (SK / "VERSION").read_text())
+NHAP = [int(x) for x in os.environ.get("AN_DU_NHAP", "360x640x10").split("x")]  # rong, cao (kho doc), khu rang cua (ss) cua ban nhap; skill khac goi thi doi duoc
 FINAL = ("renders/final_portrait.mp4", "renders/final_landscape.mp4")
 def main():
     if len(sys.argv) < 3: sys.exit(__doc__)
@@ -194,7 +195,7 @@ def main():
     elif v == "tieng": tieng(P)
     elif v == "moc": chay("python3", vs() / "scripts/moc_tu.py", P, stdout=sp.DEVNULL); nhip(P)
     elif v == "thu": nhip(P); render(P, "thu", *([x] if x else []))
-    elif v == "nhap": nhip(P); render(P, "video", *WH(360, 640), "15", "10", "nhap" + d); ghep(P, f"nhap{d}.mp4", f"nhap{d}.mp4"); do_sang(P / f"renders/nhap{d}.mp4")
+    elif v == "nhap": nhip(P); render(P, "video", *WH(*NHAP[:2]), "15", str(NHAP[2]), "nhap" + d); ghep(P, f"nhap{d}.mp4", f"nhap{d}.mp4"); do_sang(P / f"renders/nhap{d}.mp4")
     elif v == "cuoi": srt(P, nhip(P)); render(P, "video", *WH(1080, 1920), "30", "20", "cuoi" + d, *(x.split(",") if x else [])); ghep(P, f"cuoi{d}.mp4", Path(FINAL[ngang]).name)
     elif v == "tron": nhip(P); ghep(P, f"cuoi{d}.mp4", Path(FINAL[ngang]).name)
     elif v == "uoc": nhip(P); uoc(P)
@@ -214,4 +215,4 @@ def main():
         nguon(P, O / "du-an-nguon.zip")
         print("[OK]", *[f.name for f in sorted(O.iterdir())])
     else: sys.exit(__doc__)
-main()
+if __name__ == "__main__": main()   # thu-bong-3d nap thieu_nguon tu day

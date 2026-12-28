@@ -1443,6 +1443,50 @@ assert [c["chu"] for c in json.loads((da / "phu-de.json").read_text(encoding="ut
 PY
 pass "tieu-pham-viet: soat kich ban, cat cum phu de, tieng dong"
 
+# thu-bong-3d: soat kich ban mau, bat loi khi thieu tro dua, khoang lang, nguon, lop; nguon khop ma khang dinh (khong can mo hinh, bo dung)
+TB="$ROOT/thu-bong-3d"
+python3 -I "$TB/scripts/thu_bong.py" moi "$P/tb" >/dev/null || loi "thu_bong moi"
+python3 -I "$TB/scripts/thu_bong.py" loi "$P/tb" >/dev/null || loi "thu_bong loi: kich ban mau khong qua"
+expect_fail python3 -I "$TB/scripts/thu_bong.py" moi "$P/tb"      # khong ghi de du an da co
+expect_fail python3 -I "$TB/scripts/thu_bong.py" tieng "$P/tb"    # chua khoa kich ban thi khong long tieng
+python3 -I "$ROOT/video-studio/scripts/ma_khang_dinh.py" kiem "$P/tb" >/dev/null || loi "thu-bong-3d: kiem-chung.md lech scenes.json"
+python3 -I - "$TB" "$P/tb" <<'PY' || loi "thu_bong: khong bat duoc kich ban hong"
+import copy, json, subprocess, sys
+from pathlib import Path
+sk, da = Path(sys.argv[1]), Path(sys.argv[2])
+goc = json.loads((da / "scenes.json").read_text(encoding="utf-8"))
+def hong(sua, chu):
+    k = copy.deepcopy(goc); sua(k)
+    (da / "scenes.json").write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(sk / "scripts/thu_bong.py"), "loi", str(da)], capture_output=True, text=True)
+    assert r.returncode == 1 and any(d.startswith("[LOI]") and chu in d for d in r.stdout.splitlines()), (chu, r.returncode, r.stdout, r.stderr)
+hong(lambda k: k["thu_bong"].update(tro_dua=[]), "tro_dua")
+hong(lambda k: k["thu_bong"].update(van=[]), "van")
+hong(lambda k: k["scenes"][5].update(pause_before=0), "khung.den")
+hong(lambda k: k["scenes"][3]["claims"][0].update(nguon=""), "thieu nguon")
+hong(lambda k: k["scenes"][3].update(claims=[]), "thieu nguon")                         # loi co so ma khong khai claim
+hong(lambda k: k["scenes"][3].update(claims=["Khoảng 500 ghe năm 2016"]), "thieu nguon")   # claims dang chuoi cua bien kich
+hong(lambda k: k["thu_bong"]["lop"]["s04"].pop("hau"), "lop thieu")
+hong(lambda k: k["scenes"][3].update(narration="Năm 2016, năm trăm ghe."), "so bang chu")
+hong(lambda k: k["thu_bong"].pop("thu"), "uoc")
+PY
+python3 -I - "$TB" "$P/tb" <<'PY' || loi "thu_bong: chon sai ban video khi co ban cu"
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1] + "/scripts"); da = Path(sys.argv[2])
+import thu_bong as tb
+(da / "renders").mkdir(); (da / "thuvien").mkdir(exist_ok=True)
+def dat(ten, gio): f = da / ten; f.touch(); os.utime(f, (gio, gio))
+CU, XEM = "renders/final_portrait.mp4", "renders/nhap.mp4"
+for f in ("canh.py", "scenes.json", "voiceover.wav", "thuvien/ban_thu_vien.py"): dat(f, 100)
+dat(CU, 200); dat(XEM, 150); assert tb.video(da, "doc")[1] == "ban cuoi"
+for f in ("canh.py", "scenes.json", "voiceover.wav", "thuvien/ban_thu_vien.py"):   # sua bat ky file nao thi ban cuoi thanh cu
+    dat(f, 300); dat(XEM, 150); assert tb.cu(da, tb.video(da, "doc")[0]), f
+    dat(XEM, 400); assert tb.video(da, "doc")[1] == "ban xem truoc", f
+    dat(f, 100)
+PY
+pass "thu-bong-3d: soat kich ban, bat loi, nguon, ban video cu"
+
 node "$ROOT/tools/kiem_dao_dien.js" || loi "kiem_dao_dien"
 pass "chibi25d dao-dien: moc, gia tri dong, file canh mau"
 
