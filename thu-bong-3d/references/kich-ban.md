@@ -26,7 +26,7 @@ Mẫu đầy đủ ở `vi-du/cho-noi/scenes.json`; các trường khác (`voice
 | `khung` | `{tu, den}`; `den` là đầu cảnh có `pause_before` từ 0,4 |
 | `soi_chi` | `{gi, canh}`: vật xuyên suốt và mã cảnh có nó |
 | `lop` | mỗi cảnh `{tien, trung, hau, sang}` |
-| `bia_chu` | tùy chọn, tiêu đề chèn lên ảnh bìa: chuỗi, hoặc `{chu, y, y_ngang}`; `|` ép xuống dòng; `y` là mép trên của chữ theo chiều cao khung (mặc định 0,14 ở 9:16, 0,07 ở 16:9) |
+| `bia_chu` | tùy chọn, tiêu đề chèn lên ảnh bìa: chuỗi, hoặc `{chu, y, y_ngang}`; `|` ép xuống dòng; mặc định chữ nằm phía dưới (đáy chữ ở 86% khung 9:16, 90% khung 16:9); `y`, `y_ngang` đặt mép trên của chữ theo chiều cao khung |
 
 Khóa `bia` ở cấp ngoài cùng là chuyện khác: giây lấy khung bìa khi không có `bia.png`.
 

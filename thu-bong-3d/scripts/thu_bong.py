@@ -214,11 +214,12 @@ def cham(P, ks=("doc", "ngang")):
     ra += ["", f"Khổ đã chấm: {', '.join(TI_LE[k] for k in ks)}. Khung hình: " + ", ".join(f"`qa/bang-khung-{k}.jpg`" for k in ks) + " (mỗi cảnh hai khung: ngay đầu và giữa)."]; (P / "qa/cham.md").write_text("\n".join(ra) + "\n", encoding="utf-8"); print("[OK]", P / "qa/cham.md"); return hong
 
 def chen_bia(f, b, kho):
-    """ve tieu de len anh bia da dung. Vung an toan: 9:16 tu 14% chieu cao (luoi trang ca nhan cat 3:4), rong 80%; 16:9 tu 7%, rong 86%"""
+    """ve tieu de len anh bia da dung. Mac dinh chu nam duoi (nhan vat thuong o nua tren), day chu o 86% (9:16, luoi trang ca nhan cat 3:4) hoac 90% (16:9, goc duoi co nhan thoi luong);
+    y, y_ngang: mep tren cua chu theo chieu cao khung"""
     from PIL import Image, ImageDraw, ImageFont
     sys.path.append(str(AD() / "engine")); import chuan_bi; chuan_bi.phong()
     o = b if isinstance(b, dict) else {"chu": b}; dung = kho == "doc"; im = Image.open(f).convert("RGB"); W, H = im.size; d = ImageDraw.Draw(im)
-    y = float(o.get("y" if dung else "y_ngang", .14 if dung else .07)); rong, hang = W * (.80 if dung else .86), 3 if dung else 2; px = int(W * (.105 if dung else .068))
+    y = o.get("y" if dung else "y_ngang"); rong, hang = W * (.80 if dung else .86), 3 if dung else 2; px = int(W * (.105 if dung else .068))
     while True:
         ch = ImageFont.truetype(str(chuan_bi.FONT_DIR / "BeVietnamPro-Black.ttf"), px); vien = max(3, px // 9)
         def xep(r):
@@ -238,7 +239,8 @@ def chen_bia(f, b, kho):
             ds = xep(r); break
         px -= 4
         if px < W * .04: sys.exit(f"[LOI] thu_bong.bia_chu dai qua, rut ngan: {o['chu']}")
-    for i, x in enumerate(ds): d.text((W / 2, H * y + i * px * 1.3), x, font=ch, fill=(255, 224, 110), anchor="ma", stroke_width=vien, stroke_fill=(34, 18, 10))
+    tren = H * float(y) if y is not None else H * (.86 if dung else .90) - len(ds) * px * 1.3
+    for i, x in enumerate(ds): d.text((W / 2, tren + i * px * 1.3), x, font=ch, fill=(255, 224, 110), anchor="ma", stroke_width=vien, stroke_fill=(34, 18, 10))
     im.save(f); print("[OK] tieu de:", f)
 def bia(P, ks):
     b = (doc(P / "scenes.json").get("thu_bong") or {}).get("bia_chu")
