@@ -20,12 +20,15 @@ Mẫu đầy đủ ở `vi-du/cho-noi/scenes.json`; các trường khác (`voice
 | Trường | Nghĩa |
 |---|---|
 | `thu` | `true` cho đoạn 15 đến 20 giây |
-| `tieng_giay` | tốc độ ước để tính thời lượng trước khi lồng tiếng |
+| `tieng_giay` | tốc độ ước để tính thời lượng và khoảng cách câu vặn trước khi lồng tiếng |
 | `tro_dua` | `[{gi, cai, tra}]`, `cai` và `tra` là cụm nguyên văn trong lời |
-| `van` | các cụm có câu vặn |
+| `van` | các cụm có câu vặn; `loi` ước khoảng cách gồm cả `pause_before` và `giu_cuoi`, cảnh báo trên 13,5 giây, báo lỗi trên 15 |
 | `khung` | `{tu, den}`; `den` là đầu cảnh có `pause_before` từ 0,4 |
 | `soi_chi` | `{gi, canh}`: vật xuyên suốt và mã cảnh có nó |
 | `lop` | mỗi cảnh `{tien, trung, hau, sang}` |
+| `bia_chu` | tùy chọn, tiêu đề chèn lên ảnh bìa: chuỗi, hoặc `{chu, y, y_ngang}`; `|` ép xuống dòng; mặc định chữ nằm phía dưới (đáy chữ ở 86% khung 9:16, 90% khung 16:9); `y`, `y_ngang` đặt mép trên của chữ theo chiều cao khung |
+
+Khóa `bia` ở cấp ngoài cùng là chuyện khác: giây lấy khung bìa khi không có `bia.png`.
 
 Mỗi cảnh thêm `y` (một ý) và `viec` (một hành động). `claims` gồm `id`, `text`, `nguon`.
 

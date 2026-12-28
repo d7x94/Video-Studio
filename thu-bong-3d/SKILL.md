@@ -1,11 +1,11 @@
 ---
 name: thu-bong-3d
-description: "Làm trọn video tiếng Việt kể chuyện vui có số liệu thật bằng thế giới thú bông 3D: trâu, vịt, heo lông mềm mặc áo bà ba, quấn khăn rằn; máy quay một mạch không cắt, đạo cụ nảy đúng tiếng nói, trò đùa cài sớm trả ở câu cuối, cú khựng tối trước kết. Hai khổ 9:16 (TikTok) và 16:9 (YouTube) bố cục riêng, 60 đến 240 giây, kèm bước chấm 7 yếu tố điện ảnh và gói giao (MP4, .srt, ảnh bìa, metadata, credits). Dùng khi người dùng gọi thu-bong-3d, nói 'thú bông kể chuyện', 'nhân vật lông mềm 3D', 'kể chuyện trải nghiệm có số liệu', 'giống clip chú chó bông kể chuyện', 'chuyện miền Tây hoạt hình 3D'. Không dùng cho ẩn dụ đồ vật không mặt (an-du-3d), nhiều vai thoại qua lại (tieu-pham-viet), kinh dị (kinh-di-pov-3d), hướng dẫn thao tác (video-studio). Cần cài kèm hai skill video-studio (giọng đọc, chuẩn âm, kiểm chứng, đóng gói) và an-du-3d (bộ dựng hình)."
+description: "Làm trọn video tiếng Việt kể chuyện vui có số liệu thật bằng thế giới thú bông 3D: trâu, vịt, heo lông mềm mặc áo bà ba, quấn khăn rằn; máy quay một mạch không cắt, đạo cụ nảy đúng tiếng nói, trò đùa cài sớm trả ở câu cuối, cú khựng tối trước kết. Khổ 9:16 (TikTok) và 16:9 (YouTube) bố cục riêng, giao cả hai hoặc một khổ, 60 đến 240 giây, kèm bước chấm 7 yếu tố điện ảnh và gói giao (MP4, .srt, ảnh bìa, metadata, credits). Dùng khi người dùng gọi thu-bong-3d, nói 'thú bông kể chuyện', 'nhân vật lông mềm 3D', 'kể chuyện trải nghiệm có số liệu', 'giống clip chú chó bông kể chuyện', 'chuyện miền Tây hoạt hình 3D'. Không dùng cho ẩn dụ đồ vật không mặt (an-du-3d), nhiều vai thoại qua lại (tieu-pham-viet), kinh dị (kinh-di-pov-3d), hướng dẫn thao tác (video-studio). Cần cài kèm hai skill video-studio (giọng đọc, chuẩn âm, kiểm chứng, đóng gói) và an-du-3d (bộ dựng hình)."
 ---
 
 # thu-bong-3d
 
-Phiên bản skill: 0.1.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.2.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Một con thú bông tỉnh bơ tự kể chuyện nó đi đâu, làm gì, bị gì; số liệu thật nằm trong đạo cụ. Hình dựng bằng bộ render CPU của `an-du-3d`, giọng và đóng gói của `video-studio`: **gọi, không chép**. Skill này thêm: thú bông có lông và mặt (`bong.py`), máy một mạch phải khai lý do (`may.py`), đạo cụ khóa vào tiếng (`hieu_ung.py`), chợ nổi (`song_nuoc.py`), dòng nguồn (`hau_ky.py`), soát kịch bản và chấm 7 yếu tố (`scripts/thu_bong.py`).
 
@@ -36,9 +36,11 @@ Dự án ở `~/studio/<slug>/`. `TB` = `python3 SKILL/scripts/thu_bong.py`. L�
 6. **Giọng đọc.** `TB tieng DU_AN`: lồng tiếng, mốc từng tiếng. Chỉ chạy khi kịch bản đã khóa.
 7. **Diễn xuất và máy.** Viết `canh.py` theo `references/dien-xuat-may-quay.md`. `TB bang DU_AN` soát cả hai khổ và ghi `bang-phan-canh.md`; `TB khung DU_AN [s03] [ngang]` xem khung thật.
 8. **Nhạc, tiếng động, phụ đề.** Khai trong `scenes.json` (`nhac`, `tieng`, `cum`); `TB moc DU_AN` tính lại khi chỉ sửa ba mục này.
-9. **Bản xem trước.** `TB xem DU_AN` ra hai file có tiếng, chạy `TB cham DU_AN`, tự xem `qa/bang-khung-*.jpg`, sửa trước.
-   **CỔNG 2: gửi hai bản xem trước và bảng chấm, dừng chờ người dùng duyệt.**
-10. **Render.** `TB dung DU_AN` rồi `TB bia DU_AN`.
+Từ bước 9, người dùng chỉ cần một khổ thì thêm `doc` (9:16) hoặc `ngang` (16:9) sau `DU_AN` ở `bang`, `xem`, `dung`, `tron`, `bia`, `cham`, `giao`; không ghi là cả hai. Khổ không chọn không bị chấm và không vào gói giao. `canh.py` vẫn khai máy quay cho cả hai khổ.
+
+9. **Bản xem trước.** `TB xem DU_AN` ra file có tiếng, chạy `TB cham DU_AN`, tự xem `qa/bang-khung-*.jpg`, sửa trước. Có cảnh báo khung tối thì xem đúng giây đó.
+   **CỔNG 2: gửi bản xem trước và bảng chấm, dừng chờ người dùng duyệt.**
+10. **Render.** Khai tiêu đề ảnh bìa ở `thu_bong.bia_chu` (trước khi `dung`), rồi `TB dung DU_AN` và `TB bia DU_AN`. Nhìn ảnh bìa: chữ đè mặt nhân vật thì chỉnh `y`, `y_ngang`.
 11. **QA.** `TB cham DU_AN` trên bản cuối. Nhìn bảng khung, nghe lại hết bài. Script không chấm được độ vui và chất hình: nói rõ phần nào do máy đo, phần nào do mắt.
 12. **Gói giao.** Viết `metadata.md`, `credits.md`, chạy `TB giao DU_AN`, kiểm `output/`. Không tự đăng tải; nhãn AI do người dùng quyết.
 
