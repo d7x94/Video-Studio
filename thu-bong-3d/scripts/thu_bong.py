@@ -94,7 +94,8 @@ def loi(P, im=False):
         if t: L.append(f"{s['id']}: lop thieu {', '.join(t)}")
         if not s.get("y") or not s.get("viec"): L.append(f"{s['id']}: thieu y (mot y) hoac viec (mot hanh dong)")
     b = B.get("bia_chu")
-    if b is not None and not str((b.get("chu") if isinstance(b, dict) else b) or "").strip(): L.append("thu_bong.bia_chu: chuoi tieu de, hoac {'chu': ..., 'y': ..., 'y_ngang': ...}")
+    o = b if isinstance(b, dict) else {"chu": b}
+    if b is not None and not (isinstance(o.get("chu"), str) and o["chu"].strip(" |") and all(o.get(q) is None or isinstance(o[q], (int, float)) and 0 <= o[q] < 1 for q in ("y", "y_ngang"))): L.append("thu_bong.bia_chu: chuoi tieu de, hoac {'chu': ..., 'y': ..., 'y_ngang': ...}")
     if not (D.get("nhac") or {}).get("cat"): L.append("nhac.cat trong: tat nhac truoc cu lat")
     print(f"{len(S)} canh, {len(tu)} tieng, uoc {dai:.1f} giay o {toc} tieng/giay")
     for x in L: print("[LOI]", x)
@@ -252,6 +253,8 @@ def giao(P, ks=("doc", "ngang")):
     khoa(P)
     for f in ("metadata.md", "credits.md", "kiem-chung.md", "bang-phan-canh.md"):
         if not (P / f).exists(): sys.exit(f"[LOI] thieu {f}")
+    b = (P / "bang-phan-canh.md").read_text(encoding="utf-8"); t = [k for k in ks if f"## Máy quay {TI_LE[k]}" not in b]   # xem, bang mot kho ghi de bang cua ca hai
+    if t: sys.exit(f"[LOI] bang-phan-canh.md thieu kho {', '.join(t)}: chay bang cho du kho se giao")
     for k in ks:
         f, la = video(P, k)
         if la != "ban cuoi" or cu(P, f): sys.exit(f"[LOI] ban cuoi {k} chua co hoac cu hon canh.py, scenes.json, thuvien/, giong doc: chay dung")
@@ -261,7 +264,10 @@ def giao(P, ks=("doc", "ngang")):
     for k, t in (("doc", "9x16"), ("ngang", "16x9")):   # an-du-3d giao moi kho da dung; bo kho khong chon (chua kiem)
         if k not in ks: (O / f"{P.name}_{t}.mp4").unlink(missing_ok=True); (O / f"bia_{t}.png").unlink(missing_ok=True)
     shutil.copy(P / "bang-phan-canh.md", O)
-    if (P / "qa/cham.md").exists(): shutil.copy(P / "qa/cham.md", O)
+    if (P / "qa/cham.md").exists():
+        c = re.search(r"Khổ đã chấm: ([^.]*)\.", (P / "qa/cham.md").read_text(encoding="utf-8")); t = [k for k in ks if not c or TI_LE[k] not in c[1]]
+        if t: print(f"[CANH BAO] qa/cham.md chua cham kho {', '.join(t)}: khong dua vao goi, chay cham cho du kho roi giao lai")
+        else: shutil.copy(P / "qa/cham.md", O)
     print("[OK] goi giao:", *sorted(f.name for f in O.iterdir()))
 
 def main():

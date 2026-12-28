@@ -2,7 +2,7 @@
 
 ## [0.2.0] - 2026-12-28
 ### Thêm
-- Giao một khổ: `bang`, `xem`, `cham`, `giao` nhận `doc` hoặc `ngang` (trước chỉ `dung`, `tron`, `bia`, `xem`). Khổ không chọn không bị chấm, không bị kiểm, không vào gói giao. Không ghi khổ thì vẫn cả hai. Gõ sai tên khổ thì dừng, trước đây làm cả hai.
+- Giao một khổ: `bang`, `xem`, `cham`, `giao` nhận `doc` hoặc `ngang` (trước chỉ `dung`, `tron`, `bia`, `xem`). Khổ không chọn không bị chấm, không bị kiểm, không vào gói giao. Không ghi khổ thì vẫn cả hai. Gõ sai tên khổ thì dừng, trước đây làm cả hai. `giao` dừng khi `bang-phan-canh.md` thiếu khổ sẽ giao, và không đưa `qa/cham.md` vào gói khi bảng đó chưa chấm đủ khổ.
 - `thu_bong.bia_chu`: `bia` tự chèn tiêu đề trong vùng an toàn; `giao` dựng lại ảnh bìa khi có khai trường này.
 - `cham` cảnh báo khung tối bất thường, in ra giây (không tính vào 7 yếu tố).
 
