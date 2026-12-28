@@ -5,7 +5,7 @@ description: "Làm video tiếng Việt 9:16 (TikTok, YouTube Shorts) và 16:9 (
 
 # an-du-3d
 
-Phiên bản skill: 0.14.1 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.15.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
 Biến một vấn đề khô (tiền, dân số, thói quen, công nghệ) thành **một thế giới ẩn dụ** và diễn số liệu bằng hành động của đồ vật. Hình dựng bằng bộ render C++ riêng chạy trên CPU (bóng mềm, sáng dội nướng sẵn, phản chiếu nước, nhòe chuyển động, xóa phông, hạt mềm cho lửa, khói, bụi, sương), cảnh viết bằng Python trên thư viện `thuvien/`. Giọng VieNeu, mốc từng tiếng và chuẩn hóa âm lượng lấy từ `video-studio` đang cài. Nhạc và tiếng động tổng hợp bằng code. Phông Be Vietnam Pro tải lần đầu từ google/fonts (ghim commit và sha256). Cần `g++` có OpenMP, ffmpeg, numpy, OpenCV, Pillow, scipy.
 
@@ -86,7 +86,7 @@ Góc nhìn dọc giữ nguyên nên vật cao bằng bản 9:16, chỉ thấy th
 
 Video 3 đến 4 phút (như clip mẫu hai) suy ra từ các số trên, chưa đo thật: máy 2 lõi nháp khoảng 36 đến 48 phút, bản cuối 4,5 đến 12 giờ; máy 4 lõi bản cuối khoảng 2,5 đến 3,5 giờ. Báo người dùng trước và chạy `cuoi` nền nhiều lượt.
 
-Khung thử (`thu`) của video 18 giây mất khoảng 1,5 phút. Sửa `engine/` hoặc `thuvien/` thì mọi cảnh được dựng lại. Video dài thì chạy `cuoi` ở nền nhiều lượt.
+Khung thử (`thu`) của video 18 giây mất khoảng 1,5 phút. Sửa `engine/` thì mọi cảnh được dựng lại. Sửa `thuvien/` hay phần chung của `canh.py` thì `nhap`, `cuoi` soát nội dung từng khung và chỉ dựng cảnh có khung khác (in `khung khong doi, giu hinh cu` cho cảnh được giữ). Video dài thì chạy `cuoi` ở nền nhiều lượt.
 
 ## Ràng buộc
 - Clip mẫu chỉ để học cách làm. Không dùng lại: vườn cây ăn trái làm đất nước, cây quấn khăn rằn, bầu cây ghi năm, cò lá dừa, vịt áo khoác, câu chữ của clip (mẫu một); ghế văn phòng dán nhãn làm người đi làm, thang máy làm tuổi, heo đất làm quỹ hưu, vịt thám tử, tranh cổ động "làm chăm làm lâu", câu chữ của clip (mẫu hai).

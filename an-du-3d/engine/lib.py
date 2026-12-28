@@ -1,4 +1,4 @@
-import numpy as np, ctypes as C, math, os
+import numpy as np, ctypes as C, hashlib, math, os
 import chuan_bi
 from PIL import ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -204,15 +204,17 @@ def vnoise3(P, sc, seed=0):
 # ---------------- vat lieu ----------------
 def rgb(h): return tuple(((int(h[i:i + 2], 16) / 255) / 12.92 if int(h[i:i + 2], 16) / 255 <= .04045 else ((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4) for i in (1, 3, 5))
 MATS = {}; TEXN = [0]; TEXC = {}
+MATD = []; TEXD = []   # dau noi dung theo so thu tu chat lieu, anh: dau_khung so noi dung, khong so so thu tu
 def mat(name, type_=0, c='#888888', c2=None, rough=.8, spec=.2, scale=1., bump=.3, tex=-1, emis=0., wrap=0.):
     if name in MATS: return name
     col = rgb(c); col2 = rgb(c2) if c2 else tuple(x * .55 for x in col)
     i = len(MATS); MATS[name] = i
-    a = np.array([type_, *col, *col2, rough, spec, scale, bump, tex, emis, wrap], np.float32); lib.r_mat(i, fp(a)); return name
+    a = np.array([type_, *col, *col2, rough, spec, scale, bump, tex, emis, wrap], np.float32); lib.r_mat(i, fp(a))
+    b = a.copy(); b[11] = min(tex, 0); MATD.append(hashlib.sha256(b.tobytes() + (TEXD[int(tex)] if tex >= 0 else b'')).digest()); return name
 def texture(key_, img):
     if key_ in TEXC: return TEXC[key_]
     a = np.ascontiguousarray(np.asarray(img.convert('RGB'), np.uint8)); i = TEXN[0]; TEXN[0] += 1
-    lib.r_tex(i, a.shape[1], a.shape[0], a.ctypes.data_as(C.POINTER(C.c_uint8))); TEXC[key_] = i; return i
+    lib.r_tex(i, a.shape[1], a.shape[0], a.ctypes.data_as(C.POINTER(C.c_uint8))); TEXD.append(hashlib.sha256(repr(a.shape).encode() + a.tobytes()).digest()); TEXC[key_] = i; return i
 
 # ---------------- khung va may ----------------
 class Frame:
@@ -247,6 +249,26 @@ AGX = None  # so 0..1: ep agx cho moi canh; render.py dat theo "mau_phim": "agx"
 BAO_HOA = 1.  # nhan vao env sat cua moi canh; render.py dat theo "bao_hoa" trong scenes.json
 XA_PX = 1.  # do lech cho phep cua luoi gian luoc, tinh bang diem anh cua khung xuat
 DIEM = Mesh([[0, 0, 0], [1e-4, 0, 0], [0, 1e-4, 0]], [[0, 1, 2]], [[0, 0, 1.]] * 3)
+def _dau_luoi(m, nho):
+    """dau noi dung mot luoi. nho: cache theo id cho luoi tinh, giu luoi song de id khong bi dung lai; xoa moi canh nhu Renderer.reset"""
+    if not m.dyn and id(m) in nho: return nho[id(m)][1]
+    h = hashlib.sha256(bytes([bool(m.dyn)]))
+    for a in (m.P, m.T, m.N, m.UV, m.C):
+        h.update(b'-' if a is None else repr(a.shape).encode()); h.update(b'' if a is None else np.ascontiguousarray(a).tobytes())
+    for e, x in getattr(m, 'xa', None) or (): h.update(repr(float(e)).encode() + _dau_luoi(x, nho))
+    d = h.digest()
+    if not m.dyn: nho[id(m)] = (m, d)
+    return d
+def dau_khung(F, nho):
+    """dau cua moi thu trong Frame ma Renderer.render doc. Them dau vao cho render thi them vao day, khong thi dem render giu nham hinh cu"""
+    h = hashlib.sha256(); e = dict(ENV); e.update(F.env)
+    if AGX is not None: e['agx'] = AGX
+    for k in sorted(e): h.update(k.encode() + np.asarray(e[k], np.float64).tobytes())
+    h.update(repr((float(BAO_HOA), float(XA_PX), len(F.it), len(F.pts), len(F.occ), len(F.mem), len(F.decal))).encode())
+    for a in (F.pts, F.occ, F.mem, F.cam, F.shadow): h.update(np.asarray(a, np.float32).tobytes())
+    for q in F.decal[:16]: h.update(np.asarray(q[0], np.float32).tobytes() + TEXD[q[1]] + TEXD[q[2]] + np.asarray(q[3:], np.float32).tobytes())
+    for mesh, mi, fl, seed, m in F.it: h.update(_dau_luoi(mesh, nho) + MATD[mi] + np.array([fl, seed, *np.asarray(m)[:3].ravel()], np.float32).tobytes())
+    return h.digest()
 class Renderer:
     def __init__(s): s.reg = {}; s.dynP = {}; s.baked = False
     def reset(s): s.reg = {}; s.dynP = {}; s.baked = False

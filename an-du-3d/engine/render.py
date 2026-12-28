@@ -5,7 +5,8 @@
 Vat rieng cua du an dat trong DU_AN/thuvien/*.py (duoc uu tien hon thuvien cua skill, vao khoa cache va goi nguon).
   render.py DU_AN bia RA.png              ham bia(t, g, F) trong canh.py, 1080x1920
   render.py DU_AN video W H fps ss TEN [ma canh...]   build/TEN/<canh>.mp4 roi noi thanh build/TEN.mp4
-Canh chi dung lai khi ma nguon cua canh, phan dung chung, loi doc hoac thong so doi (file .khoa)."""
+Canh khong dung lai khi ma nguon cua canh, phan dung chung, loi doc va thong so deu nhu cu (file .khoa). Ma doi ma moi khung van nhu cu
+(hinh hoc, chat lieu, anh, may, den, lop phu; file .noidung) thi cung giu; chi ma engine doi moi bat buoc dung lai het."""
 import hashlib, inspect, json, os, re, subprocess as sp, sys, time
 from pathlib import Path
 SK = Path(__file__).resolve().parent.parent
@@ -30,9 +31,28 @@ def spans():
 def khoa_het(extra):
     """khoa moi canh, tinh mot luot truoc khi dung: ma da nap tu dau, sua canh.py luc dang dung ma tinh khoa sau thi hinh cu mang khoa moi"""
     return {n: khoa(fn, st, en, extra) for n, st, en, fn in spans()}
-def khung(R, fn, st, g, W, H, ss, noi=False):
+def canh_khung(fn, st, g):
     F = Frame(); fn(g - st, g, F); Fp = Frame(); fn(g - st - 1 / 30, g - 1 / 30, Fp)
-    return np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss, noi=noi))
+    return F, Fp
+def khung(R, fn, st, g, W, H, ss, noi=False):
+    return np.ascontiguousarray(R.render(*canh_khung(fn, st, g), W, H, ss=ss, noi=noi))
+
+def dau_dau(W, H, fps, ss, a, b):
+    """dong dau file .noidung: nhung gi ngoai khung anh huong hinh (engine, thong so dung)"""
+    h = hashlib.sha256(f'{W} {H} {fps} {ss} {a} {b} {DUOI} {os.environ["AN_DU_TIA"]}'.encode())
+    for f in sorted([*(SK / 'engine').glob('*.py'), SK / 'engine/r.cpp']): h.update(f.read_bytes())
+    return h.hexdigest()
+def dau_mot(F, Fp, g, W, H, nho):
+    """dau mot khung: hai Frame (khung truoc cho nhoe) va lop phu (phu de, dong nguon) do tren nen den va nen trang"""
+    h = hashlib.sha256(lib.dau_khung(F, nho) + lib.dau_khung(Fp, nho))
+    for nen in (0, 255): h.update(np.ascontiguousarray(sub.draw(np.full((H, W, 3), nen, np.uint8), g)).tobytes())
+    return h.hexdigest()
+def nhu_cu(f, fn, st, W, H, fps, ss, a, b):
+    """True khi moi khung cua canh giong het lan dung truoc; dung ngay o khung dau tien khac"""
+    cu = f.read_text().split() if f.exists() else []
+    if len(cu) != b - a + 1 or cu[0] != dau_dau(W, H, fps, ss, a, b): return False
+    nho = {}
+    return all(dau_mot(*canh_khung(fn, st, i / fps), i / fps, W, H, nho) == cu[1 + i - a] for i in range(a, b))
 
 def khoa(fn, st, en, extra):
     goc = (P / 'canh.py').read_text(encoding='utf-8'); src = inspect.getsource(fn)
@@ -80,15 +100,19 @@ def video(W, H, fps, ss, ten, only):
     for n, st, en, fn in spans():
         a, b = round(st * fps), round(en * fps); f_mp4 = out / f'{n}.mp4'; f_k = out / f'{n}.khoa'; k = K[n]
         if n not in only and f_mp4.exists() and f_k.exists() and f_k.read_text() == k: continue
-        R.reset(); t0 = time.time(); tmp = out / f'{n}.tmp.mp4'
+        f_nd = out / f'{n}.noidung'
+        if n not in only and f_mp4.exists() and nhu_cu(f_nd, fn, st, W, H, fps, ss, a, b):
+            f_k.write_text(k); print(n, 'khung khong doi, giu hinh cu', flush=True); continue
+        f_nd.unlink(missing_ok=True); R.reset(); t0 = time.time(); tmp = out / f'{n}.tmp.mp4'; dau = [dau_dau(W, H, fps, ss, a, b)]; nho = {}
         p = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
                       '-vf', f'scale={KHO[0]}:{KHO[1]}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', *(('-preset', 'medium', '-crf', '16') if min(W, H) >= 1080 else ('-preset', 'veryfast', '-crf', '19')),
                       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', str(tmp)], stdin=sp.PIPE)
         for i in range(a, b):
-            g = i / fps; p.stdin.write(sub.draw(khung(R, fn, st, g, W, H, ss, noi=i > a), g).tobytes())
+            g = i / fps; F, Fp = canh_khung(fn, st, g); dau.append(dau_mot(F, Fp, g, W, H, nho))
+            p.stdin.write(sub.draw(np.ascontiguousarray(R.render(F, Fp, W, H, ss=ss, noi=i > a)), g).tobytes())
         p.stdin.close()
         if p.wait(): sys.exit(f'[LOI] ffmpeg canh {n}')
-        os.replace(tmp, f_mp4); f_k.write_text(k); print(n, b - a, f'khung, {(time.time() - t0) / max(1, b - a):.2f} giay/khung', flush=True)
+        os.replace(tmp, f_mp4); f_nd.write_text('\n'.join(dau)); f_k.write_text(k); print(n, b - a, f'khung, {(time.time() - t0) / max(1, b - a):.2f} giay/khung', flush=True)
     (out / 'list.txt').write_text(''.join(f"file '{n}.mp4'\n" for n, *_ in spans()))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(out / 'list.txt'), '-c', 'copy', str(P / 'build' / f'{ten}.mp4')], check=True)
 

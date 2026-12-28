@@ -5,9 +5,9 @@ description: "Làm trọn video tiếng Việt kể chuyện vui có số liệu
 
 # thu-bong-3d
 
-Phiên bản skill: 0.2.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
+Phiên bản skill: 0.3.0 (khớp file `VERSION`; xem `CHANGELOG.md`). `SKILL` là thư mục chứa file này.
 
-Một con thú bông tỉnh bơ tự kể chuyện nó đi đâu, làm gì, bị gì; số liệu thật nằm trong đạo cụ. Hình dựng bằng bộ render CPU của `an-du-3d`, giọng và đóng gói của `video-studio`: **gọi, không chép**. Skill này thêm: thú bông có lông và mặt (`bong.py`), máy một mạch phải khai lý do (`may.py`), đạo cụ khóa vào tiếng (`hieu_ung.py`), chợ nổi (`song_nuoc.py`), dòng nguồn (`hau_ky.py`), soát kịch bản và chấm 7 yếu tố (`scripts/thu_bong.py`).
+Một con thú bông tỉnh bơ tự kể chuyện nó đi đâu, làm gì, bị gì; số liệu thật nằm trong đạo cụ. Hình dựng bằng bộ render CPU của `an-du-3d`, giọng và đóng gói của `video-studio`: **gọi, không chép**. Skill này thêm: thú bông có lông và mặt (`bong.py`), máy một mạch phải khai lý do (`may.py`), đạo cụ khóa vào tiếng (`hieu_ung.py`), chợ nổi (`song_nuoc.py`), làng Bắc Bộ (`lang_bac.py`), dòng nguồn (`hau_ky.py`), soát kịch bản và chấm 7 yếu tố (`scripts/thu_bong.py`).
 
 Mặc định: người kể miền Nam (Thái Sơn), nhân vật chính là trâu con mặc áo bà ba, khăn rằn trắng đen. Đổi khi chuyện ở vùng khác.
 
@@ -32,7 +32,7 @@ Dự án ở `~/studio/<slug>/`. `TB` = `python3 SKILL/scripts/thu_bong.py`. L�
    **CỔNG 1: đưa nguyên văn lời đọc và nguồn, dừng chờ người dùng duyệt.** Duyệt xong: `video-studio/scripts/khoa_kich_ban.py khoa DU_AN`.
 3. **Casting, khóa nhân vật.** Chọn loài, áo, khăn, nón trong `references/nhan-vat-boi-canh.md`. Khai báo một lần ở đầu `canh.py`, cả video không đổi.
 4. **Phân cảnh.** Điền `y`, `viec` từng cảnh và `thu_bong.lop` (tiền, trung, hậu, sáng). Kiểm chi tiết văn hóa theo `references/van-hoa.md`.
-5. **Chất liệu, mô hình, bối cảnh.** Có sẵn: chợ nổi. Nơi khác thì viết `DU_AN/thuvien/<noi>.py`, không sửa `SKILL/`.
+5. **Chất liệu, mô hình, bối cảnh.** Có sẵn: chợ nổi (`song_nuoc.py`), làng Bắc Bộ (`lang_bac.py`). Nơi khác thì viết `DU_AN/thuvien/<noi>.py`, không sửa `SKILL/`.
 6. **Giọng đọc.** `TB tieng DU_AN`: lồng tiếng, mốc từng tiếng. Chỉ chạy khi kịch bản đã khóa.
 7. **Diễn xuất và máy.** Viết `canh.py` theo `references/dien-xuat-may-quay.md`. `TB bang DU_AN` soát cả hai khổ và ghi `bang-phan-canh.md`; `TB khung DU_AN [s03] [ngang]` xem khung thật.
 8. **Nhạc, tiếng động, phụ đề.** Khai trong `scenes.json` (`nhac`, `tieng`, `cum`); `TB moc DU_AN` tính lại khi chỉ sửa ba mục này.
