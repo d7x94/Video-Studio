@@ -197,11 +197,12 @@ function hand(g, x, y, ang, r, skin, kind, side) { g.save(); g.translate(x, y); 
 // tayCham: canh tay thoat tu ngoai khung vao, dau ngon tro dung (nx, ny) tren man hinh; ang = huong chi, r = co ban tay (px).
 // Cho can canh cham mui, chi vao vat khi khong ve ca nguoi
 function tayCham(g, nx, ny, ang, r, skin, ao) {
-  const cx = Math.cos(ang), cy = Math.sin(ang), wx = nx - cx * r * 1.86, wy = ny - cy * r * 1.86;
-  const q = (d, n) => [wx - cx * r * d - cy * r * n, wy - cy * r * d + cx * r * n + r * d * d * .012];
+  const cx = Math.cos(ang), cy = Math.sin(ang), wx = nx - cx * r * 1.8 - cy * r * .2, wy = ny - cy * r * 1.8 + cx * r * .2; // ngon tro lech .2r khoi truc ban tay
+  const xa = Math.max(17, 2900 / r), vong = d => d < 9 ? d * d * .012 : .972 + (d - 9) * .216; // tay ao dai qua mep khung o moi huong; vong xuong nhe roi thang
+  const q = (d, n) => [wx - cx * r * d - cy * r * n, wy - cy * r * d + cx * r * n + r * vong(d)];
   const hinh = (ds, col, net) => { g.beginPath(); ds.forEach(([d, n], i) => { const p = q(d, n); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.lineJoin = 'round'; g.fillStyle = col; g.fill(); St(g, 6, net); };
   hinh([[-.2, -.42], [1.1, -.56], [2.6, -.72], [2.6, .72], [1.1, .56], [-.2, .42]], skin, toi(skin, .4));
-  hinh([[2, -.92], [5, -1.08], [9, -1.3], [17, -1.7], [17, 1.7], [9, 1.3], [5, 1.08], [2, .92]], ao, toi(ao, .5));
+  hinh([[2, -.92], [5, -1.08], [9, -1.3], [17, -1.7], [xa, -1.7], [xa, 1.7], [17, 1.7], [9, 1.3], [5, 1.08], [2, .92]], ao, toi(ao, .5));
   hinh([[2, -.96], [2.45, -1], [2.45, 1], [2, .96]], toi(ao, .12), toi(ao, .5));
   hand(g, wx, wy, ang, r, skin, 'point', 1);
 }
@@ -447,8 +448,9 @@ function drawBody(g, ch, st) {
   R(g, -D.r * .2, sy - 40, D.r * .4, 46, 14, toi(ch.skin, .12));
   torso(g, ch, sy, hipY + bob, turn, back);
   if (st.mid) st.mid(g, ch, sy);
-  // tay dua vao vung mat ma khong khai armFront: ve sau dau thi mat ban tay, nen ve de len truoc
-  const front = st.armFront || [-1, 1].filter(sd => { if (!(sd < 0 ? st.hl : st.hr)) return false; const T = armTarget(sd);
+  // tay dua vao vung mat ma khong khai armFront: ve sau dau thi mat ban tay, nen ve de len truoc.
+  // Nhin tu sau lung thi khong: tay da ve truoc than, mat o phia ben kia dau
+  const front = st.armFront || (back ? [] : [-1, 1]).filter(sd => { if (!(sd < 0 ? st.hl : st.hr)) return false; const T = armTarget(sd);
     return Math.hypot(T[0] - turn * 14 - (st.headDx || 0), T[1] - (D.hy + drop)) < D.r * .95; });
   if (!back) [-1, 1].forEach(sd => { if (!behind.includes(sd) && !front.includes(sd)) doArm(sd); });
   if (st.chest) st.chest(g, ch, sy);

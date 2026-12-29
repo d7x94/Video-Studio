@@ -7,7 +7,7 @@ Sửa lỗi người dùng chỉ ra trên một video đã giao: dáng tay, bàn
 - `anhSang` không còn tự vẽ tia (`nang`, `trong-nha`): muốn có thì khai `tia: {}`. `tiaNang` làm mờ mép.
 - Bàn tay vẽ lại: găng tròn, ngón cái nhỏ ôm sát, `point` có ngón trỏ dài và ngón gập, `open` bốn ngón ngắn.
 - Tay hạ thấp gần hết tầm tự thẳng, không chìa khuỷu.
-- Bàn tay đưa vào vùng mặt không còn bị đầu che khi không khai `armFront`.
+- Bàn tay đưa vào vùng mặt không còn bị đầu che khi không khai `armFront` (trừ `view: 'back'` và tay phía xa khi quay đầu nhiều).
 - Thêm `tayCham` (tay thò từ ngoài khung vào chạm, chỉ).
 
 ## [0.21.0] - 2026-12-28

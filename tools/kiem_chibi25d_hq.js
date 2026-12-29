@@ -45,6 +45,19 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   const f = (a + b) / 150, T = [side * 10 * f, 120 * f], [El, Hd] = ctx.khopTay(S0, T, a, b, side, {});
   assert(Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay ha thap bi be khuyu');
 }
+// tayCham: dau ngon tro dung diem chi, tay ao ra khoi khung o moi huong. drawBody nhin tu sau: tay gan dau khong ve lan hai de len toc
+{
+  const toan = fs.readFileSync(path.join(HQ, 'e.js'), 'utf8').split('\n').filter(l => /^const (TAU|clamp|lerp|seg|sm|eio|eout|ein|back|bat|nay) /.test(l)).join('\n');
+  for (const r of [45, 55]) for (let i = 0; i < 8; i++) {
+    const ang = i * Math.PI / 4, diem = [], ngon = [], g = new Proxy({}, { get: (o, k) => o[k] ?? ((...a) => { if (k === 'moveTo' || k === 'lineTo') diem.push(a); }), set: (o, k, v) => (o[k] = v, true) });
+    const c = vm.createContext({ g, St() {}, toi: x => x, hand: (_, x, y, a, rr) => ngon.push(x + Math.cos(a) * rr * 1.8 + Math.sin(a) * rr * .2, y + Math.sin(a) * rr * 1.8 - Math.cos(a) * rr * .2) });
+    vm.runInContext(toan + '\n' + lay('chars.js', 'function tayCham(') + `;tayCham(g, 540, 900, ${ang}, ${r}, 'a', 'b');`, c);
+    assert(Math.hypot(ngon[0] - 540, ngon[1] - 900) < 1, 'tayCham: dau ngon lech diem chi');
+    const xa = diem.map(p => [p[0], p[1], Math.hypot(p[0] - 540, p[1] - 900)]).sort((p, q) => q[2] - p[2]).slice(0, 2);
+    assert(xa.every(([x, y]) => x < 0 || x > 1080 || y < 0 || y > 1920), `tayCham: tay ao cut trong khung, huong ${i * 45}`);
+  }
+  assert(/const front = st\.armFront \|\| \(back \? \[\] : /.test(fs.readFileSync(path.join(HQ, 'chars.js'), 'utf8')), 'nhin tu sau: tay gan dau bi ve de len toc');
+}
 // anh sang: khong anh sang nao tu co tia; khai `tia` thi co
 {
   const c = vm.createContext({});
