@@ -35,15 +35,15 @@ Phần tốn nhất là ngữ cảnh bị đọc lại ở mỗi lượt. Đo tr
 - Lệnh dài chạy nền và chờ thông báo, không hỏi thăm. Lọc log, chỉ lấy dòng `[LOI]`, `[XEM]`, `[OK]`.
 - Agent chấm chỉ nhận đường dẫn các trang `thu_N.jpg` và mục "Soi khung", dặn không đọc mã nguồn.
 
-## Hỏi trước khi lên Web
-Cần truy cập trang Web để lấy tư liệu (tìm, đọc, tải số liệu, nguồn, ảnh hay clip tham chiếu) thì hỏi người dùng để duyệt trước, rồi mới làm. Câu hỏi nêu trang hoặc từ khóa định dùng và cần lấy gì. "Chạy thẳng" hay "không cần duyệt kịch bản" không phải là duyệt việc này. Luật áp dụng cả cho agent kiểm chứng và mọi agent phụ: chưa được duyệt thì dặn chúng không lên Web. Chưa được duyệt, hoặc người dùng vắng mặt: dùng tư liệu người dùng đưa và tài liệu có sẵn trong skill, chọn đề tài tự tính được từ giả định (nói giả định ngay trong lời), bỏ câu cần nguồn, và ghi rõ lúc giao là chưa đối chiếu với tư liệu ngoài. Cài công cụ, phông, mô hình giọng theo bản đã ghim của `setup.sh` không tính là lấy tư liệu.
+## Trang Web bị chặn: hỏi để được thêm
+Trang được môi trường làm việc cho phép thì cứ dùng để lấy tư liệu. Cần một trang chưa được phép (mạng báo từ chối, ví dụ "Host not in allowlist") thì hỏi người dùng để họ duyệt thêm vào môi trường: nêu đúng tên miền, cần lấy gì và vì sao các trang đang được phép không thay được. Được duyệt và đã thêm thì mới thử lại; không đi đường vòng (trang chép lại, proxy, công cụ khác) để lấy nội dung trang bị chặn. Áp dụng cả khi "chạy thẳng" và cho agent phụ. Người dùng vắng mặt hoặc không duyệt: dùng trang được phép hoặc tư liệu có sẵn, bỏ câu không có nguồn, ghi lúc giao trang nào còn thiếu.
 
 ## Quy trình
 
 Dự án đặt ở `~/studio/<slug>/`, gồm `scenes.json` và `canh.py`. Vật hay bối cảnh mới đặt trong `DU_AN/thuvien/*.py` (được ưu tiên hơn `SKILL/thuvien`, vào khóa cache và gói nguồn): không sửa `SKILL/` cho một video riêng, vì gói nguồn không mang theo bản sửa đó. Tiếng động nhiều hoặc tính theo giây trong cảnh thì viết script riêng ghi `DU_AN/am-them.json` (dạng ở `references/ngu-phap-hinh.md`), chạy lại script đó mỗi khi mốc đổi. Tự làm trong phiên chính, không cần subagent trừ kiểm chứng, chấm lời và một lượt chấm khung.
 
 0. **Nhận việc.** Chạy nền `bash <video-studio>/scripts/setup.sh`, rồi `source ~/studio/studio.env`. Mặc định: 9:16, 60 giây, giọng Hải Đăng. Cần bản 16:9 thì thêm chữ `ngang` vào cuối lệnh (mục "Khổ 16:9"). Người dùng đòi chất lượng cao thì đặt `"do_tia": true` trong `scenes.json` ngay từ đầu (ánh sáng dội và phản chiếu dò tia, chỉ Linux x86_64, tải Embree 75 MB lần đầu, chậm hơn: xem bảng thời gian); bật muộn thì phải soi lại màu mọi cảnh. Sau bước 4, chạy `chay.py DU_AN uoc` (đo giây/khung có và không dò tia trên máy đang dùng), báo giờ dự kiến rồi mới chốt `do_tia`; chưa đo được thì dùng bảng dưới. Có tài liệu dự án thì đọc sổ video đã làm.
-1. **Ẩn dụ và lời.** Đọc `references/cong-thuc-kich-ban.md`; video từ 90 giây trở lên đọc thêm `references/phan-tich-mau-2.md`. Viết bảng ẩn dụ (kèm người chịu, điều đang tin, câu đổi ý) và 3 đến 5 câu mở, rồi `scenes.json` theo mẫu `vi-du/bao-gao/scenes.json`. Số thật phải có nguồn trong `claims`; không tự ngoại suy dự báo. Nguồn cần lấy từ Web thì theo mục "Hỏi trước khi lên Web". Đếm số chính trong lời trước khi lồng tiếng: `kiem` gợi ý tối đa khoảng 6 (khoảng 4 số mỗi 60 giây), nên gộp hoặc để số phụ trên biển. Chủ đề cơ thể, thói quen: theo khung riêng trong công thức.
+1. **Ẩn dụ và lời.** Đọc `references/cong-thuc-kich-ban.md`; video từ 90 giây trở lên đọc thêm `references/phan-tich-mau-2.md`. Viết bảng ẩn dụ (kèm người chịu, điều đang tin, câu đổi ý) và 3 đến 5 câu mở, rồi `scenes.json` theo mẫu `vi-du/bao-gao/scenes.json`. Số thật phải có nguồn trong `claims`; không tự ngoại suy dự báo. Trang nguồn bị chặn thì theo mục "Trang Web bị chặn". Đếm số chính trong lời trước khi lồng tiếng: `kiem` gợi ý tối đa khoảng 6 (khoảng 4 số mỗi 60 giây), nên gộp hoặc để số phụ trên biển. Chủ đề cơ thể, thói quen: theo khung riêng trong công thức.
    **Chấm lời** trước khi lồng tiếng, kể cả khi người dùng nói "chạy thẳng": giao một agent mới theo `agents/cham-kich-ban.md`, chưa đạt thì viết lại.
    **Cổng duyệt 1:** gửi bảng ẩn dụ, lời, nguồn. Chờ duyệt, trừ khi người dùng nói "chạy thẳng".
 2. **Tiếng.** `python3 SKILL/scripts/chay.py DU_AN tieng`, xem tổng thời lượng, chỉnh lời hoặc `speed`.
@@ -96,7 +96,7 @@ Khung thử (`thu`) của video 18 giây mất khoảng 1,5 phút. Sửa `engine
 ## Ràng buộc
 - Clip mẫu chỉ để học cách làm. Không dùng lại: vườn cây ăn trái làm đất nước, cây quấn khăn rằn, bầu cây ghi năm, cò lá dừa, vịt áo khoác, câu chữ của clip (mẫu một); ghế văn phòng dán nhãn làm người đi làm, thang máy làm tuổi, heo đất làm quỹ hưu, vịt thám tử, tranh cổ động "làm chăm làm lâu", câu chữ của clip (mẫu hai).
 - Số liệu, chính sách, sức khỏe: có nguồn uy tín, link cụ thể, không Wikipedia; nói rõ khi chưa kiểm được.
-- Không lên Web lấy tư liệu khi người dùng chưa duyệt (mục "Hỏi trước khi lên Web").
+- Trang Web chưa được môi trường cho phép: hỏi người dùng duyệt thêm (mục "Trang Web bị chặn").
 - Không đưa lời khuyên tài chính, y tế cá nhân; câu kết không phải chỉ định.
 - Không mở bằng "Ở thị trấn này".
 

@@ -4,7 +4,7 @@
 Rút từ một video 96,6 giây làm thật.
 
 ### Thêm
-- Luật hỏi người dùng duyệt trước khi truy cập Web lấy tư liệu (mục "Hỏi trước khi lên Web"), áp dụng cả khi "chạy thẳng".
+- Cần trang Web chưa được môi trường cho phép thì hỏi người dùng duyệt thêm (mục "Trang Web bị chặn"), áp dụng cả khi "chạy thẳng".
 - "Soi khung" mục 23 đến 25; đếm số chính trước khi lồng tiếng; video từ 90 giây đổi nền theo hồi; một số đo thời gian render.
 
 ### Sửa
