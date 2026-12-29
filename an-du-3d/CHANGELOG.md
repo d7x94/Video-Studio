@@ -1,5 +1,15 @@
 # Nhật ký thay đổi an-du-3d
 
+## [0.15.1] - 2026-12-29
+Rút từ một video 96,6 giây làm thật.
+
+### Thêm
+- Cần trang Web chưa được môi trường cho phép thì hỏi người dùng duyệt thêm (mục "Trang Web bị chặn"), áp dụng cả khi "chạy thẳng".
+- "Soi khung" mục 23 đến 25; đếm số chính trước khi lồng tiếng; video từ 90 giây đổi nền theo hồi; một số đo thời gian render.
+
+### Sửa
+- `lich_lat`: tờ đang lật rút về mép trên sớm hơn, không còn mảng nâu lớn (mặt sau thiếu sáng) phía trên lịch trong một hai khung.
+
 ## [0.15.0] - 2026-12-28
 ### Đổi
 - `nhap`, `cuoi`: mã chung đổi (`thuvien/`, phần dùng chung của `canh.py`) mà khung hình của một cảnh vẫn như cũ thì giữ hình cũ, không dựng lại. Máy dựng hình học của từng khung rồi so dấu nội dung (lưới, chất liệu, ảnh, máy, đèn, môi trường, lớp phụ đề và dòng nguồn) với lần dựng trước, khác ở khung nào thì dựng lại cả cảnh ngay. Sửa `engine/` vẫn dựng lại hết. Cảnh dựng bằng bản trước chưa có dấu nên lần đầu vẫn dựng lại.

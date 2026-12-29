@@ -130,6 +130,9 @@ Ví dụ: `vi-du/caphe/`. `from caphe import *` sau `kit`; cần đồng hồ th
 20. Xem khung đầu mỗi cảnh, không chỉ khung giữa: nhân vật nhảy lên hay máy còn gần thì hay cụt đầu.
 21. Mặt phẳng lộ nét thẳng sáng tối vô cớ khi cận cảnh thường do mặt trời lọt qua vật lưới, lá: đổi sang đèn điểm (`F.pts`) và nắng yếu cho cảnh đó.
 22. Vật cong nhìn cận mà viền gãy khúc: tăng số cạnh của `lathe`, `ellipsoid`; vật ở xa giữ ít cạnh.
+23. Nhân vật chính cùng tông với nền thì chìm (ví nâu đỏ đứng trước tường gạch đỏ): đổi màu một trong hai.
+24. Muốn nói vật to ra, nhỏ đi thì đặt cỡ cũ cạnh cỡ mới trong cùng khung; chỉ cận cảnh một cỡ thì không ai biết nó đã đổi.
+25. Bụi, lóe (`puff`) sáng màu đặt giữa máy và nhân vật thành quầng trắng như lỗi hình: để sát sàn, ít hạt, màu tối hơn.
 
 ## Độ sáng
 `nhap` và `kiem` đo `do_sang` (khoảng 0,35 đến 0,65) và `bao_hoa`. Chỉnh trong cảnh hoặc trong hàm dựng nền chung: `F.env['exposure']` (mặc định 0,95), cùng `sunc`, `sky` như `vi-du/bao-gao/canh.py`. Hạ `exposure` tác dụng ít hơn tưởng: nhân 0,8 chỉ làm `do_sang` giảm khoảng 0,045 (đo ngày 26/12/2026 trên ba khung của `vi-du/bao-gao`). Còn cao thì giảm thêm nắng, trời hoặc dùng màu vật, nền đậm hơn, rồi `nhap` lại. Không chỉnh màu tệp cuối bằng ffmpeg: gói nguồn không dựng lại ra đúng hình đã giao.

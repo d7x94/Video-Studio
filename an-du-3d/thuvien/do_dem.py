@@ -47,8 +47,8 @@ def lich_lat(F, m, cu, moi, k, key_='lich'):
     F.bien.append((' '.join(moi), (np.array([[sx * .31, sy * .39, 0, 1.] for sx in (-1, 1) for sy in (-1, 1)]) @ m.T)[:, :3]))
     k = clip(k)
     a = -math.pi * .92 * (k ** 1.6); top = .3875
-    # nua sau to giay rut dan ve mep tren roi het han o k = 1; van them vat (co 0) vi so vat phai khong doi giua hai khung, khong thi mat nhoe ca khung
-    to = M(m, T(0, top, .009 + .01 * k), Rx(a), Sc(1, 1 - sm(.7, 1., k), 1), T(0, -top, 0))
+    # to giay rut dan ve mep tren, truoc khi dung dung len (mat sau thieu sang, nhin nhu mang nau) thi gan het; van them vat (co 0) vi so vat phai khong doi giua hai khung, khong thi mat nhoe ca khung
+    to = M(m, T(0, top, .009 + .01 * k), Rx(a), Sc(1, 1 - sm(.3, .8, k), 1), T(0, -top, 0))
     F.add(LICH_TO, calendar_card(f'{key_}_cu_{"_".join(cu)}', *cu), to, cast=False)
     F.add(LICH_TO, 'lich_lung', M(to, T(0, 0, -.004), Ry(math.pi)), cast=False)  # mat sau khong in chu; lui 4 mm de hai mat khong tranh nhau do sau
 
