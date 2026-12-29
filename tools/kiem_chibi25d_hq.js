@@ -40,6 +40,18 @@ for (const [a, b] of [[56, 54], [84, 80], [76, 70], [72, 68]]) for (const side o
   const T = [side * 10, (a + b) * .8], [El, Hd] = ctx.khopTay(S0, T, a, b, side, { buong: true });
   assert(xa(Hd, T) < 1 && Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay buong bi be khuyu');
 }
+// khong khai `buong` ma dich nam han duoi vai, gan het tay: van gan thang (khuyu khong chia ra)
+for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
+  const f = (a + b) / 150, T = [side * 10 * f, 120 * f], [El, Hd] = ctx.khopTay(S0, T, a, b, side, {});
+  assert(Math.abs(El[0] - Hd[0] / 2) < (a + b) * .13, 'tay ha thap bi be khuyu');
+}
+// anh sang: khong anh sang nao tu co tia; khai `tia` thi co
+{
+  const c = vm.createContext({});
+  const s = fs.readFileSync(path.join(HQ, 'anh-sang.js'), 'utf8'), i = s.indexOf('const ANH_SANG'), j = s.indexOf('// ----------', i);
+  vm.runInContext(s.slice(i, j) + ';this.f = docAnhSang; this.ds = Object.keys(ANH_SANG);', c);
+  for (const ten of c.ds) { assert(!c.f(ten).tia, `anh sang ${ten} tu co tia`); assert(c.f({ ten, tia: {} }).tia.a > 0, `anh sang ${ten}: khai tia ma khong co`); }
+}
 // dong-tac.js: bieu cam phai co trong FACE; tay, goc nghieng khong nhay cho giua hai khung lien nhau
 {
   const doc = f => fs.readFileSync(path.join(HQ, f), 'utf8');

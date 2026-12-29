@@ -4,19 +4,21 @@
 // huong: huong TOI nguon sang (x phai, y xuong, z ve phia nguoi xem). khoi/loe/vien: do manh phan toi, phan sang, vien.
 // bong: {x, y} moi don vi cao do bong dai bay nhieu sang phai va len phia sau (y am: do ve phia nguoi xem), a do dam.
 const ANH_SANG = {
-  nang: { huong: [-.62, -.62, .48], sang: '#fff1cc', toi: '#7c3560', khoi: .36, loe: .30, vien: .55, mauVien: '#fff8e0', bong: { x: .62, y: .20, a: .36 }, mauBong: '#3b1d4e', suong: '#d8ecf2', kSuong: .30, mo: 5, bloom: .16, mau: ['#ffe9c0', '#6a3a60', .22], tia: { x: -120, y: -160, goc: .95, xoe: .75, dai: 1900, a: .09, col: '#fff0c4' } },
+  nang: { huong: [-.62, -.62, .48], sang: '#fff1cc', toi: '#7c3560', khoi: .36, loe: .30, vien: .55, mauVien: '#fff8e0', bong: { x: .62, y: .20, a: .36 }, mauBong: '#3b1d4e', suong: '#d8ecf2', kSuong: .30, mo: 5, bloom: .16, mau: ['#ffe9c0', '#6a3a60', .22] },
   chieu: { huong: [.70, -.34, .10], sang: '#ffc98a', toi: '#43265f', khoi: .46, loe: .34, vien: .95, mauVien: '#ffd9a0', bong: { x: -.80, y: -.30, a: .42 }, mauBong: '#2c1240', suong: '#f79a78', kSuong: .40, mo: 5, bloom: .30, mau: ['#ffb27a', '#43206a', .24] },
-  'trong-nha': { huong: [-.55, -.45, .55], sang: '#ffdca0', toi: '#2c1436', khoi: .48, loe: .30, vien: .60, mauVien: '#ffe2ae', bong: { x: .55, y: .16, a: .40 }, mauBong: '#160a1c', suong: '#6e4336', kSuong: .15, mo: 3, bloom: .26, mau: ['#ffcf8a', '#2a1240', .22], tia: { x: 330, y: 640, goc: 1.0, xoe: .5, dai: 1250, a: .11, col: '#ffd690' } },
+  'trong-nha': { huong: [-.55, -.45, .55], sang: '#ffdca0', toi: '#2c1436', khoi: .48, loe: .30, vien: .60, mauVien: '#ffe2ae', bong: { x: .55, y: .16, a: .40 }, mauBong: '#160a1c', suong: '#6e4336', kSuong: .15, mo: 3, bloom: .26, mau: ['#ffcf8a', '#2a1240', .22] },
   dem: { huong: [.50, -.70, .35], sang: '#cfe0ff', toi: '#141a48', khoi: .54, loe: .20, vien: .85, mauVien: '#bcd4ff', nhuom: ['#8c9ce0', .42], bong: { x: -.50, y: .18, a: .34 }, mauBong: '#0a0c26', suong: '#31407a', kSuong: .45, mo: 5, bloom: .30, mau: ['#9ab6ff', '#0e1038', .24] },
   mua: { huong: [-.15, -.85, .50], sang: '#e4ecff', toi: '#39406c', khoi: .36, loe: .10, vien: .32, mauVien: '#e8f0ff', nhuom: ['#aab4dc', .30], bong: { x: .06, y: .12, a: .22 }, mauBong: '#20233f', suong: '#9aa6c4', kSuong: .60, mo: 6, uot: .55, bloom: .12, mau: ['#b8c6ee', '#2c3260', .20] },
 };
 // 'ten' | {ten, ...ghi de} | null/false. Doi tuong tra ve dung lai giua cac khung (khoa lop nen theo .ma)
+// tia sang cung: ve theo toa do man hinh, khong di ra tu den hay cua so nao, nen khong bat san. Chi ve khi canh khai `tia`
+const TIA_MAC = { nang: { x: -120, y: -160, goc: .95, xoe: .75, dai: 1900, a: .09, col: '#fff0c4' }, 'trong-nha': { x: 330, y: 640, goc: 1.0, xoe: .5, dai: 1250, a: .11, col: '#ffd690' } };
 const _asDm = new Map();
 function docAnhSang(x) {
   if (!x) return null; const k = JSON.stringify(x); let r = _asDm.get(k); if (r) return r;
   const o = typeof x === 'string' ? { ten: x } : x, goc = ANH_SANG[o.ten || 'nang'];
   if (!goc) throw new Error(`khong co anh sang "${o.ten}": ${Object.keys(ANH_SANG).join(', ')}`);
-  r = { ...goc, ...o, bong: o.bong === false ? null : { ...goc.bong, ...o.bong } }; if (o.tia) { const n = ANH_SANG.nang.tia, phai = r.huong[0] > 0; r.tia = { ...(goc.tia || { ...n, x: phai ? 1080 - n.x : n.x, goc: phai ? Math.PI - n.goc : n.goc, col: goc.sang }), ...o.tia }; } // chieu, dem, mua khong co tia san: lay tia cua nang, dat cung phia nguon sang
+  r = { ...goc, ...o, bong: o.bong === false ? null : { ...goc.bong, ...o.bong } }; if (o.tia) { const n = TIA_MAC.nang, phai = r.huong[0] > 0; r.tia = { ...(TIA_MAC[o.ten || 'nang'] || { ...n, x: phai ? 1080 - n.x : n.x, goc: phai ? Math.PI - n.goc : n.goc, col: goc.sang }), ...o.tia }; } // chieu, dem, mua khong co tia san: lay tia cua nang, dat cung phia nguon sang
   const l = Math.hypot(...r.huong) || 1; r.huong = r.huong.map(v => v / l);
   r.ma = [r.suong, r.kSuong, r.mo].join(); _asDm.set(k, r); return r;
 }

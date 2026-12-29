@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.22.0] - 2026-12-29
+
+Sửa lỗi người dùng chỉ ra trên một video đã giao: dáng tay, bàn tay, tia sáng.
+
+- `anhSang` không còn tự vẽ tia (`nang`, `trong-nha`): muốn có thì khai `tia: {}`. `tiaNang` làm mờ mép.
+- Bàn tay vẽ lại: găng tròn, ngón cái nhỏ ôm sát, `point` có ngón trỏ dài và ngón gập, `open` bốn ngón ngắn.
+- Tay hạ thấp gần hết tầm tự thẳng, không chìa khuỷu.
+- Bàn tay đưa vào vùng mặt không còn bị đầu che khi không khai `armFront`.
+- Thêm `tayCham` (tay thò từ ngoài khung vào chạm, chỉ).
+
 ## [0.21.0] - 2026-12-28
 
 - `TR.ngua`, `TR.hangKy`: ngựa đứng, đi, phi, chồm, ngã, kèm kỵ sĩ (cầm giáo, gươm, cung).
