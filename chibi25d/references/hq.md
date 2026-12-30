@@ -159,6 +159,8 @@ const VIDEO = {
 
 **Thư viện người** (gia đình, miền quê): đọc `references/nhan-vat-hq.md` và dùng `NGUOI(...)` trước khi tự khai.
 
+**Thư viện phương tiện** (xe đạp, xe máy, xích lô, xe trâu, xe đẩy hàng, xuồng, ô tô, xe khách, xe tải): đọc `references/phuong-tien.md` và dùng `XE(...)` trước khi tự vẽ.
+
 **Thư viện con vật** (chó, mèo, gà, vịt, heo, trâu, bò): đọc `references/con-vat.md` và dùng `CON_VAT(...)` trước khi tự vẽ.
 
 **Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.

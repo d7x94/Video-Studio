@@ -52,6 +52,17 @@ DD.vat['con-vat'] = { canh: (g, C, t, o, u, h) => {
   if (o.di) { const a = ddMoc(o.di.luc ?? '+0', u.s, h), co = o.s ?? 1, b = diVat(v, t, a, a + (o.di.dai ?? giayVat(v, o.di.den - o.di.tu, co)), o.di.tu, o.di.den, co); Object.assign(st, b, { x: b.x + (o.x ?? 0), face: o.face ?? b.face }); }
   conVat(g, C, v, st);
 } };
+// phuong tien cua xe.js: {"vat": "xe", "loai": "xe-dap", "x", "z", "lai": "ME", "sau": ["NA"], "di": {"tu", "den", "luc", "dai"}, "mau", "con", "chu", "gio", "s"}
+const _XE_DA_DUNG = {};
+DD.vat.xe = { canh: (g, C, t, o, u, h, dv) => {
+  const rieng = {}; for (const k of ['mau', 'con', 'chu', 'gio']) if (o[k] != null) rieng[k] = o[k];
+  const khoa = o.loai + JSON.stringify(rieng), v = _XE_DA_DUNG[khoa] || (_XE_DA_DUNG[khoa] = XE(o.loai, rieng));
+  const ai = k => { const ch = dv[k]; if (!ch) throw new Error(`chua khai nhan vat "${k}"`); return ch; }, lai = o.lai && ai(o.lai);
+  const st = { ...o, t };
+  if (o.di) { const a = ddMoc(o.di.luc ?? '+0', u.s, h), b = diXe(v, t, a, a + (o.di.dai ?? u.d), o.di.tu, o.di.den, lai, o.s ?? 1); Object.assign(st, b, { x: b.x + (o.x ?? 0), face: o.face ?? b.face }); }
+  delete st.lai; delete st.sau; delete st.di;
+  xe(g, C, v, st, { lai, sau: [].concat(o.sau || []).map(ai) });
+} };
 DD.vat.ghe = { canh: (g, C, t, o) => ghe(g, C, o.x ?? 0, o.s ?? 1, o.y ?? 0, o.rot ?? 0) };
 DD.vat.bui = { canh: (g, C, t, o, u, h) => bui_(g, C, o.x ?? 0, t, ddMoc(o.luc ?? '+0', u.s, h)) };
 DD.vat.sao = { canh: (g, C, t, o) => sao(g, C, t, o.x ?? 0, o.y ?? -200, o.n ?? 6) };

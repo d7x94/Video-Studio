@@ -9,6 +9,8 @@ const CU = NGUOI('ong', { pk: ['tai-beo', 'dep-le'], mau: { shirt: '#8d8676', pa
 const KHACH1 = NGUOI('bo');
 const KHACH2 = NGUOI('co', { them: ['non-la'] });
 const KHACH3 = NGUOI('chu');
+const THO = NGUOI('anh'), BAC = NGUOI('bo', { them: ['non-la'], mau: { shirt: '#6a5a48' } });
+const XE_DAP = XE('xe-dap'), XE_TRAU = XE('xe-trau');
 
 // ---------- cay coi ----------
 // la nhon: hai cung cong tu goc toi ngon
@@ -219,6 +221,7 @@ const VIDEO = {
       }),
       // 2. khach ghe dong, moi nguoi mot viec
       goc(SC(2), may_(-20, 10, -300, -290, 1.16, 1.26), DUONG, (g, C, t, u) => {
+        xe(g, C, XE_DAP, { t, ...diXe(XE_DAP, t, u.s - .6, u.s + 5, -760, 760), z: 440, nen: true }, { lai: THO });
         const muc = .5 - .5 * Math.cos((t - SC(2)) * 2.5);
         dv(g, C, ME, t, { x: 0, z: 90, face: -.45, sit: 1, seat: 55, dui: true, expr: 'happy', hr: [lerp(-6, 66, muc), lerp(30, -8, muc)], armFront: [1], nam: { r: { truc: -.6, m: 1 } }, or: (x, hx, hy) => muoi(x, hx, hy, lerp(2.2, .9, muc), 66, muc > .5 ? 1 : 0) });
         const an = .5 - .5 * Math.cos(t * 4.2), coT = { x: -370, z: 60, face: .75, expr: an > .7 ? 'calm' : 'happy', mouth: an > .7 ? 'o' : 'chew', hr: [lerp(30, 8, an), lerp(44, -34, an)], hl: [20, 50], armFront: [-1, 1], nam: { l: { truc: Math.PI / 2, m: -1, luon: true } }, or: (x, hx, hy) => thiaMen(x, hx, hy, hx - 24, hy - 34) };
@@ -274,6 +277,7 @@ const VIDEO = {
       }, { in: 'flash' }),
       // 5. duong ve: Na di truoc, me ganh theo sau
       goc(SC(5), may_(-160, 180, -300, -300, 1.3, 1.36), CHIEU, (g, C, t, u) => {
+        xe(g, C, XE_TRAU, { t, ...diXe(XE_TRAU, t, u.s - 1, u.s + 6, 230, 640), z: 430, nen: true }, { lai: BAC });
         const n = diNghieng(NA, t, u.s - .3, u.e + .5, -170, 370), m = diNghieng(ME, t, u.s - .3, u.e + .5, -540, 0, 'nang');
         dv(g, C, ME, t, { ...m, z: 60, expr: 'worry', nod: .24, ...CAM_DO(ME, 'ganh', { walk: m.walk, hang: 'che' }) });
         dv(g, C, NA, t, { ...n, z: -50, expr: 'grumpy', nod: .7, hr: [34, 34], hl: [26, 40] });
