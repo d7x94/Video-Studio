@@ -6,13 +6,17 @@ Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.
 
 - `hq/nhan-vat.js`: `NGUOI` (12 mẫu người theo tuổi và giới, 13 bộ đồ, phụ kiện), kiểu tóc mới, `CAM_DO` (giỏ, gậy, quạt mo, quang gánh).
 - `hq/danh_muc.js`: tấm xem nhân vật và tổ hợp đồ.
-- `chars.js`: thêm móc nối cho thư viện (tóc, áo, quần, dép, mặt) `st.dui` (đùi khi ngồi) và `expr: 'oa'` (khóc òa); 
+- `chars.js`: thêm móc nối cho thư viện (tóc, áo, quần, dép, mặt), `st.dui` (đùi khi ngồi) và `expr: 'oa'` (khóc òa).
 - Tay và dáng đứng vẽ lại cho mọi nhân vật hq: tay thon liền khối với vai, khuỷu chỉ cong nhẹ khi buông; vai ngang hơn.
 - Tỷ lệ mới cho mọi nhân vật hq: đầu nhỏ hơn, chân dài hơn, thân thon hơn. Video cũ dựng lại sẽ khác dáng và đầu nằm cao hơn: cảnh đặt đạo cụ theo toạ độ cứng cần xem lại.
 - `hq/nghieng.js`: góc nghiêng `view: 'side'` cho đứng và đi bộ (gập gối, chạm gót, nhấc mũi, nhấp nhô), cầm đồ và gánh. `soat` không tính tay đánh khi đi nghiêng là tay giật.
 - Sau góp ý trên video: mặt nghiêng trẻ em vẽ riêng (trán tròn, mũi hạt, cằm ngắn, mắt to, mái, đuôi tóc buộc bên), sửa dáng tay kiểu chim cánh cụt, cảnh níu áo và bưng bát trong `vi-du/hq-gia-dinh`.
 - `references/nhan-vat-hq.md`, ví dụ `vi-du/hq-gia-dinh`.
 - `soat` thêm cảnh báo `TAY-CUT`. Biến của thư viện đặt tên dài (`BO_DO`, `PHU_KIEN`, `NGUOI_MAU`, `NGUOI_NU`) vì tên ngắn trùng với file cảnh (`vi-du/hq-tran` không dựng được); `tools/kiem_chibi25d_hq.js` kiểm tên trùng với mọi `vi-du/*/v*.js`.
+- Góc nghiêng vẽ đủ mọi bộ đồ và phụ kiện của thư viện (khăn rằn đầu, khăn mỏ quạ, khăn vấn, nón bảo hiểm, nơ, khăn quàng, tạp dề, ủng, váy liền, áo mưa, tứ thân trước đó mất mà không báo), tóc `bob long pony bun granny`, mũ `hood pot`, nước mắt, và nghe theo `st.blink`. Dép khai sau thắng dép khai trước, như góc thẳng.
+- `tayToi` dùng chung gốc vai với `drawBody` (bản nháp lệch theo vai cũ nên tay không tới đúng đồ vật); tóc `xoaDai` lệch theo đầu khi quay mặt.
+- `vi-du/hq-mau`, `vi-du/hq-mau-canh`: hạ người ở hai cảnh lau ghế để khăn chạm mặt ghế theo tỷ lệ mới.
+- `tools/kiem_chibi25d_hq.js`: kiểm góc nghiêng có vẽ từng bộ đồ, phụ kiện, và `tayToi` tới đúng điểm.
 - Chưa có: thư viện con vật, phương tiện.
 
 ## [0.22.0] - 2026-12-29

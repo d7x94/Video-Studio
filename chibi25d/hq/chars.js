@@ -415,6 +415,9 @@ function buocChan(walk, sd, L, chay, chan) {
   const u = (p - s) / (1 - s);
   return { off: -nua + 2 * nua * sm(u), nhac: Math.sin(u * Math.PI) * chan * (chay ? .36 : .18), s };
 }
+// goc tay o vai: drawBody va tayToi phai dung chung, lech la tay khong toi dung do vat
+function viTriVai(D, sd, turn, sy) { return [sd * D.sw * .43 * (1 - Math.abs(turn) * .3) + turn * 6, sy + 6]; }
+const LECH_DAU = 7; // dau lech theo huong nhin (nhan voi turn)
 // ve toan than tai goc (0,0) = giua hai ban chan
 function drawBody(g, ch, st) {
   // goc nghieng han (nghieng.js): moi co dung va di bo
@@ -456,7 +459,7 @@ function drawBody(g, ch, st) {
   }); if (ch.chanFn) ch.chanFn(g, ch, { hipY: hipY + bob, sy, feet, turn, sit, back }); };
   // tay
   const lean = gocNghieng(st);
-  const shoulder = sd => [sd * D.sw * .43 * (1 - Math.abs(turn) * .3) + turn * 6, sy + 6];
+  const shoulder = sd => viTriVai(D, sd, turn, sy);
   const hands = {};
   const armTarget = sd => { const h = sd < 0 ? st.hl : st.hr, S0 = shoulder(sd);
     if (h) { const q = typeof h === 'function' ? h(t) : h; return [S0[0] + q[0] * (D.a + D.b) / 150, S0[1] + q[1] * (D.a + D.b) / 150]; }
@@ -487,11 +490,11 @@ function drawBody(g, ch, st) {
   // tay dua vao vung mat ma khong khai armFront: ve sau dau thi mat ban tay, nen ve de len truoc.
   // Nhin tu sau lung thi khong: tay da ve truoc than, mat o phia ben kia dau
   const front = st.armFront || (back ? [] : [-1, 1]).filter(sd => { if (!(sd < 0 ? st.hl : st.hr)) return false; const T = armTarget(sd);
-    return Math.hypot(T[0] - turn * 14 - (st.headDx || 0), T[1] - (D.hy + drop)) < D.r * .95; });
+    return Math.hypot(T[0] - turn * LECH_DAU - (st.headDx || 0), T[1] - (D.hy + drop)) < D.r * .95; });
   if (!back) [-1, 1].forEach(sd => { if (!behind.includes(sd) && !front.includes(sd)) doArm(sd); });
   if (st.chest) st.chest(g, ch, sy);
   // dau
-  g.save(); const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * 7 + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0));
+  g.save(); const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * LECH_DAU + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0));
   if (ch.dang) g.scale(ch.dang[0], ch.dang[1]);
   (ch.headFn || head)(g, ch, st, f, D.r, turn); g.restore();
   front.forEach(sd => { if (!behind.includes(sd)) doArm(sd); });
@@ -528,7 +531,7 @@ function lit(g, sx, sy, s, box, L, draw, as) { // as: {dau: [x, y, rx, ry] theo 
   g.save(); if (L.blur) g.filter = `blur(${L.blur}px)`; g.drawImage(c, 0, 0, w, h, x0, y0, w, h); g.restore();
 }
 // tam dau theo toa do than, da tinh ngoi, khuyu, nghieng
-function tamDau(ch, st) { if (st.view === 'side') return dauNghiengViTri(ch, st); const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * 7, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
+function tamDau(ch, st) { if (st.view === 'side') return dauNghiengViTri(ch, st); const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * LECH_DAU, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
 function dauSang(ch, st) { const [x, y] = raManHinh(tamDau(ch, st), st), r = ch.D.r; return [x, y, r * 1.22 * (st.sx || 1), r * 1.08 * (st.sy || 1)]; } // hop dau cho anh-sang.js
 // ve nhan vat tai the gioi (X, Z), y do cao so voi dat
 function actor(g, C, ch, st, L) {
@@ -548,5 +551,5 @@ function actor(g, C, ch, st, L) {
 function diBo(t, ta, tb, xa, xb, stride) { const k = seg(t, ta, tb), x = lerp(xa, xb, k), moving = t > ta && t < tb; return { x, walk: moving ? Math.abs(x - xa) / stride : null, moving }; }
 
 // tayToi: diem (X, Y) theo toa do than nhan vat -> gia tri hl/hr (dung khi diem cam nam tren do vat)
-function tayToi(ch, sd, X, Y, face = 0) { const D = ch.D, turn = clamp(face, -1, 1), sx = sd * D.sw * .47 * (1 - Math.abs(turn) * .3) + turn * 6, k = 150 / (D.a + D.b);
-  return [(X - sx) * k, (Y - (D.sy + 14)) * k]; }
+function tayToi(ch, sd, X, Y, face = 0) { const D = ch.D, [sx, sy] = viTriVai(D, sd, clamp(face, -1, 1), D.sy), k = 150 / (D.a + D.b);
+  return [(X - sx) * k, (Y - sy) * k]; }

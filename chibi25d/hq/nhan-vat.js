@@ -76,7 +76,7 @@ const TOC = {
   // nu: toc dai thang xoa sau lung, mai thua
   xoaDai: {
     than(g, ch, o) { if (o.back) return; const r = ch.D.r, K = khoiDau(r, clamp(o.st.face || 0, -1, 1)), h = hairGrad(g, ch, r), e = toi(ch.hair, .55), sway = (o.st.sway || 0) + noise(o.st.t * 1.1 + ch.seed * 7, 3) * r * .03;
-      g.save(); g.translate(0, o.hipY); g.rotate(o.lean); g.translate(clamp(o.st.face || 0, -1, 1) * 14 - K.T * r * .1, -o.hipY + ch.D.hy + (o.sy - ch.D.sy));
+      g.save(); g.translate(0, o.hipY); g.rotate(o.lean); g.translate(clamp(o.st.face || 0, -1, 1) * LECH_DAU - K.T * r * .1, -o.hipY + ch.D.hy + (o.sy - ch.D.sy));
       lock(g, [-r * 1.06, -r * .3, -r * 1.22, r * .6, -r * 1.04 + sway, r * 1.34, -r * .98 + sway, r * 1.66, -r * .8 + sway, r * 1.46, -r * .62 + sway, r * 1.74, -r * .4, r * 1.4, 0, r * 1.2, r * .4, r * 1.4, r * .62 + sway, r * 1.74, r * .8 + sway, r * 1.46, r * .98 + sway, r * 1.66, r * 1.04 + sway, r * 1.34, r * 1.22, r * .6, r * 1.06, -r * .3, 0, -r * 1.7, -r * 1.06, -r * .3], h, e);
       for (const sd of [-1, 1]) curve(g, sd * r * .96, r * .4, sd * r * .98, r * 1.0, sd * r * .82 + sway, r * 1.44, 3, rgba(sang(ch.hair, .35), .4));
       g.restore(); },
@@ -114,12 +114,12 @@ const TOC = {
 const hoaTiet = (g, ch, x, y, c, k = 1) => { for (let i = 0; i < 5; i++) E(g, x + Math.cos(i * 1.256) * 6 * k, y + Math.sin(i * 1.256) * 6 * k, 4.6 * k, 4.6 * k, rgba(c, .85)); E(g, x, y, 3 * k, 3 * k, '#ffd24a'); };
 const cucAo = (g, x, y0, y1, n, mau) => { for (let i = 0; i < n; i++) { const y = lerp(y0, y1, i / Math.max(1, n - 1)); E(g, x, y, 4.6, 4.6, mau); St(g, 2, rgba('#3b2140', .45)); } };
 function quanHoa(g, ch, P, i) { const [a, b, c] = P, n = 6, r = rng(ch.seed + 20 + i); for (let k = 1; k < n; k++) { const p = qpt(a, b, c, k / n); hoaTiet(g, ch, p[0] + (r() - .5) * ch.D.lw * .5, p[1] + (r() - .5) * 8, ch.hoaMau || '#fff3f6', .55); } }
-function chanVay(dai, mau) { return (g, ch, o) => {
+function chanVay(dai, mau) { return Object.assign((g, ch, o) => {
   const D = ch.D, y0 = o.hipY - 14, y1 = Math.min(-16, o.hipY + -D.hy2 * dai + (o.sit > .5 ? -20 : 0)), w0 = D.hw * .5, w1 = D.hw * (.62 + dai * .12), c = mau || ch.pants;
   g.beginPath(); g.moveTo(-w0, y0); g.quadraticCurveTo(-w1 * .9, (y0 + y1) / 2, -w1, y1); g.quadraticCurveTo(0, y1 + 16, w1, y1); g.quadraticCurveTo(w1 * .9, (y0 + y1) / 2, w0, y0); g.closePath();
   g.fillStyle = lg(g, -w1, y0, w1, y1, [sang(c, .14), c, toi(c, .3)]); g.fill(); St(g, 4.5, toi(c, .5));
   for (const k of [-.55, -.18, .2, .56]) curve(g, k * w0, y0 + 16, k * w1 * .95, (y0 + y1) / 2, k * w1 * 1.04, y1 + 6, 3, rgba(toi(c, .55), .55));
-}; }
+}, { dai, mau }); } // dai, mau: nghieng.js doc de ve vay cung co
 function coBeTron(g, o, mau, vien) { for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx, o.sy + 2); g.quadraticCurveTo(o.dx + sd * o.sw * .1, o.sy + 28, o.dx + sd * o.sw * .3, o.sy + 4); g.quadraticCurveTo(o.dx + sd * o.sw * .28, o.sy - 14, o.dx + sd * o.sw * .18, o.sy - 16); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 3.5, vien); } }
 function coBe(g, o, mau, vien) { for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx + sd * 2, o.sy + 4); g.lineTo(o.dx + sd * o.sw * .2, o.sy - 16); g.lineTo(o.dx + sd * o.sw * .36, o.sy + 2); g.lineTo(o.dx + sd * o.sw * .24, o.sy + 24); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 3.5, vien); } }
 function daiLung(g, o, ch, mau) { const y = o.hy - 6; g.beginPath(); g.moveTo(-o.bw, y); g.quadraticCurveTo(0, y + 12, o.bw, y); g.lineTo(o.bw, y + 20); g.quadraticCurveTo(0, y + 32, -o.bw, y + 20); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 3.5, toi(mau, .5)); R(g, o.dx - 12, y + 6, 24, 22, 5, '#d9b86a'); St(g, 3, '#7c5a34'); }
@@ -132,7 +132,7 @@ const BO_DO = {
   'thun-dui': { shirtType: 'tee', tayGon: true, shorts: true },
   'so-mi': { shirtType: 'somi', tayDai: true, aoFn(g, ch, o) { if (o.back) { curve(g, -o.sw * .24, o.sy - 8, 0, o.sy + 4, o.sw * .24, o.sy - 8, 5, o.e); return; } line(g, [[o.dx, o.sy + 8], [o.dx, o.bot]], 3.5, rgba(o.e, .7)); cucAo(g, o.dx + 8, o.sy + 30, o.hy - 24, 3, '#f6f1e6'); coBe(g, o, sang(ch.shirt, .24), o.e); R(g, o.dx + o.sw * .1, o.sy + 40, o.sw * .2, 30, 4, null); St(g, 3, rgba(o.e, .7)); daiLung(g, o, ch, '#4a3128'); } },
   // dong phuc hoc sinh: so mi trang ngan tay, khan quang do, quan xanh (nu: chan vay)
-  'dong-phuc': { shirtType: 'somi', tayDai: false, tayGon: true, shirt: '#f4f4f8', pants: '#2c3a6b', aoFn(g, ch, o) {
+  'dong-phuc': { shirtType: 'somi', khanQuang: true, tayDai: false, tayGon: true, shirt: '#f4f4f8', pants: '#2c3a6b', aoFn(g, ch, o) {
     if (o.back) { g.beginPath(); g.moveTo(-o.sw * .34, o.sy - 12); g.lineTo(0, o.sy + 40); g.lineTo(o.sw * .34, o.sy - 12); g.closePath(); g.fillStyle = '#d8342c'; g.fill(); St(g, 3.5, '#8a1c1c'); return; }
     line(g, [[o.dx, o.sy + 46], [o.dx, o.bot]], 3, rgba(o.e, .5)); cucAo(g, o.dx + 8, o.sy + 62, o.hy - 14, 2, '#dfe2ee'); coBe(g, o, '#ffffff', rgba(o.e, .9));
     for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx + sd * o.sw * .23, o.sy - 10); g.lineTo(o.dx + sd * 3, o.sy + 24); g.lineTo(o.dx + sd * 24, o.sy + 58); g.lineTo(o.dx + sd * 9, o.sy + 62); g.lineTo(o.dx - sd * 7, o.sy + 24); g.closePath(); g.fillStyle = sd < 0 ? '#e23c30' : '#c92f28'; g.fill(); St(g, 3, '#8a1c1c'); }
@@ -220,7 +220,7 @@ const PHU_KIEN = {
     g.beginPath(); g.moveTo(-r * .96 + d, -r * .74); g.bezierCurveTo(-r * 1.22, -r * .68, -r * 1.34, -r * .42, -r * 1.42, -r * .12); g.quadraticCurveTo(-r * 1.18, -r * .22, -r * .98, -r * .36); g.quadraticCurveTo(-r * .72, -r * .46, -r * .46 + d, -r * .5); g.quadraticCurveTo(-r * .2 + d, -r * .64, d, -r * .52); g.quadraticCurveTo(r * .24 + d, -r * .42, r * .5 + d, -r * .52); g.quadraticCurveTo(r * .74, -r * .48, r * .98, -r * .36); g.quadraticCurveTo(r * 1.18, -r * .22, r * 1.42, -r * .12); g.bezierCurveTo(r * 1.34, -r * .42, r * 1.22, -r * .68, r * .96 + d, -r * .74); g.quadraticCurveTo(d, -r * .9, -r * .96 + d, -r * .74); g.closePath(); g.fillStyle = lg(g, 0, -r * .9, 0, -r * .2, [c, toi(c, .12)]); g.fill(); St(g, 4.5, e);
     curve(g, -r * 1.14, -r * .42, d, -r * .84, r * 1.14, -r * .42, 2.5, rgba(sang(c, .5), .55)); curve(g, -r * .9 + d, -r * .78, d, -r * .92, r * .9 + d, -r * .78, 7, toi(c, .2)); } },
   'no-toc': { _dau(g, ch, r, K, o) { if (o.back) return; const [x, y] = K.p(r * .62, -r * .76), c = ch.tie || '#ff5f74'; g.save(); g.translate(x, y); g.rotate(.4); for (const sd of [-1, 1]) lock(g, [0, 0, sd * r * .3, -r * .26, sd * r * .34, -r * .02, sd * r * .36, r * .2, 0, 0], c, toi(c, .5)); E(g, 0, 0, r * .08, r * .09, sang(c, .2)); St(g, 3, toi(c, .5)); g.restore(); } },
-  'khan-quang': { _ao(g, ch, o) { if (o.back) return; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx + sd * o.sw * .23, o.sy - 10); g.lineTo(o.dx + sd * 3, o.sy + 24); g.lineTo(o.dx + sd * 24, o.sy + 56); g.lineTo(o.dx - sd * 6, o.sy + 22); g.closePath(); g.fillStyle = '#d8342c'; g.fill(); St(g, 3, '#8a1c1c'); } E(g, o.dx, o.sy + 23, 10, 8, '#e8473a'); St(g, 3, '#8a1c1c'); } },
+  'khan-quang': { khanQuang: true, _ao(g, ch, o) { if (o.back) return; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx + sd * o.sw * .23, o.sy - 10); g.lineTo(o.dx + sd * 3, o.sy + 24); g.lineTo(o.dx + sd * 24, o.sy + 56); g.lineTo(o.dx - sd * 6, o.sy + 22); g.closePath(); g.fillStyle = '#d8342c'; g.fill(); St(g, 3, '#8a1c1c'); } E(g, o.dx, o.sy + 23, 10, 8, '#e8473a'); St(g, 3, '#8a1c1c'); } },
   'ba-lo': { _sau(g, ch, o) { if (!o.back) baLo(g, ch, o); }, _truoc(g, ch, o) { if (o.back) baLo(g, ch, o); }, _ao: quaiBaLo },
   'tap-de': { apron: '#8fb8a8' },
   // dep, chan

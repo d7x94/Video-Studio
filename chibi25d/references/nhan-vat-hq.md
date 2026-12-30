@@ -1,6 +1,6 @@
 # Thư viện nhân vật (bộ hq)
 
-Dùng cho chuyện gia đình, miền quê: chọn mẫu người có sẵn rồi đổi màu, bộ đồ, phụ kiện theo truyện. Chỉ khai `nv()` mới khi thư viện không có người cần. Đã đợt 1 là người; chưa có thư viện con vật, phương tiện.
+Dùng cho chuyện gia đình, miền quê: chọn mẫu người có sẵn rồi đổi màu, bộ đồ, phụ kiện theo truyện. Chỉ khai `nv()` mới khi thư viện không có người cần. Mới có đợt 1 là người; chưa có thư viện con vật, phương tiện.
 
 ```js
 const BA = NGUOI('ba');
