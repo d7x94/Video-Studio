@@ -192,16 +192,14 @@ const VIDEO = {
     const dv = (g, C, ch, t, o) => actor(g, C, ch, { t, ...o });
     const vat = (g, C, X, Y, Z, fn) => at(g, C, X, Y, Z, fn);
     const di = (t, ta, tb, xa, xb, stride) => { const b = diBo(t, ta, tb, xa, xb, stride); return { x: b.x, walk: b.walk, chuky: stride }; }; // chan bam dat
-    // di bo nhin nghieng: chu ky theo chan nhan vat; buoc giam dan truoc khi dung de khong giat
-    const diN = (ch, t, ta, tb, xa, xb) => { const b = diBo(t, ta, tb, xa, xb, buocNghieng(ch)); return { view: 'side', x: b.x, walk: t < tb ? b.walk : null, buoc: sm(clamp((tb - t) / .28)), face: xb >= xa ? 1 : -1 }; };
     const hang = (g, C, t, day, bat = 3) => vat(g, C, 0, 0, -20, x => { R(x, -170, -96, 340, 26, 8, '#b9773e'); St(x, 4, '#5a3418'); for (const px of [-146, 130]) R(x, px, -72, 18, 74, 5, '#8a5630'); noiChe(x, -64, -96, .86, t, day, false); for (let i = 0; i < bat; i++) batChe(x, 92, -116 - i * 24, .7, 0); });
     const chongSan = (g, C) => vat(g, C, 130, 0, 0, x => { chongTre(x, 0, 0, 340); laLot(x, -40, -76, 1.05); batChe(x, -40, -98, 1.05, 1, true); napDay(x, 88, -80, .8); });
     const hoi = (x, t, x0, y0) => { for (let i = 0; i < 2; i++) { const k = (t * .5 + i / 2) % 1; x.beginPath(); x.moveTo(x0 + i * 28, y0); x.quadraticCurveTo(x0 - 18 + i * 28 + Math.sin(t * 2 + i) * 10, y0 - 22 - k * 24, x0 + 4 + i * 28, y0 - 44 - k * 36); St(x, 6, `rgba(255,255,255,${.5 * Math.sin(Math.PI * k)})`); } };
     const hoaCau = (g, t, n, seed) => { const r = rng(seed); for (let i = 0; i < n; i++) { const k = (t * (.05 + r() * .05) + r()) % 1, x = (r() * W + Math.sin(t * 1.4 + i) * 40 + W) % W, y = -40 + k * 1500; g.globalAlpha = .9 * Math.sin(Math.PI * clamp(k * 1.1)); E(g, x, y, 7, 4.5, i % 3 ? '#fff0b8' : '#f6d878', t * 2 + i); g.globalAlpha = 1; } };
     return [
       // 1. me ganh che ra dau lang, Na lon ton theo sau
-      goc(0, may_(-70, 30, -325, -325, 1.12, 1.2), SAN, (g, C, t) => {
-        const b = diN(ME, t, -.4, 3.2, -130, 290), n = diN(NA, t, -.1, 3.2, -470, -130);
+      goc(0, may_(-165, 30, -325, -325, 1.12, 1.2), SAN, (g, C, t) => {
+        const b = diNghieng(ME, t, -.4, 3.2, -330, 290, 'nang'), n = diNghieng(NA, t, -.4, 3.2, -590, -130);
         dv(g, C, ME, t, { ...b, expr: 'smile', ...CAM_DO(ME, 'ganh', { walk: b.walk, hang: 'che' }) });
         dv(g, C, NA, t, { ...n, z: -30, expr: 'happy' });
       }),
@@ -242,7 +240,7 @@ const VIDEO = {
       }),
       // 3. cu gia chong gay di toi
       goc(SC(3), may_(90, 55, -295, -305, 1.34, 1.48), DUONG, (g, C, t, u) => {
-        const b = diN(CU, t, u.s - .2, Q(3, 'tới.') + .5, 500, 175);
+        const b = diNghieng(CU, t, u.s - .2, Q(3, 'tới.') + .5, 500, 175, 'tha');
         dv(g, C, ME, t, { x: -140, z: 80, face: .7 * sm(seg(u.a, .6, 1.2)), sit: 1, seat: 55, dui: true, expr: t > Q(3, 'một', 2) ? 'surprise' : 'smile' });
         vat(g, C, -30, 0, 0, x => { R(x, -110, -96, 220, 26, 8, '#b9773e'); St(x, 4, '#5a3418'); for (const px of [-90, 74]) R(x, px, -72, 18, 74, 5, '#8a5630'); noiChe(x, -34, -96, .72, t, .12); batChe(x, 66, -118, .86, 1, true); });
         dv(g, C, NA, t, { x: -225, z: -70, face: .8, sit: 1, seat: 40, dui: true, expr: t > Q(3, 'một', 2) ? 'worry' : 'happy' });
@@ -273,15 +271,15 @@ const VIDEO = {
         for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const p = (t * 1.5 + i / 4 + (sd > 0 ? .12 : 0)) % 1, x = hx + sd * (56 + p * 80) * k, y = hy + (26 - 90 * p + 190 * p * p) * k, s = (9 - 2 * p) * k * .55; g.globalAlpha = 1 - p * p; g.beginPath(); g.moveTo(x - sd * s * 1.2, y - s * 2.6); g.quadraticCurveTo(x + s, y - s * .6, x + s, y); g.arc(x, y, s, 0, Math.PI); g.quadraticCurveTo(x - s, y - s * .6, x - sd * s * 1.2, y - s * 2.6); g.fillStyle = '#b8e6ff'; g.fill(); St(g, 2.5, '#4f8fc0'); g.globalAlpha = 1; }
       }, { in: 'flash' }),
       // 5. duong ve: Na di truoc, me ganh theo sau
-      goc(SC(5), may_(-80, 90, -300, -300, 1.3, 1.36), CHIEU, (g, C, t, u) => {
-        const n = diN(NA, t, u.s - .3, u.e + .5, -110, 250), m = diN(ME, t, u.s - .3, u.e + .5, -450, -110);
+      goc(SC(5), may_(-160, 180, -300, -300, 1.3, 1.36), CHIEU, (g, C, t, u) => {
+        const n = diNghieng(NA, t, u.s - .3, u.e + .5, -170, 370), m = diNghieng(ME, t, u.s - .3, u.e + .5, -540, 0, 'nang');
         dv(g, C, ME, t, { ...m, z: 60, expr: 'worry', nod: .24, ...CAM_DO(ME, 'ganh', { walk: m.walk, hang: 'che' }) });
         dv(g, C, NA, t, { ...n, z: -50, expr: 'grumpy', nod: .7, hr: [34, 34], hl: [26, 40] });
       }, { in: 'whip' }),
       goc(Q(5, 'Vừa') - .1, may_(-80, -30, -255, -262, 1.75, 1.95), SANC, (g, C, t) => {
-        const dung = Q(5, 'bỗng'), b = diN(NA, t, Q(5, 'Vừa') - .2, dung, -340, -150), st = t >= dung, k = eio(seg(t, dung, dung + .35));
+        const dung = Q(5, 'bỗng'), b = diNghieng(NA, t, Q(5, 'Vừa') - .2, dung, -285, -150), st = t >= dung, k = eio(seg(t, dung, dung + .35));
         chongSan(g, C);
-        dv(g, C, NA, t, { x: b.x, view: st ? undefined : 'side', walk: st ? null : b.walk, buoc: b.buoc, face: st ? .75 : 1, expr: st ? 'surprise' : 'grumpy', y: -34 * bat(t, dung, .28), nod: st ? -.1 + .02 * Math.sin(t * 5) : .25, ...(st ? { hl: [lerp(-6, -86, k), lerp(56, 6, k)], hr: [lerp(6, 86, k), lerp(56, 6, k)], kl: 'open', kr: 'open' } : {}) });
+        dv(g, C, NA, t, { x: b.x, view: st ? undefined : 'side', walk: st ? null : b.walk, buoc: b.buoc, sai: b.sai, face: st ? .75 : 1, expr: st ? 'surprise' : 'grumpy', y: -34 * bat(t, dung, .28), nod: st ? -.1 + .02 * Math.sin(t * 5) : .25, ...(st ? { hl: [lerp(-6, -86, k), lerp(56, 6, k)], hr: [lerp(6, 86, k), lerp(56, 6, k)], kl: 'open', kr: 'open' } : {}) });
       }, { in: 'dissolve' }),
       goc(Q(5, 'trên') - .05, may_(112, 106, -118, -112, 2.9, 3.35), SANC, (g, C, t) => {
         chongSan(g, C); vat(g, C, 90, 0, 0, x => hoi(x, t, -26, -138));

@@ -1,5 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.24.0] - 2026-12-30
+
+Dáng đi góc nghiêng (`view: 'side'`) theo số đo dáng đi người thật.
+
+- `hq/nghieng.js`: vai và hông xoay ngược pha, đầu nhấp nhô ít hơn hông, khuỷu trễ sau vai và cổ tay trễ sau khuỷu, giới hạn góc khuỷu, cổ tay, vai. Chân vung tới rồi lùi nhẹ trước khi chạm đất.
+- Thông số theo tuổi (nhịp, sải, thời gian chạm đất, nghiêng thân) và kiểu đi `st.dang`: `thuong`, `tha`, `voi`, `nang`. Người già bước ngắn hơn trước (0,9 thay cho 1,1 chiều cao hông), nên `buocNghieng` của `old` đổi.
+- `diNghieng` (đi trọn đoạn, lấy đà và giảm tốc, dừng không kéo lê chân), `nhipDi`, `giayDi`.
+- Gậy: mũi gậy đứng yên trên đất khi chống, trước đây trôi theo người. Váy: đầu gối không thò ra trước váy.
+- `soat` thêm `TRUOT-CHAN` và `NHIP-DI`. `tools/kiem_chibi25d_hq.js` kiểm trượt chân, giật khớp, nối vòng, tầm khớp, trễ pha, xoay ngược, đầu êm cho mọi tuổi và kiểu đi.
+- `vi-du/hq-gia-dinh`: các cảnh đi dùng `diNghieng`, quãng đường dài hơn cho đúng nhịp (trước đó mẹ và ông cụ đi dưới 70 bước/phút, như quay chậm).
+- `references/nhan-vat-hq.md`: bảng thông số dáng đi kèm nguồn, ghi rõ số nào chọn theo mắt.
+
 ## [0.23.0] - 2026-12-30
 
 Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.

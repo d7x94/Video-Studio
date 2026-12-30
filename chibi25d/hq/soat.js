@@ -7,7 +7,7 @@ function layMau(a, z) {
     window._gocActor = actor;
     actor = function (g, C, ch, st, L) {
       const r = window._gocActor(g, C, ch, st, L);
-      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr }); // di nhin nghieng: tay danh la chu y
+      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr, buoc: st.view === 'side' && st.walk != null && (st.buoc ?? 1) > .98 ? { w: st.walk, x: st.x || 0, chuan: nhipDi(ch, st.dang), dai: buocNghieng(ch, st.dang) * (st.sai || 1) * (st.s || 1) } : null }); // di nhin nghieng: tay danh la chu y
       return r;
     };
   }
@@ -84,6 +84,20 @@ function _chuyenTay(mau) {
   }
   return ra.filter((x, i) => ra.findIndex(y => y.loi === x.loi && y.goc === x.goc) === i);
 }
+// di nhin nghieng. TRUOT-CHAN: quang duong khong khop so chu ky (lech qua 12%) nen ban chan truot tren dat; bo qua khi nhan vat
+// dung yen mot cho va nen troi. NHIP-DI: buoc cham hon 0,7 hay nhanh hon 1,45 lan nhip cua tuoi va kieu di
+function _buocDi(mau) {
+  const ra = [], day = new Map();
+  for (const m of mau) for (const n of m.ng) if (n.buoc && !m.chuyen) { const k = `${m.goc}|${n.ten}`; if (!day.has(k)) day.set(k, []); day.get(k).push({ t: m.t, goc: m.goc, ten: n.ten, ...n.buoc }); }
+  for (const d of day.values()) {
+    const a = d[0], b = d[d.length - 1], dt = b.t - a.t, dw = Math.abs(b.w - a.w), dx = Math.abs(b.x - a.x);
+    if (dt < .5 || dw < .1) continue;
+    const nhip = dw * 120 / dt, le = dx / (dw * a.dai);
+    if (dx > 1 && Math.abs(le - 1) > .12) ra.push({ tu: a.t, den: b.t, goc: a.goc, loi: `TRUOT-CHAN ${a.ten} (di ${Math.round(dx / dw)}/chu ky, chan buoc ${Math.round(a.dai)})` });
+    if (nhip < a.chuan * .7 || nhip > a.chuan * 1.45) ra.push({ tu: a.t, den: b.t, goc: a.goc, loi: `NHIP-DI ${a.ten} (${Math.round(nhip)} buoc/phut, nen quanh ${Math.round(a.chuan)})` });
+  }
+  return ra;
+}
 function phanTich(mau) {
   const ra = [], mo = new Map();
   const dong = (khoa, x) => { const loai = khoa.split(' ')[0]; if (x.den - x.tu + BUOC >= TOI_THIEU[loai] - 1e-6) ra.push({ tu: x.tu, den: x.den + BUOC, goc: x.goc, loi: khoa }); mo.delete(khoa); };
@@ -97,7 +111,7 @@ function phanTich(mau) {
     let j = i + 1; while (j < mau.length && mau[i].ng.length && _dungYen(mau[i], mau[j])) j++;
     if ((j - i) * BUOC >= TOI_THIEU['DUNG-YEN'] - 1e-6) { ra.push({ tu: mau[i].t, den: mau[j - 1].t + BUOC, goc: mau[i].goc, loi: `DUNG-YEN ${mau[i].ng.map(n => n.ten).join(', ')}` }); i = j; } else i++;
   }
-  ra.push(..._chuyenTay(mau));
+  ra.push(..._chuyenTay(mau), ..._buocDi(mau));
   return ra.sort((a, b) => a.tu - b.tu);
 }
 if (typeof module !== 'undefined') module.exports = { phanTich, BUOC };
