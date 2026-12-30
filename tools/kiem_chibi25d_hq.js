@@ -239,7 +239,7 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
 // goc 3/4: khong tay nao bi than che mat (loi cu: giau tay GAN nguoi xem); tay cam vat chi ve mot ban tay; hai tay om dung thanh bat
 {
   const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
-  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'tay.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + `;Object.assign(this, { NGUOI, CAM_DO, drawBody, vaoThan, actor, makeCam, theo: log => { const a = arm, b = torso, d = hand, e = namTay;
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'tay.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + `;Object.assign(this, { NGUOI, CAM_DO, khopTay, drawBody, vaoThan, actor, makeCam, theo: log => { const a = arm, b = torso, d = hand, e = namTay;
     arm = (...x) => { log.push('tay' + x[4]); return a(...x); }; torso = (...x) => { log.push('than'); return b(...x); }; hand = (...x) => { if (x[6] !== 'cam') log.push('ban'); return d(...x); }; namTay = (...x) => { log.push('nam'); return e(...x); }; } });`, c);
   const mau = { addColorStop: () => {} }, g = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => mau, set: (o, k, x) => { o[k] = x; return true; } }), log = []; c.theo(log);
   const ve = (ch, st) => { log.length = 0; return c.drawBody(g, ch, { t: 1, ...st }); }, dem = k => log.filter(x => x === k).length;
@@ -249,6 +249,14 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
       ve(ch, { face, ...st }); const than = log.indexOf('than');
       for (const k of ['tay-1', 'tay1']) assert(log.lastIndexOf(k) > than, `${ten} face ${face}: ${k} bi giau sau than`);
     }
+    // canh tay dai nhu nhau o moi tu the: dich gan thi gap khuyu, khong co ngan thanh tay cut
+    const { a, b } = ch.D, full = a + b;
+    // khuyu doi ben thi co mot dai hep tay duoi thang, nen dem ti le chu khong doi moi dich
+    let ngan = 0, tong = 0; for (const side of [-1, 1]) for (let gx = -1; gx <= 1.01; gx += .05) for (let gy = -1; gy <= 1.01; gy += .05) {
+      const [El, Hd] = c.khopTay([0, 0], [gx * full, gy * full], a, b, side, {}); tong++; if (Math.hypot(...El) + Math.hypot(Hd[0] - El[0], Hd[1] - El[1]) < full * .8) ngan++; }
+    assert(ngan / tong < .06, `${ten}: ${(ngan / tong * 100).toFixed(0)}% so dich lam tay co ngan`);
+    // chom vai khong de len co ao: tay xoe ngang thi than duoc ve lai trong phan chom vai
+    ve(ch, { face: .75, hr: [128, 40] }); assert(log.lastIndexOf('than') > log.lastIndexOf('tay1') && log.filter(x => x === 'than').length > 1, `${ten}: chom vai de len co ao`);
     ve(ch, { face: .8, behind: [1] }); assert(log.indexOf('tay1') < log.indexOf('than'), 'st.behind phai con dung duoc');
     ve(ch, { hr: [60, 20], nam: { r: { truc: 0 } }, or: () => {} }); assert(dem('ban') === 1 && dem('nam') === 1, `${ten}: tay cam vat bi ve hai ban tay`);
     ve(ch, { hr: [60, 20], nam: { r: { truc: 0 } }, or: () => {}, view: 'side' }); assert(dem('ban') === 1 && dem('nam') === 1, `${ten}: goc nghieng, tay cam vat bi ve hai ban tay`);

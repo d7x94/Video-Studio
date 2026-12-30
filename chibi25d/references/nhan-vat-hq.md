@@ -51,7 +51,7 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 ### Đặt tay
 
-Đừng đặt bàn tay sát vai (ví dụ `hr: [44, 16]` với trẻ em): cả cánh tay bị thân che, chỉ còn hai bàn tay thò ra như chim cánh cụt. Cho tay đi ra ngoài thân để thấy khuỷu và cẳng tay: khóc ăn vạ `[±50, 58]`, giật mình `[±86, 6]` với bàn tay `open`, vẫy `[82, -30]`, bưng bát dùng `CAM_DO(ch, 'bung', ...)`. Tay không làm gì thì để trống `hl`, `hr`. Muốn níu áo người khác thì đứng đủ gần và vẽ nếp áo bị kéo từ bàn tay tới thân người kia (xem cảnh 1 của ví dụ).
+Đừng đặt bàn tay sát vai (ví dụ `hr: [44, 16]` với trẻ em): cả cánh tay bị thân che, chỉ còn hai bàn tay thò ra như chim cánh cụt. Cho tay đi ra ngoài thân để thấy khuỷu và cẳng tay: khóc ăn vạ `[±50, 58]`, giật mình `[±86, 6]` với bàn tay `open`, vẫy `[82, -30]`, bưng bát dùng `CAM_DO(ch, 'bung', ...)`. Tay không làm gì thì để trống `hl`, `hr`; ngồi đặt tay lên đùi `[±6..22, 118]`. Tay giữ nguyên độ dài nên đích gần vai thì khuỷu chìa ra ngoài: `[±20, 60]` là chống nạnh, không phải tay nghỉ. Chỉ, đưa đồ thì cho đích xa (`|x|` từ 110) để tay duỗi về phía vật. Ăn bằng thìa: để nắm tay cạnh cằm (`[74, 8]`), đầu thìa mới tới miệng. Muốn níu áo người khác thì đứng đủ gần và vẽ nếp áo bị kéo từ bàn tay tới thân người kia (xem cảnh 1 của ví dụ).
 
 ### Góc nghiêng: đi và đứng (`view: 'side'`)
 
