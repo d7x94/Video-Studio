@@ -281,10 +281,12 @@ function veGio(g, x, y, s, t, o) { // gio tre / lan cho co quai, rau thoi ra
   than(); g.fillStyle = lg(g, -60, 54, 60, 126, ['#e8bd72', '#c28e48', '#8d602e']); g.fill(); g.save(); g.clip(); for (let y = 66; y < 130; y += 13) curve(g, -64, y, 0, y + 9, 64, y, 3, rgba('#6e4a22', .6)); for (let x = -52; x < 60; x += 13) line(g, [[x, 54], [x * .7, 128]], 2.5, rgba('#6e4a22', .45)); g.restore(); than(); St(g, 4.5, '#6e4a22');
   R(g, -64, 48, 128, 14, 7, '#b98544'); St(g, 4, '#6e4a22'); g.restore();
 }
-function veThung(g, x, y, s, co) { // thung tre tron cua quang ganh, ba sang day
+function veThung(g, x, y, s, hang, sd) { // hang: 'qua' | 'che' (mot ben noi, mot ben chong bat) | false // thung tre tron cua quang ganh, ba sang day
   g.save(); g.translate(x, y); g.scale(s, s);
   for (const k of [-1, 0, 1]) line(g, [[0, -150], [k * 54, -6]], 3.5, '#6e4a22');
-  if (co) for (const [dx, dy, c] of [[-26, -14, '#e8552f'], [2, -22, '#f2a33a'], [28, -12, '#8cc247'], [-6, -6, '#f2a33a']]) { E(g, dx, dy, 19, 17, rg(g, dx - 6, dy - 6, 2, 22, [sang(c, .45), c, toi(c, .25)])); St(g, 3, toi(c, .5)); }
+  if (hang === 'che' && sd < 0) { R(g, -42, -56, 84, 56, [12, 12, 26, 26], lg(g, -42, 0, 42, 0, ['#8e99ad', '#eef1f6', '#8b95a8'])); St(g, 4, '#4a5066'); R(g, -48, -66, 96, 14, 7, '#c3cad8'); St(g, 4, '#4a5066'); E(g, 0, -70, 10, 7, '#6c768c'); St(g, 3, '#3d4459'); }
+  if (hang === 'che' && sd > 0) for (let i = 0; i < 3; i++) { const y = -12 - i * 13; g.beginPath(); g.moveTo(-32, y - 10); g.quadraticCurveTo(-24, y + 10, 0, y + 10); g.quadraticCurveTo(24, y + 10, 32, y - 10); g.closePath(); g.fillStyle = '#f6f3ea'; g.fill(); St(g, 3.5, '#5a6488'); curve(g, -28, y - 3, 0, y + 4, 28, y - 3, 3, '#4a72b8'); }
+  if (hang === 'qua') for (const [dx, dy, c] of [[-26, -14, '#e8552f'], [2, -22, '#f2a33a'], [28, -12, '#8cc247'], [-6, -6, '#f2a33a']]) { E(g, dx, dy, 19, 17, rg(g, dx - 6, dy - 6, 2, 22, [sang(c, .45), c, toi(c, .25)])); St(g, 3, toi(c, .5)); }
   const than = () => { g.beginPath(); g.moveTo(-64, -6); g.lineTo(64, -6); g.quadraticCurveTo(56, 42, 0, 46); g.quadraticCurveTo(-56, 42, -64, -6); g.closePath(); };
   than(); g.fillStyle = lg(g, -64, -6, 64, 46, ['#e3b56a', '#b98544', '#80552a']); g.fill(); g.save(); g.clip(); for (let y = 4; y < 48; y += 10) curve(g, -66, y, 0, y + 9, 66, y, 2.5, rgba('#6e4a22', .6)); g.restore(); than(); St(g, 4.5, '#6e4a22');
   g.beginPath(); g.moveTo(-64, -6); g.quadraticCurveTo(0, 6, 64, -6); St(g, 9, '#8d602e'); g.restore();
@@ -301,7 +303,7 @@ function CAM_DO(ch, loai, o = {}) {
     const nhun = o.walk != null ? Math.sin(o.walk * TAU * 2) : 0, W = D.sw * 1.55;
     return { hr: [D.sw * .52, -6], armFront: [1], nam: { r: { truc: Math.PI / 2, m: 1 } },
       back: (g, ch_, sy) => { const y = sy + 6, dau = 16 + nhun * 9;
-        for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.co !== false);
+        for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.hang === undefined ? 'qua' : o.hang, sd);
         for (const [w, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(-W - 14, y + dau); g.quadraticCurveTo(0, y - 24, W + 14, y + dau); St(g, w * k, c); } } };
   }
   throw new Error(`CAM_DO: khong co "${loai}" (co: gio, gay, quat, ganh)`);

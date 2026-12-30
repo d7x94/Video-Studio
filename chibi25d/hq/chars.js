@@ -478,6 +478,12 @@ function drawBody(g, ch, st) {
   if (back) { [-1, 1].forEach(sd => { if (!behind.includes(sd)) doArm(sd); }); }
   R(g, -D.r * .2, sy - 40, D.r * .4, 46, 14, toi(ch.skin, .12));
   torso(g, ch, sy, hipY + bob, turn, back);
+  // st.dui: ngoi nhin truoc thi ve them hai dui huong ra truoc, khong thi trong nhu dang dung
+  if (st.dui && sit > .5 && !back) { const vay = ch.shirtType === 'dress', col = ch.dui || (vay ? ch.shirt : ch.shorts ? ch.pants : legCol), w = D.lw + 8;
+    [-1, 1].forEach(sd => { const a = [sd * D.hw * .2 + turn * 4, hipY + bob - 8], k = [sd * D.hw * .44 + turn * 48, hipY + bob + 20];
+      limb(g, [a, [(a[0] + k[0]) / 2, (a[1] + k[1]) / 2 + 1], k], w, col, toi(col, .45));
+      curve(g, k[0] - w * .34, k[1] + w * .12, k[0], k[1] + w * .42, k[0] + w * .34, k[1] + w * .12, 2.5, rgba(toi(col, .5), .5)); });
+    if (vay) { g.beginPath(); g.moveTo(-D.hw * .5, hipY + bob - 14); g.quadraticCurveTo(0, hipY + bob + 34, D.hw * .5, hipY + bob - 14); g.closePath(); g.fillStyle = col; g.fill(); } }
   if (ch.truocFn) ch.truocFn(g, ch, { st, sy, hipY: hipY + bob, turn, back, sit });
   if (st.mid) st.mid(g, ch, sy);
   // tay dua vao vung mat ma khong khai armFront: ve sau dau thi mat ban tay, nen ve de len truoc.

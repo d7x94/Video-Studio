@@ -1,0 +1,26 @@
+{
+ "v1": {
+  "slug": "bat-che-cuoi-ganh",
+  "title": "Bát chè cuối gánh",
+  "music": "nhe-nhang",
+  "hu_cau": true,
+  "mo_ta": "Mẹ hứa để phần bé Na bát chè cuối, rồi có một ông cụ lạ đi tới.",
+  "tags": "#chibi #hoathinh #chuyengiadinh #lamque",
+  "lines": [
+   "Sáng nào mẹ cũng gánh chè ra đầu làng. Bé Na níu áo mẹ, dặn với theo: “Mẹ nhớ để phần con bát cuối nhé!”",
+   "Mặt trời lên cao, người mua mỗi lúc một đông, chè trong nồi cứ vơi dần. Na ngồi sát bên gánh, đếm từng bát, hồi hộp chờ phần mình.",
+   "Đến khi còn đúng một bát, một ông cụ lạ chống gậy đi tới. Cụ bảo đi bộ từ sớm, chưa có gì vào bụng.",
+   "Mẹ nhìn Na thật lâu, rồi múc bát cuối đưa cho cụ, không lấy tiền. Na òa khóc: “Mẹ hứa với con rồi mà!”",
+   "Suốt đường về, Na không thèm nói với mẹ một câu. Vừa tới sân, con bé bỗng đứng sững: trên chõng tre có sẵn một bát chè đầy.",
+   "Bà ngồi bên, phe phẩy chiếc quạt mo. Thì ra bà biết gánh chè thế nào cũng hết, nên sáng sớm đã múc riêng phần cháu.",
+   "Na bưng bát chè lên, ngắm một hồi lâu nhưng không ăn ngay. Con bé quay lại, đưa thìa đầu tiên cho mẹ.",
+   "Chiều ấy, dưới hàng cau trước ngõ, hai mẹ con ăn chung một bát chè. Bà nhìn hai đứa, cười móm mém."
+  ],
+  "cot": {
+   "mat": "bát chè cuối gánh",
+   "hoi": "Na có được ăn bát chè không",
+   "lat": 5,
+   "dap": 7
+  }
+ }
+}

@@ -157,6 +157,8 @@ const VIDEO = {
 
 **Thời tiết, hạt**: `mua(g,t,n,seed) dom(g,C,t,n,box,seed) canhHoa(g,C,t,n,box,seed,màu) khoi(g,t,x,y,s,seed) tia bloom phu`.
 
+**Thư viện người** (gia đình, miền quê): đọc `references/nhan-vat-hq.md` và dùng `NGUOI(...)` trước khi tự khai.
+
 **Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
 

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.23.0] - 2026-12-30
+
+Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.
+
+- `hq/nhan-vat.js`: `NGUOI` (12 mẫu người theo tuổi và giới, 13 bộ đồ, phụ kiện), kiểu tóc mới, `CAM_DO` (giỏ, gậy, quạt mo, quang gánh).
+- `hq/danh_muc.js`: tấm xem nhân vật và tổ hợp đồ.
+- `chars.js`: thêm móc nối cho thư viện (tóc, áo, quần, dép, mặt) và `st.dui` (đùi khi ngồi); video mẫu `vi-du/hq-mau` cho khung hình trùng từng điểm ảnh tại 10 mốc kiểm.
+- `references/nhan-vat-hq.md`, ví dụ `vi-du/hq-gia-dinh`.
+- Chưa có: thư viện con vật, phương tiện.
+
 ## [0.22.0] - 2026-12-29
 
 Sửa lỗi người dùng chỉ ra trên một video đã giao: dáng tay, bàn tay, tia sáng.
