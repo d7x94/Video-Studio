@@ -16,7 +16,7 @@ src.push(`function veDanhMuc(cfg) {
     g.save(); g.beginPath(); g.rect(x, y, ow, oh); g.clip();
     g.fillStyle = d.nen || ((i % cot + Math.floor(i / cot)) % 2 ? '#f3e8d8' : '#eee0cc'); g.fillRect(x, y, ow, oh);
     const chan = y + (d.chan || .9) * oh; E(g, x + ow / 2, chan, 120 * s, 20 * s, 'rgba(80,50,40,.22)');
-    const ch = NGUOI(d.ten, d.o || {}); const st = Object.assign({ t: 1.0, blink: 0 }, d.st || {});
+    const ch = NGUOI(d.ten, d.o || {}); const st = Object.assign({ t: 1.0, blink: 0 }, d.st || {}); if (d.cam) Object.assign(st, CAM_DO(ch, d.cam, Object.assign({ t: st.t, walk: st.walk }, d.camO)));
     g.translate(x + ow / 2 + (d.dx || 0), chan); g.scale(s, s); drawBody(g, ch, st); g.restore();
     if (d.nhan) { g.font = '800 ' + Math.round(oh / 24) + 'px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#4a2f28'; g.fillText(d.nhan, x + ow / 2, y + oh - oh * .025); }
   });

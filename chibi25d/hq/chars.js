@@ -51,10 +51,10 @@ function khoiDau(r, turn, nod = 0) {
   return { r, T, b, p, dan, gan: sd => Math.max(0, -T * sd), xa: sd => Math.max(0, T * sd) };
 }
 // vien dau: ben khuat lom o thai duong, phinh o ma; cam lech theo huong nhin
-function headPath(g, r, T = 0) { const m = T < 0 ? -1 : 1, k = Math.abs(T), X = x => m * x * r;
+function headPath(g, r, T = 0, J = 0) { const m = T < 0 ? -1 : 1, k = Math.abs(T), X = x => m * x * r;
   g.beginPath(); g.moveTo(0, -r);
-  g.bezierCurveTo(X(.62), -r, X(1.05 + .05 * k), -r * .56, X(1.02 - .045 * k), r * .02 * k); g.bezierCurveTo(X(1.06 + .01 * k), r * .5, X(.7 + .16 * k), r * (.9 + .02 * k), X(.2 * k), r * (.91 + .015 * k));
-  g.bezierCurveTo(X(-.7 + .24 * k), r * .9, X(-1.06 + .02 * k), r * (.5 + .06 * k), X(-1.02 - .02 * k), 0); g.bezierCurveTo(X(-1.05 - .03 * k), -r * .56, X(-.62), -r, 0, -r); g.closePath(); }
+  g.bezierCurveTo(X(.62), -r, X(1.05 + .05 * k), -r * .56, X(1.02 - .045 * k), r * .02 * k); g.bezierCurveTo(X(1.06 + .01 * k), r * (.5 + .1 * J), X(.7 + .16 * k + .14 * J), r * (.9 + .02 * k), X(.2 * k), r * (.91 + .015 * k));
+  g.bezierCurveTo(X(-.7 + .24 * k - .14 * J), r * .9, X(-1.06 + .02 * k), r * (.5 + .06 * k + .1 * J), X(-1.02 - .02 * k), 0); g.bezierCurveTo(X(-1.05 - .03 * k), -r * .56, X(-.62), -r, 0, -r); g.closePath(); }
 
 function eye(g, x, y, rx, ry, ch, f, side, blink, look) {
   const k = f.e; g.save(); g.translate(x, y);
@@ -266,6 +266,16 @@ function ongTay(g, pts, w0, w1, col, k0 = 0, k1 = 1) {
   const N = pts.length - 1;
   for (let i = Math.round(k0 * N); i < Math.round(k1 * N); i++) line(g, [pts[i], pts[i + 1]], lerp(w0, w1, i / N), col);
 }
+// tay ao ngan: hinh khoi thuon, gau cat ngang (khong bo tron nhu ong), co vien gau
+function tayAoGon(g, pts, w0, col, edge) {
+  const n = Math.round((pts.length - 1) * .4), a = [], b = [];
+  for (let i = 0; i <= n; i++) { const p = pts[i], q = pts[Math.min(pts.length - 1, i + 1)], p0 = pts[Math.max(0, i - 1)], dx = q[0] - p0[0], dy = q[1] - p0[1], d = Math.hypot(dx, dy) || 1, w = lerp(w0 * .5, w0 * .5, i / n); a.push([p[0] - dy / d * w, p[1] + dx / d * w]); b.push([p[0] + dy / d * w, p[1] - dx / d * w]); }
+  const ang = Math.atan2(a[0][1] - b[0][1], a[0][0] - b[0][0]);
+  g.save(); g.lineJoin = 'round';
+  g.beginPath(); g.arc(pts[0][0], pts[0][1], w0 * .5, ang, ang + Math.PI, Math.cos(ang + Math.PI / 2) * (pts[1][0] - pts[0][0]) + Math.sin(ang + Math.PI / 2) * (pts[1][1] - pts[0][1]) > 0); for (const p of b) g.lineTo(...p); for (let i = a.length - 1; i >= 0; i--) g.lineTo(...a[i]); g.closePath();
+  g.fillStyle = col; g.fill(); St(g, 4, edge);
+  const k = Math.max(1, n - 2); line(g, [a[k], b[k]], 3, rgba(edge, .55)); g.restore();
+}
 function arm(g, ch, S0, T, side, o) {
   const D = ch.D;
   const [El, Hd] = khopTay(S0, T, D.a, D.b, side, o);
@@ -274,9 +284,13 @@ function arm(g, ch, S0, T, side, o) {
   const pts = duongTay(S0, El, Hd), N = pts.length - 1;
   const w0 = D.aw * 1.1, w1 = D.aw * .84;
   // vien bat dau duoi vai mot chut, nen tay lien voi than (khong thanh ong roi dan len ao)
-  if (long) {
+  if (ch.khongTay) { ongTay(g, pts, w0 * .82 + 8, w1 * .8 + 8, ke, .12); ongTay(g, pts, w0 * .82, w1 * .8, ch.skin); }
+  else if (long) {
     ongTay(g, pts, w0 + 8, w1 + 8, se, .24); ongTay(g, pts, w0, w1, sleeve);
     ongTay(g, pts, w1 * .96, w1 * .96, toi(sleeve, .18), .88, .96);
+  } else if (ch.tayGon) { // tay ngan om: ong ao lien mot khoi voi vai, gau tay co vien
+    ongTay(g, pts, w0 * .82 + 8, w1 * .8 + 8, ke, .3); ongTay(g, pts, w0 * .82, w1 * .8, ch.skin);
+    tayAoGon(g, pts, w0, sleeve, se);
   } else {
     ongTay(g, pts, w0 * .82 + 8, w1 * .8 + 8, ke, .3); ongTay(g, pts, w0 * .82, w1 * .8, ch.skin);
     ongTay(g, pts, w0 + 9, w0 + 4, se, .2, .42); ongTay(g, pts, w0 + 1, w0 - 4, sleeve, 0, .4);
@@ -330,18 +344,20 @@ function head(g, ch, st, f, r, turn) {
   if (ch.hat === 'hood') { g.save(); g.translate(-T * r * .06, 0); g.beginPath(); g.moveTo(-r * 1.28, r * 1.02); g.bezierCurveTo(-r * 1.55, -r * .5, -r * .9, -r * 1.42, 0, -r * 1.42); g.bezierCurveTo(r * .9, -r * 1.42, r * 1.55, -r * .5, r * 1.28, r * 1.02); g.closePath(); g.fillStyle = lg(g, -r, -r, r, r, [sang(ch.shirt, .28), ch.shirt, toi(ch.shirt, .4)]); g.fill(); St(g, 5, toi(ch.shirt, .6)); g.restore(); }
   // tai
   if (ch.hat !== 'hood') for (const sd of [-1, 1]) { const [ex, ey] = K.p(sd * r, r * .14, 0); E(g, ex, ey, r * .16, r * .21, skin); St(g, 4.5, e); curve(g, ex - sd * r * .02, ey - r * .08, ex + sd * r * .09, ey, ex - sd * r * .02, ey + r * .09, 3.5, rgba(e, .6)); }
-  headPath(g, r, T); g.fillStyle = rg(g, -r * .3, -r * .2, r * .2, r * 1.5, [[0, sang(skin, .28)], [.5, skin], [1, mix(skin, '#e0788a', .42)]], -r * .15, -r * .05); g.fill(); St(g, 4.5, e);
+  const J = ch.cam || 0; headPath(g, r, T, J); g.fillStyle = rg(g, -r * .3, -r * .2, r * .2, r * 1.5, [[0, sang(skin, .28)], [.5, skin], [1, mix(skin, '#e0788a', .42)]], -r * .15, -r * .05); g.fill(); St(g, 4.5, e);
   if (back) { const hg = hairGrad(g, ch, r), e2 = toi(ch.hair, .55);
-    if (ch.hairStyle === 'bald') { g.beginPath(); g.moveTo(-r * 1.04, -r * .1); g.quadraticCurveTo(0, r * .34, r * 1.04, -r * .1); g.bezierCurveTo(r * 1.04, r * .52, r * .6, r * .82, 0, r * .84); g.bezierCurveTo(-r * .6, r * .82, -r * 1.04, r * .52, -r * 1.04, -r * .1); g.fillStyle = hg; g.fill(); St(g, 4, e2); E(g, -r * .3, -r * .6, r * .3, r * .14, 'rgba(255,255,255,.35)', -.4); }
+    if (typeof TOC !== 'undefined' && TOC[ch.hairStyle] && TOC[ch.hairStyle].lungThay) {}
+    else if (ch.hairStyle === 'bald') { g.beginPath(); g.moveTo(-r * 1.04, -r * .1); g.quadraticCurveTo(0, r * .34, r * 1.04, -r * .1); g.bezierCurveTo(r * 1.04, r * .52, r * .6, r * .82, 0, r * .84); g.bezierCurveTo(-r * .6, r * .82, -r * 1.04, r * .52, -r * 1.04, -r * .1); g.fillStyle = hg; g.fill(); St(g, 4, e2); E(g, -r * .3, -r * .6, r * .3, r * .14, 'rgba(255,255,255,.35)', -.4); }
     else { g.beginPath(); g.moveTo(-r * 1.06, -r * .2); g.bezierCurveTo(-r * 1.12, -r * 1.34, r * 1.12, -r * 1.34, r * 1.06, -r * .2); g.bezierCurveTo(r * 1.08, r * .5, r * .66, r * .86, r * .26, r * .8); g.quadraticCurveTo(r * .1, r * .96, 0, r * .82); g.quadraticCurveTo(-r * .14, r * .97, -r * .28, r * .8); g.bezierCurveTo(-r * .66, r * .86, -r * 1.08, r * .5, -r * 1.06, -r * .2); g.closePath(); g.fillStyle = hg; g.fill(); St(g, 4.5, e2);
       curve(g, 0, -r * .92, r * .08, -r * .3, 0, r * .46, 3.5, rgba(e2, .8)); for (const sd of [-1, 1]) { curve(g, sd * r * .1, -r * .9, sd * r * .66, -r * .5, sd * r * .86, r * .16, 3, rgba(e2, .6)); curve(g, sd * r * .06, -r * .5, sd * r * .34, -r * .06, sd * r * .56, r * .56, 2.5, rgba(e2, .45)); curve(g, sd * r * .26, -r * .76, sd * r * .66, -r * .46, sd * r * .78, -r * .04, 7, rgba(sang(ch.hair, .35), .35)); } }
+    const M = typeof TOC !== 'undefined' && TOC[ch.hairStyle]; if (M && M.lung) M.lung(g, ch, r, sway, hg, e2);
     hat(g, ch, r, K); if (ch.dauFn) ch.dauFn(g, ch, r, K, { back: true, sway, t }); return; }
-  g.save(); headPath(g, r * .99, T); g.clip();
+  g.save(); headPath(g, r * .99, T, J); g.clip();
   if (ch.hairStyle !== 'bald') { g.save(); g.translate(0, r * .11); g.beginPath(); g.rect(-r * 1.2, -r * 1.2, r * 2.4, r * .78); g.fillStyle = lg(g, 0, -r * 1.0, 0, -r * .42, [rgba('#a8436a', .26), rgba('#a8436a', .16), rgba('#a8436a', 0)]); g.fill(); g.restore(); }
   if (ch.hat === 'nonla' || ch.hat === 'cap' || ch.hat === 'helmet' || ch.hat === 'hood' || ch.hat === 'pot') { R(g, -r * 1.2, -r * 1.1, r * 2.4, r * (ch.hat === 'nonla' ? .92 : .8), r * .5, rgba('#5b2450', .22)); }
   if (st.gloom) E(g, 0, -r * .5, r * 1.5, r * .9, rg(g, 0, -r * .7, 0, r * 1.4, [rgba('#2a1d5a', .7 * st.gloom), rgba('#2a1d5a', 0)]));
   g.restore();
-  if (ch.hat === 'hood') { g.save(); headPath(g, r * .99, T); g.clip(); hairFront(g, ch, r, K); g.restore(); } else hairFront(g, ch, r, K);
+  if (ch.hat === 'hood') { g.save(); headPath(g, r * .99, T, J); g.clip(); hairFront(g, ch, r, K); g.restore(); } else hairFront(g, ch, r, K);
   // tai ben gan nguoi xem nam tren toc; toc dai thi che tai
   const phuTai = ch.hat === 'hood' || ['bob', 'long', 'raincoat'].includes(ch.hairStyle);
   for (const sd of [-1, 1]) { const k = sm(K.gan(sd) / .3); if (!k || phuTai) continue; const [x, y] = K.p(sd * r, r * .14, 0);
@@ -350,12 +366,13 @@ function head(g, ch, st, f, r, turn) {
   const fy = r * .17, ex = r * .43;
   const blinkT = (t + ch.seed * 1.37) % 3.4, blink = st.blink != null ? st.blink : (blinkT < .16 ? Math.sin(Math.PI * blinkT / .16) : 0);
   const look = st.look || f.look || [noise(t * .7 + ch.seed, 1) * .25 + T * .3, 0];
-  const erx = r * (ch.age === 'kid' ? .185 : .165), ery = r * (ch.age === 'kid' ? .235 : ch.age === 'old' ? .175 : .205);
+  const erx = r * (ch.age === 'kid' ? .185 : .165) * (ch.matTo || 1), ery = r * (ch.age === 'kid' ? .235 : ch.age === 'old' ? .175 : .205) * (ch.matTo || 1);
   // ma (cat theo vien mat)
   const bl = .3 + (f.blush ? .25 : 0) + (st.blush || 0) * .4;
-  g.save(); headPath(g, r * .98, T); g.clip();
+  g.save(); headPath(g, r * .98, T, J); g.clip();
   for (const sd of [-1, 1]) K.dan(g, sd * r * .66, fy + r * .31, () => { E(g, 0, 0, r * .2, r * .13, rg(g, 0, 0, 0, r * .2, [rgba('#ff5f7e', bl), rgba('#ff5f7e', 0)])); if (f.blush || st.blush > .5) for (let k = -1; k <= 1; k++) line(g, [[k * 13 + 4, -6], [k * 13 - 4, 7]], 2.5, rgba('#d9466a', .7)); });
-  if (ch.stubble) for (let i = 0; i < 70; i++) { const a = hash(i) * 2 - 1, b = hash(i + 40); E(g, ...K.p(a * r * .55, r * .55 + b * r * .28 - a * a * r * .12), 1.6, 1.6, rgba('#3b2430', .32)); }
+  if (ch.stubble === 'bong') K.dan(g, 0, fy + r * .56, () => { g.scale(1, .5); E(g, 0, 0, r * .6, r * .6, rg(g, 0, 0, 0, r * .6, [rgba('#6a5060', .2), rgba('#6a5060', .12), rgba('#6a5060', 0)])); });
+  else if (ch.stubble) for (let i = 0; i < 70; i++) { const a = hash(i) * 2 - 1, b = hash(i + 40); E(g, ...K.p(a * r * .55, r * .55 + b * r * .28 - a * a * r * .12), 1.6, 1.6, rgba('#3b2430', .32)); }
   g.restore();
   for (const sd of [-1, 1]) K.dan(g, sd * ex, fy, () => eye(g, 0, 0, erx, ery, ch, f, sd, blink, look));
   if (ch.gioi === 'nu' && blink < .5 && !['happy', 'closed', 'sleep'].includes(f.e)) for (const sd of [-1, 1]) K.dan(g, sd * ex, fy, () => { for (const [a, b] of [[.98, -.5], [.74, -.82]]) curve(g, sd * erx * a, ery * b, sd * erx * (a + .2), ery * (b - .08), sd * erx * (a + .34), ery * (b - .28), erx * .15, INK); });
@@ -365,7 +382,7 @@ function head(g, ch, st, f, r, turn) {
     curve(g, ...K.p(-ex * .28, fy - 4), ...K.p(0, fy - 14), ...K.p(ex * .28, fy - 4), 5, '#4a3350'); }
   // long may
   const bc = ch.brow || (ch.age === 'old' ? ch.hair : toi(ch.hair, .25)), by = fy - ery - r * .13 - (f.bl || 0) * r * .06 - (st.browUp || 0) * r * .08;
-  for (const sd of [-1, 1]) K.dan(g, sd * ex, by, () => { const a = f.b || 0; g.beginPath(); g.moveTo(-sd * erx * .95, a * r * .25); g.quadraticCurveTo(0, -r * .05, sd * erx * .95, -a * r * .12); St(g, ch.age === 'old' ? 9 : 6.5, bc); });
+  for (const sd of [-1, 1]) K.dan(g, sd * ex, by, () => { const a = f.b || 0; g.beginPath(); g.moveTo(-sd * erx * .95, a * r * .25); g.quadraticCurveTo(0, -r * .05, sd * erx * .95, -a * r * .12); St(g, ch.mayDay || (ch.age === 'old' ? 9 : 6.5), bc); });
   // mui: nho ra khoi mat nen lech nhieu hon mat, mieng
   K.dan(g, 0, fy + r * .25, () => curve(g, -r * .035, 0, r * .015 + T * r * .08, r * .04, r * .045, -r * .005, 4, rgba(e, .85)), .1 * Math.abs(T));
   if (ch.age === 'old') {
@@ -430,6 +447,7 @@ function drawBody(g, ch, st) {
     let knee = [(hx + fx) / 2 + sd * crouch * 9 + (st.view === "back" ? 0 : turn * crouch * 24) + Math.sign(turn || sd) * (walk != null ? -fy * .5 : 0), (ly + fy - 14) / 2];
     if (sit > .5) knee = [sd * D.hw * .42 + turn * 46, hipY + 20];
     limb(g, [[hx, ly], knee, [fx, fy - 15]], D.lw, legCol, toi(legCol, .5));
+    if (ch.ongRong) { const w = D.lw * .5, k = D.lw * .92, ay = fy - 6; g.beginPath(); g.moveTo(hx - w, ly); g.quadraticCurveTo(knee[0] - w - 2, knee[1], fx - k, ay); g.quadraticCurveTo(fx, ay + 9, fx + k, ay); g.quadraticCurveTo(knee[0] + w + 2, knee[1], hx + w, ly); g.closePath(); g.fillStyle = legCol; g.fill(); St(g, 4, toi(legCol, .4)); line(g, [[knee[0], knee[1]], [fx + sd * 3, ay]], 2.5, rgba(toi(legCol, .4), .45)); }
     if (ch.quanFn) ch.quanFn(g, ch, [[hx, ly], knee, [fx, fy - 15]], i);
     if (ch.shorts) limb(g, [[hx, ly], [(hx * 2 + knee[0]) / 3, (ly * 2 + knee[1]) / 3], [lerp(hx, knee[0], .7), lerp(ly, knee[1], .9)]], D.lw + 9, ch.pants, toi(ch.pants, .5));
     if (ch.barefoot || (st.noShoe === sd) || (st.noShoe === 2)) { E(g, fx + turn * 12, fy - 7, D.foot * .72, D.foot * .4, ch.skin); St(g, 4, toi(ch.skin, .4)); }
@@ -470,6 +488,7 @@ function drawBody(g, ch, st) {
   if (st.chest) st.chest(g, ch, sy);
   // dau
   g.save(); const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * 14 + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0));
+  if (ch.dang) g.scale(ch.dang[0], ch.dang[1]);
   (ch.headFn || head)(g, ch, st, f, D.r, turn); g.restore();
   front.forEach(sd => { if (!behind.includes(sd)) doArm(sd); });
   if (st.front) st.front(g, ch, sy, hands);
