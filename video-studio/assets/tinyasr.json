@@ -31,7 +31,7 @@
  "image": "rust:1.100.1-bookworm",
  "thu_vien": {
   "asset": "libtinyasr-linux-x86_64.so",
-  "size": 0,
-  "sha256": ""
+  "size": 1581304,
+  "sha256": "4b2842ab90aa2acf096ca2477c983799216b2eac2b07d86b65e2d45dfbf1d0ce"
  }
 }
