@@ -1,0 +1,29 @@
+{
+ "_ghi_chu": "tinyasr (nhan dang giong noi, Rust) cho buoc kiem cheo che do dich. scripts/chep_loi_tinyasr.py lay dung commit duoi (ma nguon va mo hinh nam trong cung repo), kiem sha256 tung mo hinh roi build bang cargo. Doi commit thi cap nhat size, sha256 va chay thu lai.",
+ "checked": "2026-12-30",
+ "repo": "https://github.com/dkaraush/tinyasr",
+ "commit": "c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
+ "license": "Apache-2.0",
+ "vad": {
+  "path": "models/silero_vad.onnx.gz",
+  "size": 1936861,
+  "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13"
+ },
+ "mo_hinh": {
+  "vi": {
+   "path": "models/vi.tzf.gz",
+   "size": 36794081,
+   "sha256": "3181dd5e2382c447fb09e204b90dd43f5cf93d44dab32ee20bb2b162cee139bb"
+  },
+  "en": {
+   "path": "models/en-es-it-pt.tzf.gz",
+   "size": 32201841,
+   "sha256": "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20"
+  },
+  "zh": {
+   "path": "models/zh.tzf.gz",
+   "size": 37248441,
+   "sha256": "5c381dab6ed388ac485c957835e3fe0d67edaebf00c98163b0666dabab478eea"
+  }
+ }
+}

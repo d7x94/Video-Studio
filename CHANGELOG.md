@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION` và dòng "Phiên bản skill" trong `video-studio/SKILL.md` (hai nơi phải khớp, CI kiểm tra khi đóng gói). Thêm kiểu hình hoặc tính năng thì tăng MINOR; sửa lỗi thì tăng PATCH; đổi lớn làm hỏng cách dùng cũ thì tăng MAJOR. Mỗi lần gộp PR thay đổi skill: tăng số, sửa hai nơi trên và thêm mục mới ở đầu file này.
 
+## [1.94.0] - 2026-12-30
+
+### Thêm
+- Chế độ dịch: kiểm chéo chép lời bằng tinyasr (tiếng Việt, Anh, Trung) qua `chep_loi_tinyasr.py`; `duyet-chep` gộp chỗ khác. Tiếng Việt trước đây không có model đối chiếu.
+
+### Sửa
+- So bản chép: từ có dấu (tiếng Việt, từ Latin có dấu) không còn bị tách thành từng chữ cái.
+
 ## [1.93.2] - 2026-12-25
 
 ### Sửa

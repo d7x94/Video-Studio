@@ -465,13 +465,16 @@ def lenh_duyet_chep(proj):
     goc = nap(d0 / "chep-goc.json")
     fr = nap(d0 / "chep-firered.json") if (d0 / "chep-firered.json").exists() else None
     oc = nap(d0 / "chu-tren-hinh.json") if (d0 / "chu-tren-hinh.json").exists() else None
+    ti = nap(d0 / "chep-tinyasr.json") if (d0 / "chep-tinyasr.json").exists() else None
     frd = {d["id"]: d for d in fr["doan"]} if fr else {}
+    tid = {d["id"]: d for d in ti["doan"]} if ti else {}
     ocd = {d["id"]: d for d in oc.get("doan", [])} if oc else {}
     nn = goc["ngon_ngu"]
     lines = [f"# Duyệt bản chép gốc: {goc.get('video', '')}", "",
              f"- Ngôn ngữ: `{nn.get('chon')}`" + (" (**chưa chắc chắn, hỏi người dùng**)" if nn.get("can_hoi") else "")
              + f"; {len(goc['doan'])} đoạn Whisper `{goc.get('ban', '')}`."
              + (" Kiểm chéo FireRedASR2: có." if fr else " Kiểm chéo FireRedASR2: không chạy.")
+             + (" Kiểm chéo tinyasr: có." if ti else " Kiểm chéo tinyasr: không chạy.")
              + (" Chữ trên hình: " + ("có chữ." if oc.get("co_chu") else "không có chữ.") if oc else " Chữ trên hình: không chạy."),
              "- Bảng chỉ có đoạn cần xem. Mỗi chỗ ghi các bên nghe khác nhau; người dùng chọn bên nào (hoặc nghe lại), "
              "điều phối áp bằng lệnh ở cột cuối. Không tự chọn.", ""]
@@ -484,6 +487,9 @@ def lenh_duyet_chep(proj):
         pa = []
         if f and f.get("khac"):
             pa += [("FireRed",) + tuple(c.partition(" / ")[::2]) for c in f.get("cho_khac", [])]
+        t = tid.get(d["id"])
+        if t and t.get("khac"):
+            pa += [("tinyasr",) + tuple(c.partition(" / ")[::2]) for c in t.get("cho_khac", [])]
         pa += [("chữ trên hình", w, x) for w, x in (ocd.get(d["id"]) or {}).get("cho_khac", [])]
         for ben, w, x in pa:
             ly.append(f"{ben}: {w} / {x}")
@@ -505,6 +511,11 @@ def lenh_duyet_chep(proj):
         for k in them:
             lines.append(f"- {k['start']:.1f}-{k['end']:.1f}: {k['text']}  `them {k['start']} {k['end']} \"...\"`")
         lines.append("")
+    them_ti = (ti or {}).get("khoang_trong", [])
+    if them_ti:
+        lines += ["## Lời ngoài đoạn Whisper (tinyasr nghe được)", "", "Nghe lại; có lời thật thì thêm đoạn:", ""]
+        lines += [f"- {k['start']:.1f}-{k['end']:.1f}: {k['text']}  `them {k['start']} {k['end']} \"...\"`" for k in them_ti]
+        lines.append("")
     kt = goc.get("khoang_trong", [])
     if kt:
         lines += ["## Khoảng không có lời từ 2 giây", "", "VAD có thể bỏ câu nói nhỏ trên nền nhạc: "
@@ -522,7 +533,7 @@ def lenh_duyet_chep(proj):
     (d0 / "duyet-chep.md").write_text("\n".join(lines), encoding="utf-8")
     if not (d0 / "ban-dich.json").exists():
         khoi(proj)
-    print(f"[OK] {d0 / 'duyet-chep.md'}: {len(rows)} doan can chon, {len(them)} khoang trong co loi, "
+    print(f"[OK] {d0 / 'duyet-chep.md'}: {len(rows)} doan can chon, {len(them) + len(them_ti)} khoang trong co loi, "
           f"{len(chu)} dong chu khac. Gui bang nay o cong duyet ban chep.")
 
 

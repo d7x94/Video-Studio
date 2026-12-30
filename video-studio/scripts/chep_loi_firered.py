@@ -41,6 +41,7 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -51,6 +52,7 @@ CUA_SO = 30.0    # giay toi da cho mot cum
 CUA_TRONG = 8.0  # giay moi lan nghe lai khoang trong (cua so dai hon FireRed hay ra "<sil>" hoac lap chu)
 DEM_TIENG = "嗯呃唔额"  # tieng dem: chi co nhung tieng nay (va tro tu) o khoang trong thi khong bao
 HO_TRO = ["zh", "en"]
+HAN = "\u3400-\u9fff\uf900-\ufaff"
 TRO_TU = "啊呀吧呢哦嘛啦哈呗哟嘿诶"
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -83,14 +85,15 @@ def chuan(s: str) -> str:
 
 def tach(s: str) -> list:
     """Tach tu de so: tieng Anh (chu Latin, so) theo tu, chu Han tung chu; bo dau cau, khoang trang."""
-    return [t.strip("'") for t in re.findall(r"[a-z0-9']+|[^\W_a-z0-9]", chuan(s)) if t.strip("'")]
+    s = unicodedata.normalize("NFC", chuan(s))
+    return [t.strip("'") for t in re.findall(rf"[{HAN}]|(?:(?![{HAN}])[^\W_]|')+", s) if t.strip("'")]
 
 
 def noi(tu: list) -> str:
     """Noi tu de hien: chu Han viet lien, tu Latin cach nhau."""
     out = ""
     for t in tu:
-        if out and (t[0].isascii() or out[-1].isascii()):
+        if out and not (re.match(f"[{HAN}]", t[0]) and re.match(f"[{HAN}]", out[-1])):
             out += " "
         out += t
     return out
@@ -286,7 +289,7 @@ def main():
     ntt = sum(d["chi_tro_tu"] for d in doan_kq)
     print(f"[OK] dich/chep-firered.json: {len(cum_kq)} cum, {len(doan_kq)} doan, {n} doan khac Whisper, "
           f"{ntt} doan chi khac tro tu, {len(trong)} khoang trong co loi (xem chep-firered.md)")
-    print(f"[TIEP] Doc chu tren hinh: python3 {SCRIPTS / 'chu_tren_hinh.py'} {video} {proj}")
+    print(f"[TIEP] Kiem cheo them: python3 {SCRIPTS / 'chep_loi_tinyasr.py'} {video} {proj}")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 | Khổ hình | Giữ nguyên video gốc |
 | Đầu ra | Phụ đề cứng tiếng Việt và `phu-de-vi.srt` (thuyết minh chưa có script ở bản này) |
 | Ngôn ngữ gốc | Tự nhận dạng; người dùng biết trước thì ghi rõ |
-| Mô hình chép lời | Whisper `medium`, bật VAD; kiểm chéo bằng FireRedASR2 với tiếng Trung, tiếng Anh (`chep_loi_firered.py`); đọc chữ trên hình (`chu_tren_hinh.py`) |
+| Mô hình chép lời | Whisper `medium`, bật VAD; kiểm chéo bằng FireRedASR2 với tiếng Trung, tiếng Anh (`chep_loi_firered.py`); kiểm chéo thêm bằng tinyasr với tiếng Việt, Anh, Trung (`chep_loi_tinyasr.py`, cần cargo); đọc chữ trên hình (`chu_tren_hinh.py`) |
 | Tiếng gốc | Giữ nguyên khi chỉ làm phụ đề |
 | Nhạc nền | Không thêm |
 | Kiểm chứng | **Mức theo nội dung**: mặc định kiểm dịch trung thực với lời gốc, ghi "theo lời người nói" khi có số liệu; nội dung sức khỏe, thủ tục thì số liệu, khuyến cáo vẫn kiểm chứng nguồn ngoài như `suc-khoe.md`, `thu-tuc.md` |
@@ -32,7 +32,7 @@ Agent chép lời (haiku) chỉ chạy script và báo lại; dịch (sonnet); k
 
 ## Cổng duyệt
 
-1. Bản chép lời gốc: một bảng `dich/duyet-chep.md` (`phu_de_dich.py duyet-chep`) gộp cờ Whisper, chỗ `KHÁC` của FireRed, chỗ khác chữ trên hình, lời trong khoảng trống; hỏi người nói. Áp lựa chọn bằng `sua`, `them`, `nguoi`, rồi gộp mảnh câu (`goi-y-gop`, `gop`) trước khi dịch.
+1. Bản chép lời gốc: một bảng `dich/duyet-chep.md` (`phu_de_dich.py duyet-chep`) gộp cờ Whisper, chỗ `KHÁC` của FireRed và tinyasr, chỗ khác chữ trên hình, lời trong khoảng trống; hỏi người nói. Áp lựa chọn bằng `sua`, `them`, `nguoi`, rồi gộp mảnh câu (`goi-y-gop`, `gop`) trước khi dịch.
 2. Bản dịch: bảng `dich/ban-dich.md` (`phu_de_dich.py bang`) kèm tóm tắt lượt kiểm dịch `dich/kiem-dich.md`.
 3. Bảng khung kiểm phụ đề trước khi giao.
 
