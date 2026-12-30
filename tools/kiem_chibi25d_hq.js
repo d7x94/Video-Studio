@@ -58,6 +58,27 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   }
   assert(/const front = st\.armFront \|\| \(back \? \[\] : /.test(fs.readFileSync(path.join(HQ, 'chars.js'), 'utf8')), 'nhin tu sau: tay gan dau bi ve de len toc');
 }
+// TAY-CUT: bat dang tay chim canh cut da gap, khong bat dang tay da sua
+{
+  const c = vm.createContext({});
+  vm.runInContext(lay('soat.js', 'function tayCut(') + ';this.f = tayCut;', c);
+  const be = (hl, hr) => c.f({ age: 'kid' }, { t: 1, hl, hr });
+  for (const [hl, hr] of [[[-44, 16], [44, 16]], [[-46, 6], [46, 6]], [[-62, -4], [62, -4]]]) assert(be(hl, hr), `khong bat tay cut ${hr}`);
+  for (const [hl, hr] of [[[-50, 58], [50, 58]], [[-86, 6], [86, 6]], [undefined, [82, -30]], [[-24, 72], [24, 72]]]) assert(!be(hl, hr), `bat nham tay ${hr}`);
+}
+// file canh mau va bo hq dung chung mot khong gian ten: khai trung `const` la video khong dung duoc
+{
+  const truoc = fs.readFileSync(path.join(HQ, 'render.js'), 'utf8').match(/const truoc = \[([^\]]+)\]/)[1].match(/[\w-]+\.js/g);
+  const lib = truoc.map(f => fs.readFileSync(path.join(HQ, f), 'utf8')), vd = path.join(HQ, '..', 'vi-du');
+  for (const d of fs.readdirSync(vd)) for (const f of fs.readdirSync(path.join(vd, d)).filter(f => /^v\d+\.js$/.test(f)))
+    new vm.Script([...lib, fs.readFileSync(path.join(vd, d, f), 'utf8'), fs.readFileSync(path.join(HQ, 'main.js'), 'utf8')].join('\n;\n'), { filename: `${d}/${f}` });
+}
+// thu vien nhan vat: moi mau, bo do, phu kien, do cam goi duoc (loi ten bien chi lo luc chay)
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} } });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';this.r = () => { for (const t of Object.keys(NGUOI_MAU)) { const ch = NGUOI(t); for (const d of Object.keys(BO_DO)) NGUOI(t, { do: d }); for (const p of Object.keys(PHU_KIEN)) NGUOI(t, { them: [p] }); for (const l of ["gio", "gay", "quat", "ganh"]) CAM_DO(ch, l, { t: 1 }); } return Object.keys(NGUOI_MAU).length; };', c);
+  assert(c.r() >= 12, 'thieu mau nguoi');
+}
 // anh sang: khong anh sang nao tu co tia; khai `tia` thi co
 {
   const c = vm.createContext({});

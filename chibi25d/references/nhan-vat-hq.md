@@ -19,9 +19,9 @@ actor(g, C, BA, { t, x: 0, expr: 'happy', ...CAM_DO(BA, 'quat', { t }) });
 | `be-trai`, `be-gai` | trẻ nhỏ | `thun-dui`, `ao-vay` |
 | `cau-be`, `co-be` | thiếu niên | `dong-phuc` |
 | `anh`, `chi` | thanh niên | `so-mi`, `ao-dai` |
-| `bo`, `me` | cha mẹ | xem `MAU` trong `hq/nhan-vat.js` |
-| `chu`, `co` | trung niên | `ba-lo`, xem `MAU` |
-| `ong`, `ba` | người già | xem `MAU` |
+| `bo`, `me` | cha mẹ | xem `NGUOI_MAU` trong `hq/nhan-vat.js` |
+| `chu`, `co` | trung niên | `ba-lo`, xem `NGUOI_MAU` |
+| `ong`, `ba` | người già | xem `NGUOI_MAU` |
 
 Xem hình thật thay vì đọc bảng: `source ~/studio/chibi25d.env; node SKILL/hq/danh_muc.js danh-muc.jpg` rồi Read ảnh. Tệp cấu hình `{cot, ow, oh, o: [{ten, nhan, o, st, cam, camO, s}]}` cho phép xem thử một tổ hợp trước khi viết cảnh.
 

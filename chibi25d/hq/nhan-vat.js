@@ -124,7 +124,7 @@ function coBeTron(g, o, mau, vien) { for (const sd of [-1, 1]) { g.beginPath(); 
 function coBe(g, o, mau, vien) { for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(o.dx + sd * 2, o.sy + 4); g.lineTo(o.dx + sd * o.sw * .2, o.sy - 16); g.lineTo(o.dx + sd * o.sw * .36, o.sy + 2); g.lineTo(o.dx + sd * o.sw * .24, o.sy + 24); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 3.5, vien); } }
 function daiLung(g, o, ch, mau) { const y = o.hy - 6; g.beginPath(); g.moveTo(-o.bw, y); g.quadraticCurveTo(0, y + 12, o.bw, y); g.lineTo(o.bw, y + 20); g.quadraticCurveTo(0, y + 32, -o.bw, y + 20); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 3.5, toi(mau, .5)); R(g, o.dx - 12, y + 6, 24, 22, 5, '#d9b86a'); St(g, 3, '#7c5a34'); }
 
-const DO = {
+const BO_DO = {
   // ba ba: ao xe ta co hai tui, quan ong rong
   'ba-ba': { shirtType: 'baba', tayDai: true, ongRong: true },
   // do bo mac nha: ao va quan cung vai in hoa
@@ -206,7 +206,7 @@ function baLo(g, ch, o) { const D = ch.D, c = ch.baLoMau || '#e0574a', y0 = o.sy
   R(g, -w, y0, w * 2, y1 - y0, 26, lg(g, -w, y0, w, y1, [sang(c, .2), c, toi(c, .32)])); St(g, 5, toi(c, .55));
   if (o.back) { R(g, -w * .7, y0 + (y1 - y0) * .48, w * 1.4, (y1 - y0) * .42, 14, toi(c, .12)); St(g, 3.5, toi(c, .55)); curve(g, -w * .5, y0 + 18, 0, y0 + 6, w * .5, y0 + 18, 5, toi(c, .45)); } }
 function quaiBaLo(g, ch, o) { if (o.back) return; const c = ch.baLoMau || '#e0574a'; for (const sd of [-1, 1]) { const d = o.dx; curve(g, d + sd * o.sw * .34, o.sy - 18, d + sd * o.sw * .42, o.sy + 30, d + sd * o.sw * .34, o.hy - 6, 17, toi(c, .5)); curve(g, d + sd * o.sw * .34, o.sy - 18, d + sd * o.sw * .42, o.sy + 30, d + sd * o.sw * .34, o.hy - 6, 11, c); } }
-const PK = {
+const PHU_KIEN = {
   'non-la': { hat: 'nonla', quaiNon: true },
   'non-luoi-trai': { hat: 'cap' },
   'non-bao-hiem': { hat: 'helmet' },
@@ -232,26 +232,26 @@ const PK = {
 function chanTran(g, ch, x, y, r, turn) { const e = toi(ch.skin, .42), X = x + turn * r * .5; g.beginPath(); g.moveTo(X - r * .72, y); g.bezierCurveTo(X - r * .76, y - r * .72, X + r * .76, y - r * .72, X + r * .72, y); g.quadraticCurveTo(X + r * .6, y + r * .16, X, y + r * .14); g.quadraticCurveTo(X - r * .6, y + r * .16, X - r * .72, y); g.closePath(); g.fillStyle = ch.skin; g.fill(); St(g, 4, e); for (const k of [-.3, 0, .3]) curve(g, X + k * r, y + r * .12, X + k * r * 1.05, y - r * .02, X + k * r, y - r * .14, 2.6, rgba(e, .8)); }
 
 // ---------- mau nguoi ----------
-const NU = { gioi: 'nu', moi: '#d9637a', D: { sw: 101, hw: 102, aw: 26, lw: 33 } };
-const MAU = {
+const NGUOI_NU = { gioi: 'nu', moi: '#d9637a', D: { sw: 101, hw: 102, aw: 26, lw: 33 } };
+const NGUOI_MAU = {
   'be-trai': { age: 'kid', hairStyle: 'chom', hair: '#2e1d1c', shirt: '#ffb13d', pants: '#3f6fb0', do: 'thun-dui', pk: ['chan-dat'], dang: [1.05, .95], matTo: 1.08, seed: 11 },
   'be-gai': { age: 'kid', gioi: 'nu', hairStyle: 'pigtails', hair: '#35201c', shirt: '#f2748c', pants: '#b84a6a', do: 'ao-vay', pk: ['dep-le'], dang: [1.03, .97], cam: .12, matTo: 1.06, seed: 12 },
   'cau-be': { age: 'teen', hairStyle: 'gaoDua', hair: '#2a1b1d', do: 'dong-phuc', pk: ['ba-lo'], baLoMau: '#3d7fc4', dang: [.99, 1.0], cam: .1, mayDay: 7.5, seed: 13 },
   'co-be': { age: 'teen', gioi: 'nu', moi: '#d9637a', D: { sw: 92, hw: 93, aw: 25, lw: 30 }, hairStyle: 'tet', hair: '#2b1a1a', do: 'dong-phuc', pk: [], dang: [.97, 1.0], cam: -.18, matTo: 1.04, mayDay: 5, seed: 14 },
   'anh': { age: 'adult', hairStyle: 'reNgoi', hair: '#2a1a1a', shirt: '#4d86c8', pants: '#343d5e', do: 'so-mi', D: { sw: 118, hw: 96 }, dang: [.96, 1.03], cam: .22, matTo: .9, mayDay: 8.5, seed: 15 },
-  'chi': { age: 'adult', ...NU, hairStyle: 'xoaDai', hair: '#2a1718', shirt: '#7ec4c0', do: 'ao-dai', dang: [.95, 1.02], cam: -.25, matTo: .98, mayDay: 5, seed: 16 },
+  'chi': { age: 'adult', ...NGUOI_NU, hairStyle: 'xoaDai', hair: '#2a1718', shirt: '#7ec4c0', do: 'ao-dai', dang: [.95, 1.02], cam: -.25, matTo: .98, mayDay: 5, seed: 16 },
   'bo': { age: 'adult', hairStyle: 'cua', hair: '#231a1c', skin: '#eab892', shirt: '#6d7a52', pants: '#3a3430', do: 'ba-ba', stubble: 'bong', pk: ['khan-ran', 'dep-le'], D: { sw: 125, hw: 104, aw: 33, lw: 39 }, dang: [1.02, 1.0], cam: .55, matTo: .84, mayDay: 10, seed: 17 },
-  'me': { age: 'adult', ...NU, hairStyle: 'buocThap', hair: '#2b1918', tie: '#e8884a', shirt: '#c9577a', pants: '#3d2f4a', do: 'ba-ba', pk: ['dep-le'], dang: [.98, 1.0], cam: -.08, matTo: .92, mayDay: 5.5, seed: 18 },
+  'me': { age: 'adult', ...NGUOI_NU, hairStyle: 'buocThap', hair: '#2b1918', tie: '#e8884a', shirt: '#c9577a', pants: '#3d2f4a', do: 'ba-ba', pk: ['dep-le'], dang: [.98, 1.0], cam: -.08, matTo: .92, mayDay: 5.5, seed: 18 },
   'chu': { age: 'adult', hairStyle: 'bald', hair: '#3a2c2a', skin: '#e3ab84', pants: '#4a5a46', do: 'ba-lo', mustache: '#3a2c2a', pk: ['dep-to-ong'], D: { sw: 120, hw: 115, aw: 32, lw: 38 }, dang: [1.08, .95], cam: .5, matTo: .8, mayDay: 9, seed: 19 },
-  'co': { age: 'adult', ...NU, D: { sw: 107, hw: 113, aw: 28, lw: 35 }, hairStyle: 'uon', hair: '#3a2220', shirt: '#7a5ab0', do: 'do-bo', pk: ['dep-to-ong'], dang: [1.06, .96], cam: .2, matTo: .88, mayDay: 5.5, seed: 20 },
+  'co': { age: 'adult', ...NGUOI_NU, D: { sw: 107, hw: 113, aw: 28, lw: 35 }, hairStyle: 'uon', hair: '#3a2220', shirt: '#7a5ab0', do: 'do-bo', pk: ['dep-to-ong'], dang: [1.06, .96], cam: .2, matTo: .88, mayDay: 5.5, seed: 20 },
   'ong': { age: 'old', hairStyle: 'reNgoi', hair: '#d9d5de', skin: '#eec09c', shirt: '#8a6a4a', pants: '#3a3038', do: 'ba-ba', mustache: '#d9d5de', pk: ['dep-le'], dang: [.96, 1.02], cam: .18, matTo: .86, seed: 21 },
   'ba': { age: 'old', gioi: 'nu', D: { sw: 98, hw: 104, aw: 26, lw: 32 }, hairStyle: 'buiThap', hair: '#cfcad4', skin: '#f3c9a8', shirt: '#6a7fa8', pants: '#35303e', do: 'ba-ba', pk: ['dep-le'], dang: [1.01, .97], cam: -.1, matTo: .86, seed: 22 },
 };
 
 // NGUOI(ten, o): o.do = bo do, o.pk = danh sach phu kien (thay danh sach cua mau), o.them = phu kien them vao, o.mau = ghi de bat ky thuoc tinh nv
 function NGUOI(ten, o = {}) {
-  const M = MAU[ten]; if (!M) throw new Error(`NGUOI: khong co mau "${ten}" (co: ${Object.keys(MAU).join(', ')})`);
-  const tenDo = o.do || M.do, bo = DO[tenDo]; if (!bo) throw new Error(`NGUOI: khong co bo do "${tenDo}" (co: ${Object.keys(DO).join(', ')})`);
+  const M = NGUOI_MAU[ten]; if (!M) throw new Error(`NGUOI: khong co mau "${ten}" (co: ${Object.keys(NGUOI_MAU).join(', ')})`);
+  const tenDo = o.do || M.do, bo = BO_DO[tenDo]; if (!bo) throw new Error(`NGUOI: khong co bo do "${tenDo}" (co: ${Object.keys(BO_DO).join(', ')})`);
   const pk = [...(o.pk || M.pk || []), ...(o.them || [])];
   const spec = Object.assign({}, M);
   if (o.do && o.do !== M.do) delete spec.shorts;
@@ -259,7 +259,7 @@ function NGUOI(ten, o = {}) {
   Object.assign(spec, macDinh);
   if (tenDo === 'dong-phuc' && spec.gioi === 'nu') Object.assign(spec, { shorts: true, chanFn: chanVay(.52, '#2c3a6b') });
   const lop = { _ao: [], _dau: [], _sau: [], _truoc: [] };
-  for (const p of pk) { const q = PK[p]; if (!q) throw new Error(`NGUOI: khong co phu kien "${p}" (co: ${Object.keys(PK).join(', ')})`);
+  for (const p of pk) { const q = PHU_KIEN[p]; if (!q) throw new Error(`NGUOI: khong co phu kien "${p}" (co: ${Object.keys(PHU_KIEN).join(', ')})`);
     for (const k in q) if (lop[k]) lop[k].push(q[k]); else spec[k] = q[k]; }
   Object.assign(spec, o.mau || {});
   delete spec.do; delete spec.pk; spec.pkList = pk;

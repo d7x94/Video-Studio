@@ -7,7 +7,7 @@ function layMau(a, z) {
     window._gocActor = actor;
     actor = function (g, C, ch, st, L) {
       const r = window._gocActor(g, C, ch, st, L);
-      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr }); // di nhin nghieng: tay danh la chu y
+      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr }); // di nhin nghieng: tay danh la chu y
       return r;
     };
   }
@@ -26,6 +26,13 @@ function layMau(a, z) {
   return ds;
 }
 
+// TAY-CUT: tre em ao tay ngan, hai ban tay dat sat hai ben vai (don vi hl/hr 150): than che ca canh tay, con hai ban
+// tay thò ra nhu chim canh cut. Cho tay di rong ra, hay ha xuong, thi thay khuyu va cang tay
+function tayCut(ch, st) {
+  if (ch.age !== 'kid' || st.view === 'side' || st.view === 'back' || st.cam) return false;
+  return [['hl', -1], ['hr', 1]].every(([k, sd]) => { const q = typeof st[k] === 'function' ? st[k](st.t) : st[k]; return !!q && q[0] * sd >= 25 && q[0] * sd <= 75 && q[1] >= -25 && q[1] <= 30; });
+}
+
 const _mat = n => ({ x: n.x, y: n.y + n.r * .15, r: n.r * .65 });
 const _cach = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function _loiKhung(m) {
@@ -36,12 +43,13 @@ function _loiKhung(m) {
     if (f.x < f.r * .6 || f.x > 1080 - f.r * .6 || f.y < f.r * .3) l.push(`MAT-NGOAI-KHUNG ${n.ten}`);
     for (const [ten, tren, duoi] of m.chu) if (f.y + f.r * .8 > tren && f.y - f.r * .8 < duoi) l.push(`CHU-DE-MAT ${ten} de ${n.ten}`);
     for (const k of m.ng) for (const h of k.tay) if (h && Math.hypot(h[0] - f.x, h[1] - f.y) < f.r * .7) l.push(`TAY-CHE-MAT tay ${k.ten} tren mat ${n.ten}`);
+    if (n.cut) l.push(`TAY-CUT ${n.ten}`);
     if (n.dai > 175) l.push(`TAY-QUA-TAM ${n.ten} (${Math.round(n.dai)}/150)`);
   });
   return [...new Set(l)];
 }
 // toi thieu (giay) moi bao, de bo qua loi thoang qua
-const TOI_THIEU = { 'MAT-BI-CHE': .4, 'MAT-NGOAI-KHUNG': .8, 'CHU-DE-MAT': .4, 'TAY-CHE-MAT': .4, 'TAY-QUA-TAM': .4, 'DUNG-YEN': 2 };
+const TOI_THIEU = { 'MAT-BI-CHE': .4, 'MAT-NGOAI-KHUNG': .8, 'CHU-DE-MAT': .4, 'TAY-CHE-MAT': .4, 'TAY-QUA-TAM': .4, 'TAY-CUT': .4, 'DUNG-YEN': 2 };
 function _dungYen(a, b) {
   return a.goc === b.goc && a.ng.length === b.ng.length && a.ng.every((n, i) => {
     const k = b.ng[i];

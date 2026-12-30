@@ -12,6 +12,7 @@ Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.
 - `hq/nghieng.js`: góc nghiêng `view: 'side'` cho đứng và đi bộ (gập gối, chạm gót, nhấc mũi, nhấp nhô), cầm đồ và gánh. `soat` không tính tay đánh khi đi nghiêng là tay giật.
 - Sau góp ý trên video: mặt nghiêng trẻ em vẽ riêng (trán tròn, mũi hạt, cằm ngắn, mắt to, mái, đuôi tóc buộc bên), sửa dáng tay kiểu chim cánh cụt, cảnh níu áo và bưng bát trong `vi-du/hq-gia-dinh`.
 - `references/nhan-vat-hq.md`, ví dụ `vi-du/hq-gia-dinh`.
+- `soat` thêm cảnh báo `TAY-CUT`. Biến của thư viện đặt tên dài (`BO_DO`, `PHU_KIEN`, `NGUOI_MAU`, `NGUOI_NU`) vì tên ngắn trùng với file cảnh (`vi-du/hq-tran` không dựng được); `tools/kiem_chibi25d_hq.js` kiểm tên trùng với mọi `vi-du/*/v*.js`.
 - Chưa có: thư viện con vật, phương tiện.
 
 ## [0.22.0] - 2026-12-29

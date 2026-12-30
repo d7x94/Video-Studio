@@ -9,7 +9,7 @@ if (!RA) { console.error('dung: node danh_muc.js RA.jpg [o.json]'); process.exit
 const cfg = F ? JSON.parse(fs.readFileSync(F, 'utf8')) : {};
 const src = ['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 src.push(`function veDanhMuc(cfg) {
-  const ds = cfg.o || Object.keys(MAU).map(ten => ({ ten, nhan: ten }));
+  const ds = cfg.o || Object.keys(NGUOI_MAU).map(ten => ({ ten, nhan: ten }));
   const cot = cfg.cot || 4, ow = cfg.ow || 360, oh = cfg.oh || 600, hang = Math.ceil(ds.length / cot);
   const c = document.getElementById('c'); c.width = cot * ow; c.height = hang * oh; const g = c.getContext('2d');
   ds.forEach((d, i) => { const x = (i % cot) * ow, y = Math.floor(i / cot) * oh, s = (d.s || 1) * oh / 760;
