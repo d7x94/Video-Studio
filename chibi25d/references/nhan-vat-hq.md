@@ -49,6 +49,17 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 `actor` trả `head` và `s` theo màn hình; miệng xấp xỉ `[head[0] + face * 60 * s, head[1] + 76 * s]` (đầu nghiêng hay cúi thì xem khung hình rồi chỉnh). Vẽ thìa từ `hands.r` tới điểm đó sau cả hai nhân vật (xem cảnh 7 và `anChung` trong ví dụ).
 
+### Góc nghiêng: đi và đứng (`view: 'side'`)
+
+Dùng cho cảnh đi bộ ngang khung. `face >= 0` nhìn sang phải, `face < 0` sang trái. Một chu kỳ (2 bước) dài `buocNghieng(ch)` đơn vị (nhân thêm `s` nếu phóng), nên `walk = quãng đường / buocNghieng(ch)` thì chân không trượt. `buoc` từ 0 đến 1 trộn dáng đứng và dáng đi: giảm về 0 trong khoảng 0,3 giây trước khi dừng để không giật.
+
+```js
+const diN = (ch, t, ta, tb, xa, xb) => { const b = diBo(t, ta, tb, xa, xb, buocNghieng(ch));
+  return { view: 'side', x: b.x, walk: t < tb ? b.walk : null, buoc: sm(clamp((tb - t) / .28)), face: xb >= xa ? 1 : -1 }; };
+```
+
+Cầm đồ dùng được `CAM_DO` (giỏ, gậy, quạt, gánh) và đích tay `hl`, `hr` như góc thẳng (`x` tính theo màn hình). Gánh ở góc nghiêng có một thúng trước, một thúng sau. Chưa có ở góc nghiêng: ngồi (`sit`), quay lưng, chuyển mượt sang góc thẳng (đổi góc nên đặt ở chỗ cắt cảnh hoặc che bằng một cú nhảy, cúi).
+
 ## Ví dụ
 
 `vi-du/hq-gia-dinh/` (truyện mẹ bán chè): luỹ tre, cau, chuối, nhà lá, sân gạch, ruộng lúa, bếp, vẽ ngay trong `v1.js`, chép hàm cảnh sang dự án mới khi cần.

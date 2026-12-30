@@ -232,20 +232,20 @@ const PK = {
 function chanTran(g, ch, x, y, r, turn) { const e = toi(ch.skin, .42), X = x + turn * r * .5; g.beginPath(); g.moveTo(X - r * .72, y); g.bezierCurveTo(X - r * .76, y - r * .72, X + r * .76, y - r * .72, X + r * .72, y); g.quadraticCurveTo(X + r * .6, y + r * .16, X, y + r * .14); g.quadraticCurveTo(X - r * .6, y + r * .16, X - r * .72, y); g.closePath(); g.fillStyle = ch.skin; g.fill(); St(g, 4, e); for (const k of [-.3, 0, .3]) curve(g, X + k * r, y + r * .12, X + k * r * 1.05, y - r * .02, X + k * r, y - r * .14, 2.6, rgba(e, .8)); }
 
 // ---------- mau nguoi ----------
-const NU = { gioi: 'nu', moi: '#d9637a', D: { sw: 110, hw: 112, aw: 29, lw: 35 } };
+const NU = { gioi: 'nu', moi: '#d9637a', D: { sw: 101, hw: 102, aw: 26, lw: 33 } };
 const MAU = {
   'be-trai': { age: 'kid', hairStyle: 'chom', hair: '#2e1d1c', shirt: '#ffb13d', pants: '#3f6fb0', do: 'thun-dui', pk: ['chan-dat'], dang: [1.05, .95], matTo: 1.08, seed: 11 },
   'be-gai': { age: 'kid', gioi: 'nu', hairStyle: 'pigtails', hair: '#35201c', shirt: '#f2748c', pants: '#b84a6a', do: 'ao-vay', pk: ['dep-le'], dang: [1.03, .97], cam: .12, matTo: 1.06, seed: 12 },
   'cau-be': { age: 'teen', hairStyle: 'gaoDua', hair: '#2a1b1d', do: 'dong-phuc', pk: ['ba-lo'], baLoMau: '#3d7fc4', dang: [.99, 1.0], cam: .1, mayDay: 7.5, seed: 13 },
-  'co-be': { age: 'teen', gioi: 'nu', moi: '#d9637a', D: { sw: 100, hw: 102, aw: 27, lw: 32 }, hairStyle: 'tet', hair: '#2b1a1a', do: 'dong-phuc', pk: [], dang: [.97, 1.0], cam: -.18, matTo: 1.04, mayDay: 5, seed: 14 },
-  'anh': { age: 'adult', hairStyle: 'reNgoi', hair: '#2a1a1a', shirt: '#4d86c8', pants: '#343d5e', do: 'so-mi', D: { sw: 128, hw: 106 }, dang: [.96, 1.03], cam: .22, matTo: .9, mayDay: 8.5, seed: 15 },
+  'co-be': { age: 'teen', gioi: 'nu', moi: '#d9637a', D: { sw: 92, hw: 93, aw: 25, lw: 30 }, hairStyle: 'tet', hair: '#2b1a1a', do: 'dong-phuc', pk: [], dang: [.97, 1.0], cam: -.18, matTo: 1.04, mayDay: 5, seed: 14 },
+  'anh': { age: 'adult', hairStyle: 'reNgoi', hair: '#2a1a1a', shirt: '#4d86c8', pants: '#343d5e', do: 'so-mi', D: { sw: 118, hw: 96 }, dang: [.96, 1.03], cam: .22, matTo: .9, mayDay: 8.5, seed: 15 },
   'chi': { age: 'adult', ...NU, hairStyle: 'xoaDai', hair: '#2a1718', shirt: '#7ec4c0', do: 'ao-dai', dang: [.95, 1.02], cam: -.25, matTo: .98, mayDay: 5, seed: 16 },
-  'bo': { age: 'adult', hairStyle: 'cua', hair: '#231a1c', skin: '#eab892', shirt: '#6d7a52', pants: '#3a3430', do: 'ba-ba', stubble: 'bong', pk: ['khan-ran', 'dep-le'], D: { sw: 136, hw: 114, aw: 36, lw: 41 }, dang: [1.02, 1.0], cam: .55, matTo: .84, mayDay: 10, seed: 17 },
+  'bo': { age: 'adult', hairStyle: 'cua', hair: '#231a1c', skin: '#eab892', shirt: '#6d7a52', pants: '#3a3430', do: 'ba-ba', stubble: 'bong', pk: ['khan-ran', 'dep-le'], D: { sw: 125, hw: 104, aw: 33, lw: 39 }, dang: [1.02, 1.0], cam: .55, matTo: .84, mayDay: 10, seed: 17 },
   'me': { age: 'adult', ...NU, hairStyle: 'buocThap', hair: '#2b1918', tie: '#e8884a', shirt: '#c9577a', pants: '#3d2f4a', do: 'ba-ba', pk: ['dep-le'], dang: [.98, 1.0], cam: -.08, matTo: .92, mayDay: 5.5, seed: 18 },
-  'chu': { age: 'adult', hairStyle: 'bald', hair: '#3a2c2a', skin: '#e3ab84', pants: '#4a5a46', do: 'ba-lo', mustache: '#3a2c2a', pk: ['dep-to-ong'], D: { sw: 130, hw: 126, aw: 35, lw: 40 }, dang: [1.08, .95], cam: .5, matTo: .8, mayDay: 9, seed: 19 },
-  'co': { age: 'adult', ...NU, D: { sw: 116, hw: 124, aw: 31, lw: 37 }, hairStyle: 'uon', hair: '#3a2220', shirt: '#7a5ab0', do: 'do-bo', pk: ['dep-to-ong'], dang: [1.06, .96], cam: .2, matTo: .88, mayDay: 5.5, seed: 20 },
+  'chu': { age: 'adult', hairStyle: 'bald', hair: '#3a2c2a', skin: '#e3ab84', pants: '#4a5a46', do: 'ba-lo', mustache: '#3a2c2a', pk: ['dep-to-ong'], D: { sw: 120, hw: 115, aw: 32, lw: 38 }, dang: [1.08, .95], cam: .5, matTo: .8, mayDay: 9, seed: 19 },
+  'co': { age: 'adult', ...NU, D: { sw: 107, hw: 113, aw: 28, lw: 35 }, hairStyle: 'uon', hair: '#3a2220', shirt: '#7a5ab0', do: 'do-bo', pk: ['dep-to-ong'], dang: [1.06, .96], cam: .2, matTo: .88, mayDay: 5.5, seed: 20 },
   'ong': { age: 'old', hairStyle: 'reNgoi', hair: '#d9d5de', skin: '#eec09c', shirt: '#8a6a4a', pants: '#3a3038', do: 'ba-ba', mustache: '#d9d5de', pk: ['dep-le'], dang: [.96, 1.02], cam: .18, matTo: .86, seed: 21 },
-  'ba': { age: 'old', gioi: 'nu', D: { sw: 106, hw: 114, aw: 29, lw: 34 }, hairStyle: 'buiThap', hair: '#cfcad4', skin: '#f3c9a8', shirt: '#6a7fa8', pants: '#35303e', do: 'ba-ba', pk: ['dep-le'], dang: [1.01, .97], cam: -.1, matTo: .86, seed: 22 },
+  'ba': { age: 'old', gioi: 'nu', D: { sw: 98, hw: 104, aw: 26, lw: 32 }, hairStyle: 'buiThap', hair: '#cfcad4', skin: '#f3c9a8', shirt: '#6a7fa8', pants: '#35303e', do: 'ba-ba', pk: ['dep-le'], dang: [1.01, .97], cam: -.1, matTo: .86, seed: 22 },
 };
 
 // NGUOI(ten, o): o.do = bo do, o.pk = danh sach phu kien (thay danh sach cua mau), o.them = phu kien them vao, o.mau = ghi de bat ky thuoc tinh nv
@@ -304,7 +304,7 @@ function CAM_DO(ch, loai, o = {}) {
     g.restore(); mo(); St(g, 5, '#76562a'); curve(g, -9, -13, 0, -22, 10, -13, 3, '#76562a'); g.restore(); } }; }
   if (loai === 'ganh') { // quang ganh: don tre vat ngang vai, hai thung hai ben nhun theo buoc
     const nhun = o.walk != null ? Math.sin(o.walk * TAU * 2) : 0, W = D.sw * 1.55;
-    return { hr: [D.sw * .52, -6], armFront: [1], nam: { r: { truc: Math.PI / 2, m: 1 } },
+    return { ganh: { hang: o.hang === undefined ? 'qua' : o.hang }, hr: [D.sw * .52, -6], armFront: [1], nam: { r: { truc: Math.PI / 2, m: 1 } },
       back: (g, ch_, sy) => { const y = sy - 6, dau = 16 + nhun * 9;
         for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.hang === undefined ? 'qua' : o.hang, sd);
         for (const [w, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(-W - 14, y + dau); g.quadraticCurveTo(0, y - 24, W + 14, y + dau); St(g, w * k, c); } } };

@@ -7,7 +7,7 @@ function layMau(a, z) {
     window._gocActor = actor;
     actor = function (g, C, ch, st, L) {
       const r = window._gocActor(g, C, ch, st, L);
-      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || '') });
+      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr }); // di nhin nghieng: tay danh la chu y
       return r;
     };
   }
@@ -53,7 +53,7 @@ function _chuyenTay(mau) {
   const ra = [], day = new Map();
   for (const m of mau) {
     if (m.chuyen) continue;
-    for (const n of m.ng) for (let j = 0; j < 2; j++) {
+    for (const n of m.ng) for (let j = 0; j < 2 && !n.di; j++) {
       const h = n.tay[j]; if (!h) continue; const k = `${m.goc}|${n.ten}|${j}`;
       if (!day.has(k)) day.set(k, []);
       day.get(k).push({ t: m.t, x: (h[0] - n.x) / n.r, y: (h[1] - n.y) / n.r, goc: m.goc, ten: n.ten });

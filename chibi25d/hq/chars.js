@@ -1,12 +1,13 @@
 // chars.js - nhan vat chibi: khop tay 2 doan, buoc khong truot, mat bieu cam, anh sang theo canh.
 const INK = '#3b2140';
+// ty le: hy = tam dau, sy = vai, hy2 = hong (y am = len tren). Khop voi bang NG cua nghieng.js
 const AGE = {
-  kid:   { r: 106, hy: -276, sy: -178, hy2: -82, sw: 92, hw: 104, a: 56, b: 54, aw: 27, lw: 31, hand: 23, foot: 27, stride: 110 },
-  adult: { r: 108, hy: -406, sy: -302, hy2: -142, sw: 122, hw: 108, a: 84, b: 80, aw: 33, lw: 38, hand: 20, foot: 33, stride: 170 },
-  old:   { r: 106, hy: -358, sy: -256, hy2: -122, sw: 116, hw: 112, a: 76, b: 70, aw: 31, lw: 35, hand: 22, foot: 31, stride: 120 },
-  teen:  { r: 106, hy: -358, sy: -254, hy2: -118, sw: 106, hw: 104, a: 72, b: 68, aw: 29, lw: 34, hand: 21, foot: 29, stride: 140 }
+  kid:   { r: 88, hy: -312, sy: -216, hy2: -122, sw: 86, hw: 94, a: 46, b: 44, aw: 25, lw: 29, hand: 20, foot: 26, stride: 140 },
+  adult: { r: 88, hy: -436, sy: -336, hy2: -196, sw: 112, hw: 98, a: 76, b: 70, aw: 30, lw: 36, hand: 19, foot: 32, stride: 210 },
+  old:   { r: 86, hy: -384, sy: -288, hy2: -166, sw: 106, hw: 102, a: 66, b: 62, aw: 28, lw: 33, hand: 20, foot: 30, stride: 150 },
+  teen:  { r: 86, hy: -392, sy: -296, hy2: -172, sw: 98, hw: 96, a: 66, b: 62, aw: 27, lw: 32, hand: 19, foot: 28, stride: 180 }
 };
-function nv(spec) { const d = Object.assign({ age: 'adult', skin: '#ffd9bd', hair: '#4a2c2a', hairStyle: 'short', shirt: '#4d86d6', shirtType: 'tee', pants: '#3c4668', shoe: '#e8e4ee', iris: '#6b3b24', hatCol: '#e8503a', seed: 1 }, spec); d.D = Object.assign({}, AGE[d.age], spec.D || {}); d.D.hy -= 20; return d; }
+function nv(spec) { const d = Object.assign({ age: 'adult', skin: '#ffd9bd', hair: '#4a2c2a', hairStyle: 'short', shirt: '#4d86d6', shirtType: 'tee', pants: '#3c4668', shoe: '#e8e4ee', iris: '#6b3b24', hatCol: '#e8503a', seed: 1 }, spec); d.D = Object.assign({}, AGE[d.age], spec.D || {}); return d; }
 
 const FACE = {
   n:       { e: 'o', b: 0, bl: 0, m: 'smile' },
@@ -527,7 +528,7 @@ function lit(g, sx, sy, s, box, L, draw, as) { // as: {dau: [x, y, rx, ry] theo 
   g.save(); if (L.blur) g.filter = `blur(${L.blur}px)`; g.drawImage(c, 0, 0, w, h, x0, y0, w, h); g.restore();
 }
 // tam dau theo toa do than, da tinh ngoi, khuyu, nghieng
-function tamDau(ch, st) { const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * 7, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
+function tamDau(ch, st) { if (st.view === 'side') return dauNghiengViTri(ch, st); const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * 7, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
 function dauSang(ch, st) { const [x, y] = raManHinh(tamDau(ch, st), st), r = ch.D.r; return [x, y, r * 1.22 * (st.sx || 1), r * 1.08 * (st.sy || 1)]; } // hop dau cho anh-sang.js
 // ve nhan vat tai the gioi (X, Z), y do cao so voi dat
 function actor(g, C, ch, st, L) {

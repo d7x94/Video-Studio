@@ -21,6 +21,11 @@ function coChan(p, S, L, ah, H) {
   return { c: [lerp(A[0], B[0], k), lerp(A[1], B[1], u) - H * .085 * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 2], pitch: lerp(.62, -.34, sm(Math.min(1, u * 1.2))) };
 }
 
+// tam dau (toa do nhan vat, chan o 0,0) de dat bong thoai, thia, anh sang
+function dauNghiengViTri(ch, st) { const N = NG[ch.age], huong = (st.face || 0) < 0 ? -1 : 1, H = -N.hip, k = st.walk == null ? 0 : clamp(st.buoc ?? 1, 0, 1), ng = lerp(.02, .075, k) + (ch.age === 'old' ? .11 : 0) + (st.lean || 0);
+  const bob = k ? H * (.026 + .03 * Math.cos(st.walk * TAU * 2)) * k : 0, sh = [Math.sin(ng) * -(N.sy - N.hip) - 2, N.sy + bob];
+  return [(Math.sin(ng) * (N.sy - N.hy) + sh[0] + 6) * huong, sh[1] + N.hy - N.sy + bob * .2]; }
+
 // ong thuon qua cac diem (vai-khuyu-tay, hong-goi-co chan), vien dam
 function ongThuon(g, pts, w0, w1, col, edge, k0 = 0, k1 = 1, vai = false) {
   const N = pts.length - 1, L = [], Rr = [], i0 = Math.round(k0 * N), i1 = Math.round(k1 * N);
@@ -90,6 +95,7 @@ function dauNghieng(g, ch, st, f, r) {
   // nep nhan
   if (ch.age === 'old') { curve(g, r * .2, r * .06, r * .26, r * .14, r * .34, r * .06, 2.5, rgba(ed, .6)); curve(g, r * .7, r * .34, r * .62, r * .5, r * .68, r * .66, 2.5, rgba(ed, .55)); }
   if (ch.glasses) { g.beginPath(); g.ellipse(r * .56, r * .05, r * .24, r * .24, 0, 0, TAU); St(g, 4.5, INK); line(g, [[r * .32, r * .02], [-r * .08, r * .1]], 4, INK); }
+  if (st.sweat) { const p = (t * .8) % 1, x = r * .66, y = -r * .3 + p * r * .34; g.globalAlpha = 1 - p * p; g.beginPath(); g.moveTo(x, y - r * .14); g.quadraticCurveTo(x + r * .1, y, x, y + r * .06); g.quadraticCurveTo(x - r * .1, y, x, y - r * .14); g.fillStyle = '#b8e6ff'; g.fill(); St(g, 2.5, '#4f8fc0'); g.globalAlpha = 1; }
   // non
   if (ch.hat === 'nonla') { g.save(); g.translate(0, -r * .56); g.rotate(.05);
     g.beginPath(); g.moveTo(-r * 1.5, r * .1); g.quadraticCurveTo(-r * .66, -r * .34, r * .04, -r * 1.02); g.quadraticCurveTo(r * .74, -r * .34, r * 1.56, r * .1); g.quadraticCurveTo(0, r * .3, -r * 1.5, r * .1); g.closePath();
@@ -126,14 +132,25 @@ function veNghieng(g, ch, st) {
     if (tran && !vayRa) { const q = gan ? ch.pants : toi(ch.pants, .14); ongThuon(g, pts, lw * 1.34, lw * 1.2, q, toi(ch.pants, .55), 0, .42); }
   };
   // tay
+  // gan = tay phia nguoi xem (hr/or/nam.r), xa = hl. Co st.hr/hl thi dua tay toi do (x theo man hinh, nhu goc thang)
   const tay = gan => {
+    const ten2 = gan ? 'r' : 'l', q0 = gan && st.ganh ? [46 * huong, 4] : st['h' + ten2], q = typeof q0 === 'function' ? q0(t) : q0, nam = st.nam && st.nam[ten2];
     const pha = w == null ? 0 : Math.cos(w * TAU) * (gan ? -1 : 1);
     const phi = lerp((gan ? .05 : -.04) + br * .008, pha * (pha > 0 ? .5 : .38) + .03, k);
     const psi = phi + lerp(.14, .2 + .34 * Math.max(0, pha), k);
-    const S0 = [sh[0] + (gan ? -3 : 6), sh[1] + 20], El = [S0[0] + Math.sin(phi) * N.a, S0[1] + Math.cos(phi) * N.a], Hd = [El[0] + Math.sin(psi) * N.b, El[1] + Math.cos(psi) * N.b];
+    const S0 = [sh[0] + (gan ? -3 : 6), sh[1] + 20];
+    let El = [S0[0] + Math.sin(phi) * N.a, S0[1] + Math.cos(phi) * N.a], Hd = [El[0] + Math.sin(psi) * N.b, El[1] + Math.cos(psi) * N.b], goc = psi;
+    if (q) { const k2 = (N.a + N.b) / 150; [El, Hd] = ik(S0[0], S0[1], S0[0] + q[0] * huong * k2, S0[1] + q[1] * k2, N.a, N.b, 1); goc = Math.atan2(Hd[0] - El[0], Hd[1] - El[1]); }
     const pts = duongTay(S0, El, Hd), sleeve = ch.sleeve || ch.shirt, m = c => gan ? c : toi(c, .16), w0 = D.aw * .98, w1 = D.aw * .66;
-    hand(g, Hd[0] + Math.sin(psi) * 4, Hd[1] + Math.cos(psi) * 4, Math.PI / 2 - psi, D.hand * .92, m(ch.skin), 'nghi', 1);
+    const hx = Hd[0] + Math.sin(goc) * 4, hy = Hd[1] + Math.cos(goc) * 4, ang = Math.PI / 2 - goc, duoi = st['u' + ten2], tren = st['o' + ten2];
+    if (duoi) duoi(g, hx, hy, ang);
+    hand(g, hx, hy, ang, D.hand * .92, m(ch.skin), nam ? 'cam' : st['k' + ten2] || 'nghi', 1);
+    if (tren) tren(g, hx, hy, ang);
+    if (tren && nam) { if (nam.do) ngonDo(g, hx, hy, D.hand * .92, ch.skin, nam.m || 1); else ngonCam(g, hx, hy, nam.truc || 0, D.hand * .92, ch.skin, nam.m || -1, nam.kep); }
     if (ch.khongTay) ongThuon(g, pts, w0 * .86, w1, m(ch.skin), toi(ch.skin, .45), 0, 1, true);
+    else if (long && q) { // tay gap sau: bap tay va cang tay ve rieng, khong thi vien tu cat nhau thanh chu X o khuyu
+      const doan = (a, b) => Array.from({ length: 13 }, (_, i) => [lerp(a[0], b[0], i / 12), lerp(a[1], b[1], i / 12)]), co = [lerp(El[0], Hd[0], .9), lerp(El[1], Hd[1], .9)];
+      ongThuon(g, doan(S0, El), w0, w0 * .86, m(sleeve), toi(sleeve, .5), 0, 1, true); ongThuon(g, doan(El, co), w0 * .86, w1 * 1.14, m(sleeve), toi(sleeve, .5)); }
     else if (long) { ongThuon(g, pts, w0, w1 * 1.14, m(sleeve), toi(sleeve, .5), 0, .93, true); }
     else { ongThuon(g, pts, w0 * .8, w1, m(ch.skin), toi(ch.skin, .45), .3, 1); ongThuon(g, pts, w0 * 1.08, w0 * .98, m(sleeve), toi(sleeve, .5), 0, .42, true); }
     return [Hd[0] * huong, Hd[1]];
@@ -161,6 +178,10 @@ function veNghieng(g, ch, st) {
   if (ten.includes('khan-ran')) { g.beginPath(); g.moveTo(-day * .3, y0 - 8); g.quadraticCurveTo(day * .1, y0 + 14, day * .4, y0 - 6); g.quadraticCurveTo(day * .62, y0 + 40, day * .46, y0 + 78); g.lineTo(day * .2, y0 + 74); g.quadraticCurveTo(day * .3, y0 + 36, day * .12, y0 + 22); g.quadraticCurveTo(-day * .24, y0 + 14, -day * .3, y0 - 8); g.closePath(); g.fillStyle = '#efeae2'; g.fill(); g.save(); g.clip(); for (let x = -day; x < day; x += 13) R(g, x, y0 - 14, 6, 110, 0, rgba(ch.khanMau || '#33405f', .5)); for (let y = y0 - 8; y < y0 + 90; y += 13) R(g, -day, y, day * 2, 6, 0, rgba(ch.khanMau || '#33405f', .5)); g.restore(); g.beginPath(); g.moveTo(-day * .3, y0 - 8); g.quadraticCurveTo(day * .1, y0 + 14, day * .4, y0 - 6); g.quadraticCurveTo(day * .62, y0 + 40, day * .46, y0 + 78); g.lineTo(day * .2, y0 + 74); g.quadraticCurveTo(day * .3, y0 + 36, day * .12, y0 + 22); g.quadraticCurveTo(-day * .24, y0 + 14, -day * .3, y0 - 8); g.closePath(); St(g, 3.5, '#57526a'); }
   if (vayRa) { const c = ch.pants; g.beginPath(); g.moveTo(-day * .5, y1 - 8); g.quadraticCurveTo(-day * .8, y1 + H * .24, -day * .86, y1 + H * .3); g.quadraticCurveTo(0, y1 + H * .36, day * .82, y1 + H * .28); g.quadraticCurveTo(day * .66, y1 + H * .1, day * .46, y1 - 10); g.closePath(); g.fillStyle = c; g.fill(); St(g, 4.5, toi(c, .5)); for (const k of [-.3, .08, .44]) line(g, [[day * k * .6, y1 - 2], [day * k, y1 + H * .3]], 3, rgba(toi(c, .5), .6)); }
   g.restore();
+  // quang ganh nhin nghieng: don doc theo huong di, mot thung truoc mot thung sau
+  if (st.ganh) { const k2 = (N.a + N.b) / 164, W = D.sw * 1.5, nhun = w == null ? 0 : Math.sin(w * TAU * 2) * k, y = sh[1] + 2, dau = 14 + nhun * 9;
+    for (const sd of [-1, 1]) veThung(g, sh[0] + sd * W, y + dau + 150 * k2 * .9 - 2, k2 * .9, st.ganh.hang, sd);
+    for (const [beRong, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(sh[0] - W - 14, y + dau); g.quadraticCurveTo(sh[0], y - 22, sh[0] + W + 14, y + dau); St(g, beRong * k2, c); } }
   // dau
   g.save(); g.translate(Math.sin(nghieng) * (N.sy - N.hy) + sh[0] + 6, sh[1] + (N.hy - N.sy) + bob * .2); g.rotate((st.tilt || 0) + (st.nod || 0) * .25 + (ch.age === 'old' ? .06 : 0));
   dauNghieng(g, ch, st, f, N.r); g.restore();
