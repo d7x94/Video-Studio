@@ -74,10 +74,10 @@ function ddNv(g, C, t, u, h, dv, o) {
 }
 
 // ---------- vat va hieu ung ----------
-function ddVat(g, C, t, u, h, o) {
+function ddVat(g, C, t, u, h, o, dv) {
   const s = ddSt(o, t, u, h), v = DD.vat[s.vat];
   if (!v) throw new Error(`khong co vat "${s.vat}"`);
-  if (v.canh) v.canh(g, C, t, s, u, h); else if (v.hop) vatSang(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, v.hop, x => v.ve(x, s, t));
+  if (v.canh) v.canh(g, C, t, s, u, h, dv); else if (v.hop) vatSang(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, v.hop, x => v.ve(x, s, t));
   else at(g, C, s.x ?? 0, s.y ?? 0, s.z ?? 0, x => v.ve(x, s, t));
 }
 const ddDiem = (C, o) => proj(C, o.x ?? 0, o.y ?? 0, o.z ?? 0);
@@ -101,7 +101,7 @@ function daoDien(K) {
       if (o.tu != null && t < ddMoc(o.tu, u.s, h)) continue;
       if (o.den != null && t >= ddMoc(o.den, u.s, h)) continue;
       if (o.ai) ddNv(g, C, t, u, h, dv, o);
-      else if (o.vat) ddVat(g, C, t, u, h, o);
+      else if (o.vat) ddVat(g, C, t, u, h, o, dv);
       else if (o.hieu) { const f = DD.hieu[o.hieu]; if (!f) throw new Error(`khong co hieu ung "${o.hieu}"`); f(g, C, t, o, u, h); }
       else throw new Error(`lop phai co "ai", "vat" hoac "hieu": ${JSON.stringify(o)}`);
     }

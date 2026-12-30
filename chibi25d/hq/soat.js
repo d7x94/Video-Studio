@@ -7,7 +7,8 @@ function layMau(a, z) {
     window._gocActor = actor;
     actor = function (g, C, ch, st, L) {
       const r = window._gocActor(g, C, ch, st, L);
-      if (window._ghi && r.s) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr, buoc: st.view === 'side' && st.walk != null && (st.buoc ?? 1) > .98 ? { w: st.walk, x: st.x || 0, chuan: nhipDi(ch, st.dang), dai: buocNghieng(ch, st.dang) * (st.sai || 1) * (st.s || 1) } : null }); // di nhin nghieng: tay danh la chu y
+      // nua 'xa' la luot ve dau cua nguoi lai xe (khong ghi hai lan); nen la nguoi o hau canh, khong soat
+      if (window._ghi && r.s && st.nua !== 'xa' && !st.nen) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr, buoc: st.view === 'side' && st.walk != null && (st.buoc ?? 1) > .98 ? { w: st.walk, x: st.x || 0, chuan: nhipDi(ch, st.dang), dai: buocNghieng(ch, st.dang) * (st.sai || 1) * (st.s || 1) } : null }); // di nhin nghieng: tay danh la chu y
       return r;
     };
   }

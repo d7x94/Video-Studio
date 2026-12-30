@@ -1,5 +1,16 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.26.0] - 2026-12-30
+
+Thư viện phương tiện đợt 3.
+
+- `hq/xe.js`: xe đạp, xe máy, xích lô, xe trâu kéo, xe đẩy hàng, xuồng, ô tô, xe khách, xe tải, có người lái và người ngồi sau. `diXe` đi trọn đoạn, bánh và bàn đạp quay theo quãng đường.
+- `hq/nghieng.js`: `st.cuoi` (ngồi hoặc đứng trên xe), `st.tayDen` (tay tới đúng điểm), `st.nua` (chèn khung xe giữa chân xa và chân gần).
+- `canh.json`: `{"vat": "xe", "loai": ...}`. `danh_muc.js` vẽ được xe.
+- `soat` không ghi người lái hai lần; bỏ qua người trên xe hậu cảnh (`nen`).
+- `references/phuong-tien.md`. `vi-du/hq-gia-dinh` thêm người đạp xe và xe trâu ở hậu cảnh.
+- `tools/kiem_chibi25d_hq.js` kiểm chân tới bàn đạp, tay tới ghi đông, bánh quay.
+
 ## [0.25.0] - 2026-12-30
 
 Thư viện con vật đợt 2.

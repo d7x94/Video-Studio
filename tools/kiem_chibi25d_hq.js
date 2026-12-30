@@ -185,6 +185,38 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   assert.throws(() => c.CON_VAT('rong'), /khong co/);
   assert.throws(() => c.dangVat(c.CON_VAT('cho'), { pose: 'bay' }), /st.pose/);
 }
+// phuong tien (xe.js): moi xe ve duoc voi moi tuoi; co chan toi ban dap, san xe; ban tay toi ghi dong, khong dui duoi mat dat
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js', 'xe.js', 'tay.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';Object.assign(this, { NGUOI, NG, XE, XE_MAU, veXeNguoi, ngoiXe, coXe, dangNghieng, diXe, giayXe, buocNghieng });', c);
+  const net = (v, st, ng) => { const log = [], mau = { addColorStop: () => {} }; const g = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { log.push([k, ...a.filter(x => typeof x === 'number')]); for (const x of a) assert(typeof x !== 'number' || Number.isFinite(x), `${v.ten}: ${String(k)} nhan ${x}`); return mau; }, set: (o, k, x) => { assert(x !== undefined, `${v.ten}: ${String(k)} = undefined`); o[k] = x; return true; } }); c.veXeNguoi(g, v, st, ng); return JSON.stringify(log); };
+  assert(Object.keys(c.XE_MAU).length >= 9, 'thieu phuong tien');
+  const nguoi = ['be-gai', 'anh', 'me', 'bo', 'ong'].map(t => c.NGUOI(t));
+  for (const ten of Object.keys(c.XE_MAU)) {
+    const v = c.XE(ten);
+    for (const ch of nguoi) for (const face of [-1, 1]) net(v, { t: 1, quang: 77, face, walk: v.day ? .3 : undefined }, { lai: ch, sau: [nguoi[0], nguoi[4]] });
+    if (!v.day) assert(net(v, { t: 1, quang: 0 }, { lai: nguoi[3] }) !== net(v, { t: 1, quang: 40 }, { lai: nguoi[3] }), `${ten}: banh khong quay`);
+    if (v.kin || v.day) continue;
+    // nguoi lai hop voi xe: xe dap moi tuoi; xe may tu tuoi teen; con lai nguoi lon, nguoi gia
+    const lai = ten === 'xe-dap' ? nguoi : ten === 'xe-may' ? nguoi.slice(1) : nguoi.slice(2);
+    const ngoi = [...lai.map(ch => [ch, 'lai', ch]), ...(ten === 'xe-trau' || ten === 'xuong' ? [] : nguoi.map(ch => [ch, 'sau', nguoi[3]]))];
+    for (const [ch, vai, cam] of ngoi) for (let q = 0; q < 700; q += 23) for (const chong of [0, 1]) {
+      const n = c.ngoiXe(v, ch, { t: q / 100, quang: q, chong }, vai, 0, c.coXe(v, cam)), d = c.dangNghieng(ch, { t: q / 100, face: 1, view: 'side', cuoi: n.cuoi, tayDen: n.tayDen }), nhan = `${ten} ${vai} ${ch.age}`;
+      for (const l of ['gan', 'xa']) {
+        assert(Math.hypot(d.chan[l].co[0] - d.chan[l].dich[0], d.chan[l].co[1] - d.chan[l].dich[1]) < 3, `${nhan}: chan ${l} khong toi (${Math.hypot(d.chan[l].co[0] - d.chan[l].dich[0], d.chan[l].co[1] - d.chan[l].dich[1]).toFixed(0)})`);
+        if (!v.nuoc) assert(d.chan[l].co[1] < -4, `${nhan}: chan ${l} duoi mat dat`);
+        if (n.tayDen) { const e = Math.hypot(d.tay[l].Hd[0] - d.tay[l].den[0], d.tay[l].Hd[1] - d.tay[l].den[1]); assert(e < 3, `${nhan}: tay ${l} khong toi (${e.toFixed(0)})`); }
+      }
+    }
+  }
+  // diXe: dung dich, quang tang deu khong giat; xe day thi chan nguoi theo diNghieng
+  for (const ten of Object.keys(c.XE_MAU)) for (const huong of [1, -1]) {
+    const v = c.XE(ten), T = 4; let truoc = 0;
+    for (let i = 0; i <= T * 30; i++) { const s = c.diXe(v, i / 30, 0, T, 0, 600 * huong, v.day ? nguoi[2] : undefined); assert(s.quang >= truoc - 1e-9 && s.quang - truoc < 20, `${ten}: di giat`); truoc = s.quang; }
+    assert(Math.abs(truoc - 600) < 1e-6, `${ten}: khong toi dich`);
+  }
+  assert.throws(() => c.XE('tau-bay'), /khong co/);
+}
 // soat: bao nhip di qua cham va chan truot
 {
   const { phanTich } = require(path.join(HQ, 'soat.js')), mau = (dw, dx) => Array.from({ length: 30 }, (_, i) => ({ t: i / 15, goc: 1, chu: [], ng: [{ ten: 'me', x: 300 + i * 25, y: 800, r: 80, tay: [[300 + i * 25, 1200], [340 + i * 25, 1200]], dai: 0, noi: 0, nghieng: 0, quay: 0, mat: '', di: true, buoc: { w: i * dw, x: i * dx, chuan: 108, dai: 200 } }] }));

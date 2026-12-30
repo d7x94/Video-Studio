@@ -68,7 +68,7 @@ Bối cảnh `london` (`dem`, `mui`), `xuong-bia`, `phong`, `ngoai-o`. Đồ v�
 
 `lop` vẽ theo thứ tự ghi (sau đè trước). Mỗi lớp là một trong `ai` (nhân vật), `vat` (đồ vật), `hieu` (hiệu ứng), có thể giới hạn bằng `tu`, `den` (mốc).
 
-Con vật: `{"vat": "con-vat", "loai": "ga-mai", "x": 200, "z": -100}`, xem `references/con-vat.md`.
+Con vật: `{"vat": "con-vat", "loai": "ga-mai", "x": 200, "z": -100}`, xem `references/con-vat.md`. Phương tiện: `{"vat": "xe", "loai": "xe-dap", "lai": "ME"}`, xem `references/phuong-tien.md`.
 
 `"anh_sang"` ở gốc file: `"tu-dong"` (theo bối cảnh, nên dùng cho video mới) hoặc tên, đối tượng như `anhSang` trong `references/hq.md`; ghi trong một góc hoặc `bia` thì đè lên, `null` để tắt ở góc đó. Bối cảnh tự thêm: khai `DD.sang.ten = o => 'chieu'`, không khai thì lấy `nang`. Đồ vật tự thêm có `hop: [x0, y0, x1, y1]` thì được đổ khối và bóng.
 
