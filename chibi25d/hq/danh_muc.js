@@ -7,7 +7,7 @@ const puppeteer = require(path.join(TOOLS, 'node_modules/puppeteer-core'));
 const [, , RA, F] = process.argv;
 if (!RA) { console.error('dung: node danh_muc.js RA.jpg [o.json]'); process.exit(2); }
 const cfg = F ? JSON.parse(fs.readFileSync(F, 'utf8')) : {};
-const src = ['e.js', 'chars.js', 'nhan-vat.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const src = ['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 src.push(`function veDanhMuc(cfg) {
   const ds = cfg.o || Object.keys(MAU).map(ten => ({ ten, nhan: ten }));
   const cot = cfg.cot || 4, ow = cfg.ow || 360, oh = cfg.oh || 600, hang = Math.ceil(ds.length / cot);

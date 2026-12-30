@@ -416,6 +416,8 @@ function buocChan(walk, sd, L, chay, chan) {
 }
 // ve toan than tai goc (0,0) = giua hai ban chan
 function drawBody(g, ch, st) {
+  // goc nghieng han (nghieng.js): moi co dung va di bo
+  if (st.view === 'side') return veNghieng(g, ch, st);
   const D = ch.D, t = st.t, turn = clamp(st.face || 0, -1, 1), back = st.view === 'back';
   const f = typeof st.expr === 'string' ? FACE[st.expr] : (st.expr || FACE.n);
   const br = Math.sin(t * 2.4 + ch.seed * 2) * (st.still ? .3 : 1);

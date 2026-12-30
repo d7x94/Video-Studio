@@ -262,7 +262,7 @@ function NGUOI(ten, o = {}) {
   for (const p of pk) { const q = PK[p]; if (!q) throw new Error(`NGUOI: khong co phu kien "${p}" (co: ${Object.keys(PK).join(', ')})`);
     for (const k in q) if (lop[k]) lop[k].push(q[k]); else spec[k] = q[k]; }
   Object.assign(spec, o.mau || {});
-  delete spec.do; delete spec.pk;
+  delete spec.do; delete spec.pk; spec.pkList = pk;
   const T = TOC[spec.hairStyle]; if (T && T.than) lop._sau.unshift(T.than);
   const noi = (ds, goc) => ds.length || goc ? (...a) => { if (goc) goc(...a); for (const f of ds) f(...a); } : undefined;
   spec.aoFn = noi(lop._ao, spec.aoFn); spec.dauFn = noi(lop._dau, spec.dauFn); spec.sauFn = noi(lop._sau, spec.sauFn); spec.truocFn = noi(lop._truoc, spec.truocFn);
