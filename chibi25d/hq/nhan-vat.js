@@ -294,7 +294,7 @@ function veThung(g, x, y, s, hang, sd) { // hang: 'qua' | 'che' (mot ben noi, mo
 function CAM_DO(ch, loai, o = {}) {
   const D = ch.D, k = (D.a + D.b) / 164, t = o.t || 0;
   if (loai === 'gio') return { hr: o.tay || [34, 96], nam: { r: { truc: Math.PI / 2, m: 1 } }, or: (g, x, y) => veGio(g, x, y - 4, k * .92, t, o) };
-  if (loai === 'gay') { const X = y => y; return { hr: o.tay || [46, 84], nam: { r: { truc: .1, m: 1 } }, or: (g, x, y) => { const cx = x + 20, goc = -2; for (const [w, c] of [[15, '#4e2f1c'], [8, '#a9713f']]) { g.beginPath(); g.moveTo(cx, goc); g.lineTo(x, y); g.quadraticCurveTo(x - 6, y - 34, x - 30, y - 22); St(g, w * Math.max(.8, k), c); } } }; }
+  if (loai === 'gay') { const X = y => y; return { gay: true, hr: o.tay || [46, 84], nam: { r: { truc: .1, m: 1 } }, or: (g, x, y, a, them) => { const [cx, goc] = them ? them.mui : [x + 20, -2]; for (const [w, c] of [[15, '#4e2f1c'], [8, '#a9713f']]) { g.beginPath(); g.moveTo(cx, goc); g.lineTo(x, y); g.quadraticCurveTo(x - 6, y - 34, x - 30, y - 22); St(g, w * Math.max(.8, k), c); } } }; }
   if (loai === 'quat') { const vay = Math.sin((o.t || 0) * 10) * (o.yen ? 0 : .34); return { hr: o.tay || [52, 40], armFront: [1], nam: { r: { truc: .25, m: 1 } }, or: (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.34 + vay); g.scale(k, k);
     // quat mo: be mo cau phang, be ngang, goc det lam can, gan chay doc
     const mo = () => { g.beginPath(); g.moveTo(-9, 34); g.lineTo(-10, -14); g.bezierCurveTo(-34, -30, -70, -52, -68, -98); g.bezierCurveTo(-66, -140, -34, -152, 2, -150); g.bezierCurveTo(44, -150, 70, -132, 70, -94); g.bezierCurveTo(68, -50, 34, -30, 11, -14); g.lineTo(9, 34); g.closePath(); };

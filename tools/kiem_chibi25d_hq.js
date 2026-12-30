@@ -92,6 +92,58 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   assert(net(c.NGUOI('me'), { ...st, blink: 1 }).s !== net(c.NGUOI('me'), st).s, 'goc nghieng bo qua st.blink');
   for (const t of ['be-gai', 'bo', 'ong']) for (const face of [0, .4, -.4]) { const ch = c.NGUOI(t), D = ch.D, X = D.sw * .3, Y = D.sy + (D.a + D.b) * .7, r = net(ch, { t: 0, still: 1, face, hr: c.tayToi(ch, 1, X, Y, face) }).r.r; assert(Math.hypot(r[0] - X, r[1] - Y) < 4, `tayToi lech ${Math.hypot(r[0] - X, r[1] - Y).toFixed(1)} (${t}, face ${face})`); }
 }
+// dang di goc nghieng: do tren cac khop ma veNghieng ve (dangNghieng), moi tuoi va moi kieu di
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';Object.assign(this, { NGUOI, NG, DANG_DI, CAM_DO, dangNghieng, dauNghiengViTri, diNghieng, buocNghieng, nhipDi, giayDi });', c);
+  const bien = v => Math.max(...v) - Math.min(...v), doi = r => r * 180 / Math.PI, n = 240, xa = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const goi = L => { const a = [L.goi[0] - L.hong[0], L.goi[1] - L.hong[1]], b = [L.co[0] - L.goi[0], L.co[1] - L.goi[1]]; return doi(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])); };
+  const khop = p => [p.hip, p.sh, p.dau, ...['gan', 'xa'].flatMap(l => [p.chan[l].goi, p.chan[l].co, p.tay[l].El, p.tay[l].Hd])];
+  for (const ten of ['be-gai', 'anh', 'me', 'ong']) for (const dang of Object.keys(c.DANG_DI)) for (const cam of [null, 'gay', 'ganh']) {
+    const ch = c.NGUOI(ten), tru = c.NG[ch.age].tru, chu = c.buocNghieng(ch, dang), nhan = `${ten} ${dang} ${cam || ''}`;
+    const P = Array.from({ length: n }, (_, i) => c.dangNghieng(ch, { t: 0, face: 1, walk: i / n, dang, ...(cam ? c.CAM_DO(ch, cam, { walk: i / n, tay: [52, 84] }) : {}) }));
+    for (const l of ['gan', 'xa']) {
+      // truot: luc ca ban chan ap dat, co chan dung yen so voi mat dat. hut: chan phai voi toi noi, khong bi keo le
+      const dat = P.map((p, i) => [((i / n + (l === 'gan' ? 0 : .5)) % 1), p.chan[l].co[0]]).filter(([p]) => p > tru / 6 + 1e-6 && p < tru * 2 / 3).map(([p, x]) => x + p * chu);
+      assert(bien(dat) < .5, `${nhan}: chan ${l} truot ${bien(dat).toFixed(1)}`);
+      assert(Math.max(...P.map(p => xa(p.chan[l].co, p.chan[l].dich))) < 1, `${nhan}: chan ${l} khong voi toi mat dat`);
+      const g = P.map(p => goi(p.chan[l])), gt = v => Math.max(...v.map((x, i) => Math.abs(v[(i + 1) % n] - 2 * x + v[(i + n - 1) % n])));
+      assert(Math.min(...g) > 3 && Math.max(...g) < 90, `${nhan}: goi ngoai tam ${Math.min(...g).toFixed(0)}..${Math.max(...g).toFixed(0)}`);
+      assert(gt(g) < 1.1, `${nhan}: goi giat ${gt(g).toFixed(2)} do / khung^2`);
+    }
+    // giat va noi vong: moi khop chay lien tuc, ke ca tu khung cuoi ve khung dau
+    P.forEach((p, i) => { const q = khop(P[(i + 1) % n]); khop(p).forEach((a, j) => assert(xa(a, q[j]) < 6, `${nhan}: khop ${j} nhay ${xa(a, q[j]).toFixed(1)} tai pha ${(i / n).toFixed(2)}`)); });
+    assert(bien(P.map(p => p.dau[1])) < bien(P.map(p => p.hip[1])) * .75, `${nhan}: dau nhap nho nhu hong`);
+    // tay danh tu do: trong tam khop, khuyu dinh sau vai, co tay dinh sau khuyu; vai nguoc pha hong
+    const T = P.map(p => p.tay.xa), dinh = k => { const v = T.map(t => t[k]); return v.indexOf(Math.max(...v)) / n; }, sau = (a, b) => ((b - a) % 1 + 1) % 1;
+    for (const t of T) assert(t.gap >= 0 && doi(t.gap) <= 145.1 && Math.abs(doi(t.lech)) <= 20.1 && doi(t.phi) >= -50, `${nhan}: tay ngoai tam khop`);
+    assert(sau(dinh('phi'), dinh('gap')) > .03 && sau(dinh('phi'), dinh('gap')) < .2 && sau(dinh('gap'), dinh('lech')) > .03 && sau(dinh('gap'), dinh('lech')) < .2, `${nhan}: tay khong tre pha`);
+    assert(P.reduce((s, p) => s + (p.chan.gan.hong[0] - p.chan.xa.hong[0]) * (p.tay.gan.S0[0] - p.tay.xa.S0[0] + 9), 0) < 0, `${nhan}: vai va hong cung pha`);
+    if (cam === 'gay') { const g = P.map((p, i) => [(i / n + .5) % 1, p.mui]).filter(([p]) => p < tru - 1e-6); assert(bien(g.map(([p, m]) => m[0] + p * chu)) < .5, `${nhan}: mui gay truot`); }
+  }
+  // diNghieng: tu dung yen den dung yen, chan cham dat khong bi keo le, khong nhay khop; dau tra ve khop voi dang
+  for (const ten of ['be-gai', 'me', 'ong']) for (const L of [150, 300, 500, 777]) for (const huong of [1, -1]) {
+    const ch = c.NGUOI(ten), T = c.giayDi(ch, L) + .4; let truoc = null;
+    for (let i = -5; i <= T * 60 + 5; i++) {
+      const s = c.diNghieng(ch, i / 60, 0, T, 0, L * huong), p = c.dangNghieng(ch, { t: 0, ...s }), dau = c.dauNghiengViTri(ch, { t: 0, ...s });
+      assert(Math.abs(dau[0] * huong - p.dau[0]) < 1e-6 && s.face === huong, 'dauNghiengViTri lech');
+      const m = { x: Math.abs(s.x), co: ['gan', 'xa'].map(l => p.chan[l].co), k: khop(p) };
+      if (truoc) {
+        m.co.forEach((q, j) => { const r = truoc.co[j]; if (Math.max(q[1], r[1]) > -p.ah - 1.5 && Math.min(q[1], r[1]) > -p.ah - 1.5) assert(Math.abs(q[0] + m.x - r[0] - truoc.x) < 1.6, `${ten} di ${L}: chan truot ${Math.abs(q[0] + m.x - r[0] - truoc.x).toFixed(1)} moi khung`); });
+        m.k.forEach((q, j) => assert(xa(q, truoc.k[j]) < 16, `${ten} di ${L}: khop ${j} nhay ${xa(q, truoc.k[j]).toFixed(1)} o khung ${i}`));
+      }
+      truoc = m;
+    }
+    assert(Math.abs(truoc.x - L) < 1e-6, 'diNghieng khong toi dich');
+  }
+  assert.throws(() => c.dangNghieng(c.NGUOI('me'), { dang: 'bay' }), /st.dang/);
+}
+// soat: bao nhip di qua cham va chan truot
+{
+  const { phanTich } = require(path.join(HQ, 'soat.js')), mau = (dw, dx) => Array.from({ length: 30 }, (_, i) => ({ t: i / 15, goc: 1, chu: [], ng: [{ ten: 'me', x: 300 + i * 25, y: 800, r: 80, tay: [[300 + i * 25, 1200], [340 + i * 25, 1200]], dai: 0, noi: 0, nghieng: 0, quay: 0, mat: '', di: true, buoc: { w: i * dw, x: i * dx, chuan: 108, dai: 200 } }] }));
+  const loi = (...a) => phanTich(mau(...a)).map(x => x.loi.split(' ')[0]).join();
+  assert.strictEqual(loi(.06, 12), ''); assert.strictEqual(loi(.06, 0), ''); assert.strictEqual(loi(.03, 6), 'NHIP-DI'); assert.strictEqual(loi(.06, 18), 'TRUOT-CHAN');
+}
 // anh sang: khong anh sang nao tu co tia; khai `tia` thi co
 {
   const c = vm.createContext({});

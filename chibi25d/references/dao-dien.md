@@ -40,6 +40,8 @@ Hạn chế đã thấy: `om` chỉ vòng tay tới người kia, trông như n�
 | `TAY-QUA-TAM` | tay duỗi quá tầm | 0,4 s |
 | `TAY-GIAT` | bàn tay đổi chiều liên tục theo một trục | 4 lần trong 1 s |
 | `TAY-NHAY` | bàn tay dời xa hơn 0,7 bán kính đầu giữa hai khung đo (1/15 s) | một lần |
+| `TRUOT-CHAN` | đi góc nghiêng mà quãng đường không khớp số bước, bàn chân trượt trên đất | lệch quá 12% |
+| `NHIP-DI` | đi góc nghiêng chậm hoặc nhanh khác thường so với tuổi và kiểu đi | dưới 0,7 hoặc trên 1,45 lần `nhipDi` |
 | `DUNG-YEN` | không nhân vật nào đổi vị trí, đầu, mặt, tay; không ai nói | 2 s |
 
 Không soát được: đồ vật che mặt, bàn tay vẽ xấu hay sai ngón, đồ vật bay, ảnh bìa. Vẫn phải xem khung hình.

@@ -55,14 +55,36 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 ### Góc nghiêng: đi và đứng (`view: 'side'`)
 
-Dùng cho cảnh đi bộ ngang khung. `face >= 0` nhìn sang phải, `face < 0` sang trái. Một chu kỳ (2 bước) dài `buocNghieng(ch)` đơn vị (nhân thêm `s` nếu phóng), nên `walk = quãng đường / buocNghieng(ch)` thì chân không trượt. `buoc` từ 0 đến 1 trộn dáng đứng và dáng đi: giảm về 0 trong khoảng 0,3 giây trước khi dừng để không giật.
+Dùng cho cảnh đi bộ ngang khung. `face >= 0` nhìn sang phải, `face < 0` sang trái. Gọi `diNghieng`, đừng tự tính `walk`:
 
 ```js
-const diN = (ch, t, ta, tb, xa, xb) => { const b = diBo(t, ta, tb, xa, xb, buocNghieng(ch));
-  return { view: 'side', x: b.x, walk: t < tb ? b.walk : null, buoc: sm(clamp((tb - t) / .28)), face: xb >= xa ? 1 : -1 }; };
+const b = diNghieng(ME, t, ta, tb, xa, xb, 'nang');   // kiểu đi: thuong (mặc định), tha, voi, nang
+actor(g, C, ME, { t, ...b, expr: 'smile' });            // trải hết các trường, không chép lẻ: thiếu `sai` là chân trượt
 ```
 
+`diNghieng` lấy đà, giảm tốc ở hai đầu và chỉnh sải (0,68 đến 1,15) để lúc bắt đầu và lúc dừng chân không bị kéo lê. Chọn quãng đường theo nhịp thật: `giayDi(ch, quãng, kiểu)` là số giây nên dùng, `nhipDi(ch, kiểu)` là số bước mỗi phút. Quãng ngắn mà thời gian dài thì nhân vật đi như quay chậm: đi quãng dài hơn và cho máy trôi theo, hoặc dùng `tha`. `soat` báo `NHIP-DI`, `TRUOT-CHAN`. Tự tính thì `walk = quãng đường / (buocNghieng(ch, kiểu) * sai)`; `buoc` từ 0 đến 1 trộn dáng đứng và dáng đi.
+
+Gậy (`CAM_DO(ch, 'gay')`) khi đi: mũi gậy chạm đất cùng lúc với chân bên kia và đứng yên trên mặt đất lúc chống.
+
 Cầm đồ dùng được `CAM_DO` (giỏ, gậy, quạt, gánh) và đích tay `hl`, `hr` như góc thẳng (`x` tính theo màn hình). Gánh ở góc nghiêng có một thúng trước, một thúng sau. Chưa có ở góc nghiêng: ngồi (`sit`), quay lưng, chuyển mượt sang góc thẳng (đổi góc nên đặt ở chỗ cắt cảnh hoặc che bằng một cú nhảy, cúi).
+
+### Thông số dáng đi
+
+Bảng `NG` (theo tuổi) và `DANG_DI` (theo kiểu đi, nhân lên) ở đầu `hq/nghieng.js`. Mọi khớp tính ở `dangNghieng`; hình vẽ và `tools/kiem_chibi25d_hq.js` dùng chung hàm này.
+
+| Tuổi | Nhịp (bước/phút) | Một chu kỳ / chiều cao hông | Chân chạm đất | Căn cứ |
+|---|---|---|---|---|
+| `kid` | 126 | 1,1 | 60% | chọn theo mắt: chưa có số đo cho tuổi này, đặt nhanh hơn nhóm 10-19 tuổi |
+| `teen` | 112 | 1,1 | 60% | nhịp nhóm 10-19 tuổi: 111,9 [1] |
+| `adult` | 108 | 1,1 | 60% | nhịp nhóm 30-39 tuổi: 107,9 [1] |
+| `old` | 102 | 0,9 | 64% | nhịp từ 70 tuổi: 102,0; sải 1,05 m so với 1,29 m ở nhóm 30-39 tuổi, tỷ lệ 0,81 [1]; chân chạm đất 63,9% [2] |
+
+- Xoay ngược pha: biên độ xoay thân 14 đến 17 độ, xoay chậu 10 đến 13 độ [1]; trong mã nhân 1,6 để thấy được ở hình nhỏ. Vai và hông ngược pha là dáng đi bình thường, người đau lưng mất dần độ lệch pha này [3].
+- Đầu êm hơn hông: người khỏe giảm dao động từ chậu lên đầu, ở người trẻ [4] và trẻ 8-11 tuổi [5]. Mức 55% là chọn theo mắt.
+- Trễ pha vai, khuỷu, cổ tay (7% và 9% chu kỳ), hệ số của `tha`, `voi`, `nang`, độ nhấc chân: chọn theo mắt. Căn cứ duy nhất là khuỷu gập nhiều hơn khi đi nhanh [6]. Người gánh có đổi nhịp bước theo đòn và tải [7] nhưng tóm tắt bài không cho con số.
+- Giới hạn khớp (`TAM_KHOP`): khuỷu 0 đến 145 độ, cổ tay lệch 20 độ, vai đưa ra sau 50 độ. Lấy theo trích đoạn tìm kiếm của bảng tầm khớp thông dụng (chưa mở trang gốc), đặt ở mức thận trọng.
+
+Nguồn (tra qua PubMed): [1] người khỏe 10 tuổi trở lên, đo bằng Kinect v2, [10.1186/s12984-019-0568-y](https://doi.org/10.1186/s12984-019-0568-y), bảng 2. [2] [10.1016/j.gaitpost.2011.03.024](https://doi.org/10.1016/j.gaitpost.2011.03.024). [3] [10.1007/s00586-010-1639-8](https://doi.org/10.1007/s00586-010-1639-8). [4] [10.1186/1743-0003-5-30](https://doi.org/10.1186/1743-0003-5-30). [5] [10.1016/j.gaitpost.2010.01.012](https://doi.org/10.1016/j.gaitpost.2010.01.012). [6] [10.1016/j.gaitpost.2023.04.016](https://doi.org/10.1016/j.gaitpost.2023.04.016). [7] [10.1242/jeb.203760](https://doi.org/10.1242/jeb.203760).
 
 ## Ví dụ
 
