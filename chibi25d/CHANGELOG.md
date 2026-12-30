@@ -10,6 +10,7 @@ Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.
 - Tay và dáng đứng vẽ lại cho mọi nhân vật hq: tay thon liền khối với vai, khuỷu chỉ cong nhẹ khi buông; vai ngang hơn.
 - Tỷ lệ mới cho mọi nhân vật hq: đầu nhỏ hơn, chân dài hơn, thân thon hơn. Video cũ dựng lại sẽ khác dáng và đầu nằm cao hơn: cảnh đặt đạo cụ theo toạ độ cứng cần xem lại.
 - `hq/nghieng.js`: góc nghiêng `view: 'side'` cho đứng và đi bộ (gập gối, chạm gót, nhấc mũi, nhấp nhô), cầm đồ và gánh. `soat` không tính tay đánh khi đi nghiêng là tay giật.
+- Sau góp ý trên video: mặt nghiêng trẻ em vẽ riêng (trán tròn, mũi hạt, cằm ngắn, mắt to, mái, đuôi tóc buộc bên), sửa dáng tay kiểu chim cánh cụt, cảnh níu áo và bưng bát trong `vi-du/hq-gia-dinh`.
 - `references/nhan-vat-hq.md`, ví dụ `vi-du/hq-gia-dinh`.
 - Chưa có: thư viện con vật, phương tiện.
 

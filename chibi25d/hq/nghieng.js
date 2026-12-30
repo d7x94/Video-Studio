@@ -61,7 +61,7 @@ function dauNghieng(g, ch, st, f, r) {
   // toc phia sau dau: duoi toc, bui
   if (kieu === 'xoaDai') lock(g, [-r * .7, -r * .5, -r * 1.34, -r * .1, -r * 1.12, r * .7, -r * 1.2 - lac * 3, r * 1.5, -r * .86 - lac * 3, r * 1.62, -r * .5 - lac * 2, r * 1.56, -r * .3, r * 1.0, -r * .1, r * .4, -r * .1, -r * .2], h, he);
   if (kieu === 'tet') { for (let i = 0; i < 6; i++) { E(g, -r * .84 - i * r * .02 - lac * i * .5, r * (.62 + i * .2), r * (.2 - i * .016), r * .14, h); St(g, 3.5, he); } E(g, -r * .96 - lac * 3, r * 1.84, r * .1, r * .08, ch.tie || '#d8342c'); St(g, 3, toi(ch.tie || '#d8342c', .5)); }
-  if (kieu === 'pigtails') { g.save(); g.translate(-r * .86, r * .1); g.rotate(.34 + lac / r * 3); lock(g, [0, -r * .2, -r * .74, -r * .06, -r * .56, r * .7, -r * .5, r * 1.16, -r * .2, r * .8, r * .14, r * .4, r * .12, -r * .05], h, he); E(g, -r * .02, -r * .08, r * .13, r * .13, ch.tie || '#ff6f61'); St(g, 3.5, toi(ch.tie || '#ff6f61', .5)); g.restore(); }
+  if (kieu === 'pigtails' && ch.age !== 'kid') { g.save(); g.translate(-r * .86, r * .1); g.rotate(.34 + lac / r * 3); lock(g, [0, -r * .2, -r * .74, -r * .06, -r * .56, r * .7, -r * .5, r * 1.16, -r * .2, r * .8, r * .14, r * .4, r * .12, -r * .05], h, he); E(g, -r * .02, -r * .08, r * .13, r * .13, ch.tie || '#ff6f61'); St(g, 3.5, toi(ch.tie || '#ff6f61', .5)); g.restore(); }
   if (kieu === 'buiThap' || kieu === 'buocThap') { E(g, -r * .96, r * .46, r * .38, r * .34, h); St(g, 4.5, he); curve(g, -r * 1.2, r * .4, -r * .98, r * .26, -r * .74, r * .5, 3, rgba(he, .7)); if (kieu === 'buocThap') { E(g, -r * .72, r * .34, r * .09, r * .13, ch.tie || '#e8884a', -.6); St(g, 3, toi(ch.tie || '#e8884a', .5)); } }
   if (kieu === 'uon') for (const [x, y, k] of [[-.82, -.5, .34], [-1.02, -.06, .36], [-.94, .4, .34], [-.64, .68, .28]]) { E(g, x * r, y * r, k * r, k * r, h); St(g, 4, he); }
   // hop so va mat nghieng: tran, mui nho, moi, cam
@@ -70,13 +70,21 @@ function dauNghieng(g, ch, st, f, r) {
     g.bezierCurveTo(r * .98, r * .2, r * 1.09, r * .27, r * 1.02, r * .35); g.bezierCurveTo(r * 1.0, r * .41, r * .92, r * .37, r * .9, r * .43);
     g.bezierCurveTo(r * .93, r * .66, r * .82, r * .9, r * .46, r * .95); g.bezierCurveTo(r * .1, r * 1.0, -r * .2, r * .9, -r * .4, r * .76);
     g.bezierCurveTo(-r * .86, r * .62, -r * 1.02, r * .2, -r * 1.0, -r * .12); g.bezierCurveTo(-r * .98, -r * .66, -r * .58, -r, 0, -r); g.closePath(); };
-  mat(); g.fillStyle = lg(g, -r * .6, -r, r * .8, r, [sang(da, .08), da, toi(da, .08)]); g.fill(); St(g, 5, ed);
-  g.save(); mat(); g.clip(); E(g, r * .46, r * .42, r * .24, r * .15, rgba('#ff7d8d', .24 + (f.bl || 0))); g.restore();
+  const be = ch.age === 'kid';
+  const matBe = () => { g.beginPath(); g.moveTo(0, -r);
+    g.bezierCurveTo(r * .6, -r * 1.0, r * .94, -r * .62, r * .93, -r * .14); g.bezierCurveTo(r * .93, r * .06, r * .87, r * .12, r * .9, r * .18);
+    g.bezierCurveTo(r * .97, r * .24, r * 1.02, r * .34, r * .93, r * .38); g.bezierCurveTo(r * .9, r * .41, r * .91, r * .44, r * .92, r * .48);
+    g.bezierCurveTo(r * .95, r * .68, r * .76, r * .86, r * .44, r * .88); g.bezierCurveTo(r * .1, r * .92, -r * .2, r * .9, -r * .4, r * .78);
+    g.bezierCurveTo(-r * .86, r * .62, -r * 1.02, r * .2, -r * 1.0, -r * .12); g.bezierCurveTo(-r * .98, -r * .66, -r * .58, -r, 0, -r); g.closePath(); };
+  const khuon = be ? matBe : mat;
+  khuon(); g.fillStyle = lg(g, -r * .6, -r, r * .8, r, [sang(da, .08), da, toi(da, .08)]); g.fill(); St(g, 5, ed);
+  g.save(); khuon(); g.clip(); E(g, r * (be ? .52 : .46), r * (be ? .46 : .42), r * (be ? .28 : .24), r * (be ? .18 : .15), rgba('#ff7d8d', (be ? .34 : .24) + (f.bl || 0))); g.restore();
   // mat, may, mieng
   const chop = (Math.sin(t * 1.9 + ch.seed * 5) + Math.sin(t * .73 + ch.seed)) > 1.93 ? 1 : 0;
-  eye(g, r * .54, r * .04, r * .125, r * .19, ch, f, 1, chop, st.look || [.5, 0]);
-  const may = (f.b || 0) * r * .1; curve(g, r * .36, -r * .28 - may * .4, r * .56, -r * .36 - may, r * .76, -r * .26 + may * .6, ch.gioi === 'nu' ? 4.5 : 6.5, toi(ch.hair, .3));
-  g.save(); g.translate(r * .72, r * .6); g.scale(.66, .82); mouth(g, r, st.mouth || f.m, st.talk || 0, t); g.restore();
+  const mx = r * (be ? .55 : .54), my = r * (be ? .14 : .04);
+  eye(g, mx, my, r * (be ? .17 : .125), r * (be ? .245 : .19), ch, f, 1, chop, st.look || [.5, 0]);
+  const may = (f.b || 0) * r * .1; const yb = be ? -r * .22 : -r * .28; curve(g, r * .38, yb - may * .4, r * .56, yb - r * .08 - may, r * .74, yb + r * .02 + may * .6, be ? 3.8 : ch.gioi === 'nu' ? 4.5 : 6.5, toi(ch.hair, .3));
+  g.save(); g.translate(r * (be ? .7 : .72), r * (be ? .62 : .6)); g.scale(be ? .58 : .66, be ? .74 : .82); mouth(g, r, st.mouth || f.m, st.talk || 0, t); g.restore();
   if (ch.mustache) lock(g, [r * .9, r * .44, r * .66, r * .42, r * .5, r * .62, r * .7, r * .58, r * .94, r * .52], ch.mustache, toi(ch.mustache, .45));
   // toc trum dau
   if (!hoi && !babe) {
@@ -86,12 +94,16 @@ function dauNghieng(g, ch, st, f, r) {
     g.bezierCurveTo(-r * .48, -r * .12, -r * .06, -r * .24, r * .06, r * .08); g.quadraticCurveTo(r * .2, -r * .2, r * .2, -r * .46);
     g.quadraticCurveTo(r * .52, -r * .36, r * .86, -r * .5); g.closePath(); g.fillStyle = h; g.fill(); St(g, 4.5, he);
     curve(g, r * .5, -r * .84, -r * .1, -r * 1.02, -r * .74, -r * .6, r * .07, rgba(sang(ch.hair, .45), .45));
+    if (be && ch.gioi === 'nu') { g.beginPath(); g.moveTo(-r * .1, -r * .98); g.bezierCurveTo(r * .46, -r * 1.14, r * .96, -r * .74, r * .97, -r * .26); g.quadraticCurveTo(r * .82, -r * .42, r * .72, -r * .48); g.quadraticCurveTo(r * .68, -r * .34, r * .58, -r * .3); g.quadraticCurveTo(r * .52, -r * .46, r * .4, -r * .52); g.quadraticCurveTo(r * .3, -r * .36, r * .12, -r * .32); g.quadraticCurveTo(r * .16, -r * .56, -r * .1, -r * .64); g.closePath(); g.fillStyle = h; g.fill();
+      g.beginPath(); g.moveTo(r * .97, -r * .26); g.quadraticCurveTo(r * .82, -r * .42, r * .72, -r * .48); g.quadraticCurveTo(r * .68, -r * .34, r * .58, -r * .3); g.quadraticCurveTo(r * .52, -r * .46, r * .4, -r * .52); g.quadraticCurveTo(r * .3, -r * .36, r * .12, -r * .32); g.quadraticCurveTo(r * .16, -r * .56, -r * .1, -r * .64); St(g, 3.5, he); }
     if (kieu === 'uon') for (const [x, y, k] of [[.5, -.86, .26], [.06, -1.04, .28], [-.44, -.96, .3]]) { E(g, x * r, y * r, k * r, k * r * .8, h); St(g, 3.5, he); }
   }
   if (hoi) { g.beginPath(); g.moveTo(-r * .98, -r * .3); g.bezierCurveTo(-r * 1.14, r * .2, -r * .9, r * .62, -r * .52, r * .66); g.quadraticCurveTo(-r * .5, r * .2, -r * .2, r * .02); g.quadraticCurveTo(-r * .5, -r * .34, -r * .98, -r * .3); g.closePath(); g.fillStyle = h; g.fill(); St(g, 4, he); curve(g, -r * .1, -r, r * .16, -r * 1.14, r * .34, -r * .96, 4, he); }
   if (babe) { g.save(); mat(); g.clip(); E(g, -r * .2, -r * .5, r * .9, r * .62, rgba(ch.hair, .24)); g.restore(); lock(g, [r * .2, -r * .98, r * .3, -r * 1.34, r * .66, -r * 1.22, r * .9, -r * .98, r * .84, -r * .7, r * .66, -r * .84, r * .2, -r * .98], h, he); }
   // tai
-  E(g, -r * .14, r * .2, r * .17, r * .23, da); St(g, 4.5, ed); curve(g, -r * .1, r * .08, -r * .26, r * .18, -r * .1, r * .3, 3.5, rgba(ed, .8));
+  const tk = be ? .84 : 1;
+  E(g, -r * .14, r * (be ? .28 : .2), r * .17 * tk, r * .23 * tk, da); St(g, 4.5, ed); curve(g, -r * .1, r * (be ? .18 : .08), -r * .25, r * (be ? .27 : .18), -r * .1, r * (be ? .38 : .3), 3.5, rgba(ed, .8));
+  if (kieu === 'pigtails' && be) { g.save(); g.translate(-r * .64, -r * .06); g.rotate(.5 + lac / r * 3); lock(g, [0, -r * .06, -r * .66, -r * .1, -r * .66, r * .56, -r * .6, r * 1.02, -r * .22, r * .84, r * .2, r * .52, r * .14, r * .04], h, he); curve(g, -r * .12, r * .14, -r * .4, r * .36, -r * .38, r * .7, 4, rgba(sang(ch.hair, .4), .4)); E(g, r * .02, -r * .04, r * .15, r * .13, ch.tie || '#ff6f61'); St(g, 3.5, toi(ch.tie || '#ff6f61', .5)); g.restore(); }
   // nep nhan
   if (ch.age === 'old') { curve(g, r * .2, r * .06, r * .26, r * .14, r * .34, r * .06, 2.5, rgba(ed, .6)); curve(g, r * .7, r * .34, r * .62, r * .5, r * .68, r * .66, 2.5, rgba(ed, .55)); }
   if (ch.glasses) { g.beginPath(); g.ellipse(r * .56, r * .05, r * .24, r * .24, 0, 0, TAU); St(g, 4.5, INK); line(g, [[r * .32, r * .02], [-r * .08, r * .1]], 4, INK); }

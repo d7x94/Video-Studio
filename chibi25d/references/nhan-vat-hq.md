@@ -49,6 +49,10 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 `actor` trả `head` và `s` theo màn hình; miệng xấp xỉ `[head[0] + face * 60 * s, head[1] + 76 * s]` (đầu nghiêng hay cúi thì xem khung hình rồi chỉnh). Vẽ thìa từ `hands.r` tới điểm đó sau cả hai nhân vật (xem cảnh 7 và `anChung` trong ví dụ).
 
+### Đặt tay
+
+Đừng đặt bàn tay sát vai (ví dụ `hr: [44, 16]` với trẻ em): cả cánh tay bị thân che, chỉ còn hai bàn tay thò ra như chim cánh cụt. Cho tay đi ra ngoài thân để thấy khuỷu và cẳng tay: khóc ăn vạ `[±50, 58]`, giật mình `[±86, 6]` với bàn tay `open`, vẫy `[82, -30]`, bưng bát `[±24, 72]`. Muốn níu áo người khác thì đứng đủ gần và vẽ nếp áo bị kéo từ bàn tay tới thân người kia (xem cảnh 1 của ví dụ).
+
 ### Góc nghiêng: đi và đứng (`view: 'side'`)
 
 Dùng cho cảnh đi bộ ngang khung. `face >= 0` nhìn sang phải, `face < 0` sang trái. Một chu kỳ (2 bước) dài `buocNghieng(ch)` đơn vị (nhân thêm `s` nếu phóng), nên `walk = quãng đường / buocNghieng(ch)` thì chân không trượt. `buoc` từ 0 đến 1 trộn dáng đứng và dáng đi: giảm về 0 trong khoảng 0,3 giây trước khi dừng để không giật.
