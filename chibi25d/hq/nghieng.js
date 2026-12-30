@@ -255,7 +255,7 @@ function veNghieng(g, ch, st) {
   };
   const hands = {};
   // st.nua: 'xa' chi ve tay chan phia xa, 'gan' ve phan con lai (xe.js chen khung xe vao giua)
-  if (st.nua !== 'gan') { hands.l = tay(false); chan(false); }
+  if (st.nua !== 'gan') { hands.l = tay(false); chan(false); } else hands.l = [Dg.tay.xa.Hd[0] * huong, Dg.tay.xa.Hd[1]]; // khong ve lai nhung van tra cho tay, khong thi actor lay tam dau
   if (st.nua === 'xa') { g.restore(); return hands; }
   chan(true);
   // than: nghieng quanh hong

@@ -12,7 +12,7 @@ xe(g, C, XE_DAP, { t, ...diXe(XE_DAP, t, 1, 5, -600, 300), z: 40 }, { lai: { ch:
 veXeNguoi(g, XE_DAP, { t }, { lai: ME });                        // vẽ tại gốc (0, 0), không cần máy quay
 ```
 
-Trong `canh.json`: `{"vat": "xe", "loai": "xe-may", "z": 120, "lai": "BO", "sau": ["ME"], "di": {"tu": -700, "den": 200, "dai": 3}}`; `lai`, `sau` là tên trong `nhan_vat`.
+Trong `canh.json`: `{"vat": "xe", "loai": "xe-may", "z": 120, "lai": "BO", "sau": ["ME"], "di": {"tu": -700, "den": 200, "dai": 3}}`; `lai`, `sau` là tên trong `nhan_vat`; nhận thêm `mau`, `con`, `chu`, `gio`, `s`.
 
 ## Các xe
 
@@ -41,6 +41,8 @@ Trong `canh.json`: `{"vat": "xe", "loai": "xe-may", "z": 120, "lai": "BO", "sau"
 | `walk`, `buoc` | chân người đẩy xe (`xe-day`); `diXe(v, t, ta, tb, xa, xb, nguoi)` cho sẵn |
 | `cheo` | số nhịp chèo thêm mỗi giây khi xuồng đứng yên |
 | `nen` | `true` cho xe ở hậu cảnh: bộ soát hình không tính người trên xe là bị che mặt |
+
+Xe đặt `s` khác 1: dùng `diXe(v, t, ta, tb, xa, xb, nguoi, s)` (trả sẵn `s`) để bánh và chân không trượt; `canh.json` tự lo.
 
 `giayXe(v, quang)` cho số giây theo tốc độ mặc định.
 

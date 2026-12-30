@@ -26,8 +26,9 @@ function XE(ten, o = {}) {
 const coXe = (v, ch) => v.co === 'nguoi' ? (ch ? -NG[ch.age].hip / 196 : 1) : v.co;
 
 // di tu xa den xb trong [ta, tb]: tra san x, quang (de quay banh, ban dap), face, buoc, chong (0..1, chong chan khi dung).
-// Xe day thi truyen nguoi day `ch`: chan nguoi theo diNghieng.
-function diXe(v, t, ta, tb, xa, xb, ch) {
+// Xe day thi truyen nguoi day `ch`: chan nguoi theo diNghieng. co = st.s cua xe: quang va buoc chan tinh theo co do, khong thi banh va chan truot.
+function diXe(v, t, ta, tb, xa, xb, ch, co = 1) {
+  if (co !== 1) { const b = diXe(v, t, ta, tb, xa / co, xb / co, ch); return { ...b, x: b.x * co, s: co }; }
   if (v.day && ch) { const b = diNghieng(ch, t, ta, tb, xa, xb); return { ...b, quang: Math.abs(b.x - xa) }; }
   const L = Math.abs(xb - xa), r = Math.min(.6, (tb - ta) / 3), T = tb - ta, e = clamp(t - ta, 0, T), s = L / (T - r);
   const d = e < r ? s * e * e / (2 * r) : e > T - r ? L - s * (T - e) ** 2 / (2 * r) : s * (e - r / 2), buoc = t > ta && t < tb ? sm(clamp(Math.min(e, T - e) / r)) : 0;
@@ -38,6 +39,7 @@ function giayXe(v, quang) { return Math.abs(quang) / (v.toc || 150); }
 
 // truc giua va goc ban dap: dung chung cho net ve va ban chan nguoi lai, nen khong lech nhau
 const _TRUC = { 'xe-dap': [-10, -62], 'xich-lo': [-112, -82] };
+const _caoCheo = ch => -236 * (ch ? -NG[ch.age].hip : 196) / 196; // tay cheo xuong: cao theo nguoi, mai cheo ve theo cung so nay
 const _gocDap = (v, q, co) => q / (v.r * co * 2) + .6;
 
 // ---------- cho ngoi ----------
@@ -76,7 +78,7 @@ function ngoiXe(v, ch, st, vai, i = 0, co = coXe(v, ch)) {
   if (v.ten === 'xuong') {
     const bob = bobXe(v, t);
     if (lai) {
-      const p = ((q / 150 + t * (st.cheo ?? 0)) % 1) * TAU, hong = [-178 + 8 * Math.sin(p), N.hip - 16 + bob], tay = [-112 + 30 * Math.sin(p), -236 * H / 196 + 10 * Math.cos(p) + bob];
+      const p = ((q / 150 + t * (st.cheo ?? 0)) % 1) * TAU, hong = [-178 + 8 * Math.sin(p), N.hip - 16 + bob], tay = [-112 + 30 * Math.sin(p), _caoCheo(ch) + 10 * Math.cos(p) + bob];
       return ngoi(hong, .14 + .1 * Math.sin(p), [-150, -22 - ah + bob], [-204, -22 - ah + bob], tay);
     }
     const hong = [46 + i * 122, -52 + bob]; return ngoi(hong, -.03, [hong[0] + chan * .72, -30 - ah + bob], null, null);
@@ -207,7 +209,7 @@ const _VE_XE = {
     g.beginPath(); g.moveTo(-318, -100); g.quadraticCurveTo(-230, -62, -120, -58); g.lineTo(160, -60); g.quadraticCurveTo(280, -68, 344, -122); g.quadraticCurveTo(300, -8, 190, 14); g.lineTo(-190, 14); g.quadraticCurveTo(-286, -6, -318, -100); g.closePath();
     g.fillStyle = lg(g, 0, -90, 0, 20, [sang(c, .12), c, toi(c, .25)]); g.fill(); St(g, 6, toi(c, .6));
     for (const y of [-38, -14]) curve(g, -268, y - 12, 0, y + 6, 290, y - 22, 3.5, rgba(toi(c, .55), .8));
-    if (st.cheoVe !== false) { const tay = [-112 + 30 * Math.sin(p), -228 + 10 * Math.cos(p)], mai = [tay[0] - 168 - 36 * Math.sin(p), 18 - 10 * Math.max(0, Math.cos(p))];
+    if (st.cheoVe !== false) { const tay = [-112 + 30 * Math.sin(p), _caoCheo(st.nguoiCheo) + 8 + 10 * Math.cos(p)], mai = [tay[0] - 168 - 36 * Math.sin(p), 18 - 10 * Math.max(0, Math.cos(p))];
       const tren = [tay[0] + (tay[0] - mai[0]) * .1, tay[1] + (tay[1] - mai[1]) * .1];
       _ong(g, [tren, mai], 9, '#c99a58'); g.save(); g.translate(...mai); g.rotate(Math.atan2(mai[1] - tren[1], mai[0] - tren[0])); E(g, 14, 0, 42, 14, '#c99a58'); St(g, 4.5, '#6a4a24'); g.restore(); }
     g.restore();
@@ -253,7 +255,7 @@ function veXe(g, v, st, lop, co = v.co === 'nguoi' ? 1 : v.co, con = v.con && (v
   _VE_XE[v.ten](g, v, st, lop, a, q / r, con);
   g.restore();
 }
-// thu tu ve xe kem nguoi. lop(ten): ve mot lop xe; veNguoi(ch, o, cua): ve mot nguoi (cua = o cua can cat, xe kin)
+// thu tu ve xe kem nguoi. lop(ten, nguoiCheo): ve mot lop xe; veNguoi(ch, o, cua): ve mot nguoi (cua = o cua can cat, xe kin)
 function xepXe(v, st, nguoi, lop, veNguoi) {
   const huong = (st.face || 0) < 0 ? -1 : 1, mot = p => p && (p.ch ? p : { ch: p }), lai = mot(nguoi.lai), co = coXe(v, lai?.ch), kq = { lai: null, sau: [] };
   const sau = (Array.isArray(nguoi.sau) ? nguoi.sau : nguoi.sau ? [nguoi.sau] : []).map(mot);
@@ -269,7 +271,7 @@ function xepXe(v, st, nguoi, lop, veNguoi) {
   if (lai) ve(lai, 'lai', 0, 'xa'); // tay chan xa -> khung xe -> phan con lai
   lop('giua');
   if (lai) ve(lai, 'lai', 0, 'gan');
-  lop('truoc');
+  lop('truoc', lai?.ch);
   return kq;
 }
 // xe kem nguoi trong canh. nguoi: { lai: ch | { ch, ...st }, sau: ch | {...} | [..] }. Tra { s, sx, sy, dau: { lai, sau: [] } }
@@ -278,8 +280,9 @@ function xe(g, C, v, st, nguoi = {}) {
   if (F + Z - C.cz < 60) return { dau: { lai: null, sau: [] }, s: 0, sx: 0, sy: 0 };
   const huong = (st.face || 0) < 0 ? -1 : 1, co = coXe(v, nguoi.lai?.ch || nguoi.lai), [sx, sy, s0] = proj(C, X, Y, Z), s = s0 * (st.s || 1);
   if (!v.nuoc && !st.noShadow) bong(g, C, X + (v.day ? 220 * huong * co : v.con ? 90 * huong : 0), Z, v.rong * co * (st.s || 1) * (v.con ? 1.3 : 1), .4);
-  const dau = xepXe(v, st, nguoi, ten => { g.save(); g.translate(sx, sy); g.scale(s, s); veXe(g, v, st, ten, co); g.restore(); }, (ch, o, cua) => {
-    const them = { x: X, z: Z, y: Y, s: st.s, noShadow: v.day ? o.noShadow : true, nen: st.nen };
+  const dau = xepXe(v, st, nguoi, (ten, nguoiCheo) => { g.save(); g.translate(sx, sy); g.scale(s, s); veXe(g, v, { ...st, nguoiCheo }, ten, co); g.restore(); }, (ch, o, cua) => {
+    const h = o.cuoi?.hong || [0, 0], hx = h[0] * huong, hy = o.cuoi ? Math.min(0, h[1] - NG[ch.age].hip) : 0; // khung anh sang (lit) di theo cho ngoi, khong thi nguoi xa giua xe bi cat
+    const them = { box: [hx - 340, hy - 720, hx + 340, 60], x: X, z: Z, y: Y, s: st.s, noShadow: v.day ? o.noShadow : true, nen: st.nen };
     if (cua) { const [x0, y0, x1, y1] = cua; g.save(); g.beginPath(); g.rect(sx + (huong > 0 ? x0 : -x1) * s, sy + y0 * s, (x1 - x0) * s, (y1 - y0) * s); g.clip(); }
     const r = actor(g, C, ch, { ...o, ...them });
     if (cua) g.restore();
@@ -290,7 +293,7 @@ function xe(g, C, v, st, nguoi = {}) {
 // xe kem nguoi ve tai goc (0, 0), khong can may quay (danh_muc.js, hoac khi da tu translate)
 function veXeNguoi(g, v, st, nguoi = {}) {
   const huong = (st.face || 0) < 0 ? -1 : 1, co = coXe(v, nguoi.lai?.ch || nguoi.lai);
-  xepXe(v, st, nguoi, ten => veXe(g, v, st, ten, co), (ch, o, cua) => {
+  xepXe(v, st, nguoi, (ten, nguoiCheo) => veXe(g, v, { ...st, nguoiCheo }, ten, co), (ch, o, cua) => {
     g.save();
     if (cua) { const [x0, y0, x1, y1] = cua; g.beginPath(); g.rect(huong > 0 ? x0 : -x1, y0, x1 - x0, y1 - y0); g.clip(); }
     drawBody(g, ch, o); g.restore();

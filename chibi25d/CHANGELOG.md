@@ -10,6 +10,7 @@ Thư viện phương tiện đợt 3.
 - `soat` không ghi người lái hai lần; bỏ qua người trên xe hậu cảnh (`nen`).
 - `references/phuong-tien.md`. `vi-du/hq-gia-dinh` thêm người đạp xe và xe trâu ở hậu cảnh.
 - `tools/kiem_chibi25d_hq.js` kiểm chân tới bàn đạp, tay tới ghi đông, bánh quay.
+- Rà lại trước khi gộp: người lái ở tiền cảnh không còn bị `soat` báo nhầm `TAY-CHE-MAT`; bật ánh sáng không cắt mất người ngồi xa giữa xe (xe khách, xe tải, xe trâu); `canh.json` nhận `con`, `chu`, `gio`; `diXe` thêm tham số cỡ xe để bánh và chân không trượt khi đặt `s`; mái chèo xuồng theo tay người thấp.
 
 ## [0.25.0] - 2026-12-30
 
