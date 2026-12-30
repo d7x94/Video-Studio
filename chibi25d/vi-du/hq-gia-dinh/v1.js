@@ -184,7 +184,7 @@ function ghe(g, x, y, h) { for (const sd of [-1, 1]) line(g, [[x + sd * 44, y - 
 function noiChe(g, x, y, s, t, day = 1, coMuoi = true) { g.save(); g.translate(x, y); g.scale(s, s); R(g, -78, -104, 156, 104, [14, 14, 46, 46], lg(g, -78, 0, 78, 0, ['#8a93a6', '#f0f3f8', '#b3bccd', '#707a90'])); St(g, 4.5, '#444b62'); E(g, 0, -104, 80, 22, '#dfe4ee'); St(g, 4.5, '#444b62'); E(g, 0, -103, 66, 15, '#5c4a44'); if (day > .1) E(g, 0, -103 + (1 - day) * 10, 62 * (.5 + day * .5), 12, '#e9dcc4');
   for (let i = 0; i < 3; i++) { const k = (t * .55 + i / 3) % 1; g.beginPath(); g.moveTo(-28 + i * 28, -112); g.quadraticCurveTo(-48 + i * 28 + Math.sin(t * 2 + i) * 14, -140 - k * 50, -22 + i * 28, -170 - k * 70); St(g, 8, `rgba(255,255,255,${.42 * Math.sin(Math.PI * k)})`); }
   if (coMuoi) line(g, [[46, -100], [104, -176]], 10, '#8a92a6'); g.restore(); }
-const bung = (ch, o = {}) => ({ hl: o.hl || [12, 58], hr: o.hr || [-12, 58], armFront: [-1, 1], cam: { l: { truc: .5, m: -1, kep: true }, r: { truc: -.5, kep: true }, ve: (g, sy) => batChe(g, o.x || 0, sy + (o.y ?? 88), o.s || .92, o.day ?? 1, o.thia) } });
+const bung = (ch, o = {}) => { const s = o.s || .92; return CAM_DO(ch, 'bung', { ...o, rong: 42 * s, ve: (g, x, y) => batChe(g, x, y + 10 * s, s, o.day ?? 1, o.thia) }); };
 
 const VIDEO = {
   title: 'BÁT CHÈ|CUỐI GÁNH', accent: '#ffd84a', titleY: 300, titleSize: 112, subY: 1545, music: 'nhe-nhang', anhSang: 'nang', anhSangBia: 'nang',
@@ -224,14 +224,16 @@ const VIDEO = {
         xe(g, C, XE_DAP, { t, ...diXe(XE_DAP, t, u.s - .6, u.s + 5, -760, 760), z: 440, nen: true }, { lai: THO });
         const muc = .5 - .5 * Math.cos((t - SC(2)) * 2.5);
         dv(g, C, ME, t, { x: 0, z: 90, face: -.45, sit: 1, seat: 55, dui: true, expr: 'happy', hr: [lerp(-6, 66, muc), lerp(30, -8, muc)], armFront: [1], nam: { r: { truc: -.6, m: 1 } }, or: (x, hx, hy) => muoi(x, hx, hy, lerp(2.2, .9, muc), 66, muc > .5 ? 1 : 0) });
-        const an = .5 - .5 * Math.cos(t * 4.2), coT = { x: -370, z: 60, face: .75, expr: an > .7 ? 'calm' : 'happy', mouth: an > .7 ? 'o' : 'chew', hr: [lerp(30, 8, an), lerp(44, -34, an)], hl: [20, 50], armFront: [-1, 1], nam: { l: { truc: Math.PI / 2, m: -1, luon: true } }, or: (x, hx, hy) => thiaMen(x, hx, hy, hx - 24, hy - 34) };
+        const an = .5 - .5 * Math.cos(t * 3), T = (sd, x, y) => tayToi(KHACH2, sd, x, KHACH2.D.sy + y, .75); // tay trai do bat, tay phai mot thia tu bat len mieng
+        const coT = { x: -370, z: 60, face: .75, expr: an > .7 ? 'calm' : 'happy', mouth: an > .7 ? 'o' : 'chew', hl: T(-1, 2, 84), hr: T(1, lerp(72, 86, an), lerp(44, 8, an)), armFront: [-1, 1], nam: { l: { do: true, m: -1 }, r: { truc: .9, m: 1, kep: true } },
+          ol: (x, hx, hy) => batChe(x, hx + 2, hy - 14, .8, .8), or: (x, hx, hy) => thiaMen(x, hx, hy, lerp(8, 34, an), KHACH2.D.sy + lerp(46, -34, an), an > .1) };
         dv(g, C, KHACH2, t, coT);
         const tra = sm(seg(u.a, 1.0, 1.7));
-        dv(g, C, KHACH3, t, { x: 190, z: 240, face: -.6, expr: 'smile', nod: .1 * Math.sin(t * 4), hl: [lerp(-10, -58, tra), lerp(56, 34, tra)], ol: (x, hx, hy) => { R(x, hx - 22, hy - 12, 40, 22, 4, '#7fbf8a'); St(x, 3, '#2f6a3a'); E(x, hx - 2, hy - 1, 7, 7, '#e8f4d8'); } });
+        dv(g, C, KHACH3, t, { x: 190, z: 240, face: -.6, expr: 'smile', nod: .1 * Math.sin(t * 4), hl: [lerp(-46, -112, tra), lerp(88, 22, tra)], ol: (x, hx, hy) => { R(x, hx - 22, hy - 12, 40, 22, 4, '#7fbf8a'); St(x, 3, '#2f6a3a'); E(x, hx - 2, hy - 1, 7, 7, '#e8f4d8'); } });
         hang(g, C, t, 1 - .6 * u.k);
-        dv(g, C, KHACH1, t, { x: 340, z: -30, face: -.8, expr: 'calm', mouth: 'chew', nod: .15 + .1 * Math.sin(t * 2.5), ...bung(KHACH1, { y: 90, s: .95, thia: true }) });
+        dv(g, C, KHACH1, t, { x: 340, z: -30, face: -.8, expr: 'calm', mouth: 'chew', nod: .15 + .1 * Math.sin(t * 2.5), ...bung(KHACH1, { face: -.8, s: .95, thia: true }) });
         vat(g, C, -150, 0, -196, x => ghe(x, 0, 0, 40));
-        dv(g, C, NA, t, { x: -150, z: -200, face: .65, sit: 1, seat: 34, dui: true, expr: 'awe', tilt: .08 * Math.sin(t * 2.2), hr: [34, 30], hl: [-6, 44] });
+        dv(g, C, NA, t, { x: -150, z: -200, face: .65, sit: 1, seat: 34, dui: true, expr: 'awe', tilt: .08 * Math.sin(t * 2.2), hr: [22, 116], hl: [6, 118] });
       }, { in: 'whip' }),
       // Na dem: bat cu voi dan 3, 2, 1
       goc(Q(2, 'ngồi') - .2, may_(-25, -15, -215, -210, 2.1, 2.35), DUONG, (g, C, t) => {
@@ -240,7 +242,7 @@ const VIDEO = {
         vat(g, C, 0, 0, -20, x => { R(x, -185, -96, 345, 26, 8, '#b9773e'); St(x, 4, '#5a3418'); for (const px of [-165, 120]) R(x, px, -72, 18, 74, 5, '#8a5630'); noiChe(x, 108, -96, .7, t, .1 + .1 * con, false);
           for (let i = 0; i < 3; i++) { const m = i === 2 ? moc[1] : i === 1 ? moc[2] : 1e9, vao = sm(seg(t, m - .4, m - .08)), ra = eio(seg(t, m - .08, m + .34)), bx = -52 + i * 62, X = bx + ra * 420, Y = -114 - Math.sin(Math.PI * Math.min(1, ra * 1.6)) * 26;
             if (ra < 1) { batChe(x, X, Y, .62, 1); if (vao > 0) { const hx = lerp(bx + 420, X + 30, vao); limb(x, [[hx + 300, Y - 40], [hx + 120, Y + 4], [hx + 10, Y + 2]], 30, '#5f7f5a', '#34482f'); E(x, hx, Y + 2, 20, 16, '#eab892'); St(x, 4, '#8a5a44'); } } } });
-        dv(g, C, NA, t, { x: -160, z: -60, face: .75, expr: con < 3 ? 'worry' : 'det', nod: .12 + .08 * Math.sin(t * 7), lean: .06, kr: con > 1 ? 'point' : undefined, hr: [lerp(76, -4, lay[2]), lerp(4 + 7 * Math.sin(t * 14) * (1 - lay[2]), 22, lay[2])], hl: [lerp(-20, 40, lay[2]), lerp(56, 22, lay[2])], armFront: lay[2] > .4 ? [-1, 1] : undefined });
+        dv(g, C, NA, t, { x: -160, z: -60, face: .75, expr: con < 3 ? 'worry' : 'det', nod: .12 + .08 * Math.sin(t * 7), lean: .06, kr: con > 1 ? 'point' : undefined, hr: [lerp(128, -4, lay[2]), lerp(40 + 7 * Math.sin(t * 14) * (1 - lay[2]), 22, lay[2])], hl: lay[2] ? [lerp(-30, 40, lay[2]), lerp(138, 22, lay[2])] : undefined, armFront: lay[2] > .4 ? [-1, 1] : undefined });
         if (t > moc[0]) vat(g, C, 36, -212, -20, x => chu(x, String(con), 0, 0, 60, { fill: '#ffd84a', lw: 11 }));
       }),
       // 3. cu gia chong gay di toi
@@ -259,14 +261,14 @@ const VIDEO = {
       goc(SC(4), may_(-10, 5, -340, -335, 2.2, 2.35), DUONG, (g, C, t) => {
         const quay = sm(seg(t, Q(4, 'rồi', 1) - .1, Q(4, 'rồi', 1) + .3));
         dv(g, C, ME, t, { x: 75, z: 30, face: lerp(-.85, .6, quay), expr: quay < .5 ? 'worry' : 'tender', nod: lerp(.4, .1, quay) });
-        dv(g, C, NA, t, { x: -135, face: .75, nod: -.35, expr: 'worry', hl: [-8, 52], hr: [20, 40] });
+        dv(g, C, NA, t, { x: -135, face: .75, nod: -.35, expr: 'worry' });
       }),
       // trao bat cho cu, Na dung truoc nhin theo
       goc(Q(4, 'múc') - .1, may_(30, 55, -295, -295, 1.62, 1.75), DUONG, (g, C, t) => {
         const dua = eio(seg(t, Q(4, 'đưa') - .2, Q(4, 'đưa') + .5));
-        dv(g, C, ME, t, { x: -40, z: 30, face: .85, expr: 'smile', lean: .12 * dua, ...bung(ME, { hl: [lerp(12, 70, dua), lerp(58, 38, dua)], hr: [lerp(-12, 92, dua), lerp(58, 40, dua)], x: lerp(0, 82, dua), y: 86 }) });
-        dv(g, C, CU, t, { x: 230, face: -.8, expr: t > Q(4, 'lấy') ? 'happy' : 'surprise', nod: .2 + .2 * Math.sin(t * 7) * seg(t, Q(4, 'lấy'), Q(4, 'lấy') + .2), hl: [-84, 36], hr: [-40, 40], armFront: [-1] });
-        dv(g, C, NA, t, { x: -190, z: -110, face: .85, nod: -.2 - .15 * dua, expr: dua > .6 ? 'scared' : 'surprise', hr: [lerp(20, 78, dua), lerp(50, -4, dua)], kr: 'open', hl: [-6, 40] });
+        dv(g, C, ME, t, { x: -40, z: 30, face: .85, expr: 'smile', lean: .12 * dua, ...bung(ME, { face: .85, x: lerp(0, 70, dua), y: lerp(80, 62, dua) }) });
+        dv(g, C, CU, t, { x: 230, face: -.8, expr: t > Q(4, 'lấy') ? 'happy' : 'surprise', nod: .2 + .2 * Math.sin(t * 7) * seg(t, Q(4, 'lấy'), Q(4, 'lấy') + .2), hl: [lerp(-60, -92, dua), lerp(50, 34, dua)], hr: [lerp(-70, -112, dua), lerp(58, 52, dua)], armFront: [1, -1] });
+        dv(g, C, NA, t, { x: -190, z: -110, face: .85, nod: -.2 - .15 * dua, expr: dua > .6 ? 'scared' : 'surprise', hr: dua ? [lerp(40, 78, dua), lerp(134, -4, dua)] : undefined, kr: dua > .3 ? 'open' : undefined });
       }),
       // Na khoc oa
       goc(Q(4, 'Na', 2) - .1, may_(0, 2, -240, -232, 2.75, 3.3), DUONG, (g, C, t) => {
@@ -304,28 +306,27 @@ const VIDEO = {
         const t0 = Q(6, 'Thì') - .1, p = ((t - t0) * .72) % 1, len = p < .5 ? eio(p * 2) : eio(2 - p * 2), day = clamp((t - t0 - .7) / 2.6);
         vat(g, C, 100, 0, 0, x => { R(x, -170, -140, 320, 26, 8, '#a96c3c'); St(x, 4, '#4a2a14'); for (const px of [-146, 108]) R(x, px, -116, 18, 118, 5, '#7a4a2a'); noiChe(x, 66, -140, .92, t, .8, false); batChe(x, -74, -162, .95, day, false);
           if (p > .7 && p < .98) line(x, [[-70, -232], [-72, -196]], 11, '#8a3b34'); });
-        dv(g, C, BA, t, { x: -130, face: .75, nod: .3, expr: t > Q(6, 'phần') ? 'happy' : 'calm', hr: [lerp(112, 62, len), lerp(14, -26, len)], hl: [58, 58], armFront: [1], nam: { r: { truc: -.5, m: 1 } }, or: (x, hx, hy) => muoi(x, hx, hy, lerp(.75, -.25, len), 72, p > .15 && p < .9 ? 1 : 0) });
+        dv(g, C, BA, t, { x: -130, face: .75, nod: .3, expr: t > Q(6, 'phần') ? 'happy' : 'calm', hr: [lerp(112, 62, len), lerp(14, -26, len)], armFront: [1], nam: { r: { truc: -.5, m: 1 } }, or: (x, hx, hy) => muoi(x, hx, hy, lerp(.75, -.25, len), 72, p > .15 && p < .9 ? 1 : 0) });
       }, { in: 'dissolve' }),
       // 7. Na ngam bat che
       goc(SC(7), may_(-20, -12, -228, -232, 2.55, 2.75), SANC, (g, C, t) => {
         const k = t - SC(7);
-        dv(g, C, NA, t, { x: -10, face: 0, nod: .34 + .05 * Math.sin(k * 2), expr: 'tender', tilt: .09 * Math.sin(k * 2.4), y: -5 * Math.abs(Math.sin(k * 2.4)), ...bung(NA, { y: 68, s: .86, thia: true, hl: [-24, 72], hr: [24, 72] }) });
-        vat(g, C, -10, 0, -40, x => hoi(x, t, -14, -130));
+        dv(g, C, NA, t, { x: -10, face: 0, nod: .34 + .05 * Math.sin(k * 2), expr: 'tender', tilt: .09 * Math.sin(k * 2.4), y: -5 * Math.abs(Math.sin(k * 2.4)), ...bung(NA, { s: .86, thia: true }) });
+        vat(g, C, -10, 0, -40, x => hoi(x, t, -14, -172));
       }, { in: 'whip' }),
       // dut thia dau cho me
       goc(Q(7, 'Con') - .1, may_(5, 10, -250, -256, 1.9, 2.02), SANC, (g, C, t) => {
         const k = eio(seg(t, Q(7, 'đưa') - .1, Q(7, 'thìa') + .45)), toi_ = t > Q(7, 'cho');
         vat(g, C, -250, 0, -20, x => { ghe(x, 0, 0, 82); batChe(x, 0, -102, .85, .7); });
-        const me = dv(g, C, MEN, t, { x: 160, face: -.9, crouch: .95, lean: -.12 * k, nod: .12, expr: toi_ ? 'calm' : 'surprise', mouth: k > .7 && !toi_ ? 'o' : undefined, tear: t > Q(7, 'mẹ.'), hl: [-30, 66], hr: [6, 66] });
-        const na = dv(g, C, NA, t, { x: -140, face: .75, nod: -.12, expr: 'happy', lean: .1 * k, hr: [lerp(44, 140, k), lerp(30, -2, k)], hl: [30, 40], armFront: [-1, 1] });
-        const hand = na.hands.r, mieng = [me.head[0] - 34 * me.s, me.head[1] + 80 * me.s];
-        const dau = [lerp(hand[0] + 70, mieng[0], k), lerp(hand[1] - 20, mieng[1], k)];
-        thiaMen(g, hand[0] - 6, hand[1] + 6, dau[0], dau[1], !toi_);
-        ngonCam(g, hand[0], hand[1], 1.1, NA.D.hand * C.z, NA.skin, 1, true);
+        const me = dv(g, C, MEN, t, { x: 160, face: -.9, crouch: .95, lean: -.12 * k, nod: .12, expr: toi_ ? 'calm' : 'surprise', mouth: k > .7 && !toi_ ? 'o' : undefined, tear: t > Q(7, 'mẹ.') });
+        const mieng = [me.head[0] - 42 * me.s, me.head[1] + 70 * me.s];
+        const stNa = { x: -140, face: .75, nod: -.12, expr: 'happy', lean: .1 * k, hr: [lerp(44, 140, k), lerp(30, -2, k)], armFront: [1], nam: { r: { truc: 1.2, m: 1 } } }, dich = vaoThan(C, NA, stNa, ...mieng);
+        stNa.or = (x, hx, hy) => thiaMen(x, hx - 6, hy + 4, lerp(hx + 70, dich[0], k), lerp(hy - 20, dich[1], k), !toi_);
+        dv(g, C, NA, t, stNa);
       }),
       // 8. duoi hang cau, hai me con an chung mot bat
-      goc(SC(8), may_(60, 55, -262, -262, 1.58, 1.68), SANC, (g, C, t) => anChung(g, C, t), { in: 'dissolve' }),
-      goc(Q(8, 'Bà') - .1, may_(55, 55, -262, -305, 1.68, 1.34), SANC, (g, C, t) => anChung(g, C, t)),
+      goc(SC(8), may_(74, 74, -262, -262, 1.34, 1.42), SANC, (g, C, t) => anChung(g, C, t), { in: 'dissolve' }),
+      goc(Q(8, 'Bà') - .1, may_(74, 74, -262, -305, 1.42, 1.28), SANC, (g, C, t) => anChung(g, C, t)),
     ];
     function anChung(g, C, t) {
       vat(g, C, -470, 0, 260, x => cayCau(x, 0, 0, 720, 30, 91)); vat(g, C, 430, 0, 250, x => cayCau(x, 0, 0, 660, -26, 92)); vat(g, C, -360, 0, 300, x => cayCau(x, 0, 0, 600, -10, 93));
@@ -333,11 +334,17 @@ const VIDEO = {
       // moi nguoi mot thia, thay nhau: k = 0 la xuong bat, 1 la len mieng
       const pha = lech => { const p = ((t - SC(8)) * .55 + lech) % 1; return p < .5 ? eio(clamp(p * 2.6)) : 1 - eio(clamp((p - .62) * 2.6)); };
       const a = pha(0), b = pha(.5);
-      const me = dv(g, C, MEN, t, { x: 140, z: 10, face: -.55, sit: 1, seat: 66, dui: true, expr: b > .85 ? 'calm' : 'happy', mouth: b > .85 ? 'chew' : undefined, nod: .16 * (1 - b), hl: [lerp(-70, -22, b), lerp(34, -36, b)], hr: [-8, 62], armFront: [-1] });
-      const na = dv(g, C, NA, t, { x: -135, z: 0, face: .6, sit: 1, seat: 60, dui: true, expr: a > .85 ? 'calm' : 'laugh', mouth: a > .85 ? 'chew' : undefined, nod: .16 * (1 - a), tilt: .05 * Math.sin(t * 2.4), hr: [lerp(78, 24, a), lerp(26, -40, a)], hl: [-6, 56], armFront: [1] });
+      const thia = (ch, st, sd, k, h0, h1) => { // thia nam trong nam tay: dau thia di tu bat len mieng cua chinh nguoi do
+        const bat = vaoThan(C, ch, st, ...proj(C, 4, -130, -70)), d0 = tamDau(ch, { ...st, lean: 0 }), mieng = [d0[0] + sd * 34, d0[1] + 74], tay = sd > 0 ? 'r' : 'l';
+        // thia xoay quanh nam tay, dai khong doi giua duong (noi thang hai diem dich thi thia co ngan lai khi tay di ngang)
+        const D = ch.D, s0 = viTriVai(D, sd, st.face, D.sy - D.hy2 - st.seat), tu = (m, d) => { const e = [d[0] - s0[0] - m[0] * (D.a + D.b) / 150, d[1] - s0[1] - m[1] * (D.a + D.b) / 150]; return [Math.hypot(e[0], e[1]), Math.atan2(e[1], sd * e[0])]; };
+        const [l0, g0] = tu(h0, bat), [l1, g1] = tu(h1, mieng), l = lerp(l0, l1, k), a = lerp(g0, g1 < 0 ? g1 + TAU : g1, k);
+        st[sd > 0 ? 'hr' : 'hl'] = [lerp(h0[0], h1[0], k), lerp(h0[1], h1[1], k)];
+        st['o' + tay] = (x, hx, hy) => thiaMen(x, hx, hy, hx + sd * Math.cos(a) * l, hy + Math.sin(a) * l, k > .05 && k < .97); st.nam = { [tay]: { truc: sd * .9, m: sd, kep: true } }; return dv(g, C, ch, t, st); };
+      thia(MEN, { x: 140, z: 10, face: -.55, sit: 1, seat: 66, dui: true, expr: b > .85 ? 'calm' : 'happy', mouth: b > .85 ? 'chew' : undefined, nod: .16 * (1 - b), hr: [-14, 128], armFront: [-1] }, -1, b, [-70, 20], [-50, 8]);
+      thia(NA, { x: -135, z: 0, face: .6, sit: 1, seat: 60, dui: true, expr: a > .85 ? 'calm' : 'laugh', mouth: a > .85 ? 'chew' : undefined, nod: .16 * (1 - a), tilt: .05 * Math.sin(t * 2.4), hl: [6, 118], armFront: [1] }, 1, a, [92, -14], [74, 8]);
       vat(g, C, -8, 0, -70, x => { mamNho(x, 0, 0, 84); batChe(x, 0, -104, .92, .8); hoi(x, t, -18, -140); });
-      for (const [tay, ai, dx, k] of [[na.hands.r, na, 38, a], [me.hands.l, me, -34, b]]) { const bx = proj(C, 4, -130, -70), mx = [ai.head[0] + dx * ai.s, ai.head[1] + 76 * ai.s]; const d = [lerp(bx[0], mx[0], k), lerp(bx[1], mx[1], k)]; thiaMen(g, tay[0], tay[1], d[0], d[1], k > .05 && k < .97); }
-      dv(g, C, BA, t, { x: 320, z: -20, face: -.7, sit: 1, seat: 60, dui: true, expr: t > Q(8, 'cười') - .2 ? 'laugh' : 'happy', nod: .07 * Math.sin(t * 4), ...CAM_DO(BA, 'quat', { t }) });
+      dv(g, C, BA, t, { x: 300, z: -20, face: -.7, sit: 1, seat: 60, dui: true, expr: t > Q(8, 'cười') - .2 ? 'laugh' : 'happy', nod: .07 * Math.sin(t * 4), ...CAM_DO(BA, 'quat', { t }) });
       hoaCau(g, t, 22, 5);
     }
   },
@@ -346,7 +353,7 @@ const VIDEO = {
     const C = makeCam({ x: 0, y: -320, z: 1.95 }); san(g, C, 0, 'chieu');
     at(g, C, 10, 0, 60, x => chongTre(x, 0, 0, 430));
     actor(g, C, NA, { t: .4, x: -130, face: 0, nod: -.1, tilt: -.06, expr: 'oa', hl: [-46, -2], hr: [46, -2] });
-    actor(g, C, CU, { t: .4, x: 140, face: -.55, expr: 'tender', ...bung(CU, { y: 90, x: -30, hl: [-50, 40], hr: [0, 40] }) });
+    actor(g, C, CU, { t: .4, x: 140, face: -.55, expr: 'tender', ...bung(CU, { face: -.55, x: -14 }) });
     vignette(g, .3);
     chu(g, 'MẸ HỨA', 540, 380, 150, { fill: '#fff', lw: 30 }); chu(g, 'MÀ!', 540, 560, 190, { fill: '#ffd84a', lw: 36 });
     chu(g, 'Bát chè cuối gánh đi đâu?', 540, 1570, 64, { fill: '#fff', lw: 16 });

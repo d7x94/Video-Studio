@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.26.1] - 2026-12-30
+
+Sửa nhân vật mất cánh tay và bàn tay cầm đồ, theo góp ý trên video mẫu.
+
+- `hq/chars.js`: quay quá nửa góc (`|face| > .55`) không còn giấu cánh tay phía gần người xem ra sau thân; `armFront` có tác dụng ở mọi góc. Muốn khuất thì khai `st.behind`.
+- Cánh tay giữ độ dài ở mọi tư thế: đích gần thì gập khuỷu, không co ngắn thành tay cụt. Khuỷu gập mạnh không còn nét vụn; vai tay giơ nối liền với áo; chỏm vai không đè lên cổ áo, khăn.
+- Tay cầm vật chỉ vẽ một bàn tay (trước đây chồng bàn tay thường lên nắm tay), cả góc thẳng và góc nghiêng.
+- `CAM_DO(ch, 'bung', {...})`: hai tay ôm đúng hai thành bát. `vaoThan`: đổi điểm trên màn hình sang tọa độ thân, để thìa vẽ từ trong nắm tay tới miệng.
+- `vi-du/hq-gia-dinh`: khách ăn chè có bát, cụ đưa hai tay đón bát, thìa nằm trong nắm tay ở cảnh đút, cảnh ăn chung; Na chỉ đúng vào bát, ngồi đặt tay lên đùi; cảnh ăn chung lùi máy cho đủ ba người.
+
 ## [0.26.0] - 2026-12-30
 
 Thư viện phương tiện đợt 3.

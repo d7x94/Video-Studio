@@ -291,6 +291,9 @@ function veThung(g, x, y, s, hang, sd) { // hang: 'qua' | 'che' (mot ben noi, mo
   than(); g.fillStyle = lg(g, -64, -6, 64, 46, ['#e3b56a', '#b98544', '#80552a']); g.fill(); g.save(); g.clip(); for (let y = 4; y < 48; y += 10) curve(g, -66, y, 0, y + 9, 66, y, 2.5, rgba('#6e4a22', .6)); g.restore(); than(); St(g, 4.5, '#6e4a22');
   g.beginPath(); g.moveTo(-64, -6); g.quadraticCurveTo(0, 6, 64, -6); St(g, 9, '#8d602e'); g.restore();
 }
+function veBat(g, x, y, r) { // bat com tron, do trang men lam: vat mac dinh cua CAM_DO 'bung'
+  g.save(); g.translate(x, y + r * .2); g.scale(r / 42, r / 42); g.beginPath(); g.moveTo(-48, -32); g.bezierCurveTo(-44, 4, -28, 16, 0, 16); g.bezierCurveTo(28, 16, 44, 4, 48, -32); g.closePath(); g.fillStyle = lg(g, -48, 0, 48, 0, ['#ffffff', '#eef0f2', '#b9c2d2']); g.fill(); St(g, 3.5, '#5a6488');
+  curve(g, -43, -12, 0, 6, 43, -12, 5, '#3f6db8'); E(g, 0, -32, 48, 17, '#fffdf4'); St(g, 4, '#5a6488'); g.restore(); }
 function CAM_DO(ch, loai, o = {}) {
   const D = ch.D, k = (D.a + D.b) / 164, t = o.t || 0;
   if (loai === 'gio') return { hr: o.tay || [34, 96], nam: { r: { truc: Math.PI / 2, m: 1 } }, or: (g, x, y) => veGio(g, x, y - 4, k * .92, t, o) };
@@ -309,5 +312,8 @@ function CAM_DO(ch, loai, o = {}) {
         for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.hang === undefined ? 'qua' : o.hang, sd);
         for (const [w, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(-W - 14, y + dau); g.quadraticCurveTo(0, y - 24, W + 14, y + dau); St(g, w * k, c); } } };
   }
-  throw new Error(`CAM_DO: khong co "${loai}" (co: gio, gay, quat, ganh)`);
+  if (loai === 'bung') { // hai tay om hai thanh bat, to: o.ve(g, x, y) ve vat; (x, y) = diem giua hai ban tay, y tinh tu vai xuong; rong = nua be ngang vat
+    const face = o.face || 0, x = (o.x || 0) + clamp(face, -1, 1) * D.sw * .16, y = o.y ?? (D.a + D.b) * .56, r = o.rong ?? 42, d = o.doc ?? .4;
+    return { hl: tayToi(ch, -1, x - r, D.sy + y, face), hr: tayToi(ch, 1, x + r, D.sy + y, face), armFront: [-1, 1], cam: { l: { truc: -d, m: 1, kep: true }, r: { truc: d, m: -1, kep: true }, ve: (g, sy) => (o.ve || veBat)(g, x, sy + y, r) } }; }
+  throw new Error(`CAM_DO: khong co "${loai}" (co: gio, gay, quat, ganh, bung)`);
 }

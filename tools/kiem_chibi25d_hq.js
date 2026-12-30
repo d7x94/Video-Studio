@@ -236,6 +236,38 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   }
   assert.throws(() => c.XE('tau-bay'), /khong co/);
 }
+// goc 3/4: khong tay nao bi than che mat (loi cu: giau tay GAN nguoi xem); tay cam vat chi ve mot ban tay; hai tay om dung thanh bat
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'tay.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + `;Object.assign(this, { NGUOI, CAM_DO, khopTay, drawBody, vaoThan, actor, makeCam, theo: log => { const a = arm, b = torso, d = hand, e = namTay;
+    arm = (...x) => { log.push('tay' + x[4]); return a(...x); }; torso = (...x) => { log.push('than'); return b(...x); }; hand = (...x) => { if (x[6] !== 'cam') log.push('ban'); return d(...x); }; namTay = (...x) => { log.push('nam'); return e(...x); }; } });`, c);
+  const mau = { addColorStop: () => {} }, g = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => mau, set: (o, k, x) => { o[k] = x; return true; } }), log = []; c.theo(log);
+  const ve = (ch, st) => { log.length = 0; return c.drawBody(g, ch, { t: 1, ...st }); }, dem = k => log.filter(x => x === k).length;
+  for (const ten of ['be-gai', 'anh', 'me', 'ong']) {
+    const ch = c.NGUOI(ten);
+    for (const face of [-1, -.75, -.56, 0, .56, .75, 1]) for (const st of [{}, { hl: [-6, 44], hr: [34, 30] }, { hl: [30, 40], hr: [80, 0], armFront: [-1, 1] }]) {
+      ve(ch, { face, ...st }); const than = log.indexOf('than');
+      for (const k of ['tay-1', 'tay1']) assert(log.lastIndexOf(k) > than, `${ten} face ${face}: ${k} bi giau sau than`);
+    }
+    // canh tay dai nhu nhau o moi tu the: dich gan thi gap khuyu, khong co ngan thanh tay cut
+    const { a, b } = ch.D, full = a + b;
+    // khuyu doi ben thi co mot dai hep tay duoi thang, nen dem ti le chu khong doi moi dich
+    let ngan = 0, tong = 0; for (const side of [-1, 1]) for (let gx = -1; gx <= 1.01; gx += .05) for (let gy = -1; gy <= 1.01; gy += .05) {
+      const [El, Hd] = c.khopTay([0, 0], [gx * full, gy * full], a, b, side, {}); tong++; if (Math.hypot(...El) + Math.hypot(Hd[0] - El[0], Hd[1] - El[1]) < full * .8) ngan++; }
+    assert(ngan / tong < .06, `${ten}: ${(ngan / tong * 100).toFixed(0)}% so dich lam tay co ngan`);
+    // chom vai khong de len co ao: tay xoe ngang thi than duoc ve lai trong phan chom vai
+    ve(ch, { face: .75, hr: [128, 40] }); assert(log.lastIndexOf('than') > log.lastIndexOf('tay1') && log.filter(x => x === 'than').length > 1, `${ten}: chom vai de len co ao`);
+    ve(ch, { face: .8, behind: [1] }); assert(log.indexOf('tay1') < log.indexOf('than'), 'st.behind phai con dung duoc');
+    ve(ch, { hr: [60, 20], nam: { r: { truc: 0 } }, or: () => {} }); assert(dem('ban') === 1 && dem('nam') === 1, `${ten}: tay cam vat bi ve hai ban tay`);
+    ve(ch, { hr: [60, 20], nam: { r: { truc: 0 } }, or: () => {}, view: 'side' }); assert(dem('ban') === 1 && dem('nam') === 1, `${ten}: goc nghieng, tay cam vat bi ve hai ban tay`);
+    ve(ch, { hr: [60, 20], nam: { r: { truc: 0 } }, view: 'side' }); assert(dem('ban') === 2, `${ten}: goc nghieng, khai nam ma khong co vat thi phai con ban tay`);
+    for (const face of [-.85, 0, .85]) { let vat; const h = ve(ch, { face, ...c.CAM_DO(ch, 'bung', { face, rong: 40, ve: (g2, x, y) => { vat = [x, y - 1.6 * Math.sin(2.4 + ch.seed * 2)]; } }) });
+      for (const [k, sd] of [['l', -1], ['r', 1]]) assert(Math.hypot(h[k][0] - vat[0] - sd * 40, h[k][1] - vat[1]) < 6, `${ten} face ${face}: tay ${k} khong om thanh bat (${(h[k][0] - vat[0]).toFixed(0)}, ${(h[k][1] - vat[1]).toFixed(0)})`); }
+    // vaoThan nguoc voi actor: ban tay tren man hinh doi ve toa do than phai trung cho ve do vat
+    let tai; const C = c.makeCam({ x: 20, y: -250, z: 1.7 }), st = { t: 1, x: -90, z: 40, face: .7, lean: .12, sit: 1, seat: 60, hr: [80, 10], or: (g2, x, y) => { tai = [x, y]; } }, r = c.actor(g, C, ch, st), q = c.vaoThan(C, ch, st, ...r.hands.r);
+    assert(Math.hypot(q[0] - tai[0], q[1] - tai[1]) < .5, `${ten}: vaoThan lech`);
+  }
+}
 // soat: bao nhip di qua cham va chan truot
 {
   const { phanTich } = require(path.join(HQ, 'soat.js')), mau = (dw, dx) => Array.from({ length: 30 }, (_, i) => ({ t: i / 15, goc: 1, chu: [], ng: [{ ten: 'me', x: 300 + i * 25, y: 800, r: 80, tay: [[300 + i * 25, 1200], [340 + i * 25, 1200]], dai: 0, noi: 0, nghieng: 0, quay: 0, mat: '', di: true, buoc: { w: i * dw, x: i * dx, chuan: 108, dai: 200 } }] }));
