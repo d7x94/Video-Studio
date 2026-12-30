@@ -18,12 +18,13 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from chep_loi_firered import SR, co_loi_that, doc_tieng, so_ca_cum, tach
+from chep_loi_firered import LIEN, SR, co_loi_that, doc_tieng, so_ca_cum, tach
 
 HO_TRO = ["vi", "en", "zh"]
 LE = 0.4   # giay: tu lech ra ngoai doan Whisper qua muc nay moi tinh la nam trong khoang trong
@@ -158,8 +159,15 @@ def chia(tu: list, doan: list):
     return trong_doan, ngoai
 
 
-def ghep(tu: list, ma: str) -> str:
-    return ("" if ma == "zh" else " ").join(t["text"].strip() for t in tu)
+def ghep(tu: list) -> str:
+    """Noi tu theo co join cua tinyasr (chu Han viet lien); tu Latin trong loi tieng Trung van cach nhau."""
+    out = ""
+    for t in tu:
+        s = t["text"].strip()
+        if out and not (t.get("join") or re.match(f"[{LIEN}]", s) or re.search(f"[{LIEN}。，？！、]$", out)):
+            out += " "
+        out += s
+    return out
 
 
 def ghi_md(path: Path, kq):
@@ -197,13 +205,13 @@ def main():
     x = doc_tieng(video)
     tu = nhan_dang(lay(ma), ma, x, a.luong)
     trong_doan, ngoai = chia(tu, goc["doan"])
-    ss = so_ca_cum(goc["doan"], ghep(trong_doan, ma)) if goc["doan"] else {}
+    ss = so_ca_cum(goc["doan"], ghep(trong_doan)) if goc["doan"] else {}
     doan_kq = [{"id": d["id"], "start": d["start"], "end": d["end"], "whisper": d["goc"],
                 "khac": ss[d["id"]][0], "cho_khac": ss[d["id"]][2] if ss[d["id"]][0] else []} for d in goc["doan"]]
-    trong = [{"start": round(c[0]["start"], 2), "end": round(min(c[-1]["end"], len(x) / SR), 2), "text": ghep(c, ma)}
-             for c in ngoai if co_loi_that(tach(ghep(c, ma)))]
+    trong = [{"start": round(c[0]["start"], 2), "end": round(min(c[-1]["end"], len(x) / SR), 2), "text": ghep(c)}
+             for c in ngoai if co_loi_that(tach(ghep(c)))]
     kq = {"video": video.name, "mo_hinh": f"tinyasr {ma}", "doan": doan_kq, "khoang_trong": trong,
-          "toan_van": ghep(tu, ma)}
+          "toan_van": ghep(tu)}
     (proj / "dich" / "chep-tinyasr.json").write_text(json.dumps(kq, ensure_ascii=False, indent=1), encoding="utf-8")
     ghi_md(proj / "dich" / "chep-tinyasr.md", kq)
     print(f"[OK] dich/chep-tinyasr.json: {sum(d['khac'] for d in doan_kq)}/{len(doan_kq)} doan khac Whisper, "

@@ -52,7 +52,8 @@ CUA_SO = 30.0    # giay toi da cho mot cum
 CUA_TRONG = 8.0  # giay moi lan nghe lai khoang trong (cua so dai hon FireRed hay ra "<sil>" hoac lap chu)
 DEM_TIENG = "嗯呃唔额"  # tieng dem: chi co nhung tieng nay (va tro tu) o khoang trong thi khong bao
 HO_TRO = ["zh", "en"]
-HAN = "\u3400-\u9fff\uf900-\ufaff"
+# Chu viet khong co khoang trang giua tu (Han, kana, Thai, Lao, Mien, Khmer): tach tung chu, noi lien
+LIEN = "\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uff66-\uff9f\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff"
 TRO_TU = "啊呀吧呢哦嘛啦哈呗哟嘿诶"
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -84,16 +85,16 @@ def chuan(s: str) -> str:
 
 
 def tach(s: str) -> list:
-    """Tach tu de so: tieng Anh (chu Latin, so) theo tu, chu Han tung chu; bo dau cau, khoang trang."""
+    """Tach tu de so: chu Latin (ca co dau), so theo tu, chu Han va kana tung chu; bo dau cau, khoang trang."""
     s = unicodedata.normalize("NFC", chuan(s))
-    return [t.strip("'") for t in re.findall(rf"[{HAN}]|(?:(?![{HAN}])[^\W_]|')+", s) if t.strip("'")]
+    return [t.strip("'") for t in re.findall(rf"(?![\W_])[{LIEN}]|(?:(?![{LIEN}])[^\W_]|')+", s) if t.strip("'")]
 
 
 def noi(tu: list) -> str:
-    """Noi tu de hien: chu Han viet lien, tu Latin cach nhau."""
+    """Noi tu de hien: chu Han, kana viet lien, tu Latin cach nhau."""
     out = ""
     for t in tu:
-        if out and not (re.match(f"[{HAN}]", t[0]) and re.match(f"[{HAN}]", out[-1])):
+        if out and not (re.match(f"[{LIEN}]", t[0]) and re.match(f"[{LIEN}]", out[-1])):
             out += " "
         out += t
     return out

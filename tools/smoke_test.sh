@@ -535,8 +535,26 @@ assert r["a"][:2] == (False, True) and r["b"] == (False, False, []) and r["c"] =
 # khoang trong: bo tieng dem, lap chu
 assert m.co_loi_that(m.tach("HERE'S SOME ASMR TYPING")) and not m.co_loi_that(m.tach("嗯嗯嗯"))
 assert not m.co_loi_that(m.tach("LA LA LA LA LA LA LA")) and not m.co_loi_that(m.tach(""))
+# tu co dau giu nguyen, chu Han va kana tach tung chu
+assert m.tach("Nghị định số 13, café") == ["nghị", "định", "số", "13", "café"]
+assert m.tach("3人去Beijing") == ["3", "人", "去", "beijing"] and m.tach("これはペン") == list("これはペン")
+assert m.noi(["ăn", "uống"]) == "ăn uống" and m.noi(list("これは")) == "これは"
 PY
 pass "chep_loi_firered.py nhan tro tu cuoi cau, so theo tu tieng Anh, tach cho khac theo doan, loc khoang trong"
+python3 -I - "$S/chep_loi_tinyasr.py" <<'PY'
+import importlib.util, os, sys
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
+spec = importlib.util.spec_from_file_location("clt", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+def t(s, a, b, **k): return {"text": s, "start": a, "end": b, **k}
+assert m.ghep([t("rửa", 0, 1), t("sạch", 1, 2)]) == "rửa sạch"
+zh = [t("我", 0, 1), t("用", 1, 2, join=True), t("iPhone", 2, 3), t("Pro", 3, 4), t("拍", 4, 5), t("。", 5, 5, join=True)]
+assert m.ghep(zh).replace("用 ", "用") == "我用iPhone Pro拍。", m.ghep(zh)
+# tu lech qua LE giay ngoai doan Whisper thi vao khoang trong; cach nhau tu 1 giay thi tach chum
+trong, ngoai = m.chia([t("a", 0, 1), t("b", 3, 3.5), t("c", 3.6, 4), t("d", 6, 6.5), t("e", 8, 9)],
+                      [{"start": 0, "end": 1}, {"start": 8, "end": 9}])
+assert [x["text"] for x in trong] == ["a", "e"] and [[x["text"] for x in c] for c in ngoai] == [["b", "c"], ["d"]]
+PY
+pass "chep_loi_tinyasr.py ghep tu theo co join, tach tu ngoai doan Whisper"
 python3 -I - "$S/chu_tren_hinh.py" <<'PY'
 import importlib.util, sys
 spec = importlib.util.spec_from_file_location("cth", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)

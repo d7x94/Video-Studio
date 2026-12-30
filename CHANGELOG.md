@@ -8,7 +8,7 @@ Quy ước số phiên bản `MAJOR.MINOR.PATCH`, ghi ở `video-studio/VERSION`
 - Chế độ dịch: kiểm chéo chép lời bằng tinyasr (tiếng Việt, Anh, Trung) qua `chep_loi_tinyasr.py`; `duyet-chep` gộp chỗ khác. Tiếng Việt trước đây không có model đối chiếu. Thư viện build sẵn và mô hình ở Release riêng `tinyasr-c2e03f2` (workflow `tinyasr.yml`).
 
 ### Sửa
-- So bản chép: từ có dấu (tiếng Việt, từ Latin có dấu) không còn bị tách thành từng chữ cái.
+- So bản chép: từ có dấu (tiếng Việt, từ Latin có dấu) không còn bị tách thành từng chữ cái; chữ Hán, kana vẫn tách từng chữ.
 
 ## [1.93.2] - 2026-12-25
 
