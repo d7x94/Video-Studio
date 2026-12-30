@@ -54,7 +54,7 @@ const VIDEO = {
       goc(0, may_(130, 10, -320, 1.35, 1.75), SAN, (g, C, t) => {
         const k = eio(seg(t, 0, 1.25)), x = lerp(420, -120, k), tha = seg(t, 1.25, 1.5);
         if (t < 1.5) { ghe(g, C, lerp(x + 110, 130, tha), 1, lerp(-170, 0, ein(tha)), lerp(-.18, 0, tha)); actor(g, C, ONG, { t, x, face: -.6, walk: t * 2.4, run: true, expr: 'happy', hl: [50, -30], hr: [95, -20] }); }
-        else { ghe(g, C, 130); actor(g, C, ONG, { t, x: lerp(-120, -80, sm(seg(t, 1.5, 1.8))), face: .6, expr: 'smile', lean: .16 + .05 * lau(t), crouch: .15, hr: [112 + 26 * lau(t), 52], hl: [-10, 50], ...KHAN }); }
+        else { ghe(g, C, 130); actor(g, C, ONG, { t, x: lerp(-120, -28, sm(seg(t, 1.5, 1.8))), face: .6, expr: 'smile', lean: .3 + .04 * lau(t), crouch: .55, hr: [98 + 24 * lau(t), 82], hl: [-10, 50], ...KHAN }); }
         bui_(g, C, 130, t, 1.5);
       }),
       goc(Q(1, 'lau', 2), may_(10, -20, -260, 2.0, 2.3), DUONG, (g, C, t, u) => { ghe(g, C, lerp(-40, 90, eout(seg(u.a, 0, 1))), 1, 0, .05 * Math.sin(t * 9) * (1 - seg(u.a, 1, 1.4))); actor(g, C, ONG, { t, x: -100 + 40 * seg(u.a, 0, 1), face: .7, expr: 'det', crouch: .3, hr: [105, 10 + 10 * Math.sin(t * 8)], nod: Math.sin(t * 4) * .5 }); }, { in: 'whip' }),
@@ -80,7 +80,7 @@ const VIDEO = {
         sfxChu(g, 'CỘC!', ...proj(C, 150, -300, 0).slice(0, 2), t, SC(6) + .5, 1); }, { in: 'fade' }),
       // 7. cho chau du lon
       goc(SC(7), may_(-30, 40, -310, 1.8, 2.2), XUONG, (g, C, t) => { actor(g, C, ONG, { t, x: -140, face: .7, expr: 'tender', hr: [110, -30 + 6 * Math.sin(t * 3)] }); actor(g, C, BIN, { t, x: 150, face: -.6, expr: 'awe', s: lerp(.72, 1, eio(seg(t, SC(7), SC(7) + 3))) }); }, { in: 'whip' }),
-      goc(Q(7, 'nên'), may_(-10, 0, -260, 2.0, 2.3), DUONG, (g, C, t) => { ghe(g, C, 70); actor(g, C, ONG, { t, x: -110, face: .6, expr: 'happy', crouch: .35, hr: [115 + 26 * lau(t), 40], ...KHAN }); sao(g, C, t, 70, -200, 4); }),
+      goc(Q(7, 'nên'), may_(-10, 0, -260, 2.0, 2.3), DUONG, (g, C, t) => { ghe(g, C, 70); actor(g, C, ONG, { t, x: -84, face: .6, expr: 'happy', lean: .3, crouch: .55, hr: [98 + 24 * lau(t), 82], ...KHAN }); sao(g, C, t, 70, -200, 4); }),
       // 8. hai chiec ghe duoi nang chieu
       goc(SC(8), may_(200, 20, -320, 1.5, 1.7), CHIEU, (g, C, t, u) => { ghe(g, C, -130, 1.3); ghe(g, C, 130); const b = diBo(t, u.s, u.s + 2, 480, 140, 90);
         actor(g, C, ONG, { t, x: -120, face: .3, sit: 1, seat: 150, expr: 'happy', nod: Math.sin(t * 2) * .4 }); actor(g, C, BIN, { t, x: b.x, walk: b.walk, face: -.5, sit: seg(u.a, 2, 2.5), expr: 'laugh' }); }, { in: 'dissolve' }),

@@ -24,7 +24,7 @@ Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 3. Tìm mẫu cho vật có thật, ghi `mau.md` (mục "Mẫu vật thật" dưới đây). Quyết định nhạc, ghi `nhac.md` (mục "Chọn nhạc"); mặc định không nhạc.
 4. `python3 $H giong v1 v2`, rồi `python3 $H nghe v1 v2 --sua` (chạy nền khi lô từ 2 video): máy chép lại từng cảnh, in tiếng nghe lệch, đọc lại 4 bản cho cảnh đúng dưới 85% và chỉ thay khi bản mới rõ hơn. Đo 2026-12-27 trên máy 4 nhân, mô hình small, khi đọc lại cả 15 cảnh của 2 video với 5 bản mỗi cảnh: 9 phút máy. Lần đầu cần `bash SKILL/scripts/setup.sh --nghe`; không cài được thì gửi bản thu cho người dùng nghe. Máy cũng nghe sai (tên riêng, vần khó): tiếng nào mọi bản đều lệch thì chưa chắc giọng sai, đổi chữ nếu câu quan trọng, còn lại ghi mốc giây vào báo cáo cho người dùng nghe. Muốn chọn tay: `thu-giong v1 s02,s03 5` rồi `chon-giong v1 s02 3`. Đổi lời đọc xong thì dựng lại tiếng động riêng nếu nó bám mốc lời.
 5. Viết `v1.js` (mẫu `vi-du/hq-mau/v1.js`, đọc một lần). Thử nghiệm: viết `v1.canh.json` theo `references/dao-dien.md` khi người dùng yêu cầu dùng engine.
-6. `python3 $H duyet v1`: `xem` (mỗi góc một khung) cộng soát hình. Read `v1/xem.jpg`, đối chiếu `mau.md`, sửa theo `[CANH BAO] GOC-LAP` (nhiều góc trùng khung hình) và `[SOAT]` (`TAY-GIAT`, `DUNG-YEN`, `MAT-NGOAI-KHUNG`...). Soát tay, vật cầm ở khung liên tiếp của bản đã dựng: `python3 SKILL/scripts/kiem_video.py VIDEO.mp4 --tai 12.3,41 --ra DIR`.
+6. `python3 $H duyet v1`: `xem` (mỗi góc một khung) cộng soát hình. Read `v1/xem.jpg`, đối chiếu `mau.md`, sửa theo `[CANH BAO] GOC-LAP` (nhiều góc trùng khung hình) và `[SOAT]` (`TAY-GIAT`, `DUNG-YEN`, `MAT-NGOAI-KHUNG`, `TAY-CUT` là tay trẻ em đặt sát vai nhìn như chim cánh cụt...). Cảnh đi bộ ngang khung dùng góc nghiêng `view: 'side'`; cách đặt tay và cách gọi ở `references/nhan-vat-hq.md`. Soát tay, vật cầm ở khung liên tiếp của bản đã dựng: `python3 SKILL/scripts/kiem_video.py VIDEO.mp4 --tai 12.3,41 --ra DIR`.
 7. Xong cả lô: `python3 $H xem-lo v1 v2`, Read `xem-lo.jpg` một lần. Người dùng yêu cầu chấm: `python3 $H cham kb.json` gom `cham/` (lời đọc kèm giây, khung mỗi 2 giây, `mau.md`, không cần render), đưa cả thư mục cho một agent chấm. Ảnh bìa: `python3 $H bia v1 v2`, Read `bia.jpg`.
 8. Xuất và giao một lệnh chạy nền:
    `H=SKILL/hq/hq.py HQ_OUT=DIR nohup setsid bash -c 'python3 "$H" giao kb.json; echo XONG $?' > giao.log 2>&1 &`
@@ -156,6 +156,8 @@ const VIDEO = {
 **Hình**: `E(g,x,y,rx,ry,fill,rot) R(g,x,y,w,h,r,fill) P(g,pts,fill) St(g,rộng,màu) line(g,pts,rộng,màu) curve glow(g,x,y,r,màu,a) chu(g,chữ,x,y,cỡ,{fill,stroke,lw,rot,s}) sfxChu(g,chữ,x,y,t,at,dài) camXuc(g,x,y,'!'|'?'|'gian'|'mohoi'|'tim',k)`.
 
 **Thời tiết, hạt**: `mua(g,t,n,seed) dom(g,C,t,n,box,seed) canhHoa(g,C,t,n,box,seed,màu) khoi(g,t,x,y,s,seed) tia bloom phu`.
+
+**Thư viện người** (gia đình, miền quê): đọc `references/nhan-vat-hq.md` và dùng `NGUOI(...)` trước khi tự khai.
 
 **Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.

@@ -58,6 +58,40 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   }
   assert(/const front = st\.armFront \|\| \(back \? \[\] : /.test(fs.readFileSync(path.join(HQ, 'chars.js'), 'utf8')), 'nhin tu sau: tay gan dau bi ve de len toc');
 }
+// TAY-CUT: bat dang tay chim canh cut da gap, khong bat dang tay da sua
+{
+  const c = vm.createContext({});
+  vm.runInContext(lay('soat.js', 'function tayCut(') + ';this.f = tayCut;', c);
+  const be = (hl, hr) => c.f({ age: 'kid' }, { t: 1, hl, hr });
+  for (const [hl, hr] of [[[-44, 16], [44, 16]], [[-46, 6], [46, 6]], [[-62, -4], [62, -4]]]) assert(be(hl, hr), `khong bat tay cut ${hr}`);
+  for (const [hl, hr] of [[[-50, 58], [50, 58]], [[-86, 6], [86, 6]], [undefined, [82, -30]], [[-24, 72], [24, 72]]]) assert(!be(hl, hr), `bat nham tay ${hr}`);
+}
+// file canh mau va bo hq dung chung mot khong gian ten: khai trung `const` la video khong dung duoc
+{
+  const truoc = fs.readFileSync(path.join(HQ, 'render.js'), 'utf8').match(/const truoc = \[([^\]]+)\]/)[1].match(/[\w-]+\.js/g);
+  const lib = truoc.map(f => fs.readFileSync(path.join(HQ, f), 'utf8')), vd = path.join(HQ, '..', 'vi-du');
+  for (const d of fs.readdirSync(vd)) for (const f of fs.readdirSync(path.join(vd, d)).filter(f => /^v\d+\.js$/.test(f)))
+    new vm.Script([...lib, fs.readFileSync(path.join(vd, d, f), 'utf8'), fs.readFileSync(path.join(HQ, 'main.js'), 'utf8')].join('\n;\n'), { filename: `${d}/${f}` });
+}
+// thu vien nhan vat: moi mau, bo do, phu kien, do cam goi duoc (loi ten bien chi lo luc chay)
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} } });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';this.r = () => { for (const t of Object.keys(NGUOI_MAU)) { const ch = NGUOI(t); for (const d of Object.keys(BO_DO)) NGUOI(t, { do: d }); for (const p of Object.keys(PHU_KIEN)) NGUOI(t, { them: [p] }); for (const l of ["gio", "gay", "quat", "ganh"]) CAM_DO(ch, l, { t: 1 }); } return Object.keys(NGUOI_MAU).length; };', c);
+  assert(c.r() >= 12, 'thieu mau nguoi');
+}
+// goc nghieng: bo do, phu kien nao cung phai doi net ve (truoc day khan, non bao hiem, ung, vay lien... mat ma khong bao);
+// tayToi phai dua ban tay toi dung diem da xin (goc vai chung voi drawBody)
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';Object.assign(this, { NGUOI, BO_DO, PHU_KIEN, NGUOI_MAU, drawBody, tayToi, nv });', c);
+  const net = (ch, st) => { const log = [], mau = { addColorStop: (...a) => log.push(a) }; const g = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { log.push([k, ...a.filter(x => typeof x === 'number')]); for (const x of a) assert(typeof x !== 'number' || Number.isFinite(x), `${ch.ten} ${k}: toa do hong`); return mau; }, set: (o, k, v) => { o[k] = v; if (typeof v !== 'object') log.push([k, v]); return true; } }); const r = c.drawBody(g, ch, st); return { s: JSON.stringify(log), r }; };
+  const st = { t: 1, view: 'side', walk: .1, face: 1, blink: 0 }, tran = net(c.NGUOI('me', { pk: [] }), st).s, daCo = new Map();
+  for (const p of Object.keys(c.PHU_KIEN)) assert(net(c.NGUOI('me', { pk: [p] }), st).s !== tran, `goc nghieng khong ve phu kien ${p}`);
+  for (const d of Object.keys(c.BO_DO)) { const s = net(c.NGUOI('co', { do: d, mau: { shirt: '#808080', pants: '#404040' } }), st).s; assert(!daCo.has(s), `goc nghieng: bo do ${d} ve giong het ${daCo.get(s)}`); daCo.set(s, d); }
+  for (const t of Object.keys(c.NGUOI_MAU)) for (const face of [-1, 1]) for (const walk of [null, .3, .8]) net(c.NGUOI(t), { ...st, face, walk });
+  assert(net(c.NGUOI('me'), { ...st, blink: 1 }).s !== net(c.NGUOI('me'), st).s, 'goc nghieng bo qua st.blink');
+  for (const t of ['be-gai', 'bo', 'ong']) for (const face of [0, .4, -.4]) { const ch = c.NGUOI(t), D = ch.D, X = D.sw * .3, Y = D.sy + (D.a + D.b) * .7, r = net(ch, { t: 0, still: 1, face, hr: c.tayToi(ch, 1, X, Y, face) }).r.r; assert(Math.hypot(r[0] - X, r[1] - Y) < 4, `tayToi lech ${Math.hypot(r[0] - X, r[1] - Y).toFixed(1)} (${t}, face ${face})`); }
+}
 // anh sang: khong anh sang nao tu co tia; khai `tia` thi co
 {
   const c = vm.createContext({});
