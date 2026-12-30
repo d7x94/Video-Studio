@@ -5,8 +5,8 @@ Dung:
   python3 chep_loi_tinyasr.py VIDEO PROJECT        # sau chep_loi_goc.py
 
 Ra PROJECT/dich/chep-tinyasr.json va chep-tinyasr.md; phu_de_dich.py duyet-chep doc file json.
-Can git va cargo (Rust, edition 2024). Tai dung commit ghim trong assets/tinyasr.json, chi lay mo hinh cua ngon ngu
-can dung, kiem sha256, build mot lan vao $STUDIO_HOME/.tools/tinyasr.
+Thu vien va mo hinh tai tu Release cua repo (assets/tinyasr.json), kiem sha256, vao $STUDIO_HOME/.tools/tinyasr.
+Release khong dung duoc thi lay dung commit ghim tu repo goc va build (can git, cargo edition 2024).
 Khong ghi de chep-goc.json: nguoi duyet quyet dinh lay ben nao.
 Do 2026-12-30, 40 cau FLEURS dev moi thu tieng, WER tinyasr / Whisper medium: vi 0,063 / 0,115;
 en 0,066 / 0,041; zh 0,058 / 0,054 (giong doc sach, chua do tren video co nhac nen, nhieu nguoi noi).
@@ -17,6 +17,7 @@ import gzip
 import hashlib
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -37,38 +38,75 @@ def lenh_he(*lenh, **kw):
         sys.exit(f"[LOI] {' '.join(map(str, lenh[:4]))}: {r.stderr[-800:]}")
 
 
-def lay(ma: str) -> Path:
-    """Tai dung commit ghim, kiem sha256 mo hinh, build; tra ve thu muc co libtinyasr.so, <ma>.tzf, vad.onnx."""
-    thieu = [c for c in ("git", "cargo") if not shutil.which(c)]
-    if thieu:
-        sys.exit(f"[LOI] Thieu {', '.join(thieu)}: bo qua buoc kiem cheo tinyasr, cac buoc khac chay binh thuong.")
-    src, ra = GOC / "src", GOC / "ra"
-    ra.mkdir(parents=True, exist_ok=True)
-    muc = [CAU_HINH["vad"], CAU_HINH["mo_hinh"][ma]]
+def khop(p: Path, muc: dict) -> bool:
+    return p.exists() and p.stat().st_size == muc["size"] and hashlib.sha256(p.read_bytes()).hexdigest() == muc["sha256"]
+
+
+def tu_release(asset: str, dich: Path, muc: dict) -> bool:
+    url = CAU_HINH["release_url"].format(tag=CAU_HINH["release_tag"], asset=asset)
+    subprocess.run(["curl", "-fsSL", "--retry", "2", "-m", "600", "-o", str(dich), url], capture_output=True)
+    return khop(dich, muc)
+
+
+def ma_nguon() -> Path:
+    """Lay dung commit ghim tu repo goc (du phong khi Release khong dung duoc)."""
+    if not shutil.which("git"):
+        sys.exit("[LOI] Thieu git: bo qua buoc kiem cheo tinyasr, cac buoc khac chay binh thuong.")
+    src = GOC / "src"
     if not (src / ".git").exists():
         lenh_he("git", "init", "-q", str(src))
         lenh_he("git", "-C", str(src), "remote", "add", "origin", CAU_HINH["repo"])
     lenh_he("git", "-C", str(src), "sparse-checkout", "set", "--no-cone", "/Cargo.toml", "/src/", "/include/")
     lenh_he("git", "-C", str(src), "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", CAU_HINH["commit"])
     lenh_he("git", "-C", str(src), "checkout", "-q", CAU_HINH["commit"])
-    for m in muc:
-        dich = ra / ("vad.onnx" if m is CAU_HINH["vad"] else f"{ma}.tzf")
+    return src
+
+
+def nap_duoc(so: Path) -> bool:
+    try:
+        C.CDLL(str(so))
+        return True
+    except OSError:
+        return False
+
+
+def lay_thu_vien(ra: Path) -> None:
+    so, muc = ra / "libtinyasr.so", CAU_HINH["thu_vien"]
+    if so.exists():
+        return
+    tam = ra / "libtinyasr.tai"
+    if sys.platform == "linux" and platform.machine() == "x86_64" and muc["sha256"]:
+        if tu_release(muc["asset"], tam, muc) and nap_duoc(tam):
+            tam.replace(so)
+            return
+    if not shutil.which("cargo"):
+        sys.exit("[LOI] Khong tai duoc thu vien build san va thieu cargo: bo qua buoc kiem cheo tinyasr.")
+    src, dich_build = ma_nguon(), GOC / "target"
+    lenh_he("cargo", "rustc", "-q", "--release", "--features", "c-api", "--lib", "--crate-type", "cdylib",
+            cwd=src, env={**os.environ, "CARGO_TARGET_DIR": str(dich_build)})
+    lib = next(p for p in (dich_build / "release").iterdir() if p.name in ("libtinyasr.so", "libtinyasr.dylib"))
+    shutil.copy2(lib, so)
+
+
+def lay(ma: str) -> Path:
+    """Tra ve thu muc co libtinyasr.so, <ma>.tzf, vad.onnx: tai tu Release, du phong repo goc; kiem sha256."""
+    ra = GOC / "ra"
+    ra.mkdir(parents=True, exist_ok=True)
+    for muc, ten in ((CAU_HINH["vad"], "vad.onnx"), (CAU_HINH["mo_hinh"][ma], f"{ma}.tzf")):
+        dich = ra / ten
         if dich.exists():
             continue
-        lenh_he("git", "-C", str(src), "sparse-checkout", "add", "/" + m["path"])
-        b = (src / m["path"]).read_bytes()
-        if len(b) != m["size"] or hashlib.sha256(b).hexdigest() != m["sha256"]:
-            sys.exit(f"[LOI] {m['path']} sai kich thuoc hoac sha256")
+        gz = ra / (ten + ".gz")
+        if not tu_release(Path(muc["path"]).name, gz, muc):
+            src = ma_nguon()
+            lenh_he("git", "-C", str(src), "sparse-checkout", "add", "/" + muc["path"])
+            gz = src / muc["path"]
+            if not khop(gz, muc):
+                sys.exit(f"[LOI] {muc['path']} sai kich thuoc hoac sha256")
         tam = dich.with_suffix(".tam")
-        tam.write_bytes(gzip.decompress(b))
+        tam.write_bytes(gzip.decompress(gz.read_bytes()))
         tam.replace(dich)
-    so = ra / "libtinyasr.so"
-    if not so.exists():
-        dich_build = GOC / "target"
-        lenh_he("cargo", "rustc", "-q", "--release", "--features", "c-api", "--lib", "--crate-type", "cdylib",
-             cwd=src, env={**os.environ, "CARGO_TARGET_DIR": str(dich_build)})
-        lib = next(p for p in (dich_build / "release").iterdir() if p.name in ("libtinyasr.so", "libtinyasr.dylib"))
-        shutil.copy2(lib, so)
+    lay_thu_vien(ra)
     return ra
 
 

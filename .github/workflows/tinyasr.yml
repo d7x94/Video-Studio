@@ -1,0 +1,43 @@
+# Build tinyasr va dang len Release rieng (ten tag trong video-studio/assets/tinyasr.json).
+# PR: chi build va bao sha256 thu vien. main: kiem khop danh muc roi dang.
+name: Build va dang tinyasr
+on:
+  push:
+    branches: [main]
+    paths: ['video-studio/assets/tinyasr.json', 'tools/publish_tinyasr.sh', '.github/workflows/tinyasr.yml']
+  pull_request:
+    paths: ['video-studio/assets/tinyasr.json', 'tools/publish_tinyasr.sh', '.github/workflows/tinyasr.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build trong image ghim o danh muc (build)
+        run: |
+          IMG="$(python3 -c "import json; print(json.load(open('video-studio/assets/tinyasr.json'))['image'])")"
+          # cargo chay trong image, phan con lai (gh, python) chay tren may chu
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec docker run --rm --user "$(id -u):$(id -g)" -e RUSTFLAGS -e CARGO_TARGET_DIR -e CARGO_HOME=/tmp/cargo -v /tmp:/tmp -w "$PWD" %s cargo "$@"\n' "$IMG" > "$RUNNER_TEMP/bin/cargo"
+          chmod +x "$RUNNER_TEMP/bin/cargo"
+          PATH="$RUNNER_TEMP/bin:$PATH" bash tools/publish_tinyasr.sh build
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build trong image ghim o danh muc (publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IMG="$(python3 -c "import json; print(json.load(open('video-studio/assets/tinyasr.json'))['image'])")"
+          # cargo chay trong image, phan con lai (gh, python) chay tren may chu
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec docker run --rm --user "$(id -u):$(id -g)" -e RUSTFLAGS -e CARGO_TARGET_DIR -e CARGO_HOME=/tmp/cargo -v /tmp:/tmp -w "$PWD" %s cargo "$@"\n' "$IMG" > "$RUNNER_TEMP/bin/cargo"
+          chmod +x "$RUNNER_TEMP/bin/cargo"
+          PATH="$RUNNER_TEMP/bin:$PATH" bash tools/publish_tinyasr.sh publish
