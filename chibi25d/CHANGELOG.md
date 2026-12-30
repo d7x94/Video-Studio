@@ -1,5 +1,12 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.26.2] - 2026-12-30
+
+- `hq/nghieng.js`: pha vung của dáng đi góc nghiêng chuyển sang FK từ hông, nối với pha IK cả vị trí lẫn vận tốc; cổ chân không chui xuống đất.
+- Thêm kiểu đi `thi` (thi đi bộ) và `met` (kiệt sức).
+- Móc vẽ thêm: `ch.vien` (viền lông ở gấu áo dài), `ch.dauNghiengFn` (mũ, phụ kiện trên đầu ở góc nghiêng).
+- `tools/kiem_chibi25d_hq.js`: kiểm liên tục vận tốc chân lúc nhấc mũi, chạm gót và cổ chân không dưới đất.
+
 ## [0.26.1] - 2026-12-30
 
 Sửa nhân vật mất cánh tay và bàn tay cầm đồ, theo góp ý trên video mẫu.
