@@ -525,7 +525,7 @@ function lit(g, sx, sy, s, box, L, draw, as) { // as: {dau: [x, y, rx, ry] theo 
   g.save(); if (L.blur) g.filter = `blur(${L.blur}px)`; g.drawImage(c, 0, 0, w, h, x0, y0, w, h); g.restore();
 }
 // tam dau theo toa do than, da tinh ngoi, khuyu, nghieng
-function tamDau(ch, st) { const D = ch.D; return raNgoaiThan([(st.face || 0) * 14, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
+function tamDau(ch, st) { const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * 7, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
 function dauSang(ch, st) { const [x, y] = raManHinh(tamDau(ch, st), st), r = ch.D.r; return [x, y, r * 1.22 * (st.sx || 1), r * 1.08 * (st.sy || 1)]; } // hop dau cho anh-sang.js
 // ve nhan vat tai the gioi (X, Z), y do cao so voi dat
 function actor(g, C, ch, st, L) {
