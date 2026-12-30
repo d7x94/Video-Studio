@@ -1,11 +1,11 @@
 ---
 name: "chibi25d"
-description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat, boi canh ve bang ma (bo hq co thu vien nguoi gia dinh, mien que). Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata), nhac nen chi chen khi can. Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang, nhieu giong doc hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
+description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat, boi canh ve bang ma (bo hq co thu vien nguoi va con vat gia dinh, mien que). Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata), nhac nen chi chen khi can. Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang, nhieu giong doc hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
 ---
 
 # chibi25d
 
-Phiên bản skill: 0.24.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
+Phiên bản skill: 0.25.0 (khớp file `VERSION`; xem `CHANGELOG.md`).
 
 Độc lập với `video-studio`: có bản chụp riêng các script nền (`scripts/`), template, giọng đọc, `vai/`, `tinh-cach/`, và **không đồng bộ lại** từ `video-studio` (sửa thẳng trong `chibi25d/`). Có tệp môi trường riêng `~/studio/chibi25d.env`. Không casting: nhân vật vẽ mới từng video (`vai-moi.json`), không đụng dàn nhân vật khóa của `video-studio`. Thay cho skill cũ `chibi2dnew` (đã gỡ): dự án `chibi2dnew` mở lại ở đây thì đọc mục "Hình phẳng" trong `references/canh-js.md`.
 

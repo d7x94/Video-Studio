@@ -1,5 +1,16 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.25.0] - 2026-12-30
+
+Thư viện con vật đợt 2.
+
+- `hq/con-vat.js`: chó, chó con, mèo, heo, trâu, bò, gà trống, gà mái, gà con, vịt, vịt con ở góc nghiêng; đứng, đi, ngồi, nằm, cúi ăn; cảm xúc, kêu, vẫy đuôi, vỗ cánh. `diVat` đi trọn đoạn, chân chạm đất không trượt.
+- `canh.json`: `{"vat": "con-vat", "loai": ...}`. `danh_muc.js` vẽ được con vật.
+- `references/con-vat.md`: cách gọi, nguồn của dáng đi, số nào chọn theo mắt.
+- `vi-du/hq-gia-dinh`: chó theo Na, gà mẹ và gà con ở sân, mèo nằm cạnh chõng, trâu gặm cỏ đầu làng; bỏ hàm `ga` vẽ riêng.
+- `tools/kiem_chibi25d_hq.js` kiểm mọi con vật: nét vẽ, chân chạm đất, trượt chân, thứ tự đặt chân.
+- Chưa có: thư viện phương tiện; con vật chưa có góc trước, chạy, bay.
+
 ## [0.24.0] - 2026-12-30
 
 Dáng đi góc nghiêng (`view: 'side'`) theo số đo dáng đi người thật.

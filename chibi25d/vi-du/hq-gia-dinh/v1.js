@@ -114,6 +114,9 @@ function sanGach(g, C, gio) { // san gach tau truoc nha: hang gach so le theo ph
       const nen = chieu ? ['#bb7a5c', '#c08062', '#b47356', '#bd7d5f'] : ['#c4825e', '#c98964', '#bd7b58', '#c78661']; P(g, q, nen[(c * 4) | 0]); line(g, [q[3], q[0], q[1]], Math.max(1, 2.4 * C.z), 'rgba(255,214,170,.28)'); if (c > .9) E(g, lerp(q[0][0], q[2][0], r()), lerp(q[0][1], q[2][1], r()), 14 * C.z, 3 * C.z, 'rgba(70,90,40,.3)'); }
   }
 }
+const GA = { 2: CON_VAT('ga-mai', { seed: 2 }), 5: CON_VAT('ga-mai', { seed: 5, mau: '#f2e2c4', canh: '#d9c4a0' }) };
+const GA_CON = [CON_VAT('ga-con', { seed: 1 }), CON_VAT('ga-con', { seed: 3 }), CON_VAT('ga-con', { seed: 4 })];
+const VANG = CON_VAT('cho', { seed: 7 }), MUOP = CON_VAT('meo', { seed: 8, mau: '#9a9aa8', bung: '#ecebf0', soc: '#5f5f70' }), TRAU = CON_VAT('trau', { seed: 9 });
 function san(g, C, t, gio = 'sang') { // san nha: nha la, cau, chuoi, lu nuoc, luy tre
   xaQue(g, C, t, gio);
   const mo = gio === 'chieu' ? 0 : .12;
@@ -121,13 +124,16 @@ function san(g, C, t, gio = 'sang') { // san nha: nha la, cau, chuoi, lu nuoc, l
   nenDat(g, C, gio, 'san', 470, '#d8ab6e', '#b98258');
   sanGach(g, C, gio); coVien(g, C, 455, -1500, 1500, 52, .85, gio, 61); coVien(g, C, 200, -900, -640, 40, .8, gio, 62); coVien(g, C, 200, 640, 900, 40, .8, gio, 63); coVien(g, C, -90, -900, -650, 46, .9, gio, 64); coVien(g, C, -90, 650, 900, 46, .9, gio, 65);
   layer(g, C, 'nha-' + gio, 470, [-1100, -1150, 1100, 40], x => { cayCau(x, -560, 0, 1000, 40, 21, .05); cayCau(x, -440, 0, 800, -30, 22, .03); nhaLa(x, 10, 0, 660, 560); buiChuoi(x, 500, 0, 1.15, 41); luNuoc(x, -370, 0, 1); luNuoc(x, -470, 6, .72); });
-  for (const [X, Z, sd, h] of [[-420, 150, 2, 1], [-335, 90, 3, -1], [430, 120, 5, -1]]) at(g, C, X, 0, Z, x => ga(x, 0, 0, .95, t, sd, h));
+  // ga mai mo thoc, ga con theo duoi me
+  for (const [X, Z, sd, h] of [[-420, 150, 2, 1], [430, 120, 5, -1]]) conVat(g, C, GA[sd], { t, x: X, z: Z, face: h, cui: Math.max(0, Math.sin(t * 1.9 + sd)) });
+  for (let i = 0; i < 3; i++) conVat(g, C, GA_CON[i], { t, x: -330 + i * 46 + 9 * Math.sin(t * 1.3 + i * 2), z: 96 - i * 14, face: -1, cui: Math.max(0, Math.sin(t * 2.7 + i * 1.8)) });
 }
 function duongLang(g, C, t, gio = 'trua') { // duong dat dau lang: cay rom, gian hang duoi bong tre, cau ben ruong
   xaQue(g, C, t, gio);
   layer(g, C, 'bo-' + gio, 640, [-1600, -1200, 1600, 30], x => { cayDa(x, -640, 0, 1.05); cayCau(x, 400, 0, 760, 30, 23, .08); cayCau(x, 520, 0, 620, -24, 24, .1); buiChuoi(x, 780, 0, 1.05, 43); });
   nenDat(g, C, gio, 'duong', 640, '#e0b476', '#b78459');
   vetDuong(g, C, 250, 36, gio); vetDuong(g, C, -40, 30, gio); coVien(g, C, 615, -1700, 1700, 40, 1, gio, 71); coVien(g, C, 560, -1700, 1700, 95, .7, gio, 72); coVien(g, C, 118, -900, 900, 260, .55, gio, 73);
+  conVat(g, C, TRAU, { t, x: -250, z: 560, pose: 'an' });
 }
 function bep(g, t) { // goc bep: vach go, gieng nang som qua cua so, bep cui
   g.fillStyle = lg(g, 0, 0, 0, H, ['#3b2418', '#6c4229', '#8a5734']); g.fillRect(0, 0, W, H);
@@ -163,11 +169,6 @@ function cayDa(g, x, y, s) { // cay da dau lang: nhieu than quan vao nhau, re ph
   for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .86; E(g, Math.cos(a) * d * 420, -590 + Math.sin(a) * d * 190, 80 + r() * 40, 58 + r() * 26, i % 3 ? '#2f6a3a' : '#3f8244'); }
   for (let i = 0; i < 520; i++) { const a = r() * TAU, d = Math.sqrt(r()), px = Math.cos(a) * d * 420, py = -590 + Math.sin(a) * d * 200; laNhon(g, px, py, r() * TAU, 34 + r() * 22, 11, la[clamp((-(py + 590) / 200 + 1) * 2 + r() * 1.4 - .7, 0, 3) | 0]); }
   g.restore(); }
-function ga(g, x, y, s, t, seed, huong = 1) { // ga mai mo thoc
-  const mo = Math.max(0, Math.sin(t * 3.1 + seed * 2.3)) ** 3; g.save(); g.translate(x, y); g.scale(s * huong, s);
-  for (const dx of [-8, 10]) { line(g, [[dx, -22], [dx, -2], [dx + 9, 0]], 4, '#c98a2c'); }
-  g.beginPath(); g.moveTo(-40, -58); g.quadraticCurveTo(-30, -36, -22, -40); g.quadraticCurveTo(-6, -14, 20, -22); g.quadraticCurveTo(38, -34, 30, -52); g.quadraticCurveTo(0, -40, -22, -52); g.closePath(); g.fillStyle = seed % 2 ? '#f2e2c4' : '#b06a34'; g.fill(); St(g, 3.5, '#5a3418'); curve(g, -14, -42, 4, -26, 20, -40, 3, 'rgba(90,52,24,.6)');
-  g.translate(24, -46); g.rotate(mo * 1.5); E(g, 8, -14, 13, 13, seed % 2 ? '#f2e2c4' : '#b06a34'); St(g, 3.5, '#5a3418'); P(g, [[19, -16], [32, -12], [19, -9]], '#e8a52c'); E(g, 8, -28, 7, 5, '#d8402e'); E(g, 12, -17, 2.4, 2.4, '#1d0f16'); g.restore(); }
 function muoi(g, hx, hy, goc, dai = 74, day = 0) { const bx = hx + Math.cos(goc) * dai, by = hy + Math.sin(goc) * dai; line(g, [[hx - Math.cos(goc) * 14, hy - Math.sin(goc) * 14], [bx, by]], 10, '#8a92a6'); line(g, [[hx - Math.cos(goc) * 14, hy - Math.sin(goc) * 14], [bx, by]], 4, '#e6eaf2'); g.beginPath(); g.arc(bx, by, 20, 0, Math.PI); g.closePath(); g.fillStyle = '#c3cad8'; g.fill(); St(g, 3.5, '#5a6488'); if (day) E(g, bx, by, 18, 6, '#8a3b34'); }
 function thiaMen(g, x0, y0, x1, y1, day = true) { line(g, [[x0, y0], [x1, y1]], 9, '#8a92a6'); line(g, [[x0, y0], [x1, y1]], 4, '#eef1f6'); E(g, x1, y1, 15, 9, '#f3ead6', Math.atan2(y1 - y0, x1 - x0)); St(g, 3, '#8a92a6'); if (day) E(g, x1, y1 - 3, 8, 5, '#8a3b34'); }
 function mamNho(g, x, y, h) { for (const sd of [-1, 1]) line(g, [[x + sd * 30, y - h + 6], [x + sd * 42, y]], 12, '#7a4a2a'); E(g, x, y - h, 74, 18, '#b9773e'); St(g, 4, '#5a3418'); E(g, x, y - h - 4, 66, 13, '#cf9250'); }
@@ -202,6 +203,7 @@ const VIDEO = {
         const b = diNghieng(ME, t, -.4, 3.2, -330, 290, 'nang'), n = diNghieng(NA, t, -.4, 3.2, -590, -130);
         dv(g, C, ME, t, { ...b, expr: 'smile', ...CAM_DO(ME, 'ganh', { walk: b.walk, hang: 'che' }) });
         dv(g, C, NA, t, { ...n, z: -30, expr: 'happy' });
+        conVat(g, C, VANG, { t, ...diVat(VANG, t, -.4, 3.2, -420, 40), z: -110, mood: 'vui' });
       }),
       // Na niu ta ao me
       goc(Q(1, 'Bé') - .15, may_(-5, 0, -255, -260, 1.95, 2.1), SAN, (g, C, t) => {
@@ -275,6 +277,7 @@ const VIDEO = {
         const n = diNghieng(NA, t, u.s - .3, u.e + .5, -170, 370), m = diNghieng(ME, t, u.s - .3, u.e + .5, -540, 0, 'nang');
         dv(g, C, ME, t, { ...m, z: 60, expr: 'worry', nod: .24, ...CAM_DO(ME, 'ganh', { walk: m.walk, hang: 'che' }) });
         dv(g, C, NA, t, { ...n, z: -50, expr: 'grumpy', nod: .7, hr: [34, 34], hl: [26, 40] });
+        conVat(g, C, VANG, { t, ...diVat(VANG, t, u.s - .3, u.e + .5, -40, 520), z: -120 });
       }, { in: 'whip' }),
       goc(Q(5, 'Vừa') - .1, may_(-80, -30, -255, -262, 1.75, 1.95), SANC, (g, C, t) => {
         const dung = Q(5, 'bỗng'), b = diNghieng(NA, t, Q(5, 'Vừa') - .2, dung, -285, -150), st = t >= dung, k = eio(seg(t, dung, dung + .35));
@@ -289,6 +292,7 @@ const VIDEO = {
       goc(SC(6), may_(50, 30, -225, -235, 2.0, 2.25), SANC, (g, C, t) => {
         vat(g, C, 40, 0, 10, x => chongTre(x, 0, 0, 430));
         vat(g, C, -80, -78, 0, x => { laLot(x, 0, 2, .9); batChe(x, 0, -18, 1.05, 1, true); });
+        conVat(g, C, MUOP, { t, x: -150, z: -90, pose: 'nam', mood: t > SC(6) + 1.4 ? 'ngu' : 'n' });
         dv(g, C, BA, t, { x: 110, face: -.55, sit: 1, seat: 66, dui: true, expr: 'happy', nod: .06 * Math.sin(t * 3), tilt: .03 * Math.sin(t * 2.3), ...CAM_DO(BA, 'quat', { t }) });
       }, { in: 'fade' }),
       // buoi sang: ba muc che vao bat de danh

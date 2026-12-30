@@ -138,6 +138,51 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   }
   assert.throws(() => c.dangNghieng(c.NGUOI('me'), { dang: 'bay' }), /st.dang/);
 }
+// con vat (con-vat.js): moi con, moi tu the ve duoc; chan cham dat khong truot, khong duoi mat dat, di bo thu tu ben
+{
+  const c = vm.createContext({ console, CanvasRenderingContext2D: { prototype: {} }, Path2D: class {} });
+  vm.runInContext(['e.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js'].map(f => fs.readFileSync(path.join(HQ, f), 'utf8')).join('\n;\n') + ';Object.assign(this, { VAT_MAU, CON_VAT, veConVat, dangVat, diVat, giayVat, ik });', c);
+  const net = (v, st) => { const log = [], mau = { addColorStop: () => {} }; const g = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { log.push([k, ...a.filter(x => typeof x === 'number')]); for (const x of a) assert(typeof x !== 'number' || Number.isFinite(x), `${v.ten}: ${String(k)} nhan ${x}`); return mau; }, set: (o, k, x) => { assert(x !== undefined, `${v.ten}: ${String(k)} = undefined`); o[k] = x; return true; } }); c.veConVat(g, v, st); return JSON.stringify(log); };
+  assert(Object.keys(c.VAT_MAU).length >= 11, 'thieu con vat');
+  for (const ten of Object.keys(c.VAT_MAU)) {
+    const v = c.CON_VAT(ten), thu = v.loai === 'thu', dung = net(v, { t: 1 });
+    for (const pose of ['dung', 'ngoi', 'nam', 'an']) for (const face of [-1, 1]) net(v, { t: 1, pose, face, talk: .8, vo: .5, vay: 1 });
+    for (const pose of ['ngoi', 'nam', 'an']) assert(net(v, { t: 1, pose }) !== dung, `${ten}: tu the ${pose} ve giong dung`);
+    for (const mood of ['vui', 'ngu', 'so', 'gian', 'buon']) assert(net(v, { t: 1, mood }) !== dung, `${ten}: mood ${mood} khong doi net`);
+    const n = 240, P = Array.from({ length: n }, (_, i) => c.dangVat(v, { t: 0, walk: i / n }));
+    const soChan = thu ? 4 : 2; assert.strictEqual(P[0].chan.length, soChan);
+    for (let j = 0; j < soChan; j++) {
+      const dat = P.map((p, i) => [i / n, p.chan[j].dich]).filter(([, d]) => d[1] > -1e-9);
+      assert(dat.length >= n * v.tru * .98, `${ten}: chan ${j} cham dat ${dat.length}/${n}`);
+      for (const p of P) {
+        const q = p.chan[j], be = thu ? v.chan[4] * .36 : Math.max(3.5, v.than[2] * .13) * .5, dich = [q.dich[0], q.dich[1] - be], [, co] = c.ik(q.goc[0], q.goc[1], dich[0], dich[1], q.dai, q.dai, q.bend);
+        assert(Math.hypot(co[0] - dich[0], co[1] - dich[1]) < 1, `${ten}: chan ${j} khong voi toi mat dat`);
+        assert(q.dich[1] <= 1e-9, `${ten}: chan duoi mat dat`);
+      }
+    }
+    // khi ap dat, ban chan dung yen so voi mat dat (than di v.sai moi chu ky)
+    for (let j = 0; j < soChan; j++) for (let i = 1; i < n; i++) { const a = P[i - 1].chan[j].dich, b = P[i].chan[j].dich; if (a[1] === 0 && b[1] === 0 && b[0] < a[0]) assert(Math.abs(b[0] - a[0] + v.sai / n) < 1e-6, `${ten}: chan ${j} truot`); }
+    if (thu) { // sau trai, truoc trai, sau phai, truoc phai: moi chan cach nhau 1/4 chu ky
+      const cham = P[0].chan.map((_, j) => P.findIndex((p, i) => p.chan[j].dich[1] === 0 && P[(i + n - 1) % n].chan[j].dich[1] < 0) / n);
+      const tt = P[0].chan.map((q, j) => [cham[j], (q.gan ? 'gan' : 'xa') + (q.truoc ? 'Truoc' : 'Sau')]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const k = tt.indexOf('xaSau'); assert.strictEqual([...tt.slice(k), ...tt.slice(0, k)].join(), 'xaSau,xaTruoc,ganSau,ganTruoc', `${ten}: sai thu tu chan ${tt}`);
+    }
+    // diVat: toi dich, khong nhay luc bat dau va luc dung
+    for (const huong of [1, -1]) {
+      const T = c.giayVat(v, 400) + .5; let truoc = null;
+      for (let i = -5; i <= T * 60 + 5; i++) {
+        const s = c.diVat(v, i / 60, 0, T, 0, 400 * huong), p = c.dangVat(v, { t: 0, ...s });
+        assert.strictEqual(s.face, huong);
+        const chan = p.chan.map(q => [s.x + huong * q.dich[0], q.dich[1]]);
+        if (truoc) chan.forEach((q, j) => { if (q[1] === 0 && truoc[j][1] === 0 && Math.abs(q[0] - truoc[j][0]) > 1e-6) assert.fail(`${ten}: chan ${j} truot khi di`); assert(Math.hypot(q[0] - truoc[j][0], q[1] - truoc[j][1]) < v.sai * .25, `${ten}: chan ${j} nhay`); });
+        truoc = chan;
+      }
+      assert(Math.abs(c.diVat(v, T + 1, 0, T, 0, 400 * huong).x - 400 * huong) < 1e-6, `${ten}: khong toi dich`);
+    }
+  }
+  assert.throws(() => c.CON_VAT('rong'), /khong co/);
+  assert.throws(() => c.dangVat(c.CON_VAT('cho'), { pose: 'bay' }), /st.pose/);
+}
 // soat: bao nhip di qua cham va chan truot
 {
   const { phanTich } = require(path.join(HQ, 'soat.js')), mau = (dw, dx) => Array.from({ length: 30 }, (_, i) => ({ t: i / 15, goc: 1, chu: [], ng: [{ ten: 'me', x: 300 + i * 25, y: 800, r: 80, tay: [[300 + i * 25, 1200], [340 + i * 25, 1200]], dai: 0, noi: 0, nghieng: 0, quay: 0, mat: '', di: true, buoc: { w: i * dw, x: i * dx, chuan: 108, dai: 200 } }] }));
