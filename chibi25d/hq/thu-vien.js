@@ -44,6 +44,14 @@ DD.boi.duong = (g, C, t, o) => duong(g, C, t, o.chieu);
 DD.boi['trong-nha'] = (g, C, t) => xuong(g, t);
 // "anh_sang": "tu-dong" lay theo bang nay; boi canh khac tu them vao DD.sang.ten = o => ten anh sang
 Object.assign(DD.sang, { san: o => o.mua ? 'mua' : 'nang', duong: o => o.chieu ? 'chieu' : 'nang', 'trong-nha': () => 'trong-nha', london: o => o.dem ? 'dem' : 'mua', 'xuong-bia': () => 'trong-nha', phong: () => 'trong-nha', 'ngoai-o': () => 'nang' });
+// con vat cua con-vat.js: {"vat": "con-vat", "loai": "cho", "x", "z", "di": {"tu", "den", "luc", "dai"}, cac khoa st cua veConVat, "mau", "s"}
+const _CON_DA_DUNG = {};
+DD.vat['con-vat'] = { canh: (g, C, t, o, u, h) => {
+  const khoa = o.loai + '|' + (o.mau || '') + '|' + (o.seed ?? 1), v = _CON_DA_DUNG[khoa] || (_CON_DA_DUNG[khoa] = CON_VAT(o.loai, { seed: o.seed ?? 1, ...(o.mau ? { mau: o.mau } : {}) }));
+  const st = { ...o, t };
+  if (o.di) { const a = ddMoc(o.di.luc ?? '+0', u.s, h), co = o.s ?? 1, b = diVat(v, t, a, a + (o.di.dai ?? giayVat(v, o.di.den - o.di.tu, co)), o.di.tu, o.di.den, co); Object.assign(st, b, { x: b.x + (o.x ?? 0), face: o.face ?? b.face }); }
+  conVat(g, C, v, st);
+} };
 DD.vat.ghe = { canh: (g, C, t, o) => ghe(g, C, o.x ?? 0, o.s ?? 1, o.y ?? 0, o.rot ?? 0) };
 DD.vat.bui = { canh: (g, C, t, o, u, h) => bui_(g, C, o.x ?? 0, t, ddMoc(o.luc ?? '+0', u.s, h)) };
 DD.vat.sao = { canh: (g, C, t, o) => sao(g, C, t, o.x ?? 0, o.y ?? -200, o.n ?? 6) };

@@ -9,7 +9,7 @@ Vẽ cả phim bằng canvas 2D: máy quay phối cảnh, lớp nền có độ 
 Chi phí đi theo số lượt gọi nhân ngữ cảnh mang theo, nên:
 
 - Không gọi agent phụ để dựng hay sửa. Chỉ khi người dùng yêu cầu chấm: **một** agent chấm cho cả lô, đưa đúng tấm `xem-lo.jpg`, trả về tối đa 10 dòng lỗi; phiên chính tự sửa.
-- Không viết lại hay chép lại thư viện cho lô mới. Vật riêng của truyện (con vật, máy móc) viết ngay trong `vN.js`.
+- Không viết lại hay chép lại thư viện cho lô mới. Vật riêng của truyện (máy móc, con vật chưa có trong `references/con-vat.md`) viết ngay trong `vN.js`.
 - Mỗi `vN.js` khoảng 100 đến 250 dòng. Xong hẳn một video (dựng, xem, sửa) mới sang video sau, không mở lại.
 - Mỗi video: một lần `duyet`, tối đa hai vòng sửa chỉ chụp đúng mốc vừa sửa (`xem vN 12.3,14`). Cả lô: một lần `xem-lo`.
 - Dùng lệnh có sẵn, không tự viết script chép lời, ghép khung liên tiếp, gói chấm hay dựng bìa: `nghe --sua`, `kiem_video.py --tai`, `cham`, `bia`.
@@ -159,6 +159,8 @@ const VIDEO = {
 
 **Thư viện người** (gia đình, miền quê): đọc `references/nhan-vat-hq.md` và dùng `NGUOI(...)` trước khi tự khai.
 
+**Thư viện con vật** (chó, mèo, gà, vịt, heo, trâu, bò): đọc `references/con-vat.md` và dùng `CON_VAT(...)` trước khi tự vẽ.
+
 **Nhân vật**: `const A = nv({age:'kid'|'teen'|'adult'|'old', hairStyle, hair, skin, iris, shirt, shirtType, pattern:'dots'|'hoa'|'stripe', pants, shorts, shoe, hat:'nonla'|'cap'|'helmet'|'hood'|'pot', hatCol:'#màu' (cho cap, helmet), glasses, mustache:'#màu', stubble, seed})`.
 `hairStyle`: `short bald bob boy bun granny long messy pigtails pony spiky`. `shirtType`: `tee baba dress jacket pajama raincoat tank worker`.
 
@@ -190,6 +192,6 @@ const VIDEO = {
 
 ## Chưa có
 
-Người phụ còn cứng tay; con vật ngoài mèo phải tự vẽ. Không nghe được tiếng: nói rõ khi báo cáo.
+Người phụ còn cứng tay; con vật chỉ có góc nghiêng (`references/con-vat.md`), mèo góc trước là `meo` trong `props.js`. Không nghe được tiếng: nói rõ khi báo cáo.
 
 **Bàn tay cận cảnh**: `veTay(g, ten, o)`, cách dùng ở `references/hq-them.md`.
