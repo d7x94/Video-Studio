@@ -149,6 +149,8 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
     for (const pose of ['dung', 'ngoi', 'nam', 'an']) for (const face of [-1, 1]) net(v, { t: 1, pose, face, talk: .8, vo: .5, vay: 1 });
     for (const pose of ['ngoi', 'nam', 'an']) assert(net(v, { t: 1, pose }) !== dung, `${ten}: tu the ${pose} ve giong dung`);
     for (const mood of ['vui', 'ngu', 'so', 'gian', 'buon']) assert(net(v, { t: 1, mood }) !== dung, `${ten}: mood ${mood} khong doi net`);
+    // nam (va chim ngoi): bung sat dat, khong lo lung
+    for (const pose of thu ? ['nam'] : ['nam', 'ngoi']) { const [, y, , ry] = c.dangVat(v, { t: 1, pose }).than; assert(Math.abs(y + ry) < 8, `${ten}: ${pose} ma bung cach dat ${-(y + ry)}`); }
     const n = 240, P = Array.from({ length: n }, (_, i) => c.dangVat(v, { t: 0, walk: i / n }));
     const soChan = thu ? 4 : 2; assert.strictEqual(P[0].chan.length, soChan);
     for (let j = 0; j < soChan; j++) {
@@ -168,13 +170,13 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
       const k = tt.indexOf('xaSau'); assert.strictEqual([...tt.slice(k), ...tt.slice(0, k)].join(), 'xaSau,xaTruoc,ganSau,ganTruoc', `${ten}: sai thu tu chan ${tt}`);
     }
     // diVat: toi dich, khong nhay luc bat dau va luc dung
-    for (const huong of [1, -1]) {
-      const T = c.giayVat(v, 400) + .5; let truoc = null;
+    for (const [huong, co] of [[1, 1], [-1, 1], [1, .6], [-1, 1.5]]) {
+      const T = c.giayVat(v, 400, co) + .5; let truoc = null;
       for (let i = -5; i <= T * 60 + 5; i++) {
-        const s = c.diVat(v, i / 60, 0, T, 0, 400 * huong), p = c.dangVat(v, { t: 0, ...s });
-        assert.strictEqual(s.face, huong);
-        const chan = p.chan.map(q => [s.x + huong * q.dich[0], q.dich[1]]);
-        if (truoc) chan.forEach((q, j) => { if (q[1] === 0 && truoc[j][1] === 0 && Math.abs(q[0] - truoc[j][0]) > 1e-6) assert.fail(`${ten}: chan ${j} truot khi di`); assert(Math.hypot(q[0] - truoc[j][0], q[1] - truoc[j][1]) < v.sai * .25, `${ten}: chan ${j} nhay`); });
+        const s = c.diVat(v, i / 60, 0, T, 0, 400 * huong, co), p = c.dangVat(v, { t: 0, ...s });
+        assert.strictEqual(s.face, huong); assert.strictEqual(s.s, co);
+        const chan = p.chan.map(q => [s.x + huong * co * q.dich[0], co * q.dich[1]]);
+        if (truoc) chan.forEach((q, j) => { if (q[1] === 0 && truoc[j][1] === 0 && Math.abs(q[0] - truoc[j][0]) > 1e-6) assert.fail(`${ten}: chan ${j} truot khi di`); assert(Math.hypot(q[0] - truoc[j][0], q[1] - truoc[j][1]) < v.sai * co * .25, `${ten}: chan ${j} nhay`); });
         truoc = chan;
       }
       assert(Math.abs(c.diVat(v, T + 1, 0, T, 0, 400 * huong).x - 400 * huong) < 1e-6, `${ten}: khong toi dich`);

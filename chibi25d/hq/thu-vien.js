@@ -49,7 +49,7 @@ const _CON_DA_DUNG = {};
 DD.vat['con-vat'] = { canh: (g, C, t, o, u, h) => {
   const khoa = o.loai + '|' + (o.mau || '') + '|' + (o.seed ?? 1), v = _CON_DA_DUNG[khoa] || (_CON_DA_DUNG[khoa] = CON_VAT(o.loai, { seed: o.seed ?? 1, ...(o.mau ? { mau: o.mau } : {}) }));
   const st = { ...o, t };
-  if (o.di) { const a = ddMoc(o.di.luc ?? '+0', u.s, h), b = diVat(v, t, a, a + (o.di.dai ?? giayVat(v, o.di.den - o.di.tu)), o.di.tu, o.di.den); Object.assign(st, b, { x: b.x + (o.x ?? 0), face: o.face ?? b.face }); }
+  if (o.di) { const a = ddMoc(o.di.luc ?? '+0', u.s, h), co = o.s ?? 1, b = diVat(v, t, a, a + (o.di.dai ?? giayVat(v, o.di.den - o.di.tu, co)), o.di.tu, o.di.den, co); Object.assign(st, b, { x: b.x + (o.x ?? 0), face: o.face ?? b.face }); }
   conVat(g, C, v, st);
 } };
 DD.vat.ghe = { canh: (g, C, t, o) => ghe(g, C, o.x ?? 0, o.s ?? 1, o.y ?? 0, o.rot ?? 0) };

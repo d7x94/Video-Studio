@@ -4,7 +4,7 @@
 
 Thư viện con vật đợt 2.
 
-- `hq/con-vat.js`: chó, chó con, mèo, heo, trâu, bò, gà trống, gà mái, gà con, vịt, vịt con ở góc nghiêng; đứng, đi, ngồi, nằm, cúi ăn; cảm xúc, kêu, vẫy đuôi, vỗ cánh. `diVat` đi trọn đoạn, chân chạm đất không trượt.
+- `hq/con-vat.js`: chó, chó con, mèo, heo, trâu, bò, gà trống, gà mái, gà con, vịt, vịt con ở góc nghiêng; đứng, đi, ngồi, nằm, cúi ăn; cảm xúc, kêu, vẫy đuôi, vỗ cánh. `diVat` đi trọn đoạn, chân chạm đất không trượt, kể cả khi con vật vẽ to nhỏ khác 1.
 - `canh.json`: `{"vat": "con-vat", "loai": ...}`. `danh_muc.js` vẽ được con vật.
 - `references/con-vat.md`: cách gọi, nguồn của dáng đi, số nào chọn theo mắt.
 - `vi-du/hq-gia-dinh`: chó theo Na, gà mẹ và gà con ở sân, mèo nằm cạnh chõng, trâu gặm cỏ đầu làng; bỏ hàm `ga` vẽ riêng.

@@ -27,13 +27,13 @@ function CON_VAT(ten, o = {}) {
 }
 // quang duong than di trong mot chu ky; truyen lam stride cho diBo thi chan khong truot
 function buocVat(v) { return v.sai; }
-function giayVat(v, quang) { return Math.abs(quang) / v.sai / v.nhip; }
-// di tu xa den xb trong [ta, tb]: tra san x, walk, buoc, face cho conVat
-function diVat(v, t, ta, tb, xa, xb) {
-  const L = Math.abs(xb - xa), r = Math.min(.3, (tb - ta) / 3), e = clamp(t - ta, 0, tb - ta), T = tb - ta, s = L / (T - r);
-  const d = e < r ? s * e * e / (2 * r) : e > T - r ? L - s * (T - e) ** 2 / (2 * r) : s * (e - r / 2), di = t > ta && t < tb;
+function giayVat(v, quang, s = 1) { return Math.abs(quang) / (v.sai * s) / v.nhip; }
+// di tu xa den xb trong [ta, tb]: tra san x, walk, buoc, face, s cho conVat. s = co cua con vat: sai buoc theo co, khong thi chan truot
+function diVat(v, t, ta, tb, xa, xb, s = 1) {
+  const L = Math.abs(xb - xa), r = Math.min(.3, (tb - ta) / 3), e = clamp(t - ta, 0, tb - ta), T = tb - ta, toc = L / (T - r);
+  const d = e < r ? toc * e * e / (2 * r) : e > T - r ? L - toc * (T - e) ** 2 / (2 * r) : toc * (e - r / 2), di = t > ta && t < tb;
   // walk co ca khi dung yen: chan giu nguyen cho dang dat, chi do nhac chan (buoc) tang giam, nen khong truot
-  return { x: xa + d * Math.sign(xb - xa), walk: d / v.sai, buoc: di ? sm(clamp(Math.min(e, T - e) / r)) : 0, face: xb >= xa ? 1 : -1 };
+  return { x: xa + d * Math.sign(xb - xa), walk: d / (v.sai * s), buoc: di ? sm(clamp(Math.min(e, T - e) / r)) : 0, face: xb >= xa ? 1 : -1, s };
 }
 
 // ban chan theo pha p (0 = vua cham dat phia truoc): [x, do nhac]. S = quang duong khi chan cham dat
@@ -68,7 +68,7 @@ function dangVat(v, st) {
   // than va dau theo tu the
   let than = [bx, by + nhun + tho, rx, ry, 0], dau = [v.dau[0], v.dau[1] + nhun + tho];
   const an = st.cui ?? (pose === 'an' ? 1 : 0);
-  if (pose === 'nam') { const ha = -(by + ry) + (chim ? 0 : 4); than = [bx, by + ha + tho, rx * 1.04, ry, 0]; dau = [dau[0], v.dau[1] + ha * .85 + tho]; }
+  if (pose === 'nam' || (chim && pose === 'ngoi')) { const ha = -(by + ry) + (chim ? 0 : 4); than = [bx, by + ha + tho, rx * 1.04, ry, 0]; dau = [dau[0], v.dau[1] + ha * .85 + tho]; }
   if (pose === 'ngoi' && !chim) { than = [bx - rx * .12, by + dai * .34 + tho, rx * .92, ry, -.62]; dau = [v.dau[0] - rx * .2, v.dau[1] - dai * .12 + tho]; }
   if (an > 0) {
     const mo = chim ? Math.max(0, Math.sin(t * 7 + v.seed)) ** 2 : .5 + .5 * Math.sin(t * 2.2 + v.seed);

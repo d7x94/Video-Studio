@@ -8,10 +8,11 @@
 const VANG = CON_VAT('cho', { seed: 7 });                      // tạo một lần, ngoài draw
 conVat(g, C, VANG, { t, x: -200, z: -90, face: 1 });            // đặt vào cảnh, có bóng; trả { head, s, sx, sy }
 conVat(g, C, VANG, { t, ...diVat(VANG, t, 1, 4, -500, -100) }); // đi từ x -500 tới -100 trong giây 1..4
+conVat(g, C, VANG, { t, ...diVat(VANG, t, 1, 4, -500, -100, .7) }); // cỡ 0,7: truyền vào diVat, đừng ghi s riêng (chân sẽ trượt)
 veConVat(g, VANG, { t });                                       // vẽ tại gốc (0, 0) = mặt đất, khi đã tự translate
 ```
 
-Trong `canh.json`: `{"vat": "con-vat", "loai": "cho", "x": 200, "z": -100, "di": {"tu": -500, "den": -100}, "mood": "vui"}`; `di.dai` bỏ trống thì theo nhịp của con vật.
+Trong `canh.json`: `{"vat": "con-vat", "loai": "cho", "z": -100, "di": {"tu": -500, "den": -100}, "mood": "vui"}`; `s` là cỡ (mặc định 1); đã có `di` thì `x` cộng thêm vào cả đoạn đường; `di.dai` bỏ trống thì theo nhịp của con vật.
 
 ## Các con
 
@@ -43,7 +44,7 @@ Gốc là mặt đất giữa thân. Đỉnh đầu cao khoảng (đơn vị c�
 - Thú bốn chân đi theo thứ tự bên: sau trái, trước trái, sau phải, trước phải, lệch nhau 1/4 chu kỳ. Trình tự này là kiểu đi thường gặp của ngựa (Usherwood và Smith 2018, [doi](https://doi.org/10.1098/rsbl.2018.0137), bài nói về ngựa, bò, cừu và linh trưởng); áp cho chó, mèo, heo là chọn theo mắt.
 - Gà khi đi có pha giữ đầu yên và pha phóng đầu tới (Pratt 1982, [doi](https://doi.org/10.1242/jeb.97.1.217)). Tỷ lệ hai pha, biên độ, và việc áp cho vịt là chọn theo mắt.
 - Sải, nhịp, thời gian chạm đất, độ nhấc chân: chọn theo mắt, không phải số đo.
-- Chân đang chạm đất không trượt: `diVat` cho pha theo quãng đường đã đi. Tự đặt `walk` thì phải cho thân đi đúng `sai` mỗi chu kỳ.
+- Chân đang chạm đất không trượt: `diVat` cho pha theo quãng đường đã đi. Tự đặt `walk` thì phải cho thân đi đúng `sai` nhân `s` mỗi chu kỳ.
 
 ## Chưa có
 
