@@ -13,7 +13,7 @@ function html() {
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
   const canh = `${ROOT}/${V}.canh.json`, js = `${ROOT}/${V}.js`;
-  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js'];
+  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'nhan-vat.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js'];
   let giua = [js];
   if (fs.existsSync(canh)) { // engine khai bao canh; vN.js (neu co) chi them boi canh, do vat rieng vao DD
     truoc.push('dao-dien.js', 'dien.js', 'thu-vien.js');
