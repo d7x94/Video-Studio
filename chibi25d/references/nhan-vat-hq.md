@@ -47,7 +47,7 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 ## Đút, múc, ăn
 
-`actor` trả `head` và `s` theo màn hình; miệng xấp xỉ `[head[0] + face * 60 * s, head[1] + 66 * s]`. Vẽ thìa từ `hands.r` tới điểm đó sau cả hai nhân vật (xem cảnh 7 và `anChung` trong ví dụ).
+`actor` trả `head` và `s` theo màn hình; miệng xấp xỉ `[head[0] + face * 60 * s, head[1] + 76 * s]` (đầu nghiêng hay cúi thì xem khung hình rồi chỉnh). Vẽ thìa từ `hands.r` tới điểm đó sau cả hai nhân vật (xem cảnh 7 và `anChung` trong ví dụ).
 
 ## Ví dụ
 

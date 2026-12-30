@@ -6,7 +6,8 @@ Thư viện nhân vật đợt 1 cho chuyện gia đình, miền quê.
 
 - `hq/nhan-vat.js`: `NGUOI` (12 mẫu người theo tuổi và giới, 13 bộ đồ, phụ kiện), kiểu tóc mới, `CAM_DO` (giỏ, gậy, quạt mo, quang gánh).
 - `hq/danh_muc.js`: tấm xem nhân vật và tổ hợp đồ.
-- `chars.js`: thêm móc nối cho thư viện (tóc, áo, quần, dép, mặt) `st.dui` (đùi khi ngồi) và `expr: 'oa'` (khóc òa); video mẫu `vi-du/hq-mau` cho khung hình trùng từng điểm ảnh tại 10 mốc kiểm.
+- `chars.js`: thêm móc nối cho thư viện (tóc, áo, quần, dép, mặt) `st.dui` (đùi khi ngồi) và `expr: 'oa'` (khóc òa); 
+- Tay và dáng đứng vẽ lại cho mọi nhân vật hq: tay thon liền khối với vai, khuỷu chỉ cong nhẹ khi buông; đầu cao hơn 20 đơn vị để lộ cổ, vai ngang hơn. Video cũ dựng lại sẽ có dáng mới; `vi-du/hq-mau` giữ nguyên các cảnh báo `soat` như trước.
 - `references/nhan-vat-hq.md`, ví dụ `vi-du/hq-gia-dinh`.
 - Chưa có: thư viện con vật, phương tiện.
 

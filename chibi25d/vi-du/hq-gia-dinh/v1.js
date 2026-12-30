@@ -309,7 +309,7 @@ const VIDEO = {
         vat(g, C, -250, 0, -20, x => { ghe(x, 0, 0, 82); batChe(x, 0, -102, .85, .7); });
         const me = dv(g, C, MEN, t, { x: 160, face: -.9, crouch: .95, lean: -.12 * k, nod: .12, expr: toi_ ? 'calm' : 'surprise', mouth: k > .7 && !toi_ ? 'o' : undefined, tear: t > Q(7, 'mẹ.'), hl: [-30, 66], hr: [6, 66] });
         const na = dv(g, C, NA, t, { x: -140, face: .75, nod: -.12, expr: 'happy', lean: .1 * k, hr: [lerp(44, 140, k), lerp(30, -2, k)], hl: [30, 40], armFront: [-1, 1] });
-        const hand = na.hands.r, mieng = [me.head[0] - 58 * me.s, me.head[1] + 68 * me.s];
+        const hand = na.hands.r, mieng = [me.head[0] - 34 * me.s, me.head[1] + 80 * me.s];
         const dau = [lerp(hand[0] + 70, mieng[0], k), lerp(hand[1] - 20, mieng[1], k)];
         thiaMen(g, hand[0] - 6, hand[1] + 6, dau[0], dau[1], !toi_);
         ngonCam(g, hand[0], hand[1], 1.1, NA.D.hand * C.z, NA.skin, 1, true);
@@ -327,7 +327,7 @@ const VIDEO = {
       const me = dv(g, C, MEN, t, { x: 140, z: 10, face: -.55, sit: 1, seat: 66, dui: true, expr: b > .85 ? 'calm' : 'happy', mouth: b > .85 ? 'chew' : undefined, nod: .16 * (1 - b), hl: [lerp(-70, -22, b), lerp(34, -36, b)], hr: [-8, 62], armFront: [-1] });
       const na = dv(g, C, NA, t, { x: -135, z: 0, face: .6, sit: 1, seat: 60, dui: true, expr: a > .85 ? 'calm' : 'laugh', mouth: a > .85 ? 'chew' : undefined, nod: .16 * (1 - a), tilt: .05 * Math.sin(t * 2.4), hr: [lerp(78, 24, a), lerp(26, -40, a)], hl: [-6, 56], armFront: [1] });
       vat(g, C, -8, 0, -70, x => { mamNho(x, 0, 0, 84); batChe(x, 0, -104, .92, .8); hoi(x, t, -18, -140); });
-      for (const [tay, ai, dx, k] of [[na.hands.r, na, 38, a], [me.hands.l, me, -34, b]]) { const bx = proj(C, 4, -130, -70), mx = [ai.head[0] + dx * ai.s, ai.head[1] + 66 * ai.s]; const d = [lerp(bx[0], mx[0], k), lerp(bx[1], mx[1], k)]; thiaMen(g, tay[0], tay[1], d[0], d[1], k > .05 && k < .97); }
+      for (const [tay, ai, dx, k] of [[na.hands.r, na, 38, a], [me.hands.l, me, -34, b]]) { const bx = proj(C, 4, -130, -70), mx = [ai.head[0] + dx * ai.s, ai.head[1] + 76 * ai.s]; const d = [lerp(bx[0], mx[0], k), lerp(bx[1], mx[1], k)]; thiaMen(g, tay[0], tay[1], d[0], d[1], k > .05 && k < .97); }
       dv(g, C, BA, t, { x: 320, z: -20, face: -.7, sit: 1, seat: 60, dui: true, expr: t > Q(8, 'cười') - .2 ? 'laugh' : 'happy', nod: .07 * Math.sin(t * 4), ...CAM_DO(BA, 'quat', { t }) });
       hoaCau(g, t, 22, 5);
     }
