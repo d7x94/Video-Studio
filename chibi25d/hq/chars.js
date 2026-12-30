@@ -17,6 +17,7 @@ const FACE = {
   awe:     { e: 'star', b: -.12, bl: .8, m: 'open' },
   sad:     { e: 'o', b: -.35, bl: .2, m: 'frown', look: [0, .5] },
   cry:     { e: 'closed', b: -.45, bl: .1, m: 'wail', tear: 1 },
+  oa:      { e: 'squeeze', b: -.55, bl: .15, m: 'bawl', tear: 1 },
   angry:   { e: 'angry', b: .42, bl: -.2, m: 'shout' },
   grumpy:  { e: 'half', b: .28, bl: -.2, m: 'pout' },
   worry:   { e: 'o', b: -.32, bl: .4, m: 'wavy' },
@@ -60,6 +61,7 @@ function eye(g, x, y, rx, ry, ch, f, side, blink, look) {
   const k = f.e; g.save(); g.translate(x, y);
   const lash = (yy, lift, w) => { g.beginPath(); g.moveTo(-rx * 1.08, yy + lift * .5); g.quadraticCurveTo(0, yy - lift, rx * 1.08, yy + lift * .5); St(g, w, INK); };
   if (k === 'happy') { g.beginPath(); g.moveTo(-rx, ry * .22); g.quadraticCurveTo(0, -ry * .68, rx, ry * .22); St(g, rx * .34, INK); g.restore(); return; }
+  if (k === 'squeeze') { line(g, [[-side * rx * -.9, -ry * .34], [-side * rx * .55, ry * .06], [-side * rx * -.9, ry * .42]], rx * .34, INK); g.restore(); return; }
   if (k === 'closed' || k === 'sleep' || blink > .85) { g.beginPath(); g.moveTo(-rx, 0); g.quadraticCurveTo(0, k === 'sleep' ? ry * .28 : ry * .5, rx, 0); St(g, rx * .3, INK); line(g, [[side * rx, 0], [side * rx * 1.35, -ry * .12]], rx * .18, INK); g.restore(); return; }
   let open = 1 - blink; const cut = k === 'half' ? .42 : k === 'soft' ? .2 : k === 'angry' ? .16 : 0;
   const sc = k === 'wide' || k === 'shock' ? 1.1 : 1; g.scale(sc, sc * Math.max(.12, open));
@@ -95,6 +97,7 @@ function mouth(g, r, m, talk, t) {
   if (m === 'o') { E(g, 0, 7, w * .34, w * .46, '#7a2740'); St(g, 4.5, INK); }
   if (m === 'chew') { const q = Math.sin(t * 13); E(g, q * 5, 5, w * .5, w * (.2 + .18 * Math.abs(q)), '#7a2740'); St(g, 4.5, INK); }
   if (m === 'grin' || m === 'open') { const d = m === 'open' ? 1.35 : .85; g.beginPath(); g.moveTo(-w, -4); g.quadraticCurveTo(0, 1, w, -4); g.bezierCurveTo(w * .8, w * d * 1.3, -w * .8, w * d * 1.3, -w, -4); g.fillStyle = '#7a2740'; g.fill(); St(g, 4.5, INK); g.save(); g.clip(); E(g, 0, w * d * 1.05, w * .55, w * .4, '#ff8590'); g.fillStyle = '#fff'; g.fillRect(-w * .82, -4, w * 1.64, 7); g.restore(); }
+  if (m === 'bawl') { const q = 1 + .12 * Math.sin(t * 17); g.beginPath(); g.moveTo(-w * 1.15, w * 1.05 * q); g.quadraticCurveTo(-w, -w * .55, 0, -w * .5); g.quadraticCurveTo(w, -w * .55, w * 1.15, w * 1.05 * q); g.quadraticCurveTo(0, w * .5, -w * 1.15, w * 1.05 * q); g.closePath(); g.fillStyle = '#7a2740'; g.fill(); St(g, 5, INK); g.save(); g.clip(); E(g, 0, w * .75, w * .6, w * .34, '#ff8590'); g.restore(); }
   if (m === 'shout' || m === 'wail') { g.beginPath(); g.moveTo(-w * .8, m === 'wail' ? 10 : 0); g.quadraticCurveTo(0, -12, w * .8, m === 'wail' ? 10 : 0); g.quadraticCurveTo(w * .6, w * 1.5, 0, w * 1.45); g.quadraticCurveTo(-w * .6, w * 1.5, -w * .8, m === 'wail' ? 10 : 0); g.fillStyle = '#7a2740'; g.fill(); St(g, 4.5, INK); g.save(); g.clip(); E(g, 0, w * 1.5, w * .52, w * .45, '#ff8590'); g.restore(); }
   g.restore();
 }
@@ -438,15 +441,15 @@ function drawBody(g, ch, st) {
       if (side) { x = sd * D.hw * .1 + Math.sign(turn) * off * L; y = -lift; } else y = -lift; }
     if (walk != null && st.chuky && Math.abs(turn) > .3) { const b = buocChan(walk, sd, st.chuky / (st.s || 1), st.run, -D.hy2); x = sd * D.hw * .1 + Math.sign(turn) * b.off; y = -b.nhac; }
     const o = sd < 0 ? st.fl : st.fr; if (o) { x = o[0]; y = o[1]; }
-    else if (sit > .5) { x = sd * D.hw * .34 + turn * 34; }
+    else if (sit > .5) { x = st.dui ? sd * D.hw * .27 + turn * 44 : sd * D.hw * .34 + turn * 34; }
     return [x, y];
   });
   const legCol = ch.shorts || ch.shirtType === 'dress' ? ch.skin : ch.pants;
   const drawLegs = () => { [-1, 1].forEach((sd, i) => {
     const [fx, fy] = feet[i], hx = sd * D.hw * (walk != null && Math.abs(turn) > .3 ? .08 : .22), ly = hipY + bob - 4;
     let knee = [(hx + fx) / 2 + sd * crouch * 9 + (st.view === "back" ? 0 : turn * crouch * 24) + Math.sign(turn || sd) * (walk != null ? -fy * .5 : 0), (ly + fy - 14) / 2];
-    if (sit > .5) knee = [sd * D.hw * .42 + turn * 46, hipY + 20];
-    limb(g, [[hx, ly], knee, [fx, fy - 15]], D.lw, legCol, toi(legCol, .5));
+    if (sit > .5) knee = st.dui ? [sd * D.hw * .27 + turn * 46, hipY + 22] : [sd * D.hw * .42 + turn * 46, hipY + 20];
+    limb(g, st.dui && sit > .5 ? [knee, [(knee[0] + fx) / 2, (knee[1] + fy - 15) / 2], [fx, fy - 15]] : [[hx, ly], knee, [fx, fy - 15]], D.lw, legCol, toi(legCol, .5));
     if (ch.ongRong) { const w = D.lw * .5, k = D.lw * .92, ay = fy - 6; g.beginPath(); g.moveTo(hx - w, ly); g.quadraticCurveTo(knee[0] - w - 2, knee[1], fx - k, ay); g.quadraticCurveTo(fx, ay + 9, fx + k, ay); g.quadraticCurveTo(knee[0] + w + 2, knee[1], hx + w, ly); g.closePath(); g.fillStyle = legCol; g.fill(); St(g, 4, toi(legCol, .4)); line(g, [[knee[0], knee[1]], [fx + sd * 3, ay]], 2.5, rgba(toi(legCol, .4), .45)); }
     if (ch.quanFn) ch.quanFn(g, ch, [[hx, ly], knee, [fx, fy - 15]], i);
     if (ch.shorts) limb(g, [[hx, ly], [(hx * 2 + knee[0]) / 3, (ly * 2 + knee[1]) / 3], [lerp(hx, knee[0], .7), lerp(ly, knee[1], .9)]], D.lw + 9, ch.pants, toi(ch.pants, .5));
@@ -478,12 +481,10 @@ function drawBody(g, ch, st) {
   if (back) { [-1, 1].forEach(sd => { if (!behind.includes(sd)) doArm(sd); }); }
   R(g, -D.r * .2, sy - 40, D.r * .4, 46, 14, toi(ch.skin, .12));
   torso(g, ch, sy, hipY + bob, turn, back);
-  // st.dui: ngoi nhin truoc thi ve them hai dui huong ra truoc, khong thi trong nhu dang dung
-  if (st.dui && sit > .5 && !back) { const vay = ch.shirtType === 'dress', col = ch.dui || (vay ? ch.shirt : ch.shorts ? ch.pants : legCol), w = D.lw + 8;
-    [-1, 1].forEach(sd => { const a = [sd * D.hw * .2 + turn * 4, hipY + bob - 8], k = [sd * D.hw * .44 + turn * 48, hipY + bob + 20];
-      limb(g, [a, [(a[0] + k[0]) / 2, (a[1] + k[1]) / 2 + 1], k], w, col, toi(col, .45));
-      curve(g, k[0] - w * .34, k[1] + w * .12, k[0], k[1] + w * .42, k[0] + w * .34, k[1] + w * .12, 2.5, rgba(toi(col, .5), .5)); });
-    if (vay) { g.beginPath(); g.moveTo(-D.hw * .5, hipY + bob - 14); g.quadraticCurveTo(0, hipY + bob + 34, D.hw * .5, hipY + bob - 14); g.closePath(); g.fillStyle = col; g.fill(); } }
+  // st.dui: ngoi nhin truoc thi ve khoi dui nam ngang tu hong ra dau goi, che dinh cang chan
+  if (st.dui && sit > .5 && !back) { const vay = ch.shirtType === 'dress', col = ch.dui || (vay ? ch.shirt : ch.shorts ? ch.pants : legCol), y = hipY + bob, dx = turn * 46, w = D.hw * .27 + D.lw * .62;
+    g.beginPath(); g.moveTo(-D.hw * .44 + turn * 4, y - 16); g.quadraticCurveTo(-w - 8 + dx, y - 2, -w + dx, y + 24); g.quadraticCurveTo(-w * .5 + dx, y + 40, dx, y + 27); g.quadraticCurveTo(w * .5 + dx, y + 40, w + dx, y + 24); g.quadraticCurveTo(w + 8 + dx, y - 2, D.hw * .44 + turn * 4, y - 16); g.closePath();
+    g.fillStyle = lg(g, 0, y - 16, 0, y + 38, [toi(col, .1), sang(col, .05), sang(col, .2)]); g.fill(); St(g, 4.5, toi(col, .5)); curve(g, turn * 8, y - 4, dx * .7, y + 12, dx, y + 27, 3, rgba(toi(col, .5), .6)); }
   if (ch.truocFn) ch.truocFn(g, ch, { st, sy, hipY: hipY + bob, turn, back, sit });
   if (st.mid) st.mid(g, ch, sy);
   // tay dua vao vung mat ma khong khai armFront: ve sau dau thi mat ban tay, nen ve de len truoc.

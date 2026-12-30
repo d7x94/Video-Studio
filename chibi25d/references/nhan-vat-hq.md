@@ -41,6 +41,14 @@ Trả về các khóa `st` cho `actor`. `gio` (giỏ rau), `gay` (gậy), `quat`
 
 `st.sit: 1, seat` là độ cao mặt ghế so với chân; dùng ghế thấp (`seat` khoảng 34 đến 66), cao hơn thì trông như đứng. Thêm `dui: true` để vẽ đùi và đầu gối khi nhìn từ trước. Ghế, chõng vẽ trước người ngồi.
 
+## Khóc òa
+
+`expr: 'oa'`: mắt nhắm chặt hình `> <`, miệng mếu. `cry` cũ là miệng há, dễ đọc thành cười khi quay cận.
+
+## Đút, múc, ăn
+
+`actor` trả `head` và `s` theo màn hình; miệng xấp xỉ `[head[0] + face * 60 * s, head[1] + 66 * s]`. Vẽ thìa từ `hands.r` tới điểm đó sau cả hai nhân vật (xem cảnh 7 và `anChung` trong ví dụ).
+
 ## Ví dụ
 
 `vi-du/hq-gia-dinh/` (truyện mẹ bán chè): luỹ tre, cau, chuối, nhà lá, sân gạch, ruộng lúa, bếp, vẽ ngay trong `v1.js`, chép hàm cảnh sang dự án mới khi cần.

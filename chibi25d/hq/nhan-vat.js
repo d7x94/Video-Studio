@@ -295,14 +295,17 @@ function CAM_DO(ch, loai, o = {}) {
   const D = ch.D, k = (D.a + D.b) / 164, t = o.t || 0;
   if (loai === 'gio') return { hr: o.tay || [34, 96], nam: { r: { truc: Math.PI / 2, m: 1 } }, or: (g, x, y) => veGio(g, x, y - 4, k * .92, t, o) };
   if (loai === 'gay') { const X = y => y; return { hr: o.tay || [46, 84], nam: { r: { truc: .1, m: 1 } }, or: (g, x, y) => { const cx = x + 20, goc = -2; for (const [w, c] of [[15, '#4e2f1c'], [8, '#a9713f']]) { g.beginPath(); g.moveTo(cx, goc); g.lineTo(x, y); g.quadraticCurveTo(x - 6, y - 34, x - 30, y - 22); St(g, w * Math.max(.8, k), c); } } }; }
-  if (loai === 'quat') { const vay = Math.sin((o.t || 0) * 9) * (o.yen ? 0 : .16); return { hr: o.tay || [52, 40], armFront: [1], nam: { r: { truc: .25, m: 1 } }, or: (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.28 + vay); g.scale(k, k);
-    line(g, [[0, 30], [0, -30]], 15, '#7c5a2c'); line(g, [[0, 30], [0, -30]], 8, '#c9a45c');
-    g.beginPath(); g.moveTo(-6, -24); g.bezierCurveTo(-78, -40, -72, -138, 0, -146); g.bezierCurveTo(72, -138, 78, -40, 6, -24); g.closePath(); g.fillStyle = lg(g, -60, -140, 60, -30, ['#f4dfa6', '#dcb96e', '#b58c48']); g.fill(); St(g, 4.5, '#7c5a2c');
-    for (const a of [-.9, -.6, -.3, 0, .3, .6, .9]) line(g, [[0, -28], [Math.sin(a) * 62, -28 - Math.cos(a) * 108]], 2.5, rgba('#8a6530', .55)); g.restore(); } }; }
+  if (loai === 'quat') { const vay = Math.sin((o.t || 0) * 10) * (o.yen ? 0 : .34); return { hr: o.tay || [52, 40], armFront: [1], nam: { r: { truc: .25, m: 1 } }, or: (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.34 + vay); g.scale(k, k);
+    // quat mo: be mo cau phang, be ngang, goc det lam can, gan chay doc
+    const mo = () => { g.beginPath(); g.moveTo(-9, 34); g.lineTo(-10, -14); g.bezierCurveTo(-34, -30, -70, -52, -68, -98); g.bezierCurveTo(-66, -140, -34, -152, 2, -150); g.bezierCurveTo(44, -150, 70, -132, 70, -94); g.bezierCurveTo(68, -50, 34, -30, 11, -14); g.lineTo(9, 34); g.closePath(); };
+    mo(); g.fillStyle = lg(g, -68, -150, 70, -10, ['#f3e3b4', '#dcc084', '#b7945a']); g.fill(); g.save(); mo(); g.clip();
+    for (let i = -5; i <= 5; i++) curve(g, i * 1.6, 30, i * 9, -50, i * 14 + 3, -156, 2.6, rgba('#8d6a34', i % 2 ? .5 : .3));
+    for (let i = 0; i < 9; i++) E(g, -44 + (i * 37) % 92, -128 + (i * 53) % 86, 5, 2.4, rgba('#8d6a34', .3));
+    g.restore(); mo(); St(g, 5, '#76562a'); curve(g, -9, -13, 0, -22, 10, -13, 3, '#76562a'); g.restore(); } }; }
   if (loai === 'ganh') { // quang ganh: don tre vat ngang vai, hai thung hai ben nhun theo buoc
     const nhun = o.walk != null ? Math.sin(o.walk * TAU * 2) : 0, W = D.sw * 1.55;
     return { hr: [D.sw * .52, -6], armFront: [1], nam: { r: { truc: Math.PI / 2, m: 1 } },
-      back: (g, ch_, sy) => { const y = sy + 6, dau = 16 + nhun * 9;
+      back: (g, ch_, sy) => { const y = sy - 6, dau = 16 + nhun * 9;
         for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.hang === undefined ? 'qua' : o.hang, sd);
         for (const [w, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(-W - 14, y + dau); g.quadraticCurveTo(0, y - 24, W + 14, y + dau); St(g, w * k, c); } } };
   }
