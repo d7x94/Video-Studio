@@ -191,7 +191,8 @@ function capP(g, x0, y0, x1, y1, w) { const a = Math.atan2(y1 - y0, x1 - x0); g.
 function elP(g, x, y, rx, ry, rot = 0) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); }
 function gop(g, ds, skin, edge, lw) { for (const d of ds) { d(); St(g, lw * 2, edge); } g.fillStyle = skin; for (const d of ds) { d(); g.fill(); } }
 // hand: ban tay gang tron, ngon cai nho om sat long ban tay; +y cua he toa do rieng = huong cang tay ra dau ngon
-function hand(g, x, y, ang, r, skin, kind, side) { g.save(); g.translate(x, y); g.rotate(ang - Math.PI / 2); const edge = toi(skin, .4), lw = Math.max(3.2, r * .12), s = side || 1;
+function hand(g, x, y, ang, r, skin, kind, side) { if (kind === 'cam') { elP(g, x, y, r * .5, r * .5); g.fillStyle = skin; g.fill(); return; } // tay dang cam: namTay ve ca ban tay sau do vat, ve them o day la chong hai ban tay
+  g.save(); g.translate(x, y); g.rotate(ang - Math.PI / 2); const edge = toi(skin, .4), lw = Math.max(3.2, r * .12), s = side || 1;
   const ds = [() => elP(g, 0, r * .44, r * .66, r * .76), () => capP(g, -s * r * .34, r * .06, -s * r * .66, r * .5, r * .34)];
   if (kind === 'open') for (const [k, l] of [[-.42, 1.26], [-.14, 1.42], [.14, 1.4], [.42, 1.22]]) ds.push(() => capP(g, k * r, r * .72, k * r * 1.25, r * l, r * .29));
   if (kind === 'point') ds.push(() => capP(g, s * r * .2, r * .6, s * r * .2, r * 1.7, r * .4));
@@ -470,8 +471,9 @@ function drawBody(g, ch, st) {
   const doArm = sd => { const o = { vai: behind.includes(sd) || back ? null : [sd * D.sw * (1 - Math.abs(turn) * .14) * .43, sy - 12], kind: sd < 0 ? st.kl : st.kr, under: sd < 0 ? st.ul : st.ur, over: sd < 0 ? st.ol : st.or, elbowIn: sd < 0 ? st.inl : st.inr, buong: (sd < 0 ? st.tl : st.tr) ?? +(!(sd < 0 ? st.hl : st.hr) && !st.run) };
     const c = st.cam && st.cam[sd < 0 ? 'l' : 'r']; if (c) { o.chinh = 1; o.kind = 'cam'; o.over = null; o.buong = 0; }
     // st.nam = { l|r: { truc, kep, do, m, luon } }: ngon tay om len do vat ve bang ol/or (do vat van bam theo tay)
-    const n = st.nam && st.nam[sd < 0 ? 'l' : 'r']; if (n && (o.over || n.luon)) { const goc = o.over; o.kind = 'cam'; o.over = (gg, x, y, a) => { if (goc) goc(gg, x, y, a); if (n.do) ngonDo(gg, x, y, ch.D.hand, ch.skin, n.m || sd); else ngonCam(gg, x, y, n.truc || 0, ch.D.hand, ch.skin, n.m || -sd, n.kep); }; } hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
-  const behind = st.behind || (Math.abs(turn) > .55 ? [turn > 0 ? -1 : 1] : []);
+    const n = st.nam && st.nam[sd < 0 ? 'l' : 'r']; if (n && (o.over || n.luon)) { const goc = o.over; if (!n.do) o.kind = 'cam'; o.over = (gg, x, y, a) => { if (goc) goc(gg, x, y, a); if (n.do) ngonDo(gg, x, y, ch.D.hand, ch.skin, n.m || sd); else ngonCam(gg, x, y, n.truc || 0, ch.D.hand, ch.skin, n.m || -sd, n.kep); }; } hands[sd < 0 ? 'l' : 'r'] = arm(g, ch, shoulder(sd), armTarget(sd), sd, o); };
+  // khong tu giau tay nao: quay sang phai thi vai trai la vai GAN nguoi xem, giau di la nhan vat cut tay. Muon khuat thi khai st.behind
+  const behind = st.behind || [];
   if (ch.tailFn) ch.tailFn(g, ch, st, hipY + bob, turn);
   if (ch.sauFn) ch.sauFn(g, ch, { st, sy, hipY: hipY + bob, turn, back, lean, sit });
   drawLegs();
@@ -530,6 +532,10 @@ function lit(g, sx, sy, s, box, L, draw, as) { // as: {dau: [x, y, rx, ry] theo 
   }
   g.save(); if (L.blur) g.filter = `blur(${L.blur}px)`; g.drawImage(c, 0, 0, w, h, x0, y0, w, h); g.restore();
 }
+// vaoThan: diem (px, py) tren man hinh -> toa do than cua nhan vat dang ve voi st nay (nguoc cua raNgoaiThan + actor), de ol/or ve do vat
+// tu ban tay toi mot diem tren man hinh (thia toi mieng nguoi khac). Bo qua squash, flip, rot
+function vaoThan(C, ch, st, px, py) { const [sx, sy, s0] = proj(C, st.x || 0, st.y || 0, st.z || 0), s = s0 * (st.s || 1), D = ch.D, hong = D.hy2 + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55;
+  const [x, y] = _quay([(px - sx) / s, (py - sy) / s - hong], -gocNghieng(st)); return [x, y + hong]; }
 // tam dau theo toa do than, da tinh ngoi, khuyu, nghieng
 function tamDau(ch, st) { if (st.view === 'side') return dauNghiengViTri(ch, st); const D = ch.D; return raNgoaiThan([clamp(st.face || 0, -1, 1) * LECH_DAU, D.hy + (st.sit || 0) * (-D.hy2 - (st.seat ?? 26)) + (st.crouch || 0) * -D.hy2 * .55], ch, st); }
 function dauSang(ch, st) { const [x, y] = raManHinh(tamDau(ch, st), st), r = ch.D.r; return [x, y, r * 1.22 * (st.sx || 1), r * 1.08 * (st.sy || 1)]; } // hop dau cho anh-sang.js

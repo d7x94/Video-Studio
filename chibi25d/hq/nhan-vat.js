@@ -309,5 +309,8 @@ function CAM_DO(ch, loai, o = {}) {
         for (const sd of [-1, 1]) veThung(g, sd * W, y + dau + 150 * k * .9 - 2, k * .9, o.hang === undefined ? 'qua' : o.hang, sd);
         for (const [w, c] of [[17, '#5e3d1a'], [10, '#c99a52']]) { g.beginPath(); g.moveTo(-W - 14, y + dau); g.quadraticCurveTo(0, y - 24, W + 14, y + dau); St(g, w * k, c); } } };
   }
-  throw new Error(`CAM_DO: khong co "${loai}" (co: gio, gay, quat, ganh)`);
+  if (loai === 'bung') { // hai tay om hai thanh bat, to: o.ve(g, x, y) ve vat; (x, y) = diem giua hai ban tay, y tinh tu vai xuong; rong = nua be ngang vat
+    const face = o.face || 0, x = (o.x || 0) + clamp(face, -1, 1) * D.sw * .16, y = o.y ?? (D.a + D.b) * .56, r = o.rong ?? 42, d = o.doc ?? .4;
+    return { hl: tayToi(ch, -1, x - r, D.sy + y, face), hr: tayToi(ch, 1, x + r, D.sy + y, face), armFront: [-1, 1], cam: { l: { truc: -d, m: 1, kep: true }, r: { truc: d, m: -1, kep: true }, ve: (g, sy) => o.ve(g, x, sy + y) } }; }
+  throw new Error(`CAM_DO: khong co "${loai}" (co: gio, gay, quat, ganh, bung)`);
 }

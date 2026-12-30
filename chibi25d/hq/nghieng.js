@@ -241,7 +241,7 @@ function veNghieng(g, ch, st) {
     const pts = duongTay(S0, El, Hd), sleeve = ch.sleeve || ch.shirt, m = c => gan ? c : toi(c, .16), w0 = D.aw * .98, w1 = D.aw * .66;
     const hx = Hd[0] + Math.sin(goc) * 4, hy = Hd[1] + Math.cos(goc) * 4, ang = Math.PI / 2 - goc, duoi = st['u' + ten2], tren = st['o' + ten2];
     if (duoi) duoi(g, hx, hy, ang);
-    hand(g, hx, hy, ang, D.hand * .92, m(ch.skin), nam || den ? 'cam' : st['k' + ten2] || 'nghi', 1);
+    hand(g, hx, hy, ang, D.hand * .92, m(ch.skin), (nam && tren && !nam.do) || (den && !nam) ? 'cam' : st['k' + ten2] || 'nghi', 1);
     if (den && !nam && typeof ngonCam === 'function') ngonCam(g, hx, hy, 0, D.hand * .92, m(ch.skin), -1);
     if (tren) tren(g, hx, hy, ang, gan && Dg.mui ? { mui: Dg.mui } : undefined);
     if (tren && nam) { if (nam.do) ngonDo(g, hx, hy, D.hand * .92, ch.skin, nam.m || 1); else ngonCam(g, hx, hy, nam.truc || 0, D.hand * .92, ch.skin, nam.m || -1, nam.kep); }
