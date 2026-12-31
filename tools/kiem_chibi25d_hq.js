@@ -468,7 +468,11 @@ assert not chay(lines=['Ở thị trấn này, ' + d['lines'][0]] + d['lines'][1
 assert not chay(hu_cau=False)
 assert not chay(hu_cau=False, nguon=['https://vi.wikipedia.org/wiki/x'])
 assert not chay(hu_cau=False, nguon=['sách giáo khoa'])
-assert chay(hu_cau=False, nguon=['https://www.usgs.gov/x'])
+# co nguon: cau trich trong ngoac phai khai link
+import re
+u = 'https://www.usgs.gov/x'; trich = {c: u for c in re.findall('\u201c([^\u201d]+)\u201d', ' '.join(d['lines']))}
+assert not chay(hu_cau=False, nguon=[u])
+assert chay(hu_cau=False, nguon=[u], trich=trich)
 # giao: video thieu nguon bi bo qua truoc khi render, video dat van duoc xuat va goi
 xuat, goi = [], []
 hq.xuat = lambda v: xuat.extend(v)

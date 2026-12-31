@@ -1,11 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
-## [0.26.2] - 2026-12-30
+## [0.27.0] - 2026-12-31
 
 - `hq/nghieng.js`: pha vung của dáng đi góc nghiêng chuyển sang FK từ hông, nối với pha IK cả vị trí lẫn vận tốc; cổ chân không chui xuống đất.
 - Thêm kiểu đi `thi` (thi đi bộ) và `met` (kiệt sức).
 - Móc vẽ thêm: `ch.vien` (viền lông ở gấu áo dài), `ch.dauNghiengFn` (mũ, phụ kiện trên đầu ở góc nghiêng).
 - `tools/kiem_chibi25d_hq.js`: kiểm liên tục vận tốc chân lúc nhấc mũi, chạm gót và cổ chân không dưới đất.
+- Kho cảnh `hq/kho-canh.js` (`KHO.*`): đám đông thời xưa, hội trường, phố tuyết, cửa ra, khiêng người, đồng hồ, bảng chữ, vé, túi tiền, lịch, kính lúp, mũ, bím tóc; tra ở `references/canh-vat-hq.md`, xem thử bằng `hq/xem_kho.js`.
+- Bước soát đo dáng đi trên từng khung 30 fps (`hq/kiem-dang.js`): `TRUOT-CHAN-DO`, `KHOP-GIAT`, `VONG-LECH` và dòng số đo `dang di:`.
+- Video khai `nguon` không còn bắt buộc có thoại; câu trong “ ” phải khai link ở `trich`. Trước đó cổng này đẩy tới chỗ tự viết lời cho người có thật.
+- `nghe`: số máy nghe viết bằng chữ số được đổi ra chữ trước khi so, không còn bị tính là sai.
+- `goi`: hashtag khai dạng danh sách không còn in kiểu Python; `metadata.md` có mục nguồn; bản đã sửa tay được giữ thành `metadata.cu.md`.
+- `dong_so.py`: dự án `hq` không nhạc ghi "khong co" thay vì "tu tao".
 
 ## [0.26.1] - 2026-12-30
 
