@@ -372,7 +372,8 @@ function head(g, ch, st, f, r, turn) {
   for (const sd of [-1, 1]) { const k = sm(K.gan(sd) / .3); if (!k || phuTai) continue; const [x, y] = K.p(sd * r, r * .14, 0);
     g.save(); g.globalAlpha *= k; E(g, x, y, r * .15, r * .2, skin); g.beginPath(); g.ellipse(x, y, r * .15, r * .2, 0, sd < 0 ? Math.PI * .4 : Math.PI * 1.35, sd < 0 ? Math.PI * 1.65 : Math.PI * 2.6); St(g, 4.5, e); curve(g, x - sd * r * .03, y - r * .09, x + sd * r * .1, y, x - sd * r * .03, y + r * .1, 3.5, rgba(e, .6)); g.restore(); }
   // mat: moi bo phan dan len khoi cau (K.dan), toa do ben duoi la toa do luc nhin thang
-  const fy = r * .17, ex = r * .43;
+  // net rieng (tuy chon, mac dinh nhu cu): cachMat, mui 'to'|'tet'|'cao', mieng (co), tanNhang, notRuoi
+  const fy = r * .17, ex = r * .43 * (ch.cachMat || 1);
   const blinkT = (t + ch.seed * 1.37) % 3.4, blink = st.blink != null ? st.blink : (blinkT < .16 ? Math.sin(Math.PI * blinkT / .16) : 0);
   const look = st.look || f.look || [noise(t * .7 + ch.seed, 1) * .25 + T * .3, 0];
   const erx = r * (ch.age === 'kid' ? .185 : .165) * (ch.matTo || 1), ery = r * (ch.age === 'kid' ? .235 : ch.age === 'old' ? .175 : .205) * (ch.matTo || 1);
@@ -393,13 +394,20 @@ function head(g, ch, st, f, r, turn) {
   const bc = ch.brow || (ch.age === 'old' ? ch.hair : toi(ch.hair, .25)), by = fy - ery - r * .13 - (f.bl || 0) * r * .06 - (st.browUp || 0) * r * .08;
   for (const sd of [-1, 1]) K.dan(g, sd * ex, by, () => { const a = f.b || 0; g.beginPath(); g.moveTo(-sd * erx * .95, a * r * .25); g.quadraticCurveTo(0, -r * .05, sd * erx * .95, -a * r * .12); St(g, ch.mayDay || (ch.age === 'old' ? 9 : 6.5), bc); });
   // mui: nho ra khoi mat nen lech nhieu hon mat, mieng
-  K.dan(g, 0, fy + r * .25, () => curve(g, -r * .035, 0, r * .015 + T * r * .08, r * .04, r * .045, -r * .005, 4, rgba(e, .85)), .1 * Math.abs(T));
+  K.dan(g, 0, fy + r * .25, () => {
+    if (ch.mui === 'to') { E(g, T * r * .05, r * .02, r * .085, r * .062, sang(skin, .06)); g.beginPath(); g.ellipse(T * r * .05, r * .02, r * .085, r * .062, 0, .1, Math.PI - .1); St(g, 4, rgba(e, .85)); }
+    else if (ch.mui === 'tet') { E(g, 0, r * .015, r * .11, r * .048, sang(skin, .04)); for (const k of [-1, 1]) curve(g, k * r * .11, 0, k * r * .1, r * .07, k * r * .03, r * .055, 4, rgba(e, .85)); }
+    else if (ch.mui === 'cao') { line(g, [[-r * .02, -r * .11], [r * .05 + T * r * .08, r * .04], [-r * .015, r * .052]], 4, rgba(e, .85)); }
+    else curve(g, -r * .035, 0, r * .015 + T * r * .08, r * .04, r * .045, -r * .005, 4, rgba(e, .85));
+  }, .1 * Math.abs(T));
+  if (ch.tanNhang) for (const sd of [-1, 1]) K.dan(g, sd * r * .56, fy + r * .24, () => { for (let i = 0; i < 6; i++) E(g, (hash(i + (sd > 0 ? 9 : 0)) - .5) * r * .24, (hash(i + 31) - .5) * r * .1, r * .013, r * .013, rgba('#9a5a38', .7)); });
+  if (ch.notRuoi) K.dan(g, r * .26, fy + r * .46, () => E(g, 0, 0, r * .024, r * .024, '#4a2a22'));
   if (ch.age === 'old') {
     for (const sd of [-1, 1]) { K.dan(g, sd * r * .73, fy + r * .05, () => { curve(g, -sd * r * .07, -r * .07, sd * r * .01, -r * .03, sd * r * .07, -r * .06, 3, rgba(e, .55)); curve(g, -sd * r * .07, r * .01, 0, r * .06, sd * r * .04, r * .07, 3, rgba(e, .45)); });
       K.dan(g, sd * r * .24, fy + r * .36, () => curve(g, -sd * r * .04, -r * .08, sd * r * .04, 0, sd * r * .03, r * .1, 3, rgba(e, .4))); }
     K.dan(g, 0, -r * .42, () => curve(g, -r * .16, 0, 0, -r * .04, r * .16, 0, 3, rgba(e, .4))); }
   // mieng
-  K.dan(g, 0, fy + r * (ch.mustache ? .53 : .43), () => { mouth(g, r, st.mouth || f.m, st.talk || 0, t);
+  K.dan(g, 0, fy + r * (ch.mustache ? .53 : .43), () => { if (ch.mieng) g.scale(ch.mieng, 1); mouth(g, r, st.mouth || f.m, st.talk || 0, t);
     if (ch.moi && !(st.talk > .05) && (st.mouth || f.m) === 'smile') E(g, 0, r * .075, r * .06, r * .024, rgba(ch.moi, .75)); });
   if (ch.mustache) K.dan(g, 0, fy + r * .345, () => { for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(sd * r * .18, -r * .07, sd * r * .34, r * .1); g.quadraticCurveTo(sd * r * .14, r * .1, 0, r * .06); g.fillStyle = ch.mustache; g.fill(); St(g, 2.5, toi(ch.mustache, .3)); } }, .04 * Math.abs(T));
   if (f.tear || st.tear) for (const sd of [-1, 1]) K.dan(g, sd * (ex + erx * .3), fy, () => { const k = (t * 1.3 + (sd > 0 ? .5 : 0)) % 1; S(g, `M 0 ${ery * .7 + k * r * .42} q 9 14 0 19 q -9 -5 0 -19`, rgba('#bfe8ff', .95)); g.beginPath(); g.moveTo(-4, ery * .5); g.quadraticCurveTo(sd * 10, r * .3, sd * 4, r * .45); St(g, 8, 'rgba(190,232,255,.55)'); });

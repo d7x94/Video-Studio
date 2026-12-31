@@ -69,7 +69,7 @@ Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, 
 
 ## Cảnh "ồ", động tác, bối cảnh
 
-Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại; hai vật khác nhau cùng `box` thì đặt `{id}` khác nhau), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
+Mỗi video có ít nhất hai cảnh "ồ" nghĩ trước khi viết `vN.js`, ghi vào `kb.json` `"o": ["...", "..."]` (thiếu thì `kich-ban` cảnh báo `THIEU-CANH-O`), lấy từ `hq/fx.js` hoặc tự vẽ: `zoomXuyen` (lao từ vật nhỏ vào thế giới bên trong), `boTung` (vật vỡ bung thành mảnh rồi ghép lại; hai vật khác nhau cùng `box` thì đặt `{id}` khác nhau), `lanMau` (một thế giới mới loang ra từ một điểm), `rung`, `songXung`, `vetToc`.
 
 Băng và nhịp tim (`hq/fx.js`): `gaiBang(g,x0,x1,y,t,t0)` gai băng mọc lan, `khoiBang(g,x,y,w,h,k)` khối băng trùm vật, `nutBang(g,x,y,k)` vết nứt, `voBang(g,x,y,t,t0)` mảnh băng văng, `chopSang(g,t,t0)`; `nhipTim(g,x,y,t,t0,n)` vòng đỏ theo nhịp, trả về 0..1 để máy quay nhồi, tiếng `heartbeat` đặt cùng mốc `t0 + i * 0.84`.
 
@@ -90,6 +90,14 @@ Video mới khai cho **mọi góc**: `{ t: SC(2), anhSang: 'nang', draw... }`, h
 - Bóng chỉ nằm trên mặt đất phẳng, không gãy lên tường hay lên người khác. Nhân vật ngồi ghế cao, đứng trên bục: `noShadow: true` nếu bóng sai chỗ. Không muốn ánh sáng cho một người (bóng ma, hình trong tranh): `anhSang: false` trong `st`.
 
 So với engine 3D (Unreal, Blender, Godot, three.js): `references/so-sanh-engine.md`, chỉ đọc khi người dùng hỏi.
+
+## Đồ dùng lại và mặt khác nhau
+
+Trước khi vẽ con vật, đồ vật, xe, cây, nền mới: tra `python3 $H api kho-vat.js` (bảng ở `references/kho-vat.md`) và `api kho-canh.js`; có rồi thì gọi `VAT.*`, `KHO.*`.
+
+Mặt: mỗi video đổi ít nhất hai nét giữa các nhân vật và so với video trước trong lô, khai trong `nv()` hoặc `NGUOI(.., { mau })`: `matTo`, `cachMat` (.85..1.15), `mayDay`, `mui: 'to'|'tet'|'cao'`, `mieng` (.8..1.3), `tanNhang: true`, `notRuoi: true`. Chỉ đổi hình nhìn thẳng và chếch; góc nghiêng `view: 'side'` giữ nét cũ.
+
+`goi` in `LANG-IM` khi có đoạn gần như im từ 1,5 giây.
 
 ## Mẫu vật thật (`mau.md`)
 

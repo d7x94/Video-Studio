@@ -1,5 +1,11 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.28.0] - 2026-12-31
+
+- `hq/kho-vat.js` (`VAT.*`): 59 con vật, đồ vật, xe, cây, nền rút từ các video giao ngày 30 và 31/12; bảng tra `references/kho-vat.md`, `hq.py api kho-vat.js`, xem thử `hq/xem_vat.js`.
+- Nét mặt riêng, tùy chọn: `cachMat`, `mui`, `mieng`, `tanNhang`, `notRuoi`. Không khai thì hình như cũ.
+- `kich-ban` cảnh báo `THIEU-CANH-O`; `goi` cảnh báo `LANG-IM`.
+
 ## [0.27.1] - 2026-12-31
 
 - Sửa bím tóc (người dùng khoanh 5 khung của video Ada Anderson): bím cũ vẽ đè lên mặt nên gốc bị cụt giữa má, che bàn tay, thẳng cứng, đuôi nhọn.
