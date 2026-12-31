@@ -1,5 +1,9 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.28.0] - 2026-12-31
+
+- Kho cảnh `hq/kho-canh.js` thêm đồ của video bé gái gửi bưu điện 1914: bưu điện, quầy, cân, tem, va li (ôm, xách), bì và bao thư, tàu hơi nước và toa thư, nhà ga, cầu gỗ, hẻm núi tuyết, nhà, văn phòng, mũ len.
+
 ## [0.27.1] - 2026-12-31
 
 - Sửa bím tóc (người dùng khoanh 5 khung của video Ada Anderson): bím cũ vẽ đè lên mặt nên gốc bị cụt giữa má, che bàn tay, thẳng cứng, đuôi nhọn.
