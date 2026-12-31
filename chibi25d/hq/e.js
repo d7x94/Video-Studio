@@ -71,7 +71,7 @@ function layer(g, C, id, Z, box, paint, o = {}) {
 
 // ---------- mat dat phoi canh ----------
 function dat(g, C, col0, col1, zFar = 12000, y = 0, o = {}) {
-  if (ASANG && ASANG.dat !== false) return matDatSang(g, C, col0, col1, { y, xa: zFar, ...o });
+  if (ASANG && ASANG.dat !== false && o.kind !== 'phang') return matDatSang(g, C, col0, col1, { y, xa: zFar, ...o });
   const top = proj(C, 0, y, zFar)[1]; if (top > H) return;
   g.fillStyle = lg(g, 0, top, 0, Math.max(top + 10, H), [[0, col0], [.35, mix(col0, col1, .65)], [1, col1]]);
   g.fillRect(0, top, W, H - top + 2);

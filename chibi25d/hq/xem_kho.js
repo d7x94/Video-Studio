@@ -12,6 +12,13 @@ function veXemKho() {
   const PHU = ['bo', 'chu'].map((ten, i) => NGUOI(ten, { do: 'khoac', pk: [], mau: { shirt: ['#26334e', '#3a2c30'][i], pants: '#1c2438', shoe: '#1d141c', dauNghiengFn: (g, ch, r) => KHO.muCao(g, ch, r), seed: 51 + i * 6 } }));
   const NU = NGUOI('me', { do: 'khoac', pk: [], mau: { hairStyle: 'bimDoi', shirt: '#7c2438', dauFn: (g, ch, r, K) => KHO.muTrum(g, r, 0, K.T) } });
   const canh = [
+    ['buuCuc, quay, canBan, veTem', g => { const c2 = o({ x: 0, y: -430, z: .9 }); KHO.buuCuc(g, c2, t); KHO.canBan(g, c2, -220, 0, 22); KHO.quay(g, c2, 180, 0); KHO.veVali(g, 300, 1650, 5, 1.6); KHO.veTem(g, 760, 1700, 260, .06); }],
+    ['ngoaiTroi + sanGa + toaGa', g => { const c2 = o({ x: 0, y: -300, z: .9 }); KHO.sanGa(g, c2, t); KHO.toaGa(g, c2, 0, 330, 1); KHO.tuyetRoi(g, t, 90, 4); }],
+    ['hemNui + cauGo + doanTau', g => { const c2 = o({ x: 0, y: -420, z: .5 }); KHO.hemNui(g, c2, t); at(g, c2, 0, 0, 40, x => { KHO.cauGo(x, -1700, 1700, 960); x.translate(-420, -14); KHO.doanTau(x, t); }); KHO.hemTruoc(g); }],
+    ['trongToa', g => { const c2 = o({ x: 0, y: -430, z: .9 }); KHO.trongToa(g, c2, t); }],
+    ['trongNha + banAn', g => { const c2 = o({ x: 40, y: -420, z: .75 }); KHO.trongNha(g, c2, t); KHO.banAn(g, c2, 0, 0); }],
+    ['vanPhong + conDau', g => { const c2 = o({ x: 0, y: -430, z: .9 }); KHO.vanPhong(g, c2, t); KHO.conDau(g, 540, 1500, 1, 0); }],
+    ['nhan, omVali, xachVali, muLen, toaThu', g => { g.fillStyle = '#e8d8c0'; g.fillRect(0, 0, W, H); KHO.nhan(g, 540, 160, 'BƯU ĐIỆN 22 KG', 80); [['be-gai', 'omVali'], ['me', 'xachVali']].forEach(([ten, f], i) => { const ch = NGUOI(ten, { pk: [], mau: { dauFn: (g2, ch_, r) => KHO.muLen(g2, r, '#b8324a') } }); g.save(); g.translate(i ? 800 : 280, 1050); g.scale(1.3, 1.3); drawBody(g, ch, { t, face: 0, blink: 0, ...(i ? KHO.xachVali(3) : KHO.omVali(ch, 0, 3)) }); g.restore(); }); g.save(); g.translate(540, 1780); g.scale(1.6, 1.6); KHO.toaThu(g, 1, { may: 1 }); g.restore(); }],
     ['hoiTruong + khieng', g => { const c2 = o({ x: 0, y: -330, z: .75 }); KHO.hoiTruong(g, c2, t, { xem: 0 }); KHO.khieng(g, c2, t, t, { nguoi: PHU, nam: NU }); }],
     ['phoTuyet + tuyet', g => { const c2 = o({ x: 0, y: -520, z: .75 }); KHO.phoTuyet(g, c2, t, 'RẠP HÁT'); KHO.cotDenPho(g, c2, t, -520, 250); KHO.tuyet(g, t, 180, 7); }],
     ['cuaRa + khungCua', g => { const c2 = o({ x: 200, y: -330, z: .75 }); KHO.hoiTruong(g, c2, t); KHO.cuaRa(g, c2, t, 420); KHO.khungCua(g, c2, 420); KHO.tuyetNgoai(g, c2, t, 420); }],

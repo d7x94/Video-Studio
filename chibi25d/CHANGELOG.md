@@ -1,5 +1,12 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.29.0] - 2026-12-31
+
+- Kho cảnh `hq/kho-canh.js` thêm đồ của video bé gái gửi bưu điện 1914: bưu điện, quầy, cân, tem, va li (ôm, xách), bì và bao thư, tàu hơi nước và toa thư, nhà ga, cầu gỗ, hẻm núi tuyết, nhà, văn phòng, mũ len.
+- Sửa sàn gỗ `KHO.vanSan` trải quá chân tường, che lò sưởi và ốp chân tường ở `buuCuc`, `vanPhong`, `trongToa`, `trongNha`; tham số `xa` là chỗ sàn dừng.
+- `dat(.., { kind: 'phang' })` vẽ nền phẳng cả khi góc khai `anhSang` (trước đó các cảnh tuyết, trong nhà mới báo lỗi và hỏng khung hình).
+- Sửa `KHO.nhan` đo chữ bằng phông không được nạp nên khung chật; chữ RAILWAY POST OFFICE trên toa thư bị cửa che; vạch ván của `vanSan` đứt giữa sàn. `xem_kho.js` thêm ô va li, mũ len, nhãn, toa thư.
+
 ## [0.28.0] - 2026-12-31
 
 - `hq/kho-vat.js` (`VAT.*`): 59 con vật, đồ vật, xe, cây, nền rút từ các video giao ngày 30 và 31/12; bảng tra `references/kho-vat.md`, `hq.py api kho-vat.js`, xem thử `hq/xem_vat.js`.
