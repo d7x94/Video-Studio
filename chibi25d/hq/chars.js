@@ -507,13 +507,26 @@ function drawBody(g, ch, st) {
   // Nhin tu sau lung thi khong: tay da ve truoc than, mat o phia ben kia dau
   const front = st.armFront || (back ? [] : [-1, 1]).filter(sd => { if (!(sd < 0 ? st.hl : st.hr)) return false; const T = armTarget(sd);
     return Math.hypot(T[0] - turn * LECH_DAU - (st.headDx || 0), T[1] - (D.hy + drop)) < D.r * 1.25; });
-  if (!back) [-1, 1].forEach(sd => { if (!behind.includes(sd) && !front.includes(sd)) doArm(sd); });
+  // bim toc (bimFn) vat truoc vai: de len tay buong, chong hong; tay dua vao truoc nguc thi de len bim
+  const vaoNguc = sd => { if (!ch.bimFn || !(sd < 0 ? st.hl : st.hr)) return false; const T = armTarget(sd); return T[0] * sd < D.sw * .43 + D.hand && T[1] < hipY + bob; };
+  const veTay = loc => { if (!back) [-1, 1].forEach(sd => { if (!behind.includes(sd) && !front.includes(sd) && loc(sd)) doArm(sd); }); };
+  veTay(sd => !vaoNguc(sd));
+  if (ch.bimFn && !back) ch.bimFn(g, ch, { st, sy, turn });
+  veTay(vaoNguc);
+  // tay ve sau bim thi chom vai de dut bim: ve lai doan bim qua chom vai, chua phan dau ra. Ban tay dang o ngang vai thi thoi
+  const noiBim = sd => { if (!ch.bimFn || behind.includes(sd)) return; const [x, y] = shoulder(sd), T = armTarget(sd), a = D.aw, dx = turn * LECH_DAU + (st.headDx || 0), hy = D.hy + drop + br * 2.6 + bob * 1.3;
+    if (Math.hypot(T[0] - x, T[1] - y) < a * 1.6 || (T[1] > y - a && T[1] < y + a * 1.5 && T[0] * sd < x * sd + D.hand)) return;
+    g.save(); g.beginPath(); g.rect(sd < 0 ? x - a : 0, y - a * .8, Math.abs(x) + a, a * 1.5); g.clip(); g.beginPath(); g.rect(-D.sw * 2, y - 200, D.sw * 4, 400);
+    headPath({ beginPath() {}, moveTo: (p, q) => g.moveTo(p + dx, q + hy), bezierCurveTo: (...p) => g.bezierCurveTo(...p.map((v, i) => v + (i % 2 ? hy : dx))), closePath: () => g.closePath() }, D.r * 1.04, khoiDau(D.r, turn).T, ch.cam || 0); g.clip('evenodd');
+    ch.bimFn(g, ch, { st, sy, turn }); g.restore(); };
+  if (!back) [-1, 1].forEach(sd => { if (!front.includes(sd) && vaoNguc(sd)) noiBim(sd); });
   if (st.chest) st.chest(g, ch, sy);
   // dau
   g.save(); const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * LECH_DAU + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0));
   if (ch.dang) g.scale(ch.dang[0], ch.dang[1]);
   (ch.headFn || head)(g, ch, st, f, D.r, turn); g.restore();
   front.forEach(sd => { if (!behind.includes(sd)) doArm(sd); });
+  front.forEach(noiBim);
   if (st.front) st.front(g, ch, sy, hands);
   if (st.cam) { st.cam.ve(g, sy); for (const k of ['l', 'r']) { const c = st.cam[k]; if (c && hands[k]) ngonCam(g, hands[k][0], hands[k][1], c.truc || 0, D.hand, ch.skin, c.m || (k === 'l' ? 1 : -1), c.kep); } }
   g.restore(); g.restore();

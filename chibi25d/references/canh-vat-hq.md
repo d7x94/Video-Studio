@@ -12,6 +12,6 @@
 | Đồng hồ, chữ | `dongHo`, `chuong`, `bienChu`, `bangLat`, `veVe`, `toLich` | |
 | Tiền, hiệu ứng | `tuiTien`, `xu`, `phaoGiay`, `zzz`, `troiNho`, `notNhac` | |
 | Phóng to chi tiết | `kinhLup(g, px, py, t, k, ve, o)` | `ve(g, t)` vẽ quanh gốc (0, 0), bán kính 232; mẫu `chanSung` |
-| Mũ, tóc | `muCao`, `muQua`, `muBonnet`, `muKep`, `muTrum`, `bimToc` | gọi trong `mau.dauFn` (nhìn thẳng) hoặc `mau.dauNghiengFn` (nhìn nghiêng) |
+| Mũ, tóc | `muCao`, `muQua`, `muBonnet`, `muKep`, `muTrum`, `bimToc` | gọi trong `mau.dauFn` (nhìn thẳng) hoặc `mau.dauNghiengFn` (nhìn nghiêng). Nhân vật tết hai bím: dùng `mau: { hairStyle: 'bimDoi', tie: '#...' }` (đủ góc thẳng, chếch, nghiêng, sau lưng; tay che đúng lớp); `bimToc` chỉ để giữ dự án cũ hoặc thêm bím cho tóc khác, vẽ sau đầu nên luôn đè lên tay |
 
 Lỗi còn biết, đừng ngạc nhiên khi gặp: người trong đám đông đứng khá đều và ít áo ấm; khung cửa vẽ đơn giản, nhân vật đi ngang qua ranh giới chứ không đi sâu vào; chăn khiêng trông hơi giống võng.

@@ -41,7 +41,42 @@ function khoiSong(g, r, P, h, e, phong = .17) {
   for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, d = Math.hypot(mx - cx, my - cy) || 1; g.quadraticCurveTo((mx + (mx - cx) / d * phong) * r, (my + (my - cy) / d * phong) * r, b[0] * r, b[1] * r); }
   g.closePath(); g.fillStyle = h; g.fill(); g.lineJoin = 'round'; St(g, 4.5, e);
 }
+// bim tet: P = cac diem tam bim tu goc toi duoi (Catmull-Rom), w = nua be ngang o goc, lac(k) = do lech ngang o phan k (0 goc .. 1 duoi).
+// mui toc dan cheo so le, thon dan; day buoc roi chum duoi. Goc phai nam duoi dau hoac toc, khong thi thay mep cut
+function veBim(g, P, w, mau, tie, lac = () => 0) {
+  const C = [P[0], ...P, P[P.length - 1]], M = [], e = toi(mau, .6);
+  for (let i = 1; i < C.length - 2; i++) for (let j = 0; j < 12; j++) { const u = j / 12, [a, b, c, d] = [C[i - 1], C[i], C[i + 1], C[i + 2]], f = n => .5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u ** 3); M.push([f(0), f(1)]); }
+  M.push(P[P.length - 1]); M.forEach((p, i) => { p[0] += lac(i / (M.length - 1)); });
+  const S_ = [0]; for (let i = 1; i < M.length; i++) S_.push(S_[i - 1] + Math.hypot(M[i][0] - M[i - 1][0], M[i][1] - M[i - 1][1]));
+  const dai = S_[S_.length - 1], tai = s => { let i = 1; while (i < M.length - 1 && S_[i] < s) i++; const u = (s - S_[i - 1]) / (S_[i] - S_[i - 1] || 1), a = M[i - 1], b = M[i]; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2]; };
+  const n = Math.max(4, Math.round(dai / (w * .64))), rong = k => w * (1 - .34 * k);
+  for (let i = 0; i < n; i++) { const k = i / n, d = i % 2 ? 1 : -1, W_ = rong(k), h = dai / n; const [x, y, a] = tai(k * dai);
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(d, 1);
+    g.beginPath(); g.moveTo(-W_ * .5, -h * .35); g.bezierCurveTo(W_ * .3, -h * .75, W_ * 1.12, -h * .3, W_ * .98, h * .5); g.bezierCurveTo(W_ * .9, h * 1.15, W_ * .1, h * 1.5, -W_ * .62, h * 1.62); g.bezierCurveTo(-W_ * .3, h * .9, -W_ * .3, h * .3, -W_ * .5, -h * .35); g.closePath();
+    g.fillStyle = lg(g, W_, -h * .4, -W_ * .5, h * 1.4, [sang(mau, .2), mau, toi(mau, .34)]); g.fill(); St(g, 3.2, e);
+    curve(g, W_ * .1, -h * .1, W_ * .72, h * .1, W_ * .3, h * .9, 2.2, rgba(e, .5)); curve(g, W_ * .4, -h * .16, W_ * .84, h * .02, W_ * .72, h * .56, 2.8, rgba(sang(mau, .5), .5));
+    g.restore(); }
+  const [x, y, a] = tai(dai), W_ = rong(1) * 1.2; g.save(); g.translate(x, y); g.rotate(a * .7);
+  lock(g, [-W_ * .5, W_ * .5, -W_ * 1.05, W_ * 1.5, -W_ * .42, W_ * 2.5, -W_ * .3, W_ * 2.15, -W_ * .06, W_ * 2.75, W_ * .12, W_ * 2.2, W_ * .42, W_ * 2.4, W_ * .95, W_ * 1.4, W_ * .5, W_ * .5, 0, W_ * .3, -W_ * .5, W_ * .5], lg(g, 0, 0, 0, W_ * 2.6, [mau, toi(mau, .3)]), e);
+  curve(g, -W_ * .16, W_ * .9, -W_ * .34, W_ * 1.5, -W_ * .2, W_ * 2.0, 2.2, rgba(e, .6)); curve(g, W_ * .18, W_ * .9, W_ * .36, W_ * 1.4, W_ * .18, W_ * 1.9, 2.2, rgba(sang(mau, .45), .5));
+  R(g, -W_ * .72, W_ * .12, W_ * 1.44, W_ * .56, W_ * .26, tie); St(g, 3, toi(tie, .5)); g.restore();
+}
+// hai bim vat truoc vai, toa do tam dau. vaiX = cho bim nam tren nguc, day = y dau duoi (don vi r); ben khuat xich vao trong khi quay dau
+function haiBim(g, r, K, mau, tie, { vaiX = .4, day = 2.1, dx = 0, lac } = {}) {
+  for (const sd of [-1, 1].sort((a, b) => K.gan(a) - K.gan(b))) { const X = k => sd * vaiX * k * r + dx;
+    veBim(g, [K.p(sd * r * .86, r * .3, 0), [K.p(sd * r * .68, r * .74, 0)[0], r * .74], [X(1.06), r * 1.16], [X(.84), r * lerp(1.16, day, .5)], [X(.92), r * day]], r * .17, mau, tie, lac); }
+}
+// dung dua: duoi tre sau goc, manh dan ve duoi; di bo thi lac theo nhip buoc
+function lacBim(ch, r, st) { const t = st.t || 0; return k => k * k * r * ((st.sway || 0) / r + noise(t * 1.1 + ch.seed * 7 - k * .5, 3) * .09 + (st.walk != null ? Math.sin(st.walk * TAU - k * 1.1) * .09 : 0)); }
 const TOC = {
+  // nu: hai bim tet dai vat truoc vai. drawBody ve bim (bimFn) truoc dau nen goc nam duoi toc; de len tay buong, nam duoi tay dua vao nguc
+  bimDoi: {
+    bim(g, ch, o) { const D = ch.D, r = D.r, K = khoiDau(r, o.turn, o.st.nod || 0);
+      g.save(); g.translate(o.turn * LECH_DAU + (o.st.headDx || 0), D.hy + (o.sy - D.sy)); if (ch.dang) g.scale(ch.dang[0], ch.dang[1]);
+      haiBim(g, r, K, ch.hair, ch.tie || '#e8b63c', { vaiX: D.sw * .43 / r - .1, day: (D.hy2 - D.hy) / r - .72, dx: o.turn * D.sw * .1, lac: lacBim(ch, r, o.st) }); g.restore(); },
+    lung(g, ch, r, sway, h, e) { const D = ch.D, day = (D.hy2 - D.hy) / r - .72; for (const sd of [-1, 1]) veBim(g, [[sd * r * .5, r * .5], [sd * r * .46, r * 1.0], [sd * r * .4, r * day]], r * .17, ch.hair, ch.tie || '#e8b63c', k => k * k * sway); },
+    sau(g, ch, r, sway, K, h, e) { TOC.buocThap.sau(g, ch, r, sway, K, h, e); },
+    truoc(g, ch, r, K, h, e) { TOC.tet.truoc(g, ch, r, K, h, e); } },
   // nam chai re ngoi lech, mai vuot sang mot ben
   reNgoi: { truoc(g, ch, r, K, h, e) {
     const v = vomToc(g, ch, r, K, h, e, (Q, q, tai) => { Q(1.02, -.06, .88, -.34); Q(.8, -.56, .58, -.5); Q(.2, -.3, -.3, -.36); Q(-.06, -.46, -.02, -.56); Q(-.34, -.54, -.5, -.66); Q(-.56, -.46, -.84, -.34); g.quadraticCurveTo(...q(-.98, -.12), ...tai(-1)); }, { cao: 1.14 });
@@ -263,7 +298,7 @@ function NGUOI(ten, o = {}) {
     for (const k in q) if (lop[k]) lop[k].push(q[k]); else spec[k] = q[k]; }
   Object.assign(spec, o.mau || {});
   delete spec.do; delete spec.pk; spec.pkList = pk;
-  const T = TOC[spec.hairStyle]; if (T && T.than) lop._sau.unshift(T.than);
+  const T = TOC[spec.hairStyle]; if (T && T.than) lop._sau.unshift(T.than); if (T && T.bim) spec.bimFn = T.bim;
   const noi = (ds, goc) => ds.length || goc ? (...a) => { if (goc) goc(...a); for (const f of ds) f(...a); } : undefined;
   spec.aoFn = noi(lop._ao, spec.aoFn); spec.dauFn = noi(lop._dau, spec.dauFn); spec.sauFn = noi(lop._sau, spec.sauFn); spec.truocFn = noi(lop._truoc, spec.truocFn);
   spec.D = Object.assign({}, M.D || {}, (o.mau || {}).D || {});

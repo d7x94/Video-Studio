@@ -1,5 +1,11 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.27.1] - 2026-12-31
+
+- Sửa bím tóc (người dùng khoanh 5 khung của video Ada Anderson): bím cũ vẽ đè lên mặt nên gốc bị cụt giữa má, che bàn tay, thẳng cứng, đuôi nhọn.
+- Kiểu tóc mới `hairStyle: 'bimDoi'`: hai bím mọc từ sau hàm, vắt qua vai, đè lên tay buông, nằm dưới tay đưa vào ngực; đuôi đung đưa trễ hơn gốc; có góc nghiêng và sau lưng.
+- `KHO.bimToc` vẽ lại theo cùng nét, giữ thứ tự tham số cũ: dựng lại dự án cũ là hết lỗi gốc bím.
+
 ## [0.27.0] - 2026-12-31
 
 - `hq/nghieng.js`: pha vung của dáng đi góc nghiêng chuyển sang FK từ hông, nối với pha IK cả vị trí lẫn vận tốc; cổ chân không chui xuống đất.

@@ -10,7 +10,7 @@ function veXemKho() {
   const c = document.getElementById('c'), C = makeCam({ x: 0, y: -330, z: 1 }), t = 2.6;
   const o = (cam) => makeCam(cam);
   const PHU = ['bo', 'chu'].map((ten, i) => NGUOI(ten, { do: 'khoac', pk: [], mau: { shirt: ['#26334e', '#3a2c30'][i], pants: '#1c2438', shoe: '#1d141c', dauNghiengFn: (g, ch, r) => KHO.muCao(g, ch, r), seed: 51 + i * 6 } }));
-  const NU = NGUOI('me', { do: 'vay', pk: [], mau: { shirt: '#7c2438', dauFn: (g, ch, r, K) => { KHO.bimToc(g, r, K.T); KHO.muTrum(g, r, 0, K.T); } } });
+  const NU = NGUOI('me', { do: 'khoac', pk: [], mau: { hairStyle: 'bimDoi', shirt: '#7c2438', dauFn: (g, ch, r, K) => KHO.muTrum(g, r, 0, K.T) } });
   const canh = [
     ['hoiTruong + khieng', g => { const c2 = o({ x: 0, y: -330, z: .75 }); KHO.hoiTruong(g, c2, t, { xem: 0 }); KHO.khieng(g, c2, t, t, { nguoi: PHU, nam: NU }); }],
     ['phoTuyet + tuyet', g => { const c2 = o({ x: 0, y: -520, z: .75 }); KHO.phoTuyet(g, c2, t, 'RẠP HÁT'); KHO.cotDenPho(g, c2, t, -520, 250); KHO.tuyet(g, t, 180, 7); }],
