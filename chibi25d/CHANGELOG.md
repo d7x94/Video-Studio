@@ -1,5 +1,10 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.29.1] - 2026-12-31
+
+- Sửa tóc xõa `hairStyle: 'long'` và `'raincoat'` khai qua `nv()`: mảng tóc sau lưng vẽ đè lên thân nên trùm kín cổ và ngực như khăn (thấy ở mẫu `vi-du/hq-dien`). Nay vẽ sau thân khi nhìn thẳng, chếch; nhìn từ sau lưng giữ như cũ. `tools/kiem_chibi25d_hq.js` kiểm thứ tự lớp.
+- Sửa ghi chú sai tên khóa cộng giá trị trong `hq/dao-dien.js` (`cong`), bỏ link tới file không có trong `references/giong-doc.md`.
+
 ## [0.29.0] - 2026-12-31
 
 - Kho cảnh `hq/kho-canh.js` thêm đồ của video bé gái gửi bưu điện 1914: bưu điện, quầy, cân, tem, va li (ôm, xách), bì và bao thư, tàu hơi nước và toa thư, nhà ga, cầu gỗ, hẻm núi tuyết, nhà, văn phòng, mũ len.

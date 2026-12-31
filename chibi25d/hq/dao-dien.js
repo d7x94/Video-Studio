@@ -17,7 +17,7 @@ function ddMoc(x, goc, h) {
 
 // ---------- gia tri dong ----------
 // so/chuoi: giu nguyen | [a, b]: chay deu het goc quay (em hai dau)
-// {tu, den, luc, dai, em}: tu a sang b bat dau o moc `luc`, keo `dai` giay | {day: [gt, gt, ...]}: cong lai
+// {tu, den, luc, dai, em}: tu a sang b bat dau o moc `luc`, keo `dai` giay | {cong: [gt, gt, ...]}: cong lai
 // {nhip: f}: t*f | {song: [giua, bien, tanso]}: giua + bien*sin(t*tanso) | {nhun: [giua, bien, tanso]}: giua + bien*|sin|
 const EM = { muot: eio, mem: sm, vao: ein, ra: eout, deu: clamp };
 function ddGt(v, t, u, h) {

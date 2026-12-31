@@ -515,4 +515,8 @@ require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(
 // bim doi: ve truoc dau (goc nam duoi toc), sau tay buong, truoc tay dua vao nguc
 { const s = fs.readFileSync(path.join(HQ, 'chars.js'), 'utf8'), v = ['veTay(sd => !vaoNguc(sd));', 'if (ch.bimFn && !back) ch.bimFn(', 'veTay(vaoNguc);', '(ch.headFn || head)(g'].map(x => s.indexOf(x));
   assert(v.every((x, i) => x > 0 && (!i || x > v[i - 1])), 'bim toc sai thu tu lop: ' + v); }
+// toc xoa (long, raincoat): nhin truoc phai ve truoc chan, than; ve sau than thi toc trum len co, nguc
+{ const s = lay('chars.js', 'function drawBody('), v = ['tocXoa(g', '  drawLegs();', '\n  torso(g', '(ch.headFn || head)(g'].map(x => s.indexOf(x));
+  assert(v.every((x, i) => x > 0 && (!i || x > v[i - 1])), 'toc xoa sai thu tu lop: ' + v);
+  assert(!lay('chars.js', 'function hairBack(').includes("'long'"), 'hairBack con ve toc xoa de len than'); }
 console.log('kiem chibi25d hq: DAT');
