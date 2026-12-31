@@ -1,0 +1,47 @@
+// xem_vat.js - ve tam xem thu kho-vat.js, moi o mot vi du goi dung cach (cung la mau de chep). Chay: node hq/xem_vat.js RA.jpg
+const fs = require('fs'), path = require('path'), os = require('os');
+const TOOLS = process.env.STUDIO_TOOLS || path.join(os.homedir(), 'studio/.tools');
+const puppeteer = require(path.join(TOOLS, 'node_modules/puppeteer-core'));
+const [, , RA] = process.argv;
+if (!RA) { console.error('dung: node xem_vat.js RA.jpg'); process.exit(2); }
+const src = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js', 'xe.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js', 'kho-canh.js', 'kho-vat.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+function veXemVat() {
+  const c = document.getElementById('c'), t = 2.6, V = VAT;
+  const C = makeCam({ x: 0, y: -330, z: .8 });
+  const at_ = (g, x, y, s, ve) => { g.save(); g.translate(x, y); g.scale(s, s); ve(); g.restore(); };
+  // [ten o, nen, ham ve]
+  const O = [
+    ['thamCo, xaNui, coMoTienCanh', '#bfe0f5', g => { V.xaNui(g, C, t, 'a'); V.thamCo(g, C, t); V.coMoTienCanh(g, t); }],
+    ['boCau, antena, huyChuong, lapLanh', '#cfd8e8', g => { V.boCau(g, 300, 700, 2); at_(g, 540, 1100, 1, () => V.antena(g)); V.huyChuong(g, 300, 1400, 140, t); V.lapLanh(g, 800, 1500, 70, '#e8a020'); }],
+    ['haiLy, du, thungGo, mayBay', '#bfe0f5', g => { V.mayBay(g, 540, 300, 1.4, t); V.du(g, 300, 900, 1.6, t); V.haiLy(g, 750, 1150, 1.8); V.thungGo(g, 400, 1600, 1.8, .6); }],
+    ['thong, leu, cayTao, conLa', '#dff0e0', g => { V.thong(g, 220, 900, 620, '#2f6b45', '#4d9460'); V.leu(g, 760, 900, 1.2); at_(g, 0, 1500, 1, () => V.cayTao(g, 260, 0)); at_(g, 700, 1550, 1.4, () => V.conLa(g, t)); }],
+    ['dauSenBien, thanSenBien, rongBien, sanHo, bongBong', '#1c6a8a', g => { V.thanSenBien(g, 420, 700, 2); V.dauSenBien(g, 420, 700, 2); V.rongBien(g, 200, 1800, 700, t); V.sanHo(g, 750, 1800, 2.5, '#f07a6a', 3); V.bongBong(g, t, 30, 4); }],
+    ['oToCo, gieng', '#f0dcb8', g => { V.oToCo(g, 540, 800, 1.6, t); V.gieng(g, 540, 1500, 1.8); }],
+    ['binhCaPhe, tachCaPhe, mayTinh, webcam, nguoiMua', '#e8d8c8', g => { V.binhCaPhe(g, 320, 800, 1.6, .6, t); V.tachCaPhe(g, 800, 800, 2); V.mayTinh(g, 420, 1400, 1.2, () => {}); V.webcam(g, 850, 1500, 2, t); V.nguoiMua(g, t, 800, 1850, 1.6, '#eec09c', '#4a78b8', '#3a2620', 0, null); }],
+    ['quaiVat, gauBong, chanQuai', '#3a3458', g => { V.quaiVat(g, 330, 800, 1.4); V.gauBong(g, 300, 1550, 2.2); V.chanQuai(g, 790, 1650, 1.4); }],
+    ['dongHoTreo, lichTreo, doChoiTam, hopQua', '#f3e8d8', g => { V.dongHoTreo(g, 280, 500, 150, 420); V.lichTreo(g, 760, 480, 14, 0); V.doChoiTam(g, 320, 1200, 2.4); V.hopQua(g, 760, 1250, 2.2, 0); }],
+    ['tauThuy', '#8fc4e0', g => { at_(g, 540, 1100, 1, () => V.tauThuy(g, t)); }],
+    ['banhRang, muBaGoc, vuongMien, muHaiGoc, tayMay', '#e8e0f0', g => { V.banhRang(g, 320, 500, 200, t, '#c89a3a'); V.muBaGoc(g, 800, 500, 1.6); V.vuongMien(g, 320, 1200, 2.4); V.muHaiGoc(g, 780, 1200, 1.6); at_(g, 700, 2050, 1.2, () => V.tayMay(g, t, [-300, -380])); }],
+    ['echGo, thongDen, nhietKe, laRung', '#dceaf5', g => { at_(g, 540, 800, 1.8, () => V.echGo(g, t)); V.thongDen(g, 250, 1700, 600, '#20304a', 3); V.nhietKe(g, 750, 1400, -5); V.laRung(g, 500, 1300, 3, '#d9772a', .4); }],
+    ['chimChiMat, ongBay, sapOng, bepThan, khoi, loa', '#f6e2b0', g => { V.chimChiMat(g, 300, 600, 2.4, t); V.ongBay(g, 780, 450, 20, t, 150); V.sapOng(g, 300, 1100, 2.2); V.bepThan(g, 550, 1000, 380, 300, .6); V.khoi(g, 740, 900, 90, .7); V.loa(g, 540, 1650, 2.4); }],
+    ['savan + baobab', '#ffd9a0', g => { V.savan(g, t, { mua: 'chieu' }); V.baobab(g, 700, 1500, 1.2, '#4a2a20'); }],
+    ['toaThap', '#bcd8f0', g => { at_(g, 540, 1850, 1.1, () => V.toaThap(g, t)); }],
+    ['nhaTho, dienThoai', '#e8c8a0', g => { at_(g, 0, 1100, 2, () => V.nhaTho(g, 270, 'chieu')); V.dienThoai(g, 850, 1500, 2.2); }],
+    ['manSong, cayLa', '#cfd8e8', g => { V.manSong(g, 540, 480, 700, t); V.cayLa(g, 540, 1750, 800, ['#356b3e', '#4d8c4a', '#86ba5e']); }],
+    ['vuNo', '#000000', g => { V.vuNo(g, t, .5, 540, 960); }],
+    ['bui_duong', '#a8b88a', g => { V.bui_duong(g, C, t, 0); }],
+  ];
+  const ow = 432, oh = 768, cot = 4; c.width = cot * ow; c.height = Math.ceil(O.length / cot) * oh; const G = c.getContext('2d'), loi = [];
+  O.forEach(([ten, nen, ve], i) => { const tam = cv(W, H), g = tam.getContext('2d'); g.fillStyle = nen; g.fillRect(0, 0, W, H); try { ve(g); } catch (e) { loi.push(ten + ': ' + e.message); } const x = (i % cot) * ow, y = Math.floor(i / cot) * oh; G.drawImage(tam, x, y, ow, oh); G.fillStyle = '#000b'; G.fillRect(x, y + oh - 36, ow, 36); G.fillStyle = '#fff'; G.font = '700 17px sans-serif'; G.fillText(ten, x + 8, y + oh - 12); });
+  return { url: c.toDataURL('image/jpeg', .85), loi };
+}
+(async () => {
+  const b = await puppeteer.launch({ executablePath: process.env.HYPERFRAMES_BROWSER_PATH || '/usr/local/bin/google-chrome', headless: true, args: ['--no-sandbox', '--font-render-hinting=none', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.setContent('<meta charset="utf-8"><canvas id="c"></canvas>' + src.map(s => `<script>${s}</script>`).join(''));
+  try { const r = await p.evaluate(`(${veXemVat.toString()})()`); fs.writeFileSync(RA, Buffer.from(r.url.split(',')[1], 'base64')); errs.push(...r.loi); } catch (e) { errs.push(e.message); }
+  await b.close();
+  if (errs.length) { console.error('[LOI]', errs.join('\n')); process.exit(1); }
+  console.log(RA);
+})();

@@ -337,9 +337,9 @@ function baoBo(g, x, y, s = 1, seed = 1) { // bao thu vai bo co soc, co buoc day
   R(g, -40, -176, 80, 18, 8, '#6a4a2c'); chu(g, 'U.S. MAIL', 0, -106, 30, { fill: '#4a3520', lw: 0 });
   curve(g, -46, -140, -62, -96, -54, -88, 4, rgba('#59452c', .5)); curve(g, 44, -136, 66, -100, 60, -90, 4, rgba('#59452c', .5));
   g.restore(); }
-function vanSan(g, C, x0, x1, c0 = '#a8713f', c1 = '#6a4026') { // san van go theo phoi canh
-  dat(g, C, c0, c1, undefined, 0, { kind: 'phang', rai: false });
-  for (let X = x0; X <= x1; X += 150) { const a = proj(C, X, 0, 420), b = proj(C, X, 0, -300); line(g, [[a[0], a[1]], [b[0], b[1]]], 3, rgba('#3a1f10', .35)); }
+function vanSan(g, C, x0, x1, c0 = '#a8713f', c1 = '#6a4026', xa = 420) { // san van go theo phoi canh; xa = Z chan tuong (san dung o do, khong de len tuong)
+  dat(g, C, c0, c1, xa, 0, { kind: 'phang', rai: false });
+  for (let X = x0; X <= x1; X += 150) { const a = proj(C, X, 0, xa), b = proj(C, X, 0, -300); line(g, [[a[0], a[1]], [b[0], b[1]]], 3, rgba('#3a1f10', .35)); }
 }
 // buu cuc: tuong van, o chia thu, quay go
 function buuCuc(g, C, t, o = {}) {
@@ -358,7 +358,7 @@ function buuCuc(g, C, t, o = {}) {
     nhan(x, -380, -1010, o.bang ?? 'BƯU ĐIỆN', 56, '#2f5348', '#f6ecd4');
     dongHo(x, 40, -860, 74, 560 + t * .4);
   });
-  vanSan(g, C, -1500, 1500);
+  vanSan(g, C, -1500, 1500, undefined, undefined, 380);
 }
 function quay(g, C, X, Z) { at(g, C, X, 0, Z, x => { R(x, -230, -205, 460, 205, 10, lg(x, -230, 0, 230, 0, ['#8a5432', '#a8693e', '#74442a'])); St(x, 7, '#3f2414'); for (let i = 0; i < 3; i++) { R(x, -205 + i * 142, -170, 122, 140, 8, rgba('#3f2414', .22)); St(x, 4, '#4a2a18'); } R(x, -255, -234, 510, 36, 9, '#b9784a'); St(x, 6, '#3f2414'); }); }
 function canBan(g, C, X, Z, kg) { // can ban: mat san, cot, don can co qua can
@@ -376,11 +376,11 @@ function vanPhong(g, C, t) { // phong lam viec: tuong ep go, cua so, co My 48 sa
   at(g, C, 0, 0, 340, x => {
     for (let i = -8; i <= 8; i++) { R(x, i * 170 - 72, -420, 144, 400, 8, '#6a4430'); St(x, 5, '#3f2414'); } R(x, -1400, -450, 2800, 34, 6, '#8a5c3c');
     R(x, 180, -950, 300, 420, 10, '#6a4430'); St(x, 7, '#3f2414'); R(x, 204, -926, 252, 372, 4, lg(x, 0, -926, 0, -554, ['#a8c8e4', '#e8eef6'])); R(x, 323, -926, 14, 372, 2, '#6a4430'); R(x, 204, -748, 252, 14, 2, '#6a4430');
-    R(x, -452, -1000, 16, 700, 6, '#c9a24a'); E(x, -444, -1004, 16, 16, '#c9a24a'); const W_ = 300, Hc = 190, y0 = -980, X0 = -436;
+    R(x, -452, -1000, 16, 990, 6, '#c9a24a'); R(x, -494, -22, 100, 22, 8, '#5d3624'); St(x, 4, '#3f2414'); E(x, -444, -1004, 16, 16, '#c9a24a'); const W_ = 300, Hc = 190, y0 = -980, X0 = -436;
     for (let i = 0; i < 13; i++) R(x, X0, y0 + i * Hc / 13, W_, Hc / 13 + .6, 0, i % 2 ? '#f2eee4' : '#a8323e');
     R(x, X0, y0, W_ * .44, Hc * 7 / 13, 0, '#2c3a6b'); for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) E(x, X0 + 10 + c * 16, y0 + 10 + r * 16, 3.2, 3.2, '#f2eee4');
   });
-  vanSan(g, C, -1500, 1500, '#7a4c2c', '#4a2a18');
+  vanSan(g, C, -1500, 1500, '#7a4c2c', '#4a2a18', 340);
 }
 function doiTuyet(x, x0, y, w, cao, seed) { const R_ = rng(seed); x.beginPath(); x.moveTo(x0, y + 300); x.lineTo(x0, y); const d = []; for (let i = 1; i <= 6; i++) d.push([x0 + w * i / 6, y - (i % 2 ? cao * (.7 + R_() * .5) : cao * R_() * .3)]); for (const p of d) x.lineTo(...p); x.lineTo(x0 + w, y + 300); x.closePath(); x.fillStyle = '#e6eef8'; x.fill(); St(x, 4, '#8ea2c0'); }
 function nuiXa(x, y, amp, col, tuyet, seed, x0, x1) { // song nui khong deu, co chop tuyet va suon bong
@@ -513,7 +513,7 @@ function trongToa(g, C, t) {
     R(x, 420, -520, 560, 18, 8, '#4a4f58'); for (const X of [440, 960]) R(x, X - 8, -520, 16, 520, 5, '#4a4f58');
     for (let i = 0; i < 3; i++) baoBo(x, 530 + i * 170, -310 + Math.sin(t * 7.4 + i) * 3, .95, i + 5);
   });
-  vanSan(g, C, -1400, 1400, '#7a4c2c', '#4a2a18');
+  vanSan(g, C, -1400, 1400, '#7a4c2c', '#4a2a18', 300);
 }
 function trongNha(g, C, t) {
   g.fillStyle = lg(g, 0, 0, 0, H, ['#7d8f7a', '#a9b49a', '#8a7a5c']); g.fillRect(0, 0, W, H);
@@ -525,7 +525,7 @@ function trongNha(g, C, t) {
     // lo sui sat
     R(x, 380, -330, 190, 290, 22, '#2f2a32'); St(x, 7, '#141018'); R(x, 360, -360, 230, 40, 8, '#453f4a'); R(x, 448, -900, 46, 550, 6, '#2f2a32'); R(x, 414, -230, 120, 90, 14, '#1a1418'); glow(x, 474, -180, 110, '#ff9a3a', .65 + .15 * Math.sin(t * 9)); E(x, 474, -168, 40, 24 + 6 * Math.sin(t * 13), '#ffb84a'); for (const X of [396, 554]) R(x, X - 10, -40, 20, 40, 4, '#2f2a32');
   });
-  vanSan(g, C, -1500, 1500);
+  vanSan(g, C, -1500, 1500, undefined, undefined, 330);
 }
 function banAn(g, C, X, Z) { at(g, C, X, 0, Z, x => { for (const px of [-170, 150]) { R(x, px, -170, 24, 170, 7, '#7a4a2c'); St(x, 5, '#3f2414'); } R(x, -210, -196, 420, 34, 9, '#a86c40'); St(x, 6, '#3f2414'); }); }
 function dongXu(x, X, Y, r = 17) { E(x, X, Y, r, r * .5, '#d9a93a'); St(x, 3, '#7a5a12'); E(x, X, Y - 3, r * .62, r * .26, '#f2cc66'); }

@@ -83,6 +83,7 @@ def kiem_kich_ban(k, d):
     for c in CAM_MO_DAU + list(d.get("cam_mo_dau") or []):
         if mo.startswith(chuan(c)): loi.append(f"MO-DAU-CAM: khong mo dau bang '{c}'")
     loi += kiem_nguon(d)
+    if len(d.get("o") or []) < 2: canh.append('THIEU-CANH-O: khai "o": [2 canh gay sung sot] truoc khi viet vN.js (hq.md muc Canh "o")')
     nhac = d.get("nhac")
     if nhac not in (None, "", "khong", "tu-tao"):
         dm = json.loads((L / "nhac-nen.json").read_text(encoding="utf-8"))["bai"]
@@ -237,6 +238,11 @@ def chon_giong(v, sid, k):
 def run_kiem(mp4, tl):
     return subprocess.run([PY_, str(SC / "check_output.py"), str(tl), str(mp4), "--chuan-am"]).returncode == 0
 
+def lang_im(mp4, lau=1.5):
+    """cac doan gan nhu im (duoi -35 dB) tu `lau` giay: nguoi xem de luot di"""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vn", "-af", f"silencedetect=noise=-35dB:d={lau}", "-f", "null", "-"], capture_output=True, text=True).stderr
+    return [(float(a), float(b)) for a, b in zip(re.findall(r"silence_start: ([\d.]+)", r), re.findall(r"silence_end: ([\d.]+)", r))]
+
 def nen_giao(f, tl, nguong=60e6):
     """hat mua lam tep crf 16 rat nang (58 s ra khoang 230 MB): tep giao lon hon nguong thi ma hoa lai;
     ban nen phai qua check_output.py moi thay ban goc"""
@@ -332,7 +338,13 @@ def api(tim):
     mau = re.compile(r"^(?:async )?function (\w+)\s*(\((?:[^()]|\([^()]*\))*\))|^const (\w+) = (\((?:[^()]|\([^()]*\))*\)|\w+) =>|^  (\w+): (\((?:[^()]|\([^()]*\))*\)) =>")
     n = 0
     for p in sorted(L.glob("*.js")):
-        if p.name in ("render.js", "soat.js", "main.js", "kiem-dang.js", "xem_kho.js"): continue
+        if p.name in ("render.js", "soat.js", "main.js", "kiem-dang.js", "xem_kho.js", "xem_vat.js"): continue
+        if p.name == "kho-vat.js":  # rut tu nhieu lo nen chu ky lay o bang trong references/kho-vat.md
+            for ten, ts, mo in re.findall(r"^\| `(VAT\.\w+)(\(.*?\))` \| (.*) \|$", (L.parent / "references/kho-vat.md").read_text(encoding="utf-8"), re.M):
+                if not tim or any(t.lower() in ten.lower() or t == p.name for t in tim):
+                    print(f"{p.name}: {ten}{ts}  // {mo}"); n += 1
+                    if n >= 80: print("... (con nua: them ten de loc)"); return
+            continue
         truoc = ""; chu_p = p.read_text(encoding="utf-8")
         ra_ngoai = None  # tran.js, kho-canh.js boc trong TR, KHO: chi liet ke ten duoc xuat
         boc = {"tran.js": "TR", "kho-canh.js": "KHO"}.get(p.name)
@@ -460,6 +472,7 @@ def goi(f):
         src = d / "du-an-nguon"; src.mkdir(exist_ok=True)
         for p in (f"{v}.js", f"{v}.canh.json", f"{v}/scenes.json", f"{v}/moc-tu.json", f"{v}/timeline.json", f):
             if Path(p).exists(): shutil.copy(p, src)
+        for a, b in lang_im(d / f"{m['slug']}_tiktok_9x16.mp4"): print(f"[CANH BAO] {v} LANG-IM {a:.1f}..{b:.1f} s: them tieng dong, tieng nen hoac rut 'lang'/'duoi'")
         print("GIAO", m["slug"], json.load(open(f"{v}/timeline.json"))["total"], d / f"{m['slug']}_tiktok_9x16.mp4", d / "thumbnail_9x16.png")
 
 def giao(f):
