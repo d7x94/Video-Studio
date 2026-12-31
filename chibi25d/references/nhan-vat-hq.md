@@ -79,12 +79,14 @@ Bảng `NG` (theo tuổi) và `DANG_DI` (theo kiểu đi, nhân lên) ở đầu
 | `adult` | 108 | 1,1 | 60% | nhịp nhóm 30-39 tuổi: 107,9 [1] |
 | `old` | 102 | 0,9 | 64% | nhịp từ 70 tuổi: 102,0; sải 1,05 m so với 1,29 m ở nhóm 30-39 tuổi, tỷ lệ 0,81 [1]; chân chạm đất 63,9% [2] |
 
+- Pha chân chạm đất: IK ghim bàn chân. Pha vung: FK từ hông (đùi rồi cẳng chân), góc và vận tốc góc ở lúc nhấc mũi và chạm gót lấy từ pha IK nên nối liền. Gập gối đỉnh `GOI_VUNG` 1,08 rad là số chọn; hệ số `goi` trong `DANG_DI` giảm cho dáng mệt. Vận tốc gập gối lúc nhấc mũi quyết định đỉnh gập khi vung [8].
+- Kiểu `thi` (thi đi bộ kiểu thế kỷ 19, gót chạm trước mũi) và `met` (kiệt sức) chọn theo mắt. Người đi bộ thi đấu hiện nay có sải dài hơn đi nhanh [9]; số đó chỉ để định hướng `thi`.
 - Xoay ngược pha: biên độ xoay thân 14 đến 17 độ, xoay chậu 10 đến 13 độ [1]; trong mã nhân 1,6 để thấy được ở hình nhỏ. Vai và hông ngược pha là dáng đi bình thường, người đau lưng mất dần độ lệch pha này [3].
 - Đầu êm hơn hông: người khỏe giảm dao động từ chậu lên đầu, ở người trẻ [4] và trẻ 8-11 tuổi [5]. Mức 55% là chọn theo mắt.
 - Trễ pha vai, khuỷu, cổ tay (7% và 9% chu kỳ), hệ số của `tha`, `voi`, `nang`, độ nhấc chân: chọn theo mắt. Căn cứ duy nhất là khuỷu gập nhiều hơn khi đi nhanh [6]. Người gánh có đổi nhịp bước theo đòn và tải [7] nhưng tóm tắt bài không cho con số.
 - Giới hạn khớp (`TAM_KHOP`): khuỷu 0 đến 145 độ, cổ tay lệch 20 độ, vai đưa ra sau 50 độ. Lấy theo trích đoạn tìm kiếm của bảng tầm khớp thông dụng (chưa mở trang gốc), đặt ở mức thận trọng.
 
-Nguồn (tra qua PubMed): [1] người khỏe 10 tuổi trở lên, đo bằng Kinect v2, [10.1186/s12984-019-0568-y](https://doi.org/10.1186/s12984-019-0568-y), bảng 2. [2] [10.1016/j.gaitpost.2011.03.024](https://doi.org/10.1016/j.gaitpost.2011.03.024). [3] [10.1007/s00586-010-1639-8](https://doi.org/10.1007/s00586-010-1639-8). [4] [10.1186/1743-0003-5-30](https://doi.org/10.1186/1743-0003-5-30). [5] [10.1016/j.gaitpost.2010.01.012](https://doi.org/10.1016/j.gaitpost.2010.01.012). [6] [10.1016/j.gaitpost.2023.04.016](https://doi.org/10.1016/j.gaitpost.2023.04.016). [7] [10.1242/jeb.203760](https://doi.org/10.1242/jeb.203760).
+Nguồn (tra qua PubMed): [1] người khỏe 10 tuổi trở lên, đo bằng Kinect v2, [10.1186/s12984-019-0568-y](https://doi.org/10.1186/s12984-019-0568-y), bảng 2. [2] [10.1016/j.gaitpost.2011.03.024](https://doi.org/10.1016/j.gaitpost.2011.03.024). [3] [10.1007/s00586-010-1639-8](https://doi.org/10.1007/s00586-010-1639-8). [4] [10.1186/1743-0003-5-30](https://doi.org/10.1186/1743-0003-5-30). [5] [10.1016/j.gaitpost.2010.01.012](https://doi.org/10.1016/j.gaitpost.2010.01.012). [6] [10.1016/j.gaitpost.2023.04.016](https://doi.org/10.1016/j.gaitpost.2023.04.016). [7] [10.1242/jeb.203760](https://doi.org/10.1242/jeb.203760). [8] [10.1016/j.jbiomech.2003.09.018](https://doi.org/10.1016/j.jbiomech.2003.09.018). [9] [10.1177/036354658301100204](https://doi.org/10.1177/036354658301100204).
 
 ## Ví dụ
 

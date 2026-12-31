@@ -111,6 +111,17 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
       assert(Math.min(...g) > 3 && Math.max(...g) < 90, `${nhan}: goi ngoai tam ${Math.min(...g).toFixed(0)}..${Math.max(...g).toFixed(0)}`);
       assert(gt(g) < 1.1, `${nhan}: goi giat ${gt(g).toFixed(2)} do / khung^2`);
     }
+    // pha vung la FK tu hong: noi voi pha chong lien tuc ca van toc o luc nhac mui va cham got, goc trong gioi han,
+    // co chan khong chui xuong dat
+    for (const l of ['gan', 'xa']) {
+      const luc = x => c.dangNghieng(ch, { t: 0, face: 1, walk: (x - (l === 'gan' ? 0 : .5) + 2) % 1, dang, ...(cam ? c.CAM_DO(ch, cam, { walk: x, tay: [52, 84] }) : {}) }).chan[l].co, h = 1e-4;
+      for (const moc of [tru, 0]) {
+        const t = luc(moc - 2 * h + 1), a = luc(moc - h + 1), b = luc(moc + h), s2 = luc(moc + 2 * h);
+        const v0 = [(a[0] - t[0]) / h, (a[1] - t[1]) / h], v1 = [(s2[0] - b[0]) / h, (s2[1] - b[1]) / h];
+        assert(Math.hypot(v1[0] - v0[0], v1[1] - v0[1]) < .12 * chu, `${nhan}: chan ${l} doi van toc dot ngot tai pha ${moc} (${Math.hypot(v1[0] - v0[0], v1[1] - v0[1]).toFixed(0)})`);
+      }
+      for (const p of P) { const L = p.chan[l]; assert(L.co[1] <= -p.ah + 1, `${nhan}: co chan ${l} duoi mat dat ${(L.co[1] + p.ah).toFixed(1)}`); }
+    }
     // giat va noi vong: moi khop chay lien tuc, ke ca tu khung cuoi ve khung dau
     P.forEach((p, i) => { const q = khop(P[(i + 1) % n]); khop(p).forEach((a, j) => assert(xa(a, q[j]) < 6, `${nhan}: khop ${j} nhay ${xa(a, q[j]).toFixed(1)} tai pha ${(i / n).toFixed(2)}`)); });
     assert(bien(P.map(p => p.dau[1])) < bien(P.map(p => p.hip[1])) * .75, `${nhan}: dau nhap nho nhu hong`);
@@ -457,7 +468,11 @@ assert not chay(lines=['Ở thị trấn này, ' + d['lines'][0]] + d['lines'][1
 assert not chay(hu_cau=False)
 assert not chay(hu_cau=False, nguon=['https://vi.wikipedia.org/wiki/x'])
 assert not chay(hu_cau=False, nguon=['sách giáo khoa'])
-assert chay(hu_cau=False, nguon=['https://www.usgs.gov/x'])
+# co nguon: cau trich trong ngoac phai khai link
+import re
+u = 'https://www.usgs.gov/x'; trich = {c: u for c in re.findall('\u201c([^\u201d]+)\u201d', ' '.join(d['lines']))}
+assert not chay(hu_cau=False, nguon=[u])
+assert chay(hu_cau=False, nguon=[u], trich=trich)
 # giao: video thieu nguon bi bo qua truoc khi render, video dat van duoc xuat va goi
 xuat, goi = [], []
 hq.xuat = lambda v: xuat.extend(v)

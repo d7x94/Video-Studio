@@ -37,6 +37,13 @@ def kiem_nguon(d):
     loi = [f"NGUON-KHONG-PHAI-LINK: {x}" for x in n if not re.match(r"https?://\S+\.\S+", str(x))]
     return loi + [f"NGUON-WIKIPEDIA: {x}" for x in n if "wikipedia.org" in str(x).lower()]
 
+def kiem_thoai(d, all_):
+    """truyen hu cau can thoai. Video co nguon thi khong bat buoc; moi cau trong “ ” phai khai link trong "trich": {"cau trich": "url thuoc nguon"}"""
+    cau = [x.strip() for x in re.findall(r"“([^”]+)”", all_)]
+    if d.get("hu_cau") is True or not nguon_cua(d): return [] if cau else ["THIEU-THOAI: can it nhat 1 cau thoai trong ngoac “ ”"]
+    trich = {chuan(k): v for k, v in (d.get("trich") or {}).items()}
+    return [f'TRICH-THIEU-NGUON: “{c}” khai trong kb.json "trich" kem link thuoc "nguon", hoac bo ngoac kep va noi bang loi ke' for c in cau if trich.get(chuan(c)) not in nguon_cua(d)]
+
 def kiem_cot(d, lines):
     """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
     "lat": canh co cu lat giua video (3..5; video dai: theo so canh), "dap": canh tra loi (ap chot hoac cuoi)}. "cot": false chi de dung lai du an cu."""
@@ -68,7 +75,7 @@ def kiem_kich_ban(k, d):
     for s in sent:
         if len(s.split()) > 30: loi.append(f"CAU-DAI ({len(s.split())} tieng): {s[:50]}")
     if re.search(r"\bbạn\b[^“”]*\?", re.sub(r"“[^”]*”", "", all_), re.I): loi.append("HOI-NGUOI-XEM trong loi ke")
-    if "“" not in all_: loi.append("THIEU-THOAI: can it nhat 1 cau thoai trong ngoac “ ”")
+    loi += kiem_thoai(d, all_)
     nua_sau = " ".join(lines[len(lines) // 2:]).lower()
     if not re.search(r"ai dè|thì ra|hóa ra|nhưng|đâu có|ai ngờ|đúng là", nua_sau): loi.append("THIEU-CU-LAT o nua sau")
     if not re.search(r"rầm|cộc|bíp|rồ|kẹt|tách|ào|phì|lạch|rung|tối|ướt|lạnh|thơm|nóng", all_.lower()): canh.append("IT-GIAC-QUAN: them tieng/mui/nhiet cu the")
@@ -142,10 +149,44 @@ THIEU_NGHE = "Chua co faster-whisper hoac mo hinh (bash SKILL/scripts/setup.sh -
 
 def so_tieng(loi, nghe):
     """(ti le tieng nghe dung theo thu tu, cac cho lech 'doc>nghe'); tieng thua hoac lap cung tru diem"""
-    a, b = chuan(loi).split(), chuan(nghe).split()
+    a = gon_so(chuan(loi).split())
+    b = gon_so(doc_cac_so(chuan(re.sub(r"(?<!\d)\d{1,3}(?:[.,\u00a0 ]\d{3})+(?!\d)", lambda m: re.sub(r"\D", "", m[0]), nghe)).split(), " ".join(a)))
     m = difflib.SequenceMatcher(None, a, b, autojunk=False)
     lech = [f"{' '.join(a[i1:i2]) or '(thua)'}>{' '.join(b[j1:j2]) or '(mat)'}" for t, i1, i2, j1, j2 in m.get_opcodes() if t != "equal"]
     return sum(x.size for x in m.get_matching_blocks()) / max(1, len(a), len(b)), lech
+
+CHU_SO = "không một hai ba bốn năm sáu bảy tám chín".split()
+
+def _ba_so(n, day_du):
+    """doc 0..999; day_du: nhom sau nghin/trieu nen doc ca hang tram"""
+    t, c, d = n // 100, n // 10 % 10, n % 10; ra = [CHU_SO[t], "trăm"] if t or day_du else []
+    if c > 1: ra += [CHU_SO[c], "mươi"]
+    elif c == 1: ra.append("mười")
+    elif d and ra: ra.append("linh")
+    if d: ra.append("mốt" if d == 1 and c > 1 else "lăm" if d == 5 and c else CHU_SO[d])
+    return ra
+
+def doc_so(n):
+    """doc so nguyen 0..999999999"""
+    if not n: return ["không"]
+    ra = []
+    for he, ten in ((10**6, "triệu"), (1000, "nghìn"), (1, "")):
+        nhom = n // he % 1000
+        if nhom: ra += _ba_so(nhom, bool(ra)) + ([ten] if ten else [])
+    return ra
+
+def gon_so(ds):
+    """hai cach doc cung mot so thanh mot (ap cho ca loi va ban nghe)"""
+    return [{"ngàn": "nghìn", "lẻ": "linh", "tư": "bốn"}.get(x, x) for x in ds]
+
+def doc_cac_so(ds, loi):
+    """may nghe hay viet so bang chu so: doi ra chu; nam doc tung chu so neu loi viet vay"""
+    ra = []
+    for x in ds:
+        if not (x.isascii() and x.isdigit() and len(x) <= 9): ra.append(x); continue
+        tung = [CHU_SO[int(c)] for c in x]
+        ra += tung if len(x) > 1 and f" {' '.join(tung)} " in f" {loi} " else doc_so(int(x))
+    return ra
 
 def thu_giong(v, ids, n=5, nghe=None):
     """moi lan doc ra mot ban khac: doc n ban cho tung canh; co may nghe thi tra ve {canh: (diem, k)} ban ro nhat"""
@@ -291,17 +332,18 @@ def api(tim):
     mau = re.compile(r"^(?:async )?function (\w+)\s*(\((?:[^()]|\([^()]*\))*\))|^const (\w+) = (\((?:[^()]|\([^()]*\))*\)|\w+) =>|^  (\w+): (\((?:[^()]|\([^()]*\))*\)) =>")
     n = 0
     for p in sorted(L.glob("*.js")):
-        if p.name in ("render.js", "soat.js", "main.js"): continue
+        if p.name in ("render.js", "soat.js", "main.js", "kiem-dang.js", "xem_kho.js"): continue
         truoc = ""; chu_p = p.read_text(encoding="utf-8")
-        ra_ngoai = None  # tran.js boc trong TR: chi liet ke ten duoc xuat
-        if p.name == "tran.js": ra_ngoai = set(re.search(r"^return \{ (.*) \};$", chu_p, re.M).group(1).split(", "))
+        ra_ngoai = None  # tran.js, kho-canh.js boc trong TR, KHO: chi liet ke ten duoc xuat
+        boc = {"tran.js": "TR", "kho-canh.js": "KHO"}.get(p.name)
+        if boc: ra_ngoai = set(re.search(r"^return \{ (.*) \};$", chu_p, re.M).group(1).split(", "))
         for dong_ in chu_p.splitlines():
             m = mau.match(dong_)
             if m:
                 ten = m[1] or m[3] or (f"DT.{m[5]}" if p.name == "dong-tac.js" else m[5]); ts = m[2] or m[4] or m[6]
                 if ra_ngoai is not None:
                     if ten not in ra_ngoai: truoc = ""; continue
-                    ten = f"TR.{ten}"
+                    ten = f"{boc}.{ten}"
                 if not ten.startswith(("_", "DT._")) and (not tim or any(t.lower() in ten.lower() or t == p.name for t in tim)):
                     chu = f"  // {truoc[:90]}" if truoc else ""
                     print(f"{p.name}: {ten}{ts[:160]}{chu}"); n += 1
@@ -379,8 +421,16 @@ def ghi_cong_nhac(v):
 def metadata(m, nhac=None):
     """metadata.md lay tu kb.json; 'tieu_de_dang', 'chu_bia' (tuy chon) thay cho tieu de tren hinh"""
     td = m.get("tieu_de_dang") or " ".join(x.strip() for x in m["title"].split("|") if x.strip())
-    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n" + (f"{nhac}\n\n" if nhac else "") + f"{m.get('tags','')}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
-            "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n")
+    tags = m.get("tags", ""); tags = tags if isinstance(tags, str) else " ".join(tags)
+    nguon = "".join(f"- {x}\n" for x in nguon_cua(m))
+    return (f"# {td}\n\n{m.get('mo_ta','')}\n\n" + (f"{nhac}\n\n" if nhac else "") + f"{tags}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
+            "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n" + (f"\nNguồn:\n{nguon}" if nguon else ""))
+
+def ghi_metadata(md, moi, v):
+    """ghi metadata.md; ban da sua tay (khac ban may ghi lan truoc) thi giu o metadata.cu.md, ban may tu ghi thi khong de len ban giu"""
+    truoc = v / "metadata.may.md"; cu = md.read_text(encoding="utf-8") if md.exists() else moi
+    if cu != moi and not (truoc.exists() and truoc.read_text(encoding="utf-8") == cu): shutil.copyfile(md, md.with_name("metadata.cu.md"))
+    for f in (md, truoc): f.write_text(moi, encoding="utf-8")
 
 def goi(f):
     for v, m in json.loads(Path(f).read_text()).items():
@@ -400,7 +450,8 @@ def goi(f):
                 if re.search(r"[,.;:!?…][\"”]?$", x["w"]) or len(cur) >= 6 or j == len(w) - 1:
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
-        (d / "metadata.md").write_text(metadata(m, ghi_cong_nhac(v)), encoding="utf-8")
+        moi = metadata(m, ghi_cong_nhac(v))
+        ghi_metadata(d / "metadata.md", moi, Path(v))
         nguon = nguon_cua(m)
         ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
         gc = ghi_cong_nhac(v)

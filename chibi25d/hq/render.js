@@ -13,7 +13,7 @@ function html() {
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
   const canh = `${ROOT}/${V}.canh.json`, js = `${ROOT}/${V}.js`;
-  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js', 'xe.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js'];
+  const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js', 'xe.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js', 'kho-canh.js'];
   let giua = [js];
   if (fs.existsSync(canh)) { // engine khai bao canh; vN.js (neu co) chi them boi canh, do vat rieng vao DD
     truoc.push('dao-dien.js', 'dien.js', 'thu-vien.js');
@@ -22,7 +22,7 @@ function html() {
   const src = [...truoc.map(f => path.join(LIB, f)), ...giua].map(f => fs.readFileSync(f, 'utf8'));
   if (fs.existsSync(canh)) src.push(`const VIDEO = daoDien(${JSON.stringify(JSON.parse(fs.readFileSync(canh, 'utf8'))).replace(/</g, '\\u003c')});`);
   src.push(fs.readFileSync(path.join(LIB, 'main.js'), 'utf8'));
-  if (MODE === 'soat') src.push(fs.readFileSync(path.join(LIB, 'soat.js'), 'utf8'));
+  if (MODE === 'soat') src.push(fs.readFileSync(path.join(LIB, 'soat.js'), 'utf8'), fs.readFileSync(path.join(LIB, 'kiem-dang.js'), 'utf8'));
   return `<!doctype html><meta charset="utf-8"><style>${faces}</style><canvas id="c" width="1080" height="1920"></canvas><script>window.DATA=${JSON.stringify(data)};</script>` + src.map(s => `<script>${s}</script>`).join('');
 }
 let NPAGE = 0;
@@ -44,6 +44,18 @@ const demKhung = f => { try { return Number(execFileSync('ffprobe', ['-v', 'erro
 // chia cac khung quet loi (moi 0,1 s mot khung, danh so tu 0) thanh doan 8 s: [dau, cuoi)
 function doanQuet(total) { const n = Math.ceil(total * 10 - 1e-6), ds = []; for (let a = 0; a < n; a += 80) ds.push([a, Math.min(n, a + 80)]); return ds; }
 const buf = u => Buffer.from(u.split(',')[1], 'base64');
+// gop ket qua kiem dang cua tung doan: moi loi giu mot dong, so lay gia tri xau nhat
+async function doDang(total) {
+  const N = Math.floor(total * 30), loi = new Map(); let tom = null;
+  for (let a = 0; a < N; a += 240) {
+    const { b, p } = await open(); let r;
+    try { for (let i = Math.max(0, a - 2); i < Math.min(N, a + 240); i += 60) await p.evaluate((a, z) => layDang(a, z), i, Math.min(N, a + 240, i + 60)); r = await p.evaluate(() => tongDang()); } finally { await b.close(); }
+    for (const x of r.loi) { const k = x.goc + x.loi.replace(/\(.*/, ''); if (!loi.has(k)) loi.set(k, x); }
+    if (!r.tom) continue;
+    if (!tom) tom = r.tom; else { for (const k of ['truot', 'nhay', 'goiMax', 'khuyu', 'coTay', 'vong']) tom[k] = Math.max(tom[k], r.tom[k]); tom.goiMin = Math.min(tom.goiMin, r.tom.goiMin); }
+  }
+  return { loi: [...loi.values()].sort((a, b) => a.t - b.t), tom };
+}
 (async () => {
   if (MODE === 'stills') {
     const { b, p, errs } = await open(); const out = `${ROOT}/${V}/${process.env.HQ_STILLS || 'stills'}`; fs.mkdirSync(out, { recursive: true });
@@ -73,6 +85,9 @@ const buf = u => Buffer.from(u.split(',')[1], 'base64');
     for (const x of r) console.log(`[SOAT] ${x.tu.toFixed(1)}-${x.den.toFixed(1)}s goc ${x.goc} ${x.loi}`);
     console.log(V, 'soat:', r.length ? `${r.length} cho can xem` : 'khong thay loi', `(${mau.length} khung)`);
     if (r.some(x => /^TAY-GIAT/.test(x.loi))) process.exitCode = 3;
+    // dang di: do tren tung khung 30 fps; mot trang xuyen suot de ghep duoc khung lien nhau, mo lai moi 8 s cho do ton RAM
+    const d = await doDang(total); for (const x of d.loi) console.log(`[SOAT] ${x.t.toFixed(2)}s goc ${x.goc} ${x.loi}`);
+    if (d.tom) console.log(V, 'dang di: truot', d.tom.truot.toFixed(1), '; nhay', d.tom.nhay.toFixed(1), '; goi', d.tom.goiMin.toFixed(0) + '..' + d.tom.goiMax.toFixed(0), '; khuyu', d.tom.khuyu.toFixed(0), '; co tay', d.tom.coTay.toFixed(0), '; lech vong', d.tom.vong.toFixed(2));
   } else if (MODE === 'kiem') {
     const { b, p } = await open(); console.log(await p.evaluate(() => kiemDung())); await b.close();
   } else if (MODE === 'goc') {

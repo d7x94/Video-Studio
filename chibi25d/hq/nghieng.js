@@ -18,10 +18,16 @@ const DANG_DI = {
   thuong: { sai: 1, nhip: 1, tay: 1, nhun: 1, nga: 0, khuyu: 0, ha: 0 },
   tha:    { sai: .86, nhip: .85, tay: .75, nhun: .85, nga: -.03, khuyu: 0, ha: 0 },
   voi:    { sai: 1.12, nhip: 1.22, tay: 1.2, nhun: 1, nga: .07, khuyu: .28, ha: .012 },
-  nang:   { sai: .88, nhip: 1, tay: .7, nhun: .7, nga: .05, khuyu: .05, ha: .004 }
+  nang:   { sai: .88, nhip: 1, tay: .7, nhun: .7, nga: .05, khuyu: .05, ha: .004 },
+  // di bo thi got-mui (the ky 19): sai dai, nhip nhanh, khuyu gap manh, than it nhap nho (VDV di bo giu trong tam phang [8])
+  thi:    { sai: 1.14, nhip: 1.2, tay: 1.25, nhun: .6, nga: .012, khuyu: 1.05, ha: .014, nhac: .85 },
+  // kiet suc, thieu ngu: buoc ngan cham, le chan, tay buong, lung chui
+  met:    { sai: .66, nhip: .74, tay: .35, nhun: .8, nga: .13, khuyu: -.04, ha: 0, nhac: .42, goi: .75 }
 };
 // tam khop (rad): khuyu khong gap nguoc va khong qua 145 do; co tay lech toi da 20 do; vai dua ra sau toi da 50 do
-const TAM_KHOP = { khuyu: [0, 2.53], coTay: .35, vaiSau: -.87 };
+const TAM_KHOP = { khuyu: [0, 2.53], coTay: .35, vaiSau: -.87, hong: [-.7, 1.2], goi: [.02, 2.3] };
+// dinh gap goi khi vung chan (rad) va thoi diem trong pha vung; goc gap goi dinh phu thuoc van toc gap luc nhac mui [9]
+const GOI_VUNG = 1.08, GOI_DINH = .34;
 // xoay hong va vai nguoc pha (rad, nua bien do), da nhan 1,6 so voi so do that de con thay o hinh nho
 const XOAY_HONG = .154, XOAY_VAI = .224;
 // tre pha (phan chu ky): khuyu theo sau vai, co tay theo sau khuyu
@@ -53,6 +59,23 @@ function coChan(p, S, L, ah, H, tru = .6, nhac = .085) {
   return { c: [A[0] * (2 * u3 - 3 * u2 + 1) + m * (u3 - 2 * u2 + u) + B[0] * (3 * u2 - 2 * u3) + m * (u3 - u2), lerp(A[1], B[1], u) - H * nhac * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 2], pitch: lerp(.62, -.34, sm(Math.min(1, u * 1.2))) };
 }
 
+// noi Hermite bac ba: gia tri va do doc o hai dau
+const herm = (a, ma, b, mb, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + ma * (u3 - 2 * u2 + u) + b * (3 * u2 - 2 * u3) + mb * (u3 - u2); };
+// goc dui (so voi phuong dung, duong = ra truoc) va do gap goi tu vi tri hong, co chan
+function gocChan(hx, hy, fx, fy, d) {
+  const [goi, co] = ik(hx, hy, fx, fy, d, d, -1), dui = Math.atan2(goi[0] - hx, goi[1] - hy), cang = Math.atan2(co[0] - goi[0], co[1] - goi[1]);
+  return [dui, dui - cang];
+}
+// Pha vung: FK dan dong tu hong (dui -> cang) thay vi keo co chan theo duong cong. Hai dau lay dung goc va van toc goc
+// cua pha chong (IK ghim chan), nen noi lien tuc ca vi tri lan van toc. goc(p) tra goc chan khi chong o pha p.
+function vungFK(u, tru, goc, dinh) {
+  const e = 1e-4, T = 1 - tru, A = goc(tru - e), A0 = goc(tru - 2 * e), B = goc(e), B1 = goc(2 * e);
+  const dA = [0, 1].map(i => (A[i] - A0[i]) / e * T), dB = [0, 1].map(i => (B1[i] - B[i]) / e * T);
+  const dui = herm(A[0], dA[0], B[0], dB[0], u), F = Math.max(dinh, A[1] + .1);
+  const gap = u < GOI_DINH ? herm(A[1], dA[1] * GOI_DINH, F, 0, u / GOI_DINH) : herm(F, 0, B[1], dB[1] * (1 - GOI_DINH), (u - GOI_DINH) / (1 - GOI_DINH));
+  return [clamp(dui, ...TAM_KHOP.hong), clamp(gap, ...TAM_KHOP.goi)];
+}
+
 // moi khop cua dang nghieng tai thoi diem st: veNghieng ve theo day, tools/kiem_chibi25d_hq.js do theo day
 function dangNghieng(ch, st) {
   const N = NG[ch.age], D = ch.D, t = st.t || 0, huong = (st.face || 0) < 0 ? -1 : 1, H = -N.hip, c = _dang(st.dang), walk = st.walk;
@@ -61,14 +84,22 @@ function dangNghieng(ch, st) {
   const w = q || walk == null ? null : ((walk % 1) + 1) % 1, k = q ? 1 : w == null ? 0 : clamp(st.buoc ?? 1, 0, 1), th = (w || 0) * TAU;
   const S = q ? 0 : buocNghieng(ch, st.dang) * (st.sai || 1) * N.tru, Lc = D.foot * 1.72, ah = Lc * .26 + 4, br = Math.sin(t * 2.4 + ch.seed * 2);
   // hong thap nhat luc hai chan cham dat, cao nhat luc mot chan tru
-  const ha = H * (.026 + c.ha), nhun = H * .03 * N.nhun * c.nhun, bob = (ha + nhun * Math.cos(th * 2)) * k;
+  const ha = H * (.026 + c.ha), nhun = H * .03 * N.nhun * c.nhun, bob = (ha + nhun * Math.cos(th * 2)) * k, nhac = N.nhac * (c.nhac ?? 1);
   const nghieng = (q ? q.nga : lerp(.02 + (ch.age === 'old' ? .11 : 0), N.nga + c.nga, k)) + (st.lean || 0);
   const len = N.sy - N.hip, hip = q ? [...q.hong] : [0, N.hip + bob], sh = [hip[0] + Math.sin(nghieng) * -len - 2, hip[1] + len + br * 1.4];
   // chan phia truoc keo hong cung ben ra truoc; vai cung ben lui sau
   const hong = Math.sin(XOAY_HONG) * D.hw * .5 * Math.cos(th) * k, vai = -Math.sin(XOAY_VAI) * D.sw * .43 * Math.cos(th) * (st.ganh ? .4 : 1) * k;
   const chan = gan => {
-    const dung = [gan ? 13 : -15, -ah], b = w == null ? { c: dung, pitch: 0 } : coChan((w + (gan ? 0 : .5)) % 1, S, Lc, ah, H, N.tru, N.nhac);
-    const i = gan ? 'gan' : 'xa', dich = q ? q.chan[i] : [lerp(dung[0], b.c[0], k), lerp(dung[1], b.c[1], k)], dai = (H - ah + 2) / 2, goc = [hip[0] + (gan ? 3 + hong : -3 - hong), hip[1]];
+    const p = w == null ? 0 : (w + (gan ? 0 : .5)) % 1, dung = [gan ? 13 : -15, -ah], b = w == null ? { c: dung, pitch: 0 } : coChan(p, S, Lc, ah, H, N.tru, nhac);
+    const i = gan ? 'gan' : 'xa', dai = (H - ah + 2) / 2, goc = [hip[0] + (gan ? 3 + hong : -3 - hong), hip[1]], ben = gan ? 1 : -1;
+    if (!q && w != null && p >= N.tru) { // vung chan: FK tu hong
+      const xHong = pp => (gan ? 3 : -3) + ben * Math.sin(XOAY_HONG) * D.hw * .5 * Math.cos((gan ? pp : pp + .5) * TAU) * k;
+      const gocDat = pp => { const x = xHong(pp), y = N.hip + (ha + nhun * Math.cos(pp * 2 * TAU)) * k, f = coChan((pp + 1) % 1, S, Lc, ah, H, N.tru, nhac).c; return gocChan(x, y, f[0], f[1], dai); };
+      const [dui, gap] = vungFK((p - N.tru) / (1 - N.tru), N.tru, gocDat, GOI_VUNG * (c.goi ?? 1)), cang = dui - gap;
+      const goiX = goc[0] + Math.sin(dui) * dai, goiY = goc[1] + Math.cos(dui) * dai;
+      b.c = [goiX + Math.sin(cang) * dai, Math.min(goiY + Math.cos(cang) * dai, -ah)];
+    }
+    const dich = q ? q.chan[i] : [lerp(dung[0], b.c[0], k), lerp(dung[1], b.c[1], k)];
     const [goi, co] = ik(goc[0], goc[1], dich[0], dich[1], dai, dai, -1); // bend -1: goi gap ra truoc
     return { hong: goc, goi, co, dich, pitch: q ? q.pitch?.[i] || 0 : b.pitch * k };
   };
@@ -195,6 +226,7 @@ function dauNghieng(g, ch, st, f, r) {
     g.beginPath(); g.moveTo(-r * 1.3, -r * .3); g.quadraticCurveTo(0, -r * .9, r * 1.34, -r * .42); g.quadraticCurveTo(0, -r * .56, -r * 1.3, -r * .3); g.closePath(); g.fillStyle = toi(c, .1); g.fill(); St(g, 4.5, e); }
   if (ch.hat === 'cap') { const c = ch.hatCol, e = toi(c, .55); g.beginPath(); g.moveTo(-r * 1.04, -r * .44); g.bezierCurveTo(-r * 1.0, -r * 1.4, r * .84, -r * 1.42, r * .92, -r * .56); g.closePath(); g.fillStyle = c; g.fill(); St(g, 4.5, e); g.beginPath(); g.moveTo(r * .8, -r * .62); g.quadraticCurveTo(r * 1.4, -r * .62, r * 1.5, -r * .44); g.quadraticCurveTo(r * 1.1, -r * .46, r * .84, -r * .46); g.closePath(); g.fillStyle = toi(c, .12); g.fill(); St(g, 4, e); }
   doDauNghieng(g, ch, r, ten);
+  if (ch.dauNghiengFn) ch.dauNghiengFn(g, ch, r, st); // mu, phu kien rieng cua mot video
 }
 
 // do doi dau con lai o goc nghieng (non la, mu luoi trai, tai beo ve trong dauNghieng)
@@ -283,7 +315,9 @@ function veNghieng(g, ch, st) {
   if (ten.includes('khan-ran')) { g.beginPath(); g.moveTo(-day * .3, y0 - 8); g.quadraticCurveTo(day * .1, y0 + 14, day * .4, y0 - 6); g.quadraticCurveTo(day * .62, y0 + 40, day * .46, y0 + 78); g.lineTo(day * .2, y0 + 74); g.quadraticCurveTo(day * .3, y0 + 36, day * .12, y0 + 22); g.quadraticCurveTo(-day * .24, y0 + 14, -day * .3, y0 - 8); g.closePath(); g.fillStyle = '#efeae2'; g.fill(); g.save(); g.clip(); for (let x = -day; x < day; x += 13) R(g, x, y0 - 14, 6, 110, 0, rgba(ch.khanMau || '#33405f', .5)); for (let y = y0 - 8; y < y0 + 90; y += 13) R(g, -day, y, day * 2, 6, 0, rgba(ch.khanMau || '#33405f', .5)); g.restore(); g.beginPath(); g.moveTo(-day * .3, y0 - 8); g.quadraticCurveTo(day * .1, y0 + 14, day * .4, y0 - 6); g.quadraticCurveTo(day * .62, y0 + 40, day * .46, y0 + 78); g.lineTo(day * .2, y0 + 74); g.quadraticCurveTo(day * .3, y0 + 36, day * .12, y0 + 22); g.quadraticCurveTo(-day * .24, y0 + 14, -day * .3, y0 - 8); g.closePath(); St(g, 3.5, '#57526a'); }
   if (ta) { const c = ta.c, yb = hip[1] + H * (st.cuoi ? Math.min(ta.dai, .18) : ta.dai /* ngoi xe: vay nam tren dui, khong buong dai */), w = Math.max(day * .84, day * .34 + 14 + S * .5 * ta.dai * k); // du rong de chan dang buoc khong tho ra
     const truoc = Math.max(w * .96, k ? Math.max(Dg.chan.gan.goi[0], Dg.chan.xa.goi[0]) - hx0 + D.lw * .62 + Math.sin(nghieng) * H * ta.dai : 0); // goi dua ra truoc thi day vay ra theo
-    g.beginPath(); g.moveTo(-day * .5, y1 - 8); g.quadraticCurveTo(-w * .92, lerp(y1, yb, .7), -w, yb); g.quadraticCurveTo(0, yb + H * .06, truoc, yb - H * .02); g.quadraticCurveTo(truoc * lerp(.8, 1.02, k), lerp(y1, yb, .4), day * .46, y1 - 10); g.closePath(); g.fillStyle = c; g.fill(); St(g, 4.5, toi(c, .5)); if (ta.nep) for (const q of [-.35, .1, .52]) line(g, [[day * q * .6, y1 - 2], [w * q, yb]], 3, rgba(toi(c, .5), .6)); }
+    g.beginPath(); g.moveTo(-day * .5, y1 - 8); g.quadraticCurveTo(-w * .92, lerp(y1, yb, .7), -w, yb); g.quadraticCurveTo(0, yb + H * .06, truoc, yb - H * .02); g.quadraticCurveTo(truoc * lerp(.8, 1.02, k), lerp(y1, yb, .4), day * .46, y1 - 10); g.closePath(); g.fillStyle = c; g.fill(); St(g, 4.5, toi(c, .5));
+    // vien long/vai o gau va mep truoc ta ao (ch.vien = mau)
+    if (ch.vien) { curve(g, -w + 4, yb - 7, 0, yb + H * .06 - 7, truoc - 4, yb - H * .02 - 7, 17, ch.vien); curve(g, truoc - 8, yb - H * .02 - 8, truoc * lerp(.8, 1.02, k) - 8, lerp(y1, yb, .4), day * .46 - 7, y1 - 8, 12, ch.vien); } if (ta.nep) for (const q of [-.35, .1, .52]) line(g, [[day * q * .6, y1 - 2], [w * q, yb]], 3, rgba(toi(c, .5), .6)); }
   if (ch.shirtType === 'tuthan') { P(g, [[day * .3, y1 - 2], [day * .52, y1 - 2], [day * .86, y1 + H * .34], [day * .5, y1 + H * .36]], '#e9b23c'); St(g, 3, '#80621f'); }
   if (ch.khanQuang) { const v = '#8a1c1c'; P(g, [[-day * .3, y0 - 8], [day * .34, y0 - 4], [day * .42, y0 + 12], [-day * .1, y0 + 14]], '#d8342c'); St(g, 3, v); P(g, [[day * .3, y0 + 6], [day * .5, y0 + 6], [day * .7, y0 + 50], [day * .4, y0 + 46]], '#e23c30'); St(g, 3, v); E(g, day * .4, y0 + 8, 8, 8, '#e8473a'); St(g, 3, v); }
   g.restore();
