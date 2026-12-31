@@ -9,9 +9,13 @@ function muCao(g, ch, r, mau = '#1f1820', bang) { R(g, -r * .62, -r * 1.86, r * 
 function muQua(g, ch, r, mau = '#3a2a22') { g.beginPath(); g.moveTo(-r * .86, -r * .72); g.bezierCurveTo(-r * .8, -r * 1.68, r * .8, -r * 1.68, r * .86, -r * .72); g.closePath(); g.fillStyle = mau; g.fill(); St(g, 5, '#190f0a'); E(g, 0, -r * .72, r * 1.14, r * .14, mau); St(g, 5, '#190f0a'); }
 function muBonnet(g, ch, r, mau = '#8a4a58') { g.beginPath(); g.moveTo(-r * 1.08, -r * .2); g.bezierCurveTo(-r * 1.3, -r * 1.5, r * 1.3, -r * 1.5, r * 1.08, -r * .2); g.bezierCurveTo(r * .9, -r * .94, -r * .9, -r * .94, -r * 1.08, -r * .2); g.closePath(); g.fillStyle = sang(mau, .2); g.fill(); St(g, 4.5, toi(mau, .5)); curve(g, -r * 1.06, -r * .2, -r * .86, r * .6, -r * .2, r * 1.04, 9, sang(mau, .45)); curve(g, r * 1.06, -r * .2, r * .86, r * .6, r * .2, r * 1.04, 9, sang(mau, .45)); }
 function muKep(g, ch, r, mau = '#46677a') { E(g, -r * .1, -r * 1.02, r * .78, r * .3, sang(mau, .1), -.12); St(g, 4.5, toi(mau, .5)); E(g, r * .34, -r * 1.22, r * .2, r * .2, '#e8d9b0'); St(g, 3, '#7c6a40'); E(g, -r * .56, -r * 1.18, r * .34, r * .14, '#efe6d4', .7); St(g, 3, '#a89878'); }
-function bimToc(g, r, T = 0, mau = '#3a2218', no = '#e8b63c') { // hai bim toc dai buong truoc vai (toa do tam dau)
-  for (const d of [-1, 1]) { const x0 = d * r * .8 + T * r * .2; for (let i = 0; i < 10; i++) { const y = r * .42 + i * r * .17, x = x0 + d * Math.sin(i * .33) * r * .08; for (const k of [-1, 1]) { E(g, x + k * r * .055, y + (k > 0 ? r * .07 : 0), r * .11 - i * .2, r * .12, mau, k * .5); St(g, 2.5, toi(mau, .55)); } }
-    const bx = x0 + d * Math.sin(10 * .33) * r * .08, by = r * 2.14; E(g, bx, by, r * .11, r * .07, no); St(g, 2.5, '#7c5a20'); P(g, [[bx - r * .09, by + r * .05], [bx + r * .09, by + r * .05], [bx + d * r * .04, by + r * .3]], mau); }
+// hai bim toc dai truoc vai cho toc co san (goi trong dauFn, ve sau dau): cat theo vien mat de goc bim nam sau ham.
+// Nhan vat moi thi dung hairStyle: 'bimDoi' (nhan-vat.js): bim nam duoi tay, co goc nghieng va sau lung. o: { t, cam: ch.cam, vaiX, day }
+function bimToc(g, r, T = 0, mau = '#3a2218', no = '#e8b63c', o = {}) {
+  const K = khoiDau(r, Math.asin(clamp(T, -1, 1)) * 2 / Math.PI), t = o.t || 0;
+  g.save(); g.beginPath(); g.rect(-r * 3, -r * 2, r * 6, r * 7);
+  headPath({ beginPath() {}, moveTo: (...a) => g.moveTo(...a), bezierCurveTo: (...a) => g.bezierCurveTo(...a), closePath: () => g.closePath() }, r * 1.02, T, o.cam || 0); g.clip('evenodd');
+  haiBim(g, r, K, mau, no, { vaiX: .42, day: 2.0, ...o, lac: k => k * k * r * .09 * noise(t * 1.1 - k * .5, 3) }); g.restore();
 }
 function muTrum(g, r, nghieng, T = 0, c = '#3d1622') { // mu trum dinh dau, chom tua buong mot ben
   const x = T * r * .3;

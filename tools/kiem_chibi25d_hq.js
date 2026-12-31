@@ -512,4 +512,7 @@ else:
     assert mix.nen_canh([[0, 1, 'gio', .5], [0, 1, 'wind', .5]], 1, mix.SR).any()
 `;
 require('child_process').execFileSync('python3', ['-B', '-c', py, HQ, path.join(HQ, '..', 'vi-du', 'hq-mau', 'kb.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
+// bim doi: ve truoc dau (goc nam duoi toc), sau tay buong, truoc tay dua vao nguc
+{ const s = fs.readFileSync(path.join(HQ, 'chars.js'), 'utf8'), v = ['veTay(sd => !vaoNguc(sd));', 'if (ch.bimFn && !back) ch.bimFn(', 'veTay(vaoNguc);', '(ch.headFn || head)(g'].map(x => s.indexOf(x));
+  assert(v.every((x, i) => x > 0 && (!i || x > v[i - 1])), 'bim toc sai thu tu lop: ' + v); }
 console.log('kiem chibi25d hq: DAT');
