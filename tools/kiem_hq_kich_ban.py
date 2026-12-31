@@ -46,10 +46,17 @@ assert "TRICH-THIEU-NGUON" in loi(q) and "TRICH-THIEU-NGUON" not in loi(dict(q, 
 assert "TRICH-THIEU-NGUON" in loi(dict(q, trich={"khó nhất": "https://khac.example/x"}))
 # so may nghe viet bang chu so khong bi tinh la sai; sai that van bi bat
 for doc, nghe in [("hai nghìn bảy trăm chặng", "2.700 chặng"), ("tám nghìn đô", "8 000 đô"), ("cuối năm một tám bảy tám", "cuối năm 1878"),
-                  ("mười lăm phút", "15 phút"), ("hai mươi mốt, một trăm linh năm", "21, 105"), ("hai mươi tư ngàn", "24.000")]:
+                  ("mười lăm phút", "15 phút"), ("hai mươi mốt, một trăm linh năm", "21, 105"), ("hai mươi tư ngàn", "24.000"),
+                  ("năm một chín bảy tám ba trăm người", "năm 1978 300 người")]:
     assert hq.so_tieng(doc, nghe)[0] == 1, (doc, nghe, hq.so_tieng(doc, nghe))
 assert hq.so_tieng("mười lăm phút", "50 phút")[0] < 1
 # metadata: hashtag dang danh sach, co nguon
 md = hq.metadata({"title": "A|B", "tags": ["#a", "#b"], "nguon": [u]})
 assert "#a #b" in md and "['" not in md and f"- {u}" in md
+# ban sua tay con nguyen o metadata.cu.md ca khi kb.json doi them nhieu lan
+with tempfile.TemporaryDirectory() as td:
+    f, cu = Path(td, "metadata.md"), Path(td, "metadata.cu.md")
+    hq.ghi_metadata(f, "may 1", Path(td)); hq.ghi_metadata(f, "may 2", Path(td)); assert not cu.exists()
+    f.write_text("sua tay", encoding="utf-8")
+    for x in ("may 2", "may 3", "may 4"): hq.ghi_metadata(f, x, Path(td)); assert f.read_text() == x and cu.read_text() == "sua tay"
 print("[OK] kiem hq kich ban")

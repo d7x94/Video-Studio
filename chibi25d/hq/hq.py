@@ -150,7 +150,7 @@ THIEU_NGHE = "Chua co faster-whisper hoac mo hinh (bash SKILL/scripts/setup.sh -
 def so_tieng(loi, nghe):
     """(ti le tieng nghe dung theo thu tu, cac cho lech 'doc>nghe'); tieng thua hoac lap cung tru diem"""
     a = gon_so(chuan(loi).split())
-    b = gon_so(doc_cac_so(chuan(re.sub(r"(?<=\d)[.,\u00a0 ](?=\d{3}(?!\d))", "", nghe)).split(), " ".join(a)))
+    b = gon_so(doc_cac_so(chuan(re.sub(r"(?<!\d)\d{1,3}(?:[.,\u00a0 ]\d{3})+(?!\d)", lambda m: re.sub(r"\D", "", m[0]), nghe)).split(), " ".join(a)))
     m = difflib.SequenceMatcher(None, a, b, autojunk=False)
     lech = [f"{' '.join(a[i1:i2]) or '(thua)'}>{' '.join(b[j1:j2]) or '(mat)'}" for t, i1, i2, j1, j2 in m.get_opcodes() if t != "equal"]
     return sum(x.size for x in m.get_matching_blocks()) / max(1, len(a), len(b)), lech
@@ -332,7 +332,7 @@ def api(tim):
     mau = re.compile(r"^(?:async )?function (\w+)\s*(\((?:[^()]|\([^()]*\))*\))|^const (\w+) = (\((?:[^()]|\([^()]*\))*\)|\w+) =>|^  (\w+): (\((?:[^()]|\([^()]*\))*\)) =>")
     n = 0
     for p in sorted(L.glob("*.js")):
-        if p.name in ("render.js", "soat.js", "main.js"): continue
+        if p.name in ("render.js", "soat.js", "main.js", "kiem-dang.js", "xem_kho.js"): continue
         truoc = ""; chu_p = p.read_text(encoding="utf-8")
         ra_ngoai = None  # tran.js, kho-canh.js boc trong TR, KHO: chi liet ke ten duoc xuat
         boc = {"tran.js": "TR", "kho-canh.js": "KHO"}.get(p.name)
@@ -426,6 +426,12 @@ def metadata(m, nhac=None):
     return (f"# {td}\n\n{m.get('mo_ta','')}\n\n" + (f"{nhac}\n\n" if nhac else "") + f"{tags}\n\nChữ trên ảnh bìa: {m.get('chu_bia') or td}\n"
             "Khi đăng: cân nhắc bật nhãn nội dung do AI tạo (giọng đọc tổng hợp).\n" + (f"\nNguồn:\n{nguon}" if nguon else ""))
 
+def ghi_metadata(md, moi, v):
+    """ghi metadata.md; ban da sua tay (khac ban may ghi lan truoc) thi giu o metadata.cu.md, ban may tu ghi thi khong de len ban giu"""
+    truoc = v / "metadata.may.md"; cu = md.read_text(encoding="utf-8") if md.exists() else moi
+    if cu != moi and not (truoc.exists() and truoc.read_text(encoding="utf-8") == cu): shutil.copyfile(md, md.with_name("metadata.cu.md"))
+    for f in (md, truoc): f.write_text(moi, encoding="utf-8")
+
 def goi(f):
     for v, m in json.loads(Path(f).read_text()).items():
         if kiem_nguon(m): sys.exit(f"[LOI] {v} " + "; ".join(kiem_nguon(m)))
@@ -444,9 +450,8 @@ def goi(f):
                 if re.search(r"[,.;:!?…][\"”]?$", x["w"]) or len(cur) >= 6 or j == len(w) - 1:
                     i += 1; srt += f"{i}\n{ts(cur[0]['s'])} --> {ts(cur[-1]['e'])}\n{' '.join(y['w'] for y in cur)}\n\n"; cur = []
         (d / "phu-de.srt").write_text(srt)
-        md, moi = d / "metadata.md", metadata(m, ghi_cong_nhac(v))
-        if md.exists() and md.read_text(encoding="utf-8") != moi: shutil.copyfile(md, d / "metadata.cu.md")  # giu ban da sua tay
-        md.write_text(moi, encoding="utf-8")
+        moi = metadata(m, ghi_cong_nhac(v))
+        ghi_metadata(d / "metadata.md", moi, Path(v))
         nguon = nguon_cua(m)
         ks = "Kịch bản do studio viết, nguồn đã đối chiếu: " + "; ".join(nguon) if nguon else "Kịch bản hư cấu do studio viết"
         gc = ghi_cong_nhac(v)
