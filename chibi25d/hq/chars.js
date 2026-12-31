@@ -106,13 +106,19 @@ function mouth(g, r, m, talk, t) {
 // ---------- toc ----------
 function hairGrad(g, ch, r) { return lg(g, -r * .7, -r * 1.2, r * .6, r * .9, [[0, sang(ch.hair, .16)], [.4, ch.hair], [1, toi(ch.hair, .42)]]); }
 function lock(g, pts, fill, edge) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 4) g.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]); g.closePath(); g.fillStyle = fill; g.fill(); if (edge) St(g, 4, edge); }
+// mang toc xoa sau lung (long, raincoat): nhin truoc thi drawBody ve truoc than, khong thi toc trum len co va nguc; nhin tu sau lung, hoac goi thang head, thi ve o head
+const TOC_XOA = ['long', 'raincoat'];
+const lacToc = (ch, st, r) => (st.sway || 0) + noise(st.t * 1.1 + ch.seed * 7, 3) * r * .03;
+function tocXoa(g, ch, r, sway, K) {
+  const h = hairGrad(g, ch, r), e = toi(ch.hair, .55);
+  g.save(); g.translate(-K.T * r * .1, 0); lock(g, [-r * 1.08, -r * .3, -r * 1.3, r * .9, -r * 1.0 + sway, r * 1.75, -r * .5, r * 1.6, 0, r * 1.95, r * .5, r * 1.6, r * 1.0 + sway, r * 1.75, r * 1.3, r * .9, r * 1.08, -r * .3, 0, -r * 1.75, -r * 1.08, -r * .3], h, e); g.restore();
+}
 function hairBack(g, ch, r, sway, K) {
   const h = hairGrad(g, ch, r), e = toi(ch.hair, .55), s = ch.hairStyle, T = K.T;
   const M = typeof TOC !== 'undefined' && TOC[s];
   g.save(); g.translate(-T * r * .1, 0);
   if (M && M.sau) M.sau(g, ch, r, sway, K, h, e);
   if (s === 'bob') { lock(g, [-r * 1.12, -r * .3, -r * 1.34, r * .55, -r * 1.02 + sway, r * .98, -r * .6, r * .9, 0, r * .72, r * .6, r * .9, r * 1.02 + sway, r * .98, r * 1.34, r * .55, r * 1.12, -r * .3, 0, -r * 1.8, -r * 1.12, -r * .3], h, e); }
-  if (s === 'long' || s === 'raincoat') { lock(g, [-r * 1.08, -r * .3, -r * 1.3, r * .9, -r * 1.0 + sway, r * 1.75, -r * .5, r * 1.6, 0, r * 1.95, r * .5, r * 1.6, r * 1.0 + sway, r * 1.75, r * 1.3, r * .9, r * 1.08, -r * .3, 0, -r * 1.75, -r * 1.08, -r * .3], h, e); }
   if (s === 'bun' || s === 'granny') { E(g, 0, -r * 1.02, r * .44, r * .36, h); St(g, 4, e); curve(g, -r * .3, -r * 1.05, 0, -r * 1.3, r * .3, -r * 1.0, 4, rgba(e, .6)); }
   g.restore();
   if (s === 'pigtails') for (const sd of [-1, 1]) bimToc(g, ch, r, sway, K, sd);
@@ -347,8 +353,9 @@ function torso(g, ch, sy, hy, turn, back) {
 
 function head(g, ch, st, f, r, turn) {
   const skin = ch.skin, e = toi(skin, .42), t = st.t;
-  const sway = (st.sway || 0) + noise(t * 1.1 + ch.seed * 7, 3) * r * .03;
+  const sway = lacToc(ch, st, r);
   const back = st.view === 'back', K = khoiDau(r, back ? 0 : turn, back ? 0 : st.nod || 0), T = K.T;
+  if (!st.daXoaToc && ch.hat !== 'hood' && TOC_XOA.includes(ch.hairStyle)) tocXoa(g, ch, r, sway, K);
   if (ch.hat !== 'hood') hairBack(g, ch, r, sway, K);
   if (ch.hat === 'hood') { g.save(); g.translate(-T * r * .06, 0); g.beginPath(); g.moveTo(-r * 1.28, r * 1.02); g.bezierCurveTo(-r * 1.55, -r * .5, -r * .9, -r * 1.42, 0, -r * 1.42); g.bezierCurveTo(r * .9, -r * 1.42, r * 1.55, -r * .5, r * 1.28, r * 1.02); g.closePath(); g.fillStyle = lg(g, -r, -r, r, r, [sang(ch.shirt, .28), ch.shirt, toi(ch.shirt, .4)]); g.fill(); St(g, 5, toi(ch.shirt, .6)); g.restore(); }
   // tai
@@ -498,6 +505,9 @@ function drawBody(g, ch, st) {
   const behind = st.behind || [];
   if (ch.tailFn) ch.tailFn(g, ch, st, hipY + bob, turn);
   if (ch.sauFn) ch.sauFn(g, ch, { st, sy, hipY: hipY + bob, turn, back, lean, sit });
+  const vaoDau = () => { const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * LECH_DAU + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0)); if (ch.dang) g.scale(ch.dang[0], ch.dang[1]); };
+  const daXoaToc = !back && !ch.headFn && ch.hat !== 'hood' && TOC_XOA.includes(ch.hairStyle);
+  if (daXoaToc) { g.save(); g.translate(0, hipY); g.rotate(lean); g.translate(0, -hipY); vaoDau(); tocXoa(g, ch, D.r, lacToc(ch, st, D.r), khoiDau(D.r, turn, st.nod || 0)); g.restore(); }
   drawLegs();
   g.save(); g.translate(0, hipY); g.rotate(lean); g.translate(0, -hipY);
   behind.forEach(doArm);
@@ -530,9 +540,8 @@ function drawBody(g, ch, st) {
   if (!back) [-1, 1].forEach(sd => { if (!front.includes(sd) && vaoNguc(sd)) noiBim(sd); });
   if (st.chest) st.chest(g, ch, sy);
   // dau
-  g.save(); const hy = D.hy + drop + br * 2.6 + bob * 1.3; g.translate(turn * LECH_DAU + (st.headDx || 0), hy + D.r * .8); g.rotate((st.tilt || 0) + noise(t * .5 + ch.seed * 3, 2) * .025); g.translate(0, -D.r * .8 + (st.headDy || 0));
-  if (ch.dang) g.scale(ch.dang[0], ch.dang[1]);
-  (ch.headFn || head)(g, ch, st, f, D.r, turn); g.restore();
+  g.save(); vaoDau();
+  (ch.headFn || head)(g, ch, daXoaToc ? { ...st, daXoaToc } : st, f, D.r, turn); g.restore();
   front.forEach(sd => { if (!behind.includes(sd)) doArm(sd); });
   front.forEach(noiBim);
   if (st.front) st.front(g, ch, sy, hands);
