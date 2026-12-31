@@ -5,6 +5,7 @@
 - `hq/kho-vat.js` (`VAT.*`): 59 con vật, đồ vật, xe, cây, nền rút từ các video giao ngày 30 và 31/12; bảng tra `references/kho-vat.md`, `hq.py api kho-vat.js`, xem thử `hq/xem_vat.js`.
 - Nét mặt riêng, tùy chọn: `cachMat`, `mui`, `mieng`, `tanNhang`, `notRuoi`. Không khai thì hình như cũ.
 - `kich-ban` cảnh báo `THIEU-CANH-O`; `goi` cảnh báo `LANG-IM`.
+- Sửa hai hình khi rút vào kho: `VAT.manSong` sóng lệch lên và bị cắt mép trên; `VAT.cayTao` thiếu màu lá sáng. `hq/xem_vat.js` có đủ 59 hàm, không còn hình che nhau.
 
 ## [0.27.1] - 2026-12-31
 
