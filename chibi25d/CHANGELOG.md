@@ -5,6 +5,7 @@
 - Kho cảnh `hq/kho-canh.js` thêm đồ của video bé gái gửi bưu điện 1914: bưu điện, quầy, cân, tem, va li (ôm, xách), bì và bao thư, tàu hơi nước và toa thư, nhà ga, cầu gỗ, hẻm núi tuyết, nhà, văn phòng, mũ len.
 - Sửa sàn gỗ `KHO.vanSan` trải quá chân tường, che lò sưởi và ốp chân tường ở `buuCuc`, `vanPhong`, `trongToa`, `trongNha`; tham số `xa` là chỗ sàn dừng.
 - `dat(.., { kind: 'phang' })` vẽ nền phẳng cả khi góc khai `anhSang` (trước đó các cảnh tuyết, trong nhà mới báo lỗi và hỏng khung hình).
+- Sửa `KHO.nhan` đo chữ bằng phông không được nạp nên khung chật; chữ RAILWAY POST OFFICE trên toa thư bị cửa che; vạch ván của `vanSan` đứt giữa sàn. `xem_kho.js` thêm ô va li, mũ len, nhãn, toa thư.
 
 ## [0.28.0] - 2026-12-31
 

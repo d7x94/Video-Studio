@@ -18,6 +18,7 @@ function veXemKho() {
     ['trongToa', g => { const c2 = o({ x: 0, y: -430, z: .9 }); KHO.trongToa(g, c2, t); }],
     ['trongNha + banAn', g => { const c2 = o({ x: 40, y: -420, z: .75 }); KHO.trongNha(g, c2, t); KHO.banAn(g, c2, 0, 0); }],
     ['vanPhong + conDau', g => { const c2 = o({ x: 0, y: -430, z: .9 }); KHO.vanPhong(g, c2, t); KHO.conDau(g, 540, 1500, 1, 0); }],
+    ['nhan, omVali, xachVali, muLen, toaThu', g => { g.fillStyle = '#e8d8c0'; g.fillRect(0, 0, W, H); KHO.nhan(g, 540, 160, 'BƯU ĐIỆN 22 KG', 80); [['be-gai', 'omVali'], ['me', 'xachVali']].forEach(([ten, f], i) => { const ch = NGUOI(ten, { pk: [], mau: { dauFn: (g2, ch_, r) => KHO.muLen(g2, r, '#b8324a') } }); g.save(); g.translate(i ? 800 : 280, 1050); g.scale(1.3, 1.3); drawBody(g, ch, { t, face: 0, blink: 0, ...(i ? KHO.xachVali(3) : KHO.omVali(ch, 0, 3)) }); g.restore(); }); g.save(); g.translate(540, 1780); g.scale(1.6, 1.6); KHO.toaThu(g, 1, { may: 1 }); g.restore(); }],
     ['hoiTruong + khieng', g => { const c2 = o({ x: 0, y: -330, z: .75 }); KHO.hoiTruong(g, c2, t, { xem: 0 }); KHO.khieng(g, c2, t, t, { nguoi: PHU, nam: NU }); }],
     ['phoTuyet + tuyet', g => { const c2 = o({ x: 0, y: -520, z: .75 }); KHO.phoTuyet(g, c2, t, 'RẠP HÁT'); KHO.cotDenPho(g, c2, t, -520, 250); KHO.tuyet(g, t, 180, 7); }],
     ['cuaRa + khungCua', g => { const c2 = o({ x: 200, y: -330, z: .75 }); KHO.hoiTruong(g, c2, t); KHO.cuaRa(g, c2, t, 420); KHO.khungCua(g, c2, 420); KHO.tuyetNgoai(g, c2, t, 420); }],

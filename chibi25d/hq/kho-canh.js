@@ -295,7 +295,7 @@ function khieng(g, C, t, T0, o) {
 }
 
 // ---------- buu dien, toa thu, tau hoi nuoc, cau go, hem nui tuyet, nha ga (goc: video be gai gui buu dien 1914) ----------
-// May Pierstorff, 1914: be gai duoc gui qua buu dien (mau vat that: ../mau.md)
+// May Pierstorff, 1914: be gai duoc gui qua buu dien
 const DO = '#b8324a', GIAY = '#f6ecd4', GO = '#8a5634', GO2 = '#5d3624';
 function veTem(g, x, y, w, rot = 0, o = {}) { // tem buu kien: rang cua, khung do son, hinh tau nho
   const h = w * .78; g.save(); g.translate(x, y); g.rotate(rot);
@@ -325,7 +325,7 @@ function veVali(g, x, y, n, k = 1, rot = 0) { // va li da nho, tam (x, y); tem d
 const VY = ch => ch.D.sy + 138;
 function omVali(ch, face, n) { const y = VY(ch); return { hl: tayToi(ch, -1, -34, y - 68, face), hr: tayToi(ch, 1, 34, y - 68, face), armFront: [-1, 1], cam: { l: { truc: Math.PI / 2, m: -1 }, r: { truc: Math.PI / 2 }, ve: g => veVali(g, 0, y, n, .92) } }; }
 const xachVali = (n, k = .62) => ({ hr: [46, 128], nam: { r: { truc: Math.PI / 2 } }, or: (g, x, y) => veVali(g, x, y + 54 * k + 8, n, k) });
-function nhan(g, x, y, txt, cao = 64, bg = GIAY, fg = '#3a2418') { g.save(); g.font = `800 ${cao}px "Be Vietnam Pro", sans-serif`; const w = g.measureText(txt).width + cao; g.restore(); R(g, x - w / 2, y - cao * .82, w, cao * 1.64, cao * .26, bg); St(g, 6, '#3a2418'); chu(g, txt, x, y + cao * .04, cao, { fill: fg, lw: 0 }); }
+function nhan(g, x, y, txt, cao = 64, bg = GIAY, fg = '#3a2418') { g.save(); g.font = FONT(cao); const w = g.measureText(txt).width + cao; g.restore(); R(g, x - w / 2, y - cao * .82, w, cao * 1.64, cao * .26, bg); St(g, 6, '#3a2418'); chu(g, txt, x, y + cao * .04, cao, { fill: fg, lw: 0 }); }
 function tiaNo(g, sx, sy, k, r) { if (k <= 0 || k >= 1) return; for (let j = 0; j < 8; j++) { const q = j * TAU / 8 + .4, r0 = r + 45 * k; line(g, [[sx + Math.cos(q) * r0, sy + Math.sin(q) * r0], [sx + Math.cos(q) * (r0 + 34 * (1 - k)), sy + Math.sin(q) * (r0 + 34 * (1 - k))]], 8, '#ffe05a'); } }
 function baoThu(g, x, y, s, rot = 0, mau = GIAY) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); R(g, -44, -28, 88, 56, 5, mau); St(g, 3.5, '#7a5a40'); line(g, [[-42, -24], [0, 6], [42, -24]], 3.5, '#a08060'); R(g, 20, -22, 17, 14, 2, DO); g.restore(); }
 function baoBo(g, x, y, s = 1, seed = 1) { // bao thu vai bo co soc, co buoc day
@@ -339,7 +339,7 @@ function baoBo(g, x, y, s = 1, seed = 1) { // bao thu vai bo co soc, co buoc day
   g.restore(); }
 function vanSan(g, C, x0, x1, c0 = '#a8713f', c1 = '#6a4026', xa = 420) { // san van go theo phoi canh; xa = Z chan tuong (san dung o do, khong de len tuong)
   dat(g, C, c0, c1, xa, 0, { kind: 'phang', rai: false });
-  for (let X = x0; X <= x1; X += 150) { const a = proj(C, X, 0, xa), b = proj(C, X, 0, -300); line(g, [[a[0], a[1]], [b[0], b[1]]], 3, rgba('#3a1f10', .35)); }
+  for (let X = x0; X <= x1; X += 150) { const a = proj(C, X, 0, xa), b = proj(C, X, 0, C.cz - F + 100); line(g, [[a[0], a[1]], [b[0], b[1]]], 3, rgba('#3a1f10', .35)); }
 }
 // buu cuc: tuong van, o chia thu, quay go
 function buuCuc(g, C, t, o = {}) {
@@ -441,7 +441,7 @@ function toaThu(x, a, o = {}) { // toa thu: go sam xanh, cua lua giua, chu vang
   R(x, -300, -316, 600, 236, 14, lg(x, 0, -316, 0, -80, ['#3f6a52', '#2c4c3c'])); St(x, 6, '#14261c');
   R(x, -318, -346, 636, 42, 20, '#4a4454'); St(x, 5, '#14101a'); R(x, -280, -366, 560, 26, 12, '#5a5464'); St(x, 4, '#14101a');
   R(x, -300, -286, 600, 8, 2, '#d9b45a'); R(x, -300, -130, 600, 8, 2, '#d9b45a');
-  chu(x, 'UNITED STATES MAIL', 0, -298, 21, { fill: '#f0d37a', lw: 0 }); chu(x, 'RAILWAY POST OFFICE', 0, -106, 24, { fill: '#f0d37a', lw: 0 });
+  chu(x, 'UNITED STATES MAIL', 0, -298, 21, { fill: '#f0d37a', lw: 0 }); chu(x, 'RAILWAY', -193, -106, 23, { fill: '#f0d37a', lw: 0 }); chu(x, 'POST OFFICE', 193, -106, 23, { fill: '#f0d37a', lw: 0 }); // hai ben cua lua, khong bi cua che
   for (const X of [-250, -170, 130, 210]) { R(x, X, -262, 52, 86, 7, '#ffe2a0'); St(x, 5, '#14261c'); line(x, [[X + 26, -262], [X + 26, -176]], 4, '#14261c'); }
   if (o.may) { x.save(); x.beginPath(); x.rect(-172, -262, 52, 86); x.clip(); x.translate(-144, -172); x.scale(.22, .22); E(x, 0, -250, 100, 96, '#7a4526'); E(x, 0, -232, 80, 76, '#ffd9bd'); E(x, -30, -236, 11, 14, '#2a1a20'); E(x, 30, -236, 11, 14, '#2a1a20'); curve(x, -30, -200, 0, -176, 30, -200, 9, '#8a3a3a'); curve(x, -96, -276, 0, -384, 96, -276, 44, '#a83a48'); E(x, 88 + Math.sin(a * .7) * 26, -190, 30, 30, '#ffd9bd'); x.restore(); }
   R(x, -62, -272, 124, 180, 6, '#24392e'); St(x, 5, '#14261c'); line(x, [[0, -272], [0, -92]], 5, '#14261c'); for (const sd of [-1, 1]) R(x, sd * 36 - 17, -250, 34, 54, 5, '#ffe2a0');
