@@ -14,7 +14,7 @@ Công cụ: `scripts/phude.py` trong thư mục skill này (`python3 -I SKILL/sc
 ## Quy trình
 1. `phude.py nghe VIDEO_HOẶC_LINK`. Video dài: chạy nền (nohup) rồi chờ. Nhiều video: đặt `PHUDE_W` riêng cho mỗi video. Link được tải bằng `tai.py` của skill tai-media-mxh.
 2. Đọc `nghe.txt` (lời kèm mốc từng từ). Video có chữ sẵn trên hình: đọc `chu*.png` (số đỏ = 1/100 giây, mỗi khung cách khoảng 1 giây), lấy chữ và mốc theo đó.
-3. Kiểm chéo: bắt buộc khi video tiếng Trung có đoạn p thấp, tiếng cười, nhạc nền, hoặc người dùng xin; không chạy cho video nghe rõ. `python3 -I SKILL/scripts/kiemcheo.py $PHUDE_W --lang zh` (SenseVoice, FireRedASR2; tải khoảng 1,6 GB lần đầu). Thêm `--tiny` chỉ khi người dùng xin TinyASR. Đọc `cheo.txt` theo mục Kiểm chéo.
+3. Kiểm chéo: bắt buộc khi video tiếng Trung có đoạn p thấp, tiếng cười, nhạc nền, hoặc người dùng xin; không chạy cho video nghe rõ. `python3 -I SKILL/scripts/kiemcheo.py --lang zh` (cùng thư mục làm việc và `PHUDE_W` như `phude.py`; SenseVoice, FireRedASR2, tải khoảng 1,6 GB lần đầu). Thêm `--tiny` chỉ khi người dùng xin TinyASR. Đọc `cheo.txt` theo mục Kiểm chéo.
 4. Điền `cau.txt` (`bắt đầu|kết thúc|bản dịch|1 có người nói, 0 chữ trên hình`). Mỗi dòng đúng một câu nói, không gộp; câu dài thì tách theo mốc từng từ. Đoạn hát chỉ ghi `♪ nhạc ♪`, không chép hay dịch lời. Nghe không ra thì bỏ trống, không bịa.
 5. `phude.py ra`, rà sai nghĩa, ngôi xưng, tên; sửa theo cảnh báo.
 6. `phude.py dung` (`--le`: khoảng cách phụ đề tới đáy, tính theo tỷ lệ chiều cao, mặc định 0.14; đổi khi đè chữ gốc).
