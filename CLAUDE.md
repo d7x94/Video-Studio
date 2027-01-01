@@ -8,6 +8,8 @@ Repo có nhiều skill, mỗi skill một thư mục và một zip: `video-studi
 
 `thu-bong-3d/` gọi `an-du-3d/scripts/chay.py`, nạp `kit.py`, `lib.py`, `sub.py`, `chay_moc.py`, `chuan_bi.py` của `an-du-3d` (`hau_ky.py` bọc `sub.draw`) và gọi `tts.py`, `khoa_kich_ban.py`, `ma_khang_dinh.py` của `video-studio`, không chép lại: đổi các phần này thì dựng lại `thu-bong-3d/vi-du/cho-noi` cả hai khổ và chạy `thu_bong.py cham`. Đóng gói bằng `bash tools/package_thu_bong_3d.sh`.
 
+`phu-de-video/` (phụ đề nhanh; gọi `scripts/lay_asr.py` của `video-studio` và `scripts/tai.py` của `tai-media-mxh`) và `tai-media-mxh/` (tải media, dùng độc lập): đổi cách gọi hai script đó thì sửa cả `phu-de-video/scripts/phude.py`. Đóng gói bằng `bash tools/package_tien_ich.sh TEN_SKILL`.
+
 Repo là bản gốc của skill `video-studio`. Thư mục `video-studio/` phải luôn đúng như sẽ cài vào claude.ai.
 
 - Trao đổi và viết tài liệu bằng tiếng Việt. Ghi chú trong script viết không dấu (giữ như các file hiện có).
