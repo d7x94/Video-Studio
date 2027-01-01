@@ -1,5 +1,15 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.31.0] - 2027-01-01
+
+- `hq/kho-vat.js` (`VAT.*`) thêm 21 hình từ hai video giao ngày 01/01 (sa mạc Ténéré: cây keo, lạc đà, người trùm khăn, xe tải cũ, lòng đất có rễ; nấm nhầy: đĩa thí nghiệm, mạng ống, sơ đồ tàu). Bảng tra `references/kho-vat.md`, xem thử `hq/xem_vat.js`.
+- `VAT.tuareg` là bản đã sửa: khăn là một khối liền, không đè lên đầu nhân vật thường.
+- Soát hình thêm `TAY-GAP-NGAN`: tay khai quá gần vai ở ngoài thân làm khuỷu phình ra. Không báo tư thế có chủ ý: chống nạnh `[±20, 60]`, và trẻ em (tay ngắn, khóc ăn vạ `[±50, 58]`; đã có `TAY-CUT`).
+
+## [0.30.0] - 2027-01-01
+
+- Kho vật `hq/kho-vat.js` thêm 25 hàm rút từ lô 6 video: cừu, vịt, gà trống, lồng liễu gai, khinh khí cầu 1783, cung điện; sên biển Elysia, tảo, lục lạp; cá lóc, ổ bánh mì; khóa điện báo, pin ướt, tia điện, cực quang, mặt trời có vết, cột điện; tàu Gemini, bánh kẹp, phi hành gia; hạt, cây, buồng, lá chà là, Masada. `xem_vat.js` có ô cho từng hàm.
+
 ## [0.29.1] - 2026-12-31
 
 - Sửa tóc xõa `hairStyle: 'long'` và `'raincoat'` khai qua `nv()`: mảng tóc sau lưng vẽ đè lên thân nên trùm kín cổ và ngực như khăn (thấy ở mẫu `vi-du/hq-dien`). Nay vẽ sau thân khi nhìn thẳng, chếch; nhìn từ sau lưng giữ như cũ. `tools/kiem_chibi25d_hq.js` kiểm thứ tự lớp.

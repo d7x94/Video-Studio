@@ -66,6 +66,14 @@ for (const [a, b] of [[56, 54], [84, 80]]) for (const side of [-1, 1]) {
   for (const [hl, hr] of [[[-44, 16], [44, 16]], [[-46, 6], [46, 6]], [[-62, -4], [62, -4]]]) assert(be(hl, hr), `khong bat tay cut ${hr}`);
   for (const [hl, hr] of [[[-50, 58], [50, 58]], [[-86, 6], [86, 6]], [undefined, [82, -30]], [[-24, 72], [24, 72]]]) assert(!be(hl, hr), `bat nham tay ${hr}`);
 }
+// TAY-GAP-NGAN: ban tay sat vai o ngoai than, khuyu phinh ra nhu tay gay
+{
+  const c = vm.createContext({});
+  vm.runInContext(lay('soat.js', 'function tayGap(') + ';this.f = tayGap;', c);
+  for (const hr of [[30, 80], [50, 60]]) assert(c.f({ age: 'adult' }, { hr }), `khong bat tay gap ${hr}`);
+  for (const st of [{ hr: [15, 148] }, { hr: [135, -15] }, { hr: [-30, 60] }, { hr: [30, 80], cam: {} }, { hr: [30, 80], or: () => 0 }, { hr: [30, 80], view: 'side' }, { hl: [-20, 60], hr: [20, 60] }, {}]) assert(!c.f({ age: 'adult' }, st), `bat nham tay ${JSON.stringify(st)}`);
+  assert(!c.f({ age: 'kid' }, { hl: [-50, 58], hr: [50, 58] }), 'bat nham tre em khoc an va');
+}
 // file canh mau va bo hq dung chung mot khong gian ten: khai trung `const` la video khong dung duoc
 {
   const truoc = fs.readFileSync(path.join(HQ, 'render.js'), 'utf8').match(/const truoc = \[([^\]]+)\]/)[1].match(/[\w-]+\.js/g);
