@@ -105,3 +105,7 @@ Thư mục `tieu-pham-viet/` là một skill đóng gói riêng (zip, `VERSION`,
 ## thu-bong-3d (thú bông 3D kể chuyện có số liệu)
 
 Thư mục `thu-bong-3d/` là một skill đóng gói riêng (zip, `VERSION`, `CHANGELOG.md` riêng) cho video kể chuyện vui 60 đến 240 giây, hai khổ 9:16 và 16:9 bố cục riêng (giao cả hai hoặc một khổ): trâu, vịt, heo bông có lông, máy một mạch không cắt, đạo cụ khóa đúng tiếng nói, trò đùa cài sớm trả cuối, cú khựng tối trước kết. Một lệnh `thu-bong-3d/scripts/thu_bong.py` từ soát kịch bản đến gói giao, có bước chấm 7 yếu tố rút từ 2 clip mẫu người dùng gửi (`references/phan-tich-clip-mau.md`, chỉ học cách làm). Cần cài kèm **hai** skill: `video-studio` (giọng, mốc tiếng, khóa kịch bản, chuẩn âm) và `an-du-3d` (bộ dựng hình, nhạc, phụ đề, gói giao). Nhân vật, bối cảnh, chất liệu tự dựng bằng mã, không dùng mô hình hay ảnh tải về. Bối cảnh có sẵn: chợ nổi miền Tây, làng Bắc Bộ. Ví dụ: `thu-bong-3d/vi-du/cho-noi/`. Đóng gói: `bash tools/package_thu_bong_3d.sh` (ra `dist/thu-bong-3d.zip`).
+
+## phu-de-video và tai-media-mxh (tiện ích)
+
+`tai-media-mxh/` tải một bài từ TikTok, Instagram, Facebook, Threads, Kuaishou, Douyin bằng `scripts/tai.py`, chỉ dùng cho nội dung người dùng có quyền sử dụng. `phu-de-video/` làm phụ đề tiếng Việt cho video có sẵn bằng `scripts/phude.py`; cần cài kèm `video-studio` để tải mô hình và `tai-media-mxh` khi đầu vào là link. Đóng gói: `bash tools/package_tien_ich.sh phu-de-video` hoặc `tai-media-mxh` (ra `dist/<tên>.zip`).

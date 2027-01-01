@@ -1490,4 +1490,25 @@ pass "thu-bong-3d: soat kich ban, bat loi, nguon, ban video cu"
 node "$ROOT/tools/kiem_dao_dien.js" || loi "kiem_dao_dien"
 pass "chibi25d dao-dien: moc, gia tri dong, file canh mau"
 
+python3 -I - "$ROOT" <<'PY' || loi "phu-de-video, tai-media-mxh"
+import sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path[:0] = [str(root / "tai-media-mxh" / "scripts"), str(root / "phu-de-video" / "scripts")]
+import phude, tai
+assert tai.platform_of("https://v.kuaishou.com/x") == "kuaishou"
+assert tai.platform_of("https://kuaishou.com.example.org/x") is None
+def lenh(url):
+    return [[" ".join(c) for c in g] for g in tai.plan(url, tai.platform_of(url), Path("o"), None)]
+assert "kuaishou_share.py" in lenh("https://v.kuaishou.com/x")[0][0]
+assert "douyin_share.py" in lenh("https://v.douyin.com/x")[0][0]
+assert "gallery_dl" in lenh("https://www.tiktok.com/@a/photo/1")[0][0]
+assert "yt_dlp" in lenh("https://www.tiktok.com/@a/video/1")[0][0]
+assert len(lenh("https://www.instagram.com/p/x/")) == 2
+assert phude.ts(3661.5) == "01:01:01,500"
+assert phude.warnings([(0, 1, "a"), (1, 2, "b")], 5) == []
+assert len(phude.warnings([(0, 2, "a"), (1, 1.5, "x" * 90)], 5)) == 3
+PY
+pass "phu-de-video, tai-media-mxh: chon cong cu theo link, moc srt, canh bao phu de"
+
 echo "Tat ca dat."
