@@ -63,3 +63,28 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.toaThap(x, t, o = {})` | toa thap van phong chan cot (cao ~1500, goc o chan) |
 | `VAT.nhaTho(x, px, m = 'chieu')` | nha tho nho (goc y = 0 la chan) |
 | `VAT.dienThoai(x, px, py, s, rot = 0)` | ong nghe dien thoai do |
+| `VAT.cuu(g, x, y, s, t, o = {})` | cừu (o.da: đá) |
+| `VAT.vit(g, x, y, s, t, o = {})` | vịt |
+| `VAT.gaTrong(g, x, y, s, t, o = {})` | gà trống |
+| `VAT.longLieu(g, x, y, w, h, o = {})` | lồng liễu gai |
+| `VAT.khinhCau(g, x, y, r, t, o = {})` | khinh khí cầu Montgolfier 1783 (o.cang, o.rach) |
+| `VAT.cungDien(g, x, y, s)` | cung điện kiểu Versailles |
+| `VAT.senXanh(g, x, y, s, t, o = {})` | sên biển Elysia (o.tach: đầu rời thân, o.moc: thân mọc lại) |
+| `VAT.taoChum(g, x, y, s, t, sd, o = {})` | chùm tảo biển |
+| `VAT.lucLap(g, x, y, r, rot, sang = 0)` | lục lạp |
+| `VAT.caLoc(g, x, y, s, goc, t, o = {})` | cá lóc, nhìn hơi nghiêng từ trên |
+| `VAT.banhMiNuaO(g, x, y, s, rot = 0, o = {})` | nửa ổ bánh mì |
+| `VAT.khoaDienBao(g, x, y, s, t, o = {})` | khóa gõ điện báo (o.go: đang gõ) |
+| `VAT.pinUot(g, x, y, s, o = {})` | bình pin ướt thế kỷ 19 |
+| `VAT.tiaDien(g, x0, y0, x1, y1, t, seed = 1, w = 9)` | tia điện giữa hai điểm |
+| `VAT.cucQuang(g, t, a = 1, y0 = 200)` | cực quang |
+| `VAT.matTroiVet(g, x, y, r, t, o = {})` | mặt trời có vết đen |
+| `VAT.cotDien(g, x, y, h)` | cột dây điện báo |
+| `VAT.tauGemini(g, x, y, s, rot, t, o = {})` | tàu Gemini |
+| `VAT.banhKep(g, x, y, s, rot = 0, o = {})` | bánh mì kẹp thịt bò muối (o.can: đã cắn) |
+| `VAT.phiCong(g, x, y, s, t, o = {})` | phi hành gia thập niên 1960, nửa người; (x, y) giữa vai |
+| `VAT.hatChaLa(g, x, y, s, rot = 0, o = {})` | hạt chà là (o.ngu: nhắm mắt, o.nut: nứt) |
+| `VAT.cayChaLa(g, x, y, s, t, o = {})` | cây chà là (o.lon 0..1, o.qua 0..1) |
+| `VAT.buongChaLa(g, x, y, s, t, k = 1)` | buồng quả chà là |
+| `VAT.tauLa(g, x, y, a, len, rong, col, t = 0, ru = .5)` | một tàu lá chà là |
+| `VAT.masada(g, t, dx = 0)` | nền: cao nguyên Masada, Biển Chết |

@@ -571,5 +571,324 @@ function nhaTho(x, px, m = 'chieu') { const d = MAU[m].den; poly(x, [[px - 120, 
 function dt(x, px, py, s, rot = 0) { x.save(); x.translate(px, py); x.rotate(rot); x.scale(s, s); R(x, -16, -52, 32, 104, 16, '#c8383c'); disc(x, 0, -42, 24, 18, '#c8383c'); disc(x, 0, 42, 24, 18, '#c8383c'); x.restore(); }
 Object.assign(M, { toaThap: thap, nhaTho, dienThoai: dt });
 })();
+
+// ---------- cuu, vit, gaTrong, longLieu, khinhCau, cungDien  (nguon: lo 6 video 2027-01-01, cuu bay khinh khi cau 1783) ----------
+(() => {
+const NAU = '#5a3418';
+// ---------- con vat ve rieng ----------
+function chum(g, x, y, r, n, col, vien, seed = 3) { const R_ = rng(seed); for (let i = 0; i < n; i++) { const a = i / n * 6.283, rr = r * (.78 + .2 * R_()); E(g, x + Math.cos(a) * rr, y + Math.sin(a) * rr * .72, r * .34, r * .3, vien); } E(g, x, y, r * .98, r * .74, vien); for (let i = 0; i < n; i++) { const a = i / n * 6.283; E(g, x + Math.cos(a) * r * .78, y + Math.sin(a) * r * .56, r * .29, r * .26, col); } E(g, x, y, r * .9, r * .66, col); }
+function matTron(g, x, y, r, mo = 1) { if (mo < .25) { curve(g, x - r, y, x, y + r * .5, x + r, y, r * .45, '#241408'); return; } E(g, x, y, r, r * 1.15 * mo, '#241408'); E(g, x - r * .3, y - r * .4, r * .36, r * .36, '#fff'); }
+// cuu: goc (x,y) giua than duoi chan; quay phai
+function cuu(g, x, y, s, t, o = {}) {
+  const chop = ((t * .9 + (o.p || 0)) % 3.1) < .12 ? .1 : 1, da = o.da || 0, an = o.an || 0;
+  g.save(); g.translate(x, y); g.scale(s * (o.lat ? -1 : 1), s);
+  const chan = (cx, dy, goc, toi_) => { g.save(); g.translate(cx, -78); g.rotate(goc); R(g, -11, 0, 22, 74 + dy, 9, toi_ ? '#b88a62' : '#d9ab80'); St(g, 4, NAU); R(g, -12, 62 + dy, 24, 18, 6, '#4a3020'); g.restore(); };
+  chan(-58, 0, -da * .25, true); chan(36, 0, 0, true); if (da > .05) { g.save(); g.translate(-42, -104); g.rotate(da * 1.62); R(g, -14, 0, 28, 58 + 44 * da, 12, '#d9ab80'); St(g, 4, NAU); R(g, -16, 52 + 44 * da, 32, 22, 7, '#4a3020'); g.restore(); }
+  chum(g, -64 - 8 * da, -128, 26, 8, '#f3e9d4', '#8a6c4c', 9);
+  chum(g, -8, -118, 82, 20, '#fbf3e0', '#8a6c4c', 4);
+  for (const [a, b] of [[-44, -138], [-6, -150], [28, -128], [-28, -100], [6, -96]]) curve(g, a - 13, b, a, b - 14, a + 13, b, 4, '#dccaa6');
+  if (da <= .05) chan(-34, 0, da, false); chan(52, 0, 0, false);
+  g.save(); g.translate(62 + an * 58, -168 + an * 104); g.rotate(an * .22 + .03 * Math.sin(t * 2));
+  for (const sd of [-1, 1]) { g.save(); g.translate(sd * 46, -10); g.rotate(sd * (.5 + .08 * Math.sin(t * 3 + sd))); E(g, sd * 18, 0, 30, 15, '#c99870'); g.beginPath(); g.ellipse(sd * 18, 0, 30, 15, 0, 0, 6.29); St(g, 4, NAU); E(g, sd * 19, 1, 17, 7, '#f2b9a8'); g.restore(); }
+  g.beginPath(); g.ellipse(0, 6, 50, 58, 0, 0, 6.29); g.fillStyle = lg(g, 0, -50, 0, 64, ['#e8bc90', '#cf9a6e']); g.fill(); St(g, 5, NAU);
+  chum(g, 0, -46, 36, 11, '#fbf3e0', '#8a6c4c', 12);
+  matTron(g, -19, -4, 8.5, chop); matTron(g, 19, -4, 8.5, chop);
+  E(g, 0, 36, 25, 19, '#e8c0a0'); E(g, -7, 30, 3.5, 4.5, NAU); E(g, 7, 30, 3.5, 4.5, NAU);
+  const nhai = o.nhai ? Math.abs(Math.sin(t * 9)) * 5 : 0; curve(g, -10, 42, 0, 50 + nhai, 10, 42, 3.5, NAU); if (o.tu_dac) { curve(g, -30, -22, -18, -28, -8, -20, 4.5, NAU); curve(g, 30, -22, 18, -28, 8, -20, 4.5, NAU); }
+  if (o.co) { for (const dx of [-12, -2, 8]) line(g, [[dx, 46], [dx - 14 + 4 * Math.sin(t * 9 + dx), 68]], 4.5, '#4f9a3c'); }
+  g.restore();
+  if (o.huy) { line(g, [[36, -112], [62, -46]], 11, '#2b5aa8'); line(g, [[96, -116], [62, -46]], 11, '#2b5aa8'); E(g, 62, -36, 24, 24, '#ffd24a'); g.beginPath(); g.arc(62, -36, 24, 0, 6.29); St(g, 4, '#8a6410'); E(g, 62, -36, 10, 10, '#f0b020'); }
+  g.restore();
+}
+function vit(g, x, y, s, t, o = {}) {
+  g.save(); g.translate(x, y); g.scale(s * (o.lat ? -1 : 1), s);
+  for (const dx of [-14, 18]) { line(g, [[dx, -30], [dx, -6]], 8, '#e8881c'); g.beginPath(); g.moveTo(dx - 8, -10); g.lineTo(dx + 26, 2); g.lineTo(dx - 8, 2); g.closePath(); g.fillStyle = '#f29a26'; g.fill(); St(g, 3, '#8a5008'); }
+  g.beginPath(); g.moveTo(-86, -78); g.bezierCurveTo(-60, -90, -20, -104, 22, -96); g.bezierCurveTo(70, -86, 66, -24, 6, -22); g.bezierCurveTo(-46, -20, -70, -44, -86, -78); g.closePath(); g.fillStyle = lg(g, 0, -100, 0, -22, ['#fffdf4', '#e6dcc4']); g.fill(); St(g, 4.5, '#7a6448');
+  g.beginPath(); g.moveTo(-40, -70); g.bezierCurveTo(0, -88, 36, -60, 4, -44); g.bezierCurveTo(-18, -34, -44, -50, -58, -62); g.closePath(); g.fillStyle = '#efe6d0'; g.fill(); St(g, 3.5, '#9a8464');
+  const nh = 3 * Math.sin(t * 3 + 1);
+  curve(g, 26, -84, 50, -96, 42, -118 + nh, 40, '#7a6448'); curve(g, 26, -82, 50, -96, 42, -118 + nh, 33, '#fbf6e8');
+  E(g, 46, -128 + nh, 32, 29, '#fffdf4'); g.beginPath(); g.ellipse(46, -128 + nh, 32, 29, 0, 0, 6.29); St(g, 4, '#7a6448');
+  g.beginPath(); g.moveTo(68, -136 + nh); g.quadraticCurveTo(116, -128 + nh, 112, -116 + nh); g.quadraticCurveTo(92, -112 + nh, 70, -116 + nh); g.closePath(); g.fillStyle = '#f7a128'; g.fill(); St(g, 3.5, '#8a5008'); line(g, [[74, -123 + nh], [108, -120 + nh]], 2.5, '#8a5008');
+  matTron(g, 52, -134 + nh, 6, ((t + 1) % 2.7) < .12 ? .1 : 1);
+  g.restore();
+}
+function ga(g, x, y, s, t, o = {}) {
+  g.save(); g.translate(x, y); g.scale(s * (o.lat ? -1 : 1), s);
+  for (const dx of [-8, 20]) { line(g, [[dx, -48], [dx, -6]], 7, '#d99a20'); for (const a of [-14, 2, 18]) line(g, [[dx, -6], [dx + a, 1]], 5, '#d99a20'); }
+  [['#1d5c4c', -92, -168, 20], ['#2a7a52', -114, -140, 18], ['#163f4a', -122, -104, 17], ['#8a2c18', -108, -82, 14]].forEach(([c, ex, ey, w], i) => curve(g, -30, -80, -74 + i * 4, ey - 24, ex + 4 * Math.sin(t * 2 + i), ey + 22, w, c));
+  g.beginPath(); g.moveTo(-50, -88); g.bezierCurveTo(-20, -108, 24, -124, 38, -100); g.bezierCurveTo(66, -52, 18, -34, -14, -40); g.bezierCurveTo(-42, -46, -54, -66, -50, -88); g.closePath(); g.fillStyle = lg(g, 0, -120, 0, -36, ['#d8661e', '#8e3414']); g.fill(); St(g, 4.5, NAU);
+  if (o.dau) { g.save(); g.translate(-6, -82); g.rotate(.55); E(g, -6, 24, 40, 19, '#a8441a'); g.beginPath(); g.ellipse(-6, 24, 40, 19, 0, 0, 6.29); St(g, 4, NAU); R(g, -26, 12, 26, 26, 5, '#fff'); St(g, 3, '#8a857a'); line(g, [[-24, 14], [-2, 36]], 3, '#c8402c'); g.restore(); }
+  else { const dap = o.vo ? Math.sin(t * 26) * .8 : 0; g.save(); g.translate(-4, -84); g.rotate(.15 - dap); E(g, -16, 8, 40, 21, '#a8441a'); g.beginPath(); g.ellipse(-16, 8, 40, 21, 0, 0, 6.29); St(g, 4, NAU); for (let i = 0; i < 3; i++) curve(g, -40, 2 + i * 8, -16, 8 + i * 9, 12, 4 + i * 7, 3, '#5e230c'); g.restore(); }
+  const nh = o.gat ? Math.max(0, Math.sin(t * 7)) * 8 : 2 * Math.sin(t * 2.4);
+  g.save(); g.translate(30, -132 + nh);
+  for (const [a, b, r] of [[-10, -32, 11], [6, -36, 13], [20, -28, 10]]) { E(g, a, b, r, r, '#d92e22'); g.beginPath(); g.arc(a, b, r, 0, 6.29); St(g, 3.5, '#7a1208'); }
+  E(g, 4, -4, 29, 30, '#e8862a'); g.beginPath(); g.ellipse(4, -4, 29, 30, 0, 0, 6.29); St(g, 4.5, NAU); curve(g, -18, 8, 0, 44, 22, 14, 20, '#e8862a');
+  g.beginPath(); g.moveTo(28, -14); g.lineTo(56, -4); g.lineTo(28, 6); g.closePath(); g.fillStyle = '#ffc62a'; g.fill(); St(g, 3.5, '#8a5008');
+  E(g, 27, 16, 8, 14, '#d92e22');
+  if (o.dau) { curve(g, 4, -16, 12, -10, 22, -18, 4.5, '#241408'); E(g, 6, 8, 4, 7, '#8fd8ff'); } else matTron(g, 12, -10, 6.5);
+  g.restore(); g.restore();
+}
+function long_(g, x, y, w, h, o = {}) { // long lieu gai; (x,y) giua day. o.truoc: chi ve lan thanh truoc
+  if (!o.truoc) { R(g, x - w / 2, y - h, w, h, 14, rgba('#8a5a28', .25)); R(g, x - w / 2 - 14, y - 26, w + 28, 40, 12, '#a8742e'); St(g, 5, NAU); }
+  for (let i = 0; i <= 6; i++) { const px = x - w / 2 + i * w / 6; R(g, px - 6, y - h, 12, h - 12, 5, '#c9963e'); St(g, 3, '#7a5418'); }
+  for (const yy of [y - h, y - h * .52, y - 22]) { R(g, x - w / 2 - 10, yy - 11, w + 20, 24, 11, '#b98532'); St(g, 4, '#6e4a14'); for (let i = 0; i < Math.floor(w / 34); i++) line(g, [[x - w / 2 + i * 34, yy - 9], [x - w / 2 + i * 34 + 20, yy + 11]], 4, rgba('#6e4a14', .55)); }
+}
+// ---------- qua bong ----------
+function bongBay(g, x, y, r, t, o = {}) { // tam (x,y), ban kinh ngang r
+  const c = o.cang ?? 1, rx = r * lerp(.55, 1, c), ry = r * 1.16 * lerp(.6, 1, c);
+  const hinh = () => { g.beginPath(); g.moveTo(x, y - ry); g.bezierCurveTo(x + rx * .72, y - ry, x + rx, y - ry * .46, x + rx, y - ry * .04); g.bezierCurveTo(x + rx, y + ry * .46, x + rx * .42, y + ry * .74, x + rx * .2, y + ry); g.lineTo(x - rx * .2, y + ry); g.bezierCurveTo(x - rx * .42, y + ry * .74, x - rx, y + ry * .46, x - rx, y - ry * .04); g.bezierCurveTo(x - rx, y - ry * .46, x - rx * .72, y - ry, x, y - ry); g.closePath(); };
+  hinh(); g.fillStyle = rg(g, x - rx * .35, y - ry * .4, r * .1, r * 1.5, ['#bfe8fb', '#5fb4e4', '#2f7fb8', '#20587f']); g.fill();
+  g.save(); hinh(); g.clip();
+  for (const k of [-.66, -.3, .3, .66]) curve(g, x, y - ry, x + k * rx * 2.05, y - ry * .1, x + k * rx * .3, y + ry, r * .012, rgba('#10405f', .55));
+  const dai = (yy, h) => { g.beginPath(); g.moveTo(x - rx * 1.1, yy - h); g.quadraticCurveTo(x, yy + r * .2 - h, x + rx * 1.1, yy - h); g.lineTo(x + rx * 1.1, yy + h); g.quadraticCurveTo(x, yy + r * .2 + h, x - rx * 1.1, yy + h); g.closePath(); g.fillStyle = lg(g, x - rx, 0, x + rx, 0, ['#c89420', '#ffe27a', '#d9a52c', '#9a6c10']); g.fill(); St(g, r * .012, '#7a5008'); };
+  dai(y - ry * .56, r * .035); dai(y + ry * .34, r * .05);
+  for (let i = -3; i <= 3; i++) { const px = x + i * rx * .34, py = y + ry * .34 + r * .1 * (1 - (i / 3) ** 2); curve(g, px - rx * .17, py + r * .03, px, py + r * .24, px + rx * .17, py + r * .03, r * .028, '#f2c545'); E(g, px, py + r * .2, r * .03, r * .045, '#ffe27a'); }
+  // huy hieu tron vang: chu L long nhau
+  const hy = y - ry * .08; E(g, x, hy, r * .25, r * .29, '#f2c545'); g.beginPath(); g.ellipse(x, hy, r * .25, r * .29, 0, 0, 6.29); St(g, r * .022, '#8a5c0a'); E(g, x, hy, r * .18, r * .22, '#2b6fa8');
+  for (const sd of [-1, 1]) { curve(g, x + sd * r * .09, hy - r * .11, x - sd * r * .01, hy - r * .15, x - sd * r * .02, hy + r * .12, r * .026, '#ffe27a'); curve(g, x - sd * r * .02, hy + r * .12, x + sd * r * .04, hy + r * .06, x + sd * r * .11, hy + r * .12, r * .026, '#ffe27a'); } g.beginPath(); g.moveTo(x - r * .14, y - ry * .08 - r * .27); for (const [a, b] of [[-.17, -.4], [-.07, -.34], [0, -.44], [.07, -.34], [.17, -.4], [.14, -.27]]) g.lineTo(x + r * a, hy + r * b); g.closePath(); g.fillStyle = '#ffd24a'; g.fill(); St(g, r * .014, '#8a5c0a');
+  for (let i = 0; i < 12; i++) { const a = i * .5236; E(g, x + Math.cos(a) * r * .34, hy + Math.sin(a) * r * .38, r * .025, r * .025, '#ffe27a'); }
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const px = x + sd * rx * (.52 + .11 * i), py = y - ry * .2 + i * r * .11; E(g, px, py, r * .045, r * .022, '#f2c545', sd * (.6 + i * .2)); }
+  if (o.rach) { const k = o.rach, px = x + rx * .34, py = y - ry * .46, q = r * k; const d = pts => { g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(px + q * a, py + q * b) : g.moveTo(px + q * a, py + q * b)); g.closePath(); };
+    d([[-.06, -.34], [.07, -.17], [.25, -.2], [.15, -.02], [.29, .15], [.08, .13], [.03, .34], [-.09, .12], [-.27, .15], [-.15, -.03], [-.24, -.2], [-.06, -.13]]); g.fillStyle = rg(g, px, py, 2, q * .3, ['#061016', '#1e3a4c']); g.fill(); St(g, r * .02, '#e8f6ff');
+    d([[.25, -.2], [.15, -.02], [.29, .15], [.36, .02]]); g.fillStyle = '#7cc0e8'; g.fill(); St(g, r * .012, '#163f5c'); d([[-.27, .15], [-.09, .12], [.03, .34], [-.17, .36]]); g.fillStyle = '#4a94c4'; g.fill(); St(g, r * .012, '#163f5c'); }
+  g.restore();
+  hinh(); St(g, Math.max(3, r * .018), '#163f5c');
+  g.beginPath(); g.ellipse(x - rx * .42, y - ry * .5, rx * .12, ry * .2, .6, 0, 6.29); g.fillStyle = rgba('#ffffff', .35); g.fill();
+  R(g, x - rx * .22, y + ry - 6, rx * .44, r * .1, 6, '#b98532'); St(g, 4, '#6e4a14');
+}
+function cungDien(g, x, y, s) { // chan giua o (x,y)
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const khoiNha = (cx, w, h, sau_) => { R(g, cx - w / 2, -h, w, h, 3, lg(g, 0, -h, 0, 0, sau_ ? ['#d9b47a', '#c29a62'] : ['#f0d39a', '#d9b276'])); St(g, 3, '#8a6838');
+    g.beginPath(); g.moveTo(cx - w / 2 - 8, -h); g.lineTo(cx - w / 2 + 22, -h - 52); g.lineTo(cx + w / 2 - 22, -h - 52); g.lineTo(cx + w / 2 + 8, -h); g.closePath(); g.fillStyle = '#5a6c84'; g.fill(); St(g, 3, '#38465a');
+    R(g, cx - w / 2 - 6, -h - 4, w + 12, 9, 2, '#fbeac4'); R(g, cx - w / 2, -h * .42, w, 7, 2, '#fbeac4');
+    for (let px = cx - w / 2 + 16; px < cx + w / 2 - 14; px += 34) { for (const [yy, hh] of [[-h + 18, h * .34], [-h * .36, h * .28]]) { R(g, px, yy, 17, hh, 8, '#4a5a72'); St(g, 2.5, '#fbeac4'); line(g, [[px + 8.5, yy + 4], [px + 8.5, yy + hh - 2]], 1.5, '#cfe0f0'); } R(g, px + 24, -h + 8, 4, h - 16, 2, rgba('#fbeac4', .8)); }
+    for (let px = cx - w / 2 + 40; px < cx + w / 2 - 30; px += 90) { R(g, px - 8, -h - 34, 16, 20, 4, '#fbeac4'); E(g, px, -h - 24, 5, 5, '#38465a'); } };
+  khoiNha(-470, 300, 210, true); khoiNha(470, 300, 210, true); khoiNha(0, 460, 250);
+  g.beginPath(); g.moveTo(-110, -250); g.lineTo(0, -330); g.lineTo(110, -250); g.closePath(); g.fillStyle = '#f0d39a'; g.fill(); St(g, 4, '#8a6838'); E(g, 0, -278, 17, 17, '#fff'); g.beginPath(); g.arc(0, -278, 17, 0, 6.29); St(g, 4, '#c89420'); line(g, [[0, -278], [0, -290]], 3, '#333'); line(g, [[0, -278], [9, -274]], 3, '#333');
+  for (let px = -590; px <= 590; px += 30) { line(g, [[px, -50], [px, 4]], 5, '#8a6410'); E(g, px, -54, 4.5, 8, '#ffd24a'); } line(g, [[-600, -34], [600, -34]], 5, '#c89420'); line(g, [[-600, -6], [600, -6]], 5, '#c89420');
+  g.restore();
+}
+function day(g, x0, y0, x1, y1) { line(g, [[x0, y0], [x1, y1]], 6, '#6e4a14'); }
+Object.assign(M, { cuu, vit, gaTrong: ga, longLieu: long_, khinhCau: bongBay, cungDien });
+})();
+
+// ---------- senXanh, taoChum, lucLap  (nguon: lo 6 video 2027-01-01, sen bien Elysia) ----------
+(() => {
+function tao(g, x, y, s, t, sd, o = {}) {
+  const r = rng(sd);
+  for (let b = 0; b < (o.n || 6); b++) { let px = x + (r() - .5) * 90 * s, py = y + (r() - .5) * 18 * s, a = -1.57 + (b - 2.5) * .26 + (r() - .5) * .3; const len = 4 + (r() * 4 | 0);
+    for (let k = 0; k < len; k++) { a += (r() - .5) * .45 + .05 * Math.sin(t * 1.2 + b + k * .5); const d = 46 * s; const nx = px + Math.cos(a) * d, ny = py + Math.sin(a) * d; const c = ['#2f7f45', '#46a052', '#6cbd55', '#8fd063'][(r() * 4) | 0];
+      E(g, nx, ny, 30 * s, 24 * s, c, a); g.beginPath(); g.ellipse(nx, ny, 30 * s, 24 * s, a, 0, 6.29); St(g, 2.5, '#1f5a36'); E(g, nx - 8 * s, ny - 8 * s, 11 * s, 7 * s, rgba('#d9ff9a', .35), a); px = nx; py = ny; } }
+}
+// vat lung xep nep: duong vien luon song
+function nep(g, pts, amp, t, pha) { const out = []; for (let i = 0; i <= 140; i++) { const k = i / 140, p = bez(pts, k), q = bez(pts, Math.min(1, k + .01)), o = bez(pts, Math.max(0, k - .01)), dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (Math.sin(k * 24 + pha + Math.sin(t * 2.2 + k * 8) * .7) + .1 * Math.sin(k * 51 + pha * 2 + t * 1.4)) * amp * Math.sin(Math.PI * clamp(k * .9 + .05)); out.push([p[0] + dy / d * w + Math.cos(k * 17 + t * 1.5) * amp * .25, p[1] - dx / d * w]); } return out; }
+function bez(p, k) { const u = 1 - k; return [u * u * u * p[0][0] + 3 * u * u * k * p[1][0] + 3 * u * k * k * p[2][0] + k * k * k * p[3][0], u * u * u * p[0][1] + 3 * u * u * k * p[1][1] + 3 * u * k * k * p[2][1] + k * k * k * p[3][1]]; }
+function duong(g, pts) { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); }
+const CHAM = (() => { const r = rng(12); return Array.from({ length: 70 }, () => [r(), r(), r()]); })();
+const DA = ['#eef0b4', '#cdd489', '#9fae5c'];
+// THAN: goc (0,0) = cho co (noi voi dau), keo dai sang trai
+function than(g, t, o = {}) {
+  const k = o.moc ?? 1; if (k <= .01) return; // do dai khi moc lai
+  g.save(); g.scale((.25 + .75 * k) * 1.07, (.2 + .8 * eout(k)) * .82); if (o.xam) g.filter = `saturate(${1 - o.xam * .75}) brightness(${1 - o.xam * .22})`; else if (k < .97) g.filter = 'brightness(1.16) saturate(1.3)';
+  const L = 560, sq = Math.sin(t * 2.4) * 8;
+  const sau = nep(g, [[-L + 90, -50], [-L * .7, -270 - sq], [-L * .28, -300 + sq], [10, -130]], 17 * (.25 + .75 * k), t, 2.1);
+  duong(g, sau); g.lineTo(0, -40); g.lineTo(-L + 90, -20); g.closePath(); g.fillStyle = lg(g, 0, -300, 0, 0, ['#c3cd78', '#86944a']); g.fill(); duong(g, sau); St(g, 17, '#2a2418'); duong(g, sau); St(g, 8, '#e88a24');
+  // than bo: phan truoc cao bang co, duoi thon nhon
+  const bung = () => { g.beginPath(); g.moveTo(10, -124); g.bezierCurveTo(-80, -160, -250, -170, -390, -116); g.bezierCurveTo(-490, -78, -560, -30, -L - 70, 6); g.bezierCurveTo(-540, 24, -420, 30, -250, 30); g.bezierCurveTo(-130, 28, -50, 22, 10, 12); };
+  bung(); g.closePath(); g.fillStyle = lg(g, 0, -160, 0, 30, DA); g.fill();
+  g.save(); g.clip();
+  for (let i = 0; i < 70; i++) { const [a, b, c] = CHAM[i], x = -L + a * L, y = -170 + b * 195; E(g, x, y, 3 + c * 7, 3 + c * 6, c < .55 ? '#27230f' : '#fbfff0'); }
+  E(g, -240, 40, 320, 40, rgba('#6e7a34', .45)); g.restore();
+  bung(); St(g, 6, '#59622c');
+  const lung = [[-L + 40, -26], [-L * .68, -235 - sq], [-L * .26, -262 + sq], [10, -118]];
+  const truoc = nep(g, lung, 21 * (.25 + .75 * k), t, 0);
+  const la = () => { duong(g, truoc); g.bezierCurveTo(-70, -52, -340, -30, -L + 40, -26); g.closePath(); };
+  la(); g.fillStyle = lg(g, 0, -260, 0, -30, ['#eef0ac', '#bcc675']); g.fill();
+  g.save(); la(); g.clip(); for (let i = 0; i < 56; i++) { const [a, b, c] = CHAM[i], x = -L + b * L * .98, y = -250 + a * 215; E(g, x, y, 3 + c * 6, 3 + c * 5, i % 3 ? '#2b2712' : '#ffffff'); } g.restore();
+  duong(g, truoc); St(g, 20, '#2a2418'); duong(g, truoc); St(g, 9, '#f5a52c'); g.save(); g.translate(0, -3); duong(g, truoc); St(g, 2.5, rgba('#ffe7a0', .8)); g.restore();
+  g.beginPath(); g.moveTo(-L - 50, 6); g.bezierCurveTo(-420, 40, -160, 40, 8, 16); St(g, 7, rgba('#f4f6cc', .85));
+  g.filter = 'none'; g.restore();
+}
+function tim(g, x, y, s, t, a = 1) { const nhip = 1 + .14 * Math.pow(Math.max(0, Math.sin(t * 7.5)), 6); g.save(); g.globalAlpha = a; glow(g, x, y, 150 * s * nhip, '#ff5a6e', .7); g.translate(x, y); g.scale(s * nhip, s * nhip); g.beginPath(); g.moveTo(0, 36); g.bezierCurveTo(-64, -4, -50, -50, -20, -44); g.bezierCurveTo(-8, -41, 0, -30, 0, -22); g.bezierCurveTo(0, -30, 8, -41, 20, -44); g.bezierCurveTo(50, -50, 64, -4, 0, 36); g.closePath(); g.fillStyle = rg(g, -14, -22, 2, 70, ['#ffb0b4', '#f0405c', '#a81438']); g.fill(); St(g, 6, '#6e0c28'); E(g, -22, -26, 9, 6, rgba('#ffffff', .75), -.6); g.restore(); }
+// DAU: goc (0,0) = cho co, mat quay sang phai
+function dau(g, t, o = {}) {
+  g.save(); const sq = Math.sin(t * 2.6) * 5;
+  const rau = (bx, by, dx, dy, sau) => { // rhinophore: ong thuon, dau cuon lai
+    const ex = bx + dx * .86 + 10 * Math.sin(t * 1.7 + sau), ey = by + dy * .86 + 7 * Math.cos(t * 2.1 + sau);
+    const pts = []; for (let k = 0; k <= 12; k++) pts.push(bez([[bx, by], [bx - 6, by + dy * .5], [bx + dx * .34, ey - 8], [ex, ey]], k / 12));
+    for (let k = 0; k <= 12; k++) { const a = -2.2 + k / 12 * 4.6, rr = 30 * (1 - k / 17); pts.push([ex + 20 + Math.cos(a) * rr, ey + 24 + Math.sin(a) * rr]); }
+    const n = pts.length, w = k => k < 13 ? 40 - k * 1.7 : 19 - (k - 13) * .7; g.lineCap = 'round';
+    for (const [them, mau] of [[11, () => '#59622c'], [0, k => k > 17 ? '#f7931e' : k > 15 ? '#fbc04a' : sau ? '#c3cc7c' : '#eef2b4']]) for (let k = 0; k < n - 1; k++) line(g, [pts[k], pts[k + 1]], w(k) + them, mau(k));
+    curve(g, bx + 2, by - 14, bx + dx * .2, by + dy * .7, ex - 6, ey + 2, 3.5, rgba('#59622c', .55)); };
+  rau(96, -142, 108, -152, 1);
+  const dinh = () => { g.beginPath(); g.moveTo(-8, -122); g.bezierCurveTo(34, -138, 70, -170, 140, -166); g.bezierCurveTo(216, -160, 252, -112 + sq, 258, -62); g.bezierCurveTo(262, -18, 226, 12, 170, 16); g.bezierCurveTo(110, 22, 40, 18, -8, 12); };
+  dinh(); g.bezierCurveTo(-30, -20, -32, -90, -8, -122); g.closePath();
+  g.fillStyle = rg(g, 130, -115, 10, 250, ['#fbfdd2', '#dde498', '#a2af5e']); g.fill();
+  g.save(); g.clip(); for (let i = 0; i < 34; i++) { const [a, b, c] = CHAM[i + 30], x = -20 + a * 190, y = -170 + b * 195; if (Math.hypot(x - 170, y + 85) < 75) continue; E(g, x, y, 3 + c * 6, 3 + c * 5, c < .5 ? '#27230f' : '#ffffff'); } g.restore();
+  dinh(); St(g, 6, '#59622c');
+  // xuc tu mieng
+  g.beginPath(); g.moveTo(232, -2); g.quadraticCurveTo(268, 4 + sq, 282, 26); St(g, 20, '#59622c'); g.beginPath(); g.moveTo(232, -2); g.quadraticCurveTo(268, 4 + sq, 282, 26); St(g, 11, '#e8eca8'); E(g, 282, 26, 8, 8, '#f09a2e');
+  rau(160, -152, 136, -136, 0);
+  // mat
+  const nham = o.mat === 'nham' || (t % 3.7) < .12;
+  for (const [ex, ey, r] of [[146, -92, 21], [214, -86, 17]]) { if (nham) curve(g, ex - r, ey, ex, ey + r * .8, ex + r, ey, 7, '#241c10'); else { E(g, ex, ey, r, r * 1.12, '#241c10'); E(g, ex + r * .3, ey - r * .38, r * .38, r * .38, '#ffffff'); E(g, ex - r * .3, ey + r * .42, r * .18, r * .18, '#ffffff'); } if (o.mat === 'ngac') curve(g, ex - r, ey - r * 1.7, ex, ey - r * 2.4, ex + r, ey - r * 1.7, 6, '#4d5424'); }
+  E(g, 122, -50, 22, 12, rgba('#ff8a78', .5)); E(g, 236, -50, 14, 10, rgba('#ff8a78', .5));
+  if (o.mat === 'an') { const m = 10 + 9 * Math.abs(Math.sin(t * 9)); E(g, 184, -36, 14, m, '#4a2618'); }
+  else if (o.mat === 'ngac') E(g, 176, -38, 11, 15, '#4a2618'); else if (o.mat === 'buon') curve(g, 160, -30, 178, -48, 196, -30, 7, '#4a2618'); else curve(g, 158, -46, 178, -24, 198, -46, 7, '#4a2618');
+  if (o.cutCo) { g.beginPath(); g.moveTo(-8, -122); g.bezierCurveTo(-44, -96, -12, -74, -36, -52); g.bezierCurveTo(-10, -34, -40, -10, -8, 12); St(g, 6, '#59622c'); }
+  g.restore();
+}
+function sen(g, x, y, s, t, o = {}) { g.save(); g.translate(x, y); g.scale((o.flip ? -1 : 1) * s, s); const tach = o.tach || 0, moc = o.moc ?? 1;
+  E(g, -240 * moc, 40, 340 * moc + 60, 30, 'rgba(20,40,50,.28)');
+  if (!o.khongThan) { g.save(); g.translate(-tach / 2, 0); than(g, t, { moc, xam: o.xam }); if (o.tim !== false && moc > .6) tim(g, -210, -84, .9, t, o.timA ?? .95); if (tach > 6) { g.beginPath(); g.moveTo(10, -124); g.bezierCurveTo(46, -98, 12, -76, 38, -54); g.bezierCurveTo(14, -34, 44, -12, 10, 12); g.lineTo(4, -50); g.closePath(); g.fillStyle = '#dfe59e'; g.fill(); St(g, 6, '#59622c'); } g.restore(); }
+  if (!o.khongDau) { g.save(); g.translate(tach / 2 + (o.dauX || 0), o.dauY || 0); if (tach > 0 && tach < 90) for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(4, -86 + i * 27); g.quadraticCurveTo(-tach / 2, -80 + i * 27 + 14 * Math.sin(i), -tach - 4, -86 + i * 27); St(g, 16 * (1 - tach / 90) + 2, '#d5dc90'); } dau(g, t, { mat: o.mat, cutCo: tach >= 90 || o.cutCo }); g.restore(); }
+  if (o.that > 0 && tach === 0) { const k = o.that; for (const [y0, d] of [[-128, 1], [16, -1]]) { g.beginPath(); g.moveTo(-40, y0 - 3 * d); g.quadraticCurveTo(0, y0 + d * 120 * k, 40, y0 - 3 * d); g.quadraticCurveTo(0, y0 - d * 16, -40, y0 - 3 * d); g.fillStyle = '#2f86a8'; g.fill(); curve(g, -40, y0 - 3 * d, 0, y0 + d * 120 * k, 40, y0 - 3 * d, 7, '#59622c'); } for (let i = 0; i < 3; i++) curve(g, -18 + i * 18, -128 + 66 * k, -10 + i * 14, -55, -18 + i * 18, 16 - 66 * k, 4, rgba('#59622c', .7 * k)); }
+  g.restore(); }
+function lucLap(g, x, y, r, rot, sang_ = 0) { g.save(); g.translate(x, y); g.rotate(rot); if (sang_) glow(g, 0, 0, r * 2.4, '#c8ff70', .6 * sang_); E(g, 0, 0, r * 1.5, r, rg(g, -r * .4, -r * .4, 2, r * 1.8, ['#c4f56a', '#5bb83a', '#27702c'])); g.beginPath(); g.ellipse(0, 0, r * 1.5, r, 0, 0, 6.29); St(g, 5, '#14461f'); for (let i = -2; i <= 2; i++) for (let j = 0; j < 3; j++) E(g, i * r * .48, -r * .28 + j * r * .28, r * .19, r * .09, '#1f6b2a'); g.restore(); }
+Object.assign(M, { senXanh: sen, taoChum: tao, lucLap });
+})();
+
+// ---------- caLoc, banhMiNuaO  (nguon: lo 6 video 2027-01-01, ca loc mien que) ----------
+(() => {
+function banhMi(g, x, y, s, rot = 0, o = {}) { // nua o banh mi: vo vang, ruot trang o mat cat
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.beginPath(); g.moveTo(-60, -34); g.bezierCurveTo(-140, -38, -150, 34, -66, 36); g.lineTo(56, 34); g.lineTo(56, -32); g.closePath(); g.fillStyle = lg(g, 0, -36, 0, 36, ['#f2b85a', '#d98c2e', '#a86218']); g.fill(); St(g, 6, '#7a4210');
+  E(g, 56, 1, 18, 33, '#fdeec4'); g.beginPath(); g.ellipse(56, 1, 18, 33, 0, 0, 6.29); St(g, 5, '#b9741f'); for (const [a, b, r] of [[52, -14, 3.5], [60, 4, 4.5], [53, 18, 3], [58, -2, 2]]) E(g, a, b, r, r * .8, '#e2c27c');
+  for (let i = 0; i < 3; i++) curve(g, -82 + i * 40, -22, -66 + i * 40, -34, -52 + i * 40, -28, 6, '#ffe0a0');
+  if (o.giay) { g.beginPath(); g.moveTo(-118, -14); g.lineTo(-6, -44); g.lineTo(2, 44); g.lineTo(-108, 30); g.closePath(); g.fillStyle = '#f4f1e8'; g.fill(); St(g, 5, '#8a857a'); line(g, [[-84, -14], [-30, -26]], 3, '#b9b4a8'); line(g, [[-86, 6], [-26, -2]], 3, '#b9b4a8'); }
+  g.restore();
+}
+function caLoc(g, x, y, s, goc, t, o = {}) { // nhin tu tren hoi nghieng; dai ~ 300*s
+  g.save(); g.translate(x, y); g.rotate(goc); g.scale(s, s * (o.lat ? -1 : 1));
+  const N = 26, P_ = i => { const k = i / N, x = 150 - 300 * k; return [x, Math.sin(k * 4.2 - t * (o.nhanh || 6)) * 22 * k * k]; };
+  const R_ = k => k < .12 ? 26 + k * 100 : k < .42 ? 38 : 38 * Math.max(.2, 1 - (k - .42) * 1.45);
+  const tren = [], duoi = []; for (let i = 0; i <= N; i++) { const p = P_(i), r = R_(i / N); tren.push([p[0], p[1] - r]); duoi.push([p[0], p[1] + r]); }
+  // vay lung, vay hau dai; duoi tron
+  const vay = (ds, sd, a, b, h) => { g.beginPath(); g.moveTo(...ds[a]); for (let i = a; i <= b; i++) g.lineTo(ds[i][0] - 10, ds[i][1] + sd * h * Math.sin(Math.PI * (i - a + 1) / (b - a + 2))); for (let i = b; i >= a; i--) g.lineTo(...ds[i]); g.closePath(); g.fillStyle = rgba('#5f6b34', .92); g.fill(); St(g, 2.5, '#2c3214'); for (let i = a + 1; i < b; i += 2) line(g, [ds[i], [ds[i][0] - 10, ds[i][1] + sd * h * .8 * Math.sin(Math.PI * (i - a + 1) / (b - a + 2))]], 2, rgba('#22270e', .7)); };
+  vay(tren, -1, 8, 24, 26); vay(duoi, 1, 13, 24, 22);
+  const e = P_(N); g.save(); g.translate(e[0], e[1]); g.rotate(Math.sin(-t * (o.nhanh || 6) + 4) * .3); g.beginPath(); g.moveTo(8, -8); g.bezierCurveTo(-30, -36, -66, -22, -68, 0); g.bezierCurveTo(-66, 22, -30, 36, 8, 8); g.closePath(); g.fillStyle = '#55602e'; g.fill(); St(g, 2.5, '#22270e'); for (let i = -2; i <= 2; i++) line(g, [[0, i * 4], [-60, i * 11]], 2, rgba('#22270e', .65)); g.restore();
+  const than = () => { g.beginPath(); g.moveTo(182, 2); g.bezierCurveTo(176, -20, 160, -28, ...tren[0]); for (const p of tren) g.lineTo(...p); for (let i = N; i >= 0; i--) g.lineTo(...duoi[i]); g.bezierCurveTo(162, 30, 178, 20, 182, 2); g.closePath(); };
+  than(); g.fillStyle = lg(g, 0, -40, 0, 42, ['#2f3a18', '#56652a', '#9a9450', '#efe4b0']); g.fill();
+  g.save(); than(); g.clip(); for (let i = 3; i < N - 1; i += 3) { const p = P_(i); line(g, [[p[0] + 14, p[1] - 30], [p[0] - 6, p[1] + 2], [p[0] + 12, p[1] + 34]], 10, rgba('#1c220b', .72)); } for (let i = 0; i < 30; i++) E(g, 130 - (i * 47) % 250, ((i * 31) % 50) - 14, 2.5, 2, rgba('#141806', .6)); g.restore();
+  than(); St(g, 3.5, '#1c220b');
+  curve(g, 112, -30, 92, 2, 110, 32, 4, rgba('#1c220b', .8)); curve(g, 182, 2, 160, 12, 138, 8, 4, '#1c220b');
+  if (o.ha) { g.beginPath(); g.moveTo(186, -2); g.lineTo(140, 8); g.lineTo(182, 24); g.closePath(); g.fillStyle = '#a84a3c'; g.fill(); St(g, 3, '#1c220b'); } g.save(); g.translate(98, 20); g.rotate(.5 + .25 * Math.sin(t * 9)); E(g, -20, 0, 28, 12, rgba('#8a8a44', .9)); g.restore();
+  E(g, 146, -12, 13, 13, '#f2d36a'); E(g, 148, -12, 7, 7, '#14140c'); E(g, 151, -15, 2.6, 2.6, '#fff');
+  g.restore();
+}
+Object.assign(M, { caLoc, banhMiNuaO: banhMi });
+})();
+
+// ---------- khoaDienBao, pinUot, tiaDien, cucQuang, matTroiVet, cotDien  (nguon: lo 6 video 2027-01-01, dien bao 1859) ----------
+(() => {
+function go(g, x, y, w, h) { R(g, x, y, w, h, 10, lg(g, 0, y, 0, y + h, ['#9a6434', '#6a3e1c'])); St(g, 5, '#3a2008'); for (let i = 1; i < 6; i++) curve(g, x + 12, y + i * h / 6, x + w / 2, y + i * h / 6 - 8, x + w - 12, y + i * h / 6 + 3, 2.5, rgba('#2a1404', .4)); }
+function khaMa(g, x, y, s, t, o = {}) { // khoa go dien bao (key) tren de go; (x,y) day de
+  g.save(); g.translate(x, y); g.scale(s, s); const an = o.go ? (Math.sin(t * 19) + Math.sin(t * 31) > .3 ? 1 : 0) : 0;
+  R(g, -120, -30, 240, 32, 8, '#6a3e1c'); St(g, 4, '#2a1404');
+  for (const dx of [-92, 92]) { R(g, dx - 14, -52, 28, 24, 5, '#d9a52c'); St(g, 3, '#7a5008'); }
+  g.save(); g.translate(-10, -62); g.rotate(an ? .075 : -.02); R(g, -96, -10, 200, 18, 9, lg(g, 0, -10, 0, 8, ['#ffe07a', '#c08a18'])); St(g, 3.5, '#7a5008'); R(g, 80, -36, 16, 26, 4, '#c08a18'); E(g, 88, -42, 27, 14, '#241c20'); g.restore();
+  R(g, -28, -62, 36, 34, 5, '#c89420'); St(g, 3, '#7a5008'); if (an) VAT.lapLanh(g, 74, -40, 18, '#bfe8ff'); g.restore();
+}
+function pin(g, x, y, s, o = {}) { // binh pin uot: lo thuy tinh, hai tam kim loai, dung dich
+  g.save(); g.translate(x, y); g.scale(s, s);
+  R(g, -46, -130, 92, 130, 14, rgba('#cfe8f4', .55)); R(g, -42, -92, 84, 88, 10, rgba('#3f7fd0', .75)); R(g, -28, -148, 16, 122, 3, '#c0762c'); R(g, 12, -148, 16, 122, 3, '#8a929c'); g.beginPath(); g.roundRect(-46, -130, 92, 130, 14); St(g, 5, '#3a5060'); line(g, [[-34, -118], [-34, -18]], 7, rgba('#fff', .55));
+  E(g, -20, -150, 10, 10, '#d9a52c'); E(g, 20, -150, 10, 10, '#d9a52c'); g.restore();
+}
+function tiaDien(g, x0, y0, x1, y1, t, seed = 1, w = 9) { const r = rng(seed + Math.floor(t * 14)); const p = [[x0, y0]]; for (let i = 1; i < 7; i++) p.push([lerp(x0, x1, i / 7) + (r() - .5) * 70, lerp(y0, y1, i / 7) + (r() - .5) * 70]); p.push([x1, y1]); line(g, p, w * 2.4, rgba('#6fc8ff', .45)); line(g, p, w, '#dff6ff'); line(g, p, w * .4, '#fff'); }
+function matTroi(g, x, y, r, t, o = {}) { glow(g, x, y, r * 1.55, '#ff9a20', .55); g.save(); g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fillStyle = rg(g, x - r * .3, y - r * .3, r * .1, r * 1.25, ['#fff6b0', '#ffd23a', '#ff8a18']); g.fill(); g.clip();
+  const rr = rng(4); for (let i = 0; i < 260; i++) { const a = rr() * 6.283, d = Math.sqrt(rr()) * r; E(g, x + Math.cos(a) * d, y + Math.sin(a) * d, r * .018, r * .016, rgba(i % 2 ? '#fff4a0' : '#e8741a', .45)); }
+  for (const [dx, dy, s] of [[-.22, -.12, .15], [-.04, -.04, .09], [.34, .2, .11], [.22, .3, .06], [-.4, .3, .05]]) { E(g, x + dx * r, y + dy * r, s * r, s * r * .8, rgba('#b8500c', .9)); E(g, x + dx * r, y + dy * r, s * r * .55, s * r * .45, '#4a1c06'); }
+  g.restore(); g.beginPath(); g.arc(x, y, r, 0, 6.29); St(g, 5, '#c8620c');
+  if (o.loa) { const k = o.loa; for (const [dx, dy] of [[-.3, -.17], [.02, -.02]]) { glow(g, x + dx * r, y + dy * r, r * .5 * k, '#ffffff', .95 * k); E(g, x + dx * r, y + dy * r, r * .09 * k, r * .045 * k, '#fff'); } } }
+function cucQuang(g, t, a = 1, y0 = 200) { g.save(); g.globalAlpha = a; const cols = [['#ff3050', 0], ['#ff6070', 1], ['#d02878', 2], ['#40e8a0', 3]]; for (const [c, k] of cols) for (let i = 0; i < 26; i++) { const x = i * 46 - 40 + 30 * Math.sin(t * .8 + i * .5 + k), h = 320 + 190 * Math.sin(i * .7 + k * 2 + t * .9), top = y0 + k * 90 + 90 * Math.sin(i * .33 + t * .6 + k); const gr = g.createLinearGradient(0, top, 0, top + h); gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(.6, rgba(c, k === 3 ? .16 : .25)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.fillRect(x - 30, top, 60, h); } g.restore(); }
+function cotDien(g, x, y, h) { R(g, x - 10, y - h, 20, h, 5, '#4a2c18'); R(g, x - 62, y - h + 20, 124, 16, 5, '#4a2c18'); for (const dx of [-52, -22, 22, 52]) E(g, x + dx, y - h + 16, 9, 12, '#8ad0c0'); }
+Object.assign(M, { khoaDienBao: khaMa, pinUot: pin, tiaDien, cucQuang, matTroiVet: matTroi, cotDien });
+})();
+
+// ---------- tauGemini, banhKep, phiCong  (nguon: lo 6 video 2027-01-01, Gemini 3 nam 1965) ----------
+(() => {
+function tauGemini(g, x, y, s, rot, t, o = {}) { // tau Gemini: non cut den, mui tru, than trang phia sau
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  if (o.lua) for (let i = 0; i < 3; i++) lua2(g, -250, (i - 1) * 60, t + i);
+  g.beginPath(); g.moveTo(-240, -150); g.lineTo(-110, -125); g.lineTo(-110, 125); g.lineTo(-240, 150); g.closePath(); g.fillStyle = lg(g, 0, -150, 0, 150, ['#ffffff', '#cfd4de', '#8a92a4']); g.fill(); St(g, 6, '#3a4054'); for (let i = 1; i < 6; i++) line(g, [[-232, -150 + i * 50], [-112, -126 + i * 42]], 3, '#9aa2b4');
+  g.beginPath(); g.moveTo(-110, -125); g.lineTo(120, -62); g.lineTo(120, 62); g.lineTo(-110, 125); g.closePath(); g.fillStyle = lg(g, 0, -125, 0, 125, ['#6a6c7a', '#2c2e3a', '#14141c']); g.fill(); St(g, 6, '#0a0a10'); for (let i = -2; i <= 2; i++) line(g, [[-108, i * 46], [118, i * 23]], 2.5, rgba('#b8bccc', .35));
+  R(g, 120, -46, 66, 92, 8, lg(g, 0, -46, 0, 46, ['#5a5c6a', '#22242e'])); St(g, 5, '#0a0a10'); R(g, 186, -34, 40, 68, 14, '#3a3c48'); St(g, 4, '#0a0a10');
+  g.beginPath(); g.moveTo(-30, -86); g.lineTo(52, -68); g.lineTo(38, -38); g.lineTo(-32, -48); g.closePath(); g.fillStyle = rg(g, 0, -70, 4, 60, ['#ffe9a0', '#d8943c']); g.fill(); St(g, 7, '#c8ccd8');
+  R(g, -72, 30, 110, 40, 8, '#e8eaf0'); chu(g, 'UNITED STATES', -17, 50, 14, { fill: '#c0202c', lw: 0 }); g.restore(); }
+function lua2(g, x, y, t) { const l = 90 + 30 * Math.sin(t * 30); g.beginPath(); g.moveTo(x, y - 18); g.quadraticCurveTo(x - l, y, x, y + 18); g.closePath(); g.fillStyle = lg(g, x - l, 0, x, 0, [rgba('#ff7a20', 0), '#ffb040', '#fff2b0']); g.fill(); }
+function banhKep(g, x, y, s, rot = 0, o = {}) { // banh mi lua mach den kep thit bo muoi
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  if (o.can) { const p = new Path2D(); p.rect(-400, -300, 800, 600); for (const [a, b, r] of [[120, -48, 40], [130, -2, 54], [112, 50, 42]]) { p.moveTo(a + r, b); p.arc(a, b, r, 0, 6.29); } g.clip(p, 'evenodd'); }
+  const lat = (yy, cat) => { g.beginPath(); g.moveTo(-118, yy + 16); g.bezierCurveTo(-130, yy - 6, -112, yy - 30, -60, yy - 34); g.quadraticCurveTo(0, yy - 44, 60, yy - 34); g.bezierCurveTo(112, yy - 30, 130, yy - 6, 118, yy + 16); g.quadraticCurveTo(0, yy + 30, -118, yy + 16); g.closePath(); g.fillStyle = lg(g, 0, yy - 40, 0, yy + 26, ['#d89a54', '#b06a2c', '#7a4418']); g.fill(); St(g, 5, '#4a2608'); g.beginPath(); g.moveTo(-108, yy + 12); g.quadraticCurveTo(0, yy + 26, 108, yy + 12); g.quadraticCurveTo(0, yy + 2, -108, yy + 12); g.fillStyle = '#ecd2a0'; g.fill(); };
+  lat(52, true);
+  const rr = rng(5); for (let k = 0; k < 3; k++) { g.beginPath(); const yy = 30 - k * 15; g.moveTo(-126, yy); for (let i = 0; i <= 10; i++) g.lineTo(-126 + i * 25.2, yy - 8 + Math.sin(i * 1.9 + k * 2) * 8); for (let i = 10; i >= 0; i--) g.lineTo(-126 + i * 25.2, yy + 10 + Math.sin(i * 2.3 + k) * 7); g.closePath(); g.fillStyle = ['#a83c44', '#c85860', '#b84850'][k]; g.fill(); St(g, 3.5, '#5a1820'); for (let i = 0; i < 7; i++) curve(g, -100 + i * 32 + rr() * 10, yy, -92 + i * 32, yy - 5, -80 + i * 32, yy + 2, 2.5, rgba('#f4d0c8', .8)); }
+  lat(-30); const r2 = rng(17); for (let i = 0; i < 34; i++) E(g, -92 + r2() * 184, -62 + r2() * 30, 3.5, 1.8, '#f4deb0', r2() * 3);
+    g.restore(); }
+function phiCong(g, x, y, s, t, o = {}) {
+  g.save(); g.translate(x, y + 5 * Math.sin(t * 1.7 + x)); g.scale(s * (o.lat ? -1 : 1), s); g.rotate(.015 * Math.sin(t * 1.3 + x));
+  const bac = ['#f4f6fa', '#c4cad6', '#8a92a4'];
+  g.beginPath(); g.moveTo(-160, 300); g.bezierCurveTo(-176, 90, -130, -6, -56, -14); g.lineTo(56, -14); g.bezierCurveTo(130, -6, 176, 90, 160, 300); g.closePath(); g.fillStyle = lg(g, -170, 0, 170, 0, [bac[2], bac[0], bac[1], bac[2]]); g.fill(); St(g, 6, '#3a4054');
+  for (const sd of [-1, 1]) { curve(g, sd * 70, 0, sd * 58, 120, sd * 82, 290, 6, '#9aa2b4'); E(g, sd * 56, 96, 16, 16, sd < 0 ? '#3a7ad0' : '#d0442c'); g.beginPath(); g.arc(sd * 56, 96, 16, 0, 6.29); St(g, 4, '#2a3040'); curve(g, sd * 56, 112, sd * 110, 190, sd * 40, 290, 18, sd < 0 ? '#2a5aa8' : '#a83420'); }
+  R(g, -72, 26, 144, 46, 8, '#fff'); St(g, 4, '#2a3040'); chu(g, o.toc === '#b8783c' ? 'YOUNG' : 'GRISSOM', 0, 50, o.toc === '#b8783c' ? 32 : 28, { fill: '#14182c', lw: 0 }); R(g, -68, -34, 136, 40, 18, '#7a8296'); St(g, 5, '#3a4054');
+  g.save(); g.translate(0, -128); g.rotate((o.nghieng || 0) + .02 * Math.sin(t * 2));
+  E(g, 0, 0, 132, 130, rg(g, -40, -50, 10, 170, ['#ffffff', '#e4e8f0', '#a8b0c0'])); g.beginPath(); g.ellipse(0, 0, 132, 130, 0, 0, 6.29); St(g, 6, '#3a4054');
+  g.beginPath(); g.ellipse(0, 14, 94, 92, 0, 0, 6.29); St(g, 16, '#8a92a4'); g.beginPath(); g.ellipse(0, 14, 90, 88, 0, 0, 6.29); g.fillStyle = '#f7cfa8'; g.fill(); g.save(); g.clip();
+  g.fillStyle = o.toc || '#6a4020'; g.beginPath(); g.moveTo(-100, -20); g.quadraticCurveTo(-60, -96, 10, -86); g.quadraticCurveTo(80, -84, 100, -20); g.lineTo(100, -90); g.lineTo(-100, -90); g.closePath(); g.fill();
+  const chop = ((t + x * .01) % 3.3) < .12; const ex = (o.nhin || 0) * 12;
+  for (const sd of [-1, 1]) { if (o.mat === 'cuoi') curve(g, sd * 36 - 14 + ex, 8, sd * 36 + ex, -8, sd * 36 + 14 + ex, 8, 7, '#241408'); else if (chop) line(g, [[sd * 36 - 12 + ex, 6], [sd * 36 + 12 + ex, 6]], 6, '#241408'); else { E(g, sd * 36 + ex, 6, 12, o.mat === 'ngac' ? 18 : 15, '#241408'); E(g, sd * 36 + ex - 4, 0, 4.5, 4.5, '#fff'); } const may_ = o.mat === 'ngac' ? -14 : 0; curve(g, sd * 56, -20 + may_ + (o.mat === 'lo' ? 8 : 0), sd * 36, -30 + may_, sd * 16, -20 + may_ - (o.mat === 'lo' ? 8 : 0), 6, '#4a2a10'); E(g, sd * 56, 36, 15, 9, rgba('#f08078', .55)); }
+  if (o.talk) E(g, ex, 56, 17, 6 + 14 * Math.abs(Math.sin(t * 11)), '#7a2a20'); else if (o.mat === 'ngac' || o.mat === 'ha') E(g, ex, 58, 16, 20, '#7a2a20'); else if (o.mat === 'nham') E(g, ex, 54 + 3 * Math.sin(t * 9), 20, 9, '#7a2a20'); else if (o.mat === 'lo') curve(g, ex - 18, 62, ex, 48, ex + 18, 62, 6, '#9a3a30'); else curve(g, ex - 22, 48, ex, 70, ex + 22, 48, 6, '#9a3a30');
+  g.restore(); curve(g, -78, -28, -50, -80, 6, -70, 12, rgba('#ffffff', .65));
+  g.beginPath(); g.arc(0, 0, 132, -2.2, -.95); St(g, 14, '#c8ced8'); R(g, -14, -142, 28, 40, 8, '#d0442c');
+  g.restore();
+  // tay
+  for (const sd of [-1, 1]) { const h = (sd < 0 ? o.tl : o.tr) || [sd * 120, 260]; const ex_ = sd * 188, ey = (h[1] + 60) / 2 + 40; curve(g, sd * 118, 48, ex_, ey, h[0], h[1], 82, '#3a4054'); curve(g, sd * 118, 48, ex_, ey, h[0], h[1], 71, '#cfd4de'); curve(g, sd * 112, 44, ex_ - sd * 14, ey - 8, h[0] - sd * 4, h[1] - 8, 20, '#eef0f6'); E(g, h[0], h[1], 40, 37, '#e4e8f0'); g.beginPath(); g.arc(h[0], h[1], 38, 0, 6.29); St(g, 6, '#3a4054'); curve(g, h[0] - sd * 26, h[1] - 24, h[0] - sd * 48, h[1] - 4, h[0] - sd * 28, h[1] + 8, 18, '#c4cad6'); }
+  g.restore(); }
+Object.assign(M, { tauGemini, banhKep, phiCong });
+})();
+
+// ---------- hatChaLa, cayChaLa, buongChaLa, tauLa, masada  (nguon: lo 6 video 2027-01-01, hat cha la Masada) ----------
+(() => {
+function hatCha(g, x, y, s, rot = 0, o = {}) { // hat cha la: thuon dai, nau, ranh doc sau
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s * 1.04, s * .82);
+  const hinh = () => { g.beginPath(); g.moveTo(-110, 0); g.bezierCurveTo(-106, -36, -60, -50, 0, -50); g.bezierCurveTo(66, -50, 108, -32, 112, 0); g.bezierCurveTo(108, 34, 62, 50, 0, 50); g.bezierCurveTo(-62, 50, -106, 34, -110, 0); g.closePath(); };
+  hinh(); g.fillStyle = rg(g, -30, -24, 8, 140, ['#d8a468', '#a86c34', '#6a3c18']); g.fill(); St(g, 5, '#3a1c06');
+  g.save(); hinh(); g.clip(); const r = rng(8); for (let i = 0; i < 26; i++) { const x0 = -100 + r() * 170, y0 = -38 + r() * 76; curve(g, x0, y0, x0 + 18, y0 - 3 + y0 * .03, x0 + 36 + r() * 14, y0 + y0 * .02, 1.4, rgba(i % 3 ? '#3a1c06' : '#f4cc94', .28)); } g.restore();
+  curve(g, -92, 2, 0, 16, 96, -2, 11, '#3a1c06'); curve(g, -84, -5, 0, 7, 88, -9, 4, '#e8bc80'); curve(g, -66, -30, 0, -44, 60, -30, 6, rgba('#fff2d0', .45));
+  if (o.ngu) { for (const sd of [-1, 1]) curve(g, sd * 34 - 14, -22, sd * 34, -12, sd * 34 + 14, -22, 5, '#2a1404'); curve(g, -9, 30, 0, 36, 9, 30, 4, '#2a1404'); E(g, -58, 20, 12, 7, rgba('#f07850', .5)); E(g, 58, 20, 12, 7, rgba('#f07850', .5)); }
+  if (o.nut) { line(g, [[92, -10], [70, 2], [84, 14], [62, 24]], 6 * o.nut, '#2a1404'); }
+  g.restore(); }
+function la(g, x, y, a, len, rong, col, t = 0, ru = .5) { // mot tau la cha la: song la cong, la chet hai ben
+  const pts = []; for (let i = 0; i <= 14; i++) { const k = i / 14; pts.push([x + Math.cos(a) * len * k, y + Math.sin(a) * len * k + ru * len * k * k + 6 * Math.sin(t * 1.6 + a * 3) * k]); }
+  for (let i = 1; i < 14; i++) { const [px, py] = pts[i], [qx, qy] = pts[i + 1]; const d = Math.atan2(qy - py, qx - px), l = rong * (1 - Math.abs(i / 14 - .45) * 1.1); for (const sd of [-1, 1]) { const b = d + sd * .62; const ex = px + Math.cos(b) * l, ey = py + Math.sin(b) * l + l * .16; g.beginPath(); g.moveTo(px - 4, py); g.quadraticCurveTo((px + ex) / 2 + 6, (py + ey) / 2 - 7, ex, ey); g.quadraticCurveTo((px + ex) / 2, (py + ey) / 2 + 5, px + 6, py + 2); g.fillStyle = sd < 0 ? col : toi(col, .16); g.fill(); } }
+  line(g, pts, Math.max(3, len * .018), '#8a8a3a'); }
+function buong(g, x, y, s, t, k = 1) { // buong cha la: cuong cam, qua thuon
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(.03 * Math.sin(t * 1.5 + x)); const r = rng(Math.floor(x) & 255);
+  curve(g, 0, -20, 10, 40, 0, 90, 14, '#d89a2a');
+  for (let i = 0; i < 11; i++) curve(g, 0, 40 + i * 5, (i - 5) * 18, 70 + i * 4, (i - 5) * 17, 130 + (i % 3) * 30, 5, '#e0a832');
+  const n = Math.floor(80 * k); for (let i = 0; i < n; i++) { const hang = r(), x0 = (r() - .5) * (60 + 130 * Math.sin(Math.PI * hang * .85 + .2)), y0 = 75 + hang * 190; const c = ['#c8742a', '#a85418', '#d89434', '#8a3c10'][i % 4]; E(g, x0, y0, 12, 18, c, (r() - .5) * .5); E(g, x0 - 4, y0 - 6, 3.5, 6, rgba('#fff0c0', .55)); }
+  g.restore(); }
+function cay(g, x, y, s, t, o = {}) { // cay cha la; (x,y) goc; o.lon 0..1, o.qua 0..1
+  const k = o.lon ?? 1, cao = 620 * s * lerp(.18, 1, k), r = s * lerp(.4, 1, k);
+  const tx = x + 8 * Math.sin(t * .8), ty = y - cao;
+  if (k > .25) { g.beginPath(); g.moveTo(x - 46 * r, y); g.quadraticCurveTo(x - 30 * r, y - cao * .5, tx - 30 * r, ty); g.lineTo(tx + 30 * r, ty); g.quadraticCurveTo(x + 30 * r, y - cao * .5, x + 46 * r, y); g.closePath(); g.fillStyle = lg(g, x - 40 * r, 0, x + 40 * r, 0, ['#a8825a', '#8a6440', '#5a3c24']); g.fill(); St(g, 4, '#3a2410');
+    const hang = Math.floor(cao / (26 * r)); for (let i = 0; i < hang; i++) { const yy = y - i * 26 * r - 14 * r, w = lerp(44, 30, i / hang) * r; for (const d of [-.62, 0, .62]) { const xx = lerp(x, tx, (i / hang) ** 2) + (d + (i % 2 ? .3 : -.3)) * w; g.beginPath(); g.moveTo(xx - 13 * r, yy); g.lineTo(xx, yy - 12 * r); g.lineTo(xx + 13 * r, yy); g.lineTo(xx, yy + 8 * r); g.closePath(); g.fillStyle = '#b8926a'; g.fill(); St(g, 2, '#4a301a'); } } }
+  const cols = ['#5a8a54', '#6c9c60', '#82ae70']; const n = 13; for (let i = 0; i < n; i++) { const a = -Math.PI * 1.08 + i / (n - 1) * Math.PI * 1.16 + (i % 2) * .08; la(g, tx, ty, a, (290 + (i % 3) * 45) * r, 110 * r, cols[i % 3], t, .42 + .1 * (i % 2)); }
+  if (o.qua > 0) for (const [dx, dy, q] of [[-120, 20, 1], [110, 40, .95], [-30, 60, 1.05]]) curve(g, tx, ty, tx + dx * r * .9, ty - 40 * r, tx + dx * r, ty + dy * r - 14 * r * q, 13 * r, '#c88a1e');
+  if (o.qua > 0) for (const [dx, dy, q] of [[-120, 20, 1], [110, 40, .95], [-30, 60, 1.05]]) buong(g, tx + dx * r, ty + dy * r, r * q * eout(o.qua), t, o.qua);
+  for (let i = 0; i < 5; i++) la(g, tx, ty, -2.5 + i * .46, 220 * r, 80 * r, '#74a666', t, .1);
+  E(g, tx, ty, 34 * r, 30 * r, '#8a7a40'); }
+function troiSa(g, t, chieu) { g.fillStyle = lg(g, 0, 0, 0, 1300, chieu ? ['#5a4a8a', '#d87a6a', '#ffd098'] : ['#4a94d0', '#a8d4ec', '#f4e4c0']); g.fillRect(0, 0, W, H); glow(g, 860, 420, 320, chieu ? '#ffb060' : '#fff4c0', .7); E(g, 860, 420, 80, 80, '#fff2b8'); for (let i = 0; i < 4; i++) may(g, (i * 330 + t * 10) % 1450 - 180, 260 + (i * 143) % 400, .55, i + 2); }
+function datCat(g, y, o = {}) { g.fillStyle = lg(g, 0, y, 0, H, ['#e8c488', '#b08048']); g.fillRect(0, y, W, H - y); const r = rng(27); for (let i = 0; i < 300; i++) { const k = r(), py = y + 8 + k * k * (H - y); E(g, r() * W, py, 2 + k * 9, 1.5 + k * 5, r() < .5 ? rgba('#7a5428', .4) : rgba('#fff0cc', .5)); } }
+function masada(g, t, dx = 0) { // cao nguyen dinh bang, vach dung; Bien Chet phia sau
+  troiSa(g, t);
+  g.beginPath(); g.moveTo(-20, 960); for (let i = 0; i <= 12; i++) g.lineTo(i * 100 - 20, 900 + Math.sin(i * 1.3) * 34 + (i % 2) * 16); g.lineTo(1100, 1100); g.lineTo(-20, 1100); g.fillStyle = '#c89c94'; g.fill();
+  g.fillStyle = lg(g, 0, 1000, 0, 1190, ['#5ab0c8', '#2a7894']); g.fillRect(0, 1000, W, 200); for (let i = 0; i < 40; i++) { const x = (i * 173 + t * 14) % W, y = 1015 + (i * 47) % 150; line(g, [[x, y], [x + 40 + (i % 3) * 20, y]], 4, rgba('#eaffff', .55)); }
+  g.save(); g.translate(540 + dx, 0); g.scale(1.2, 1); g.translate(-540, 0); g.beginPath(); g.moveTo(90, 1500); g.lineTo(200, 1100); g.lineTo(235, 800); g.lineTo(300, 705); g.lineTo(470, 682); g.lineTo(700, 690); g.lineTo(850, 718); g.lineTo(900, 830); g.lineTo(950, 1110); g.lineTo(1090, 1500); g.closePath(); g.fillStyle = lg(g, 200, 0, 950, 0, ['#e8b878', '#c8905c', '#8a5a3c']); g.fill(); St(g, 5, '#5a3420');
+  const r = rng(3); for (let i = 0; i < 40; i++) { const x = 250 + r() * 650, y = 730 + r() * 560; line(g, [[x, y], [x + (r() - .5) * 30, y + 60 + r() * 150]], 3 + r() * 7, rgba('#6a3c20', .3)); } for (const y of [800, 910, 1050]) curve(g, 215, y + 30, 560, y - 16, 930, y + 40, 6, rgba('#7a4628', .35));
+  for (const [x, w, h] of [[300, 90, 40], [430, 130, 52], [600, 80, 34], [720, 100, 46]]) { R(g, x, 690 - h, w, h + 6, 2, '#e8cc9c'); St(g, 3, '#8a6840'); for (let i = 0; i < w / 26; i++) { R(g, x + 8 + i * 26, 690 - h - 8, 14, 10, 1, '#e8cc9c'); R(g, x + 10 + i * 26, 690 - h + 14, 9, 16, 3, '#6a4a30'); } }
+  curve(g, 910, 1400, 700, 1180, 860, 1000, 9, '#f0d8a8'); curve(g, 860, 1000, 930, 880, 800, 730, 8, '#f0d8a8'); g.restore();
+  datCat(g, 1400); }
+Object.assign(M, { hatChaLa: hatCha, cayChaLa: cay, buongChaLa: buong, tauLa: la, masada });
+})();
 return M;
 })();

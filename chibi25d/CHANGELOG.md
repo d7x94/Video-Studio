@@ -1,5 +1,9 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.30.0] - 2027-01-01
+
+- Kho vật `hq/kho-vat.js` thêm 25 hàm rút từ lô 6 video: cừu, vịt, gà trống, lồng liễu gai, khinh khí cầu 1783, cung điện; sên biển Elysia, tảo, lục lạp; cá lóc, ổ bánh mì; khóa điện báo, pin ướt, tia điện, cực quang, mặt trời có vết, cột điện; tàu Gemini, bánh kẹp, phi hành gia; hạt, cây, buồng, lá chà là, Masada. `xem_vat.js` có ô cho từng hàm.
+
 ## [0.29.1] - 2026-12-31
 
 - Sửa tóc xõa `hairStyle: 'long'` và `'raincoat'` khai qua `nv()`: mảng tóc sau lưng vẽ đè lên thân nên trùm kín cổ và ngực như khăn (thấy ở mẫu `vi-du/hq-dien`). Nay vẽ sau thân khi nhìn thẳng, chếch; nhìn từ sau lưng giữ như cũ. `tools/kiem_chibi25d_hq.js` kiểm thứ tự lớp.
