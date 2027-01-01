@@ -674,6 +674,12 @@ Object.assign(M, { cuu, vit, gaTrong: ga, longLieu: long_, khinhCau: bongBay, cu
 
 // ---------- senXanh, taoChum, lucLap  (nguon: lo 6 video 2027-01-01, sen bien Elysia) ----------
 (() => {
+const LOP_ = [];
+let SAU_ = 0;
+function locc(g, f, fn) { // ve ca lop ra canvas phu roi loc MOT lan (loc tung net rat cham)
+  const C0 = g.canvas, i = SAU_++; let c = LOP_[i]; if (!c || c.width !== C0.width || c.height !== C0.height) c = LOP_[i] = cv(C0.width, C0.height);
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(g.getTransform()); x.lineCap = g.lineCap; x.lineJoin = g.lineJoin; fn(x); SAU_--;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = f; g.drawImage(c, 0, 0); g.restore(); }
 function tao(g, x, y, s, t, sd, o = {}) {
   const r = rng(sd);
   for (let b = 0; b < (o.n || 6); b++) { let px = x + (r() - .5) * 90 * s, py = y + (r() - .5) * 18 * s, a = -1.57 + (b - 2.5) * .26 + (r() - .5) * .3; const len = 4 + (r() * 4 | 0);
@@ -689,7 +695,8 @@ const DA = ['#eef0b4', '#cdd489', '#9fae5c'];
 // THAN: goc (0,0) = cho co (noi voi dau), keo dai sang trai
 function than(g, t, o = {}) {
   const k = o.moc ?? 1; if (k <= .01) return; // do dai khi moc lai
-  g.save(); g.scale((.25 + .75 * k) * 1.07, (.2 + .8 * eout(k)) * .82); if (o.xam) g.filter = `saturate(${1 - o.xam * .75}) brightness(${1 - o.xam * .22})`; else if (k < .97) g.filter = 'brightness(1.16) saturate(1.3)';
+  if (!o.daLoc) { const f = o.xam ? `saturate(${1 - o.xam * .75}) brightness(${1 - o.xam * .22})` : k < .97 ? 'brightness(1.16) saturate(1.3)' : ''; if (f) return locc(g, f, x => than(x, t, { ...o, daLoc: true })); }
+  g.save(); g.scale((.25 + .75 * k) * 1.07, (.2 + .8 * eout(k)) * .82);
   const L = 560, sq = Math.sin(t * 2.4) * 8;
   const sau = nep(g, [[-L + 90, -50], [-L * .7, -270 - sq], [-L * .28, -300 + sq], [10, -130]], 17 * (.25 + .75 * k), t, 2.1);
   duong(g, sau); g.lineTo(0, -40); g.lineTo(-L + 90, -20); g.closePath(); g.fillStyle = lg(g, 0, -300, 0, 0, ['#c3cd78', '#86944a']); g.fill(); duong(g, sau); St(g, 17, '#2a2418'); duong(g, sau); St(g, 8, '#e88a24');
@@ -707,7 +714,7 @@ function than(g, t, o = {}) {
   g.save(); la(); g.clip(); for (let i = 0; i < 56; i++) { const [a, b, c] = CHAM[i], x = -L + b * L * .98, y = -250 + a * 215; E(g, x, y, 3 + c * 6, 3 + c * 5, i % 3 ? '#2b2712' : '#ffffff'); } g.restore();
   duong(g, truoc); St(g, 20, '#2a2418'); duong(g, truoc); St(g, 9, '#f5a52c'); g.save(); g.translate(0, -3); duong(g, truoc); St(g, 2.5, rgba('#ffe7a0', .8)); g.restore();
   g.beginPath(); g.moveTo(-L - 50, 6); g.bezierCurveTo(-420, 40, -160, 40, 8, 16); St(g, 7, rgba('#f4f6cc', .85));
-  g.filter = 'none'; g.restore();
+  g.restore();
 }
 function tim(g, x, y, s, t, a = 1) { const nhip = 1 + .14 * Math.pow(Math.max(0, Math.sin(t * 7.5)), 6); g.save(); g.globalAlpha = a; glow(g, x, y, 150 * s * nhip, '#ff5a6e', .7); g.translate(x, y); g.scale(s * nhip, s * nhip); g.beginPath(); g.moveTo(0, 36); g.bezierCurveTo(-64, -4, -50, -50, -20, -44); g.bezierCurveTo(-8, -41, 0, -30, 0, -22); g.bezierCurveTo(0, -30, 8, -41, 20, -44); g.bezierCurveTo(50, -50, 64, -4, 0, 36); g.closePath(); g.fillStyle = rg(g, -14, -22, 2, 70, ['#ffb0b4', '#f0405c', '#a81438']); g.fill(); St(g, 6, '#6e0c28'); E(g, -22, -26, 9, 6, rgba('#ffffff', .75), -.6); g.restore(); }
 // DAU: goc (0,0) = cho co, mat quay sang phai
