@@ -69,7 +69,7 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.longLieu(g, x, y, w, h, o = {})` | lồng liễu gai |
 | `VAT.khinhCau(g, x, y, r, t, o = {})` | khinh khí cầu Montgolfier 1783 (o.cang, o.rach) |
 | `VAT.cungDien(g, x, y, s)` | cung điện kiểu Versailles |
-| `VAT.senXanh(g, x, y, s, t, o = {})` | sên biển Elysia (o.tach: đầu rời thân, o.moc: thân mọc lại) |
+| `VAT.senXanh(g, x, y, s, t, o = {})` | sên biển Elysia (o.tach: đầu rời thân, o.moc: thân mọc lại, o.that 0..1: thắt cổ, khai kèm o.nen là màu nền chỗ đó) |
 | `VAT.taoChum(g, x, y, s, t, sd, o = {})` | chùm tảo biển |
 | `VAT.lucLap(g, x, y, r, rot, sang = 0)` | lục lạp |
 | `VAT.caLoc(g, x, y, s, goc, t, o = {})` | cá lóc, nhìn hơi nghiêng từ trên |
@@ -85,6 +85,6 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.phiCong(g, x, y, s, t, o = {})` | phi hành gia thập niên 1960, nửa người; (x, y) giữa vai |
 | `VAT.hatChaLa(g, x, y, s, rot = 0, o = {})` | hạt chà là (o.ngu: nhắm mắt, o.nut: nứt) |
 | `VAT.cayChaLa(g, x, y, s, t, o = {})` | cây chà là (o.lon 0..1, o.qua 0..1) |
-| `VAT.buongChaLa(g, x, y, s, t, k = 1)` | buồng quả chà là |
+| `VAT.buongChaLa(g, x, y, s, t, k = 1, seed = 7)` | buồng quả chà là (k: độ dày quả 0..1, seed: kiểu xếp quả) |
 | `VAT.tauLa(g, x, y, a, len, rong, col, t = 0, ru = .5)` | một tàu lá chà là |
 | `VAT.masada(g, t, dx = 0)` | nền: cao nguyên Masada, Biển Chết |
