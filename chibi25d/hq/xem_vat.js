@@ -30,6 +30,13 @@ function veXemVat() {
     ['manSong, cayLa', '#cfd8e8', g => { V.manSong(g, 540, 480, 700, t); V.cayLa(g, 540, 1750, 800, ['#356b3e', '#4d8c4a', '#86ba5e']); }],
     ['vuNo', '#000000', g => { V.vuNo(g, t, .5, 540, 960); }],
     ['bui_duong', '#a8b88a', g => { V.bui_duong(g, C, t, 0); }],
+    ['troiSaMac, cayKeo, lacDa, tuareg, muCoi', '#e9b878', g => { g.save(); V.troiSaMac(g, { x: 0, y: -360, z: .8 }, 'nang', t); g.restore(); V.cayKeo(g, 'hai', 760, 900, .6, t); V.lacDa(g, 380, 1250, 1.2, .2, { dung: true }); V.tuareg(g, 780, 1500, 1.4, { t, face: -.4 }); V.tuareg(g, 330, 1750, 1.3, { t, sit: true }); V.muCoi(g, { head: [860, 1750], s: 1 }, .5); }],
+    ['doanLacDa, cayKeoNga, gocCayGay', '#e9b878', g => { at_(g, 900, 700, .6, () => V.doanLacDa(g, 0, t)); V.cayKeoNga(g, 750, 1200, .9); V.gocCayGay(g, 540, 1700, 1.6); }],
+    ['xeTaiCu, cotSatTuong, nhaBaoTang', '#f0dcb8', g => { V.xeTaiCu(g, 540, 700, .9, t); V.cotSatTuong(g, 200, 1750, 1, t); V.nhaBaoTang(g, 700, 1750, t); }],
+    ['longDatRe', '#6e4a44', g => { V.longDatRe(g, { x: 0, y: 820, z: .85 }, t, 1); }],
+    ['phongThiNghiem, banGo, cucNhay, yenMach, ongNhay', '#1d5160', g => { V.phongThiNghiem(g, t); V.banGo(g, 1200); V.ongNhay(g, [[200, 900], [450, 820], [700, 940], [900, 860]], 24); V.cucNhay(g, 350, 500, 160, t, 4); V.yenMach(g, 750, 520, 5, .6); }],
+    ['diaTokyo + mangNhay', '#0d1522', g => { g.translate(540, 960); g.scale(.95, .95); V.diaTokyo(g); V.mangNhay(g, t); }],
+    ['banDoTau, tauDien', '#1a283b', g => { V.tauDien(g, [[150, 400], [900, 500]], .4, 4, '#e8533f'); g.translate(540, 1200); g.scale(1.6, 1.6); V.banDoTau(g, t, 1); }],
   ];
   const ow = 432, oh = 768, cot = 4; c.width = cot * ow; c.height = Math.ceil(O.length / cot) * oh; const G = c.getContext('2d'), loi = [];
   O.forEach(([ten, nen, ve], i) => { const tam = cv(W, H), g = tam.getContext('2d'); g.fillStyle = nen; g.fillRect(0, 0, W, H); try { ve(g); } catch (e) { loi.push(ten + ': ' + e.message); } const x = (i % cot) * ow, y = Math.floor(i / cot) * oh; G.drawImage(tam, x, y, ow, oh); G.fillStyle = '#000b'; G.fillRect(x, y + oh - 36, ow, 36); G.fillStyle = '#fff'; G.font = '700 17px sans-serif'; G.fillText(ten, x + 8, y + oh - 12); });

@@ -8,7 +8,7 @@ function layMau(a, z) {
     actor = function (g, C, ch, st, L) {
       const r = window._gocActor(g, C, ch, st, L);
       // nua 'xa' la luot ve dau cua nguoi lai xe (khong ghi hai lan); nen la nguoi o hau canh, khong soat
-      if (window._ghi && r.s && st.nua !== 'xa' && !st.nen) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr, buoc: st.view === 'side' && st.walk != null && (st.buoc ?? 1) > .98 ? { w: st.walk, x: st.x || 0, chuan: nhipDi(ch, st.dang), dai: buocNghieng(ch, st.dang) * (st.sai || 1) * (st.s || 1) } : null }); // di nhin nghieng: tay danh la chu y
+      if (window._ghi && r.s && st.nua !== 'xa' && !st.nen) window._ghi.push({ ten: ch.ten || `${ch.age}-${ch.seed}`, x: r.head[0], y: r.head[1], r: ch.D.r * r.s, tay: ['l', 'r'].map(k => r.hands[k]), dai: Math.max(0, ...[st.hl, st.hr].map(h => h ? Math.hypot(h[0], h[1]) : 0)), noi: st.talk || 0, nghieng: st.tilt || 0, quay: st.face || 0, mat: String(st.expr || ''), cut: tayCut(ch, st), gap: tayGap(st), di: st.view === 'side' && st.walk != null && !st.hl && !st.hr, buoc: st.view === 'side' && st.walk != null && (st.buoc ?? 1) > .98 ? { w: st.walk, x: st.x || 0, chuan: nhipDi(ch, st.dang), dai: buocNghieng(ch, st.dang) * (st.sai || 1) * (st.s || 1) } : null }); // di nhin nghieng: tay danh la chu y
       return r;
     };
   }
@@ -34,6 +34,13 @@ function tayCut(ch, st) {
   return [['hl', -1], ['hr', 1]].every(([k, sd]) => { const q = typeof st[k] === 'function' ? st[k](st.t) : st[k]; return !!q && q[0] * sd >= 25 && q[0] * sd <= 75 && q[1] >= -25 && q[1] <= 30; });
 }
 
+// TAY-GAP-NGAN: nhin thang/cheo, khong cam gi, ban tay khai thap hon vai nhung qua gan vai (ngan hon 2/3 canh tay)
+// ma khong dua vao trong nguoi: khuyu phinh ra ngoai, nhin nhu tay gay
+function tayGap(st) {
+  if (st.view === 'side' || st.view === 'back' || st.cam || st.nam) return false;
+  return [['hl', -1, 'ol', 'ul'], ['hr', 1, 'or', 'ur']].some(([k, sd, o, u]) => { const q = typeof st[k] === 'function' ? st[k](st.t) : st[k]; return !!q && !st[o] && !st[u] && q[0] * sd >= 0 && q[1] >= 20 && Math.hypot(q[0], q[1]) < 100; });
+}
+
 const _mat = n => ({ x: n.x, y: n.y + n.r * .15, r: n.r * .65 });
 const _cach = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function _loiKhung(m) {
@@ -45,12 +52,13 @@ function _loiKhung(m) {
     for (const [ten, tren, duoi] of m.chu) if (f.y + f.r * .8 > tren && f.y - f.r * .8 < duoi) l.push(`CHU-DE-MAT ${ten} de ${n.ten}`);
     for (const k of m.ng) for (const h of k.tay) if (h && Math.hypot(h[0] - f.x, h[1] - f.y) < f.r * .7) l.push(`TAY-CHE-MAT tay ${k.ten} tren mat ${n.ten}`);
     if (n.cut) l.push(`TAY-CUT ${n.ten}`);
+    if (n.gap) l.push(`TAY-GAP-NGAN ${n.ten}`);
     if (n.dai > 175) l.push(`TAY-QUA-TAM ${n.ten} (${Math.round(n.dai)}/150)`);
   });
   return [...new Set(l)];
 }
 // toi thieu (giay) moi bao, de bo qua loi thoang qua
-const TOI_THIEU = { 'MAT-BI-CHE': .4, 'MAT-NGOAI-KHUNG': .8, 'CHU-DE-MAT': .4, 'TAY-CHE-MAT': .4, 'TAY-QUA-TAM': .4, 'TAY-CUT': .4, 'DUNG-YEN': 2 };
+const TOI_THIEU = { 'MAT-BI-CHE': .4, 'MAT-NGOAI-KHUNG': .8, 'CHU-DE-MAT': .4, 'TAY-CHE-MAT': .4, 'TAY-QUA-TAM': .4, 'TAY-CUT': .4, 'TAY-GAP-NGAN': .4, 'DUNG-YEN': 2 };
 function _dungYen(a, b) {
   return a.goc === b.goc && a.ng.length === b.ng.length && a.ng.every((n, i) => {
     const k = b.ng[i];
