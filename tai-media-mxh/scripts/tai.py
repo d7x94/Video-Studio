@@ -26,6 +26,25 @@ def platform_of(url):
     return None
 
 
+def la_trang(url, plat):
+    """Link trang ca nhan hoac danh sach: yt-dlp, gallery-dl se tai ca trang, nen phai chan."""
+    u = urlparse(url)
+    s = [x for x in u.path.split("/") if x]
+    if plat == "tiktok":
+        return bool(s) and s[0].startswith("@") and not (len(s) > 2 and s[1] in ("video", "photo"))
+    if plat == "instagram":
+        if s and s[0] in ("stories", "share", "s"):
+            return len(s) < 2
+        bai = ("p", "reel", "reels", "tv")
+        return not (len(s) > 1 and s[0] in bai or len(s) > 2 and s[1] in bai)
+    if plat == "facebook" and u.hostname != "fb.watch":
+        if len(s) < 2:
+            return not s or s[0] not in ("watch", "photo", "photo.php", "video.php", "story.php", "permalink.php")
+        return s[0] == "people" or len(s) == 2 and (s[0] == "groups" or s[1] in (
+            "photos", "photos_by", "photos_albums", "videos", "reels", "posts"))
+    return False
+
+
 def plan(url, plat, out, cookies):
     """Danh sach nhom lenh. Moi nhom la cac lenh du phong; dung o lenh dau tien thanh cong."""
     ck = ["--cookies", str(cookies)] if cookies else []
@@ -47,7 +66,7 @@ def plan(url, plat, out, cookies):
             return [[g]]
         return [[y, y[:3] + ["--impersonate", "safari"] + y[3:], g]]
     if plat == "instagram":
-        if path.startswith("/p/"):
+        if "/p/" in path:  # ca dang /USER/p/CODE/
             img = g[:3] + ["--filter", "extension in ('jpg','jpeg','png','gif','webp','avif','heic')"] + g[3:]
             return [[img], [y]]  # anh va video la hai phan cua cung mot bai
         if path.startswith("/stories/"):
@@ -66,10 +85,10 @@ def download(url, out, cookies=None):
     if not plat:
         sys.exit("[LOI] link khong thuoc nen tang ho tro")
     path = urlparse(url).path.strip("/")
-    if plat == "tiktok" and path.startswith("@") and "/" not in path:
-        sys.exit("[LOI] link trang ca nhan: theo che do gioi han o muc 4 cua SKILL.md")
     if path.endswith("/live") or urlparse(url).hostname == "live.douyin.com":
         sys.exit("[LOI] livestream: ghi theo muc 5 cua SKILL.md")
+    if la_trang(url, plat):
+        sys.exit("[LOI] link trang ca nhan hoac danh sach: xem che do gioi han o muc 4 cua SKILL.md")
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     before = snapshot(out)

@@ -8,7 +8,7 @@
 
 cau.txt: bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh
 Can: ffmpeg, faster-whisper, numpy, Pillow; model tai qua lay_asr.py cua skill video-studio."""
-import argparse, json, os, re, subprocess, sys, wave
+import argparse, json, os, re, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +22,14 @@ def sibling(skill, rel):
 
 def run(*cmd, **kw):
     return subprocess.run([str(c) for c in cmd], check=True, **kw)
+
+
+def goi(*cmd):
+    """Chay script cua skill khac, tra stdout; loi cua no hien thang ra man hinh."""
+    try:
+        return run(*cmd, stdout=subprocess.PIPE, text=True).stdout
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"[LOI] {Path(str(cmd[1])).name} that bai (ma {e.returncode}), xem loi o tren")
 
 
 def probe(video):
@@ -63,8 +71,8 @@ def sheets(video, dur):
         for i, im in enumerate(imgs):
             x, y = i % 4 * w, i // 4 * h
             page.paste(im, (x, y))
-            # fps filter lay khung giua moi khoang
-            draw.text((x + 6, y + 4), str(round((n + i) * step * 100)), fill="red", font=font,
+            # fps filter lay khung giua moi khoang: khung k nam o giay (k + 0.5) * step
+            draw.text((x + 6, y + 4), str(round(min((n + i + 0.5) * step, dur) * 100)), fill="red", font=font,
                       stroke_width=2, stroke_fill="white")
         page.save(W / f"chu{n // 12 + 1:02d}.png")
 
@@ -72,7 +80,7 @@ def sheets(video, dur):
 def model_dir(name):
     lay = sibling("video-studio", "scripts/lay_asr.py")
     if name == "large-v3" and lay:
-        out = run(sys.executable, lay, name, capture_output=True, text=True).stdout
+        out = goi(sys.executable, lay, name)
         return out.strip().splitlines()[-1]
     return name  # faster-whisper tu tai
 
@@ -83,7 +91,8 @@ def nghe(a):
         tai = sibling("tai-media-mxh", "scripts/tai.py")
         if not tai:
             sys.exit("[LOI] khong thay tai.py cua skill tai-media-mxh: tai video truoc roi dua duong dan file")
-        out = run(sys.executable, tai, a.video, "-o", W / "nguon", capture_output=True, text=True).stdout
+        # thu muc moi moi lan: tai lai cung link vao cho cu thi tai.py khong bao file moi
+        out = goi(sys.executable, tai, a.video, "-o", tempfile.mkdtemp(prefix="nguon-", dir=W))
         vids = [l[5:] for l in out.splitlines() if l.startswith("FILE ") and l.endswith((".mp4", ".mkv", ".mov", ".webm"))]
         if len(vids) != 1:
             sys.exit(f"[LOI] link cho {len(vids)} video: {vids}")
@@ -201,19 +210,26 @@ def kiem(a):
     if i["audio"] != o["audio"]:
         bad.append("mat tieng")
     from PIL import Image
+    if not rows:
+        sys.exit("[LOI] cau.txt chua co ban dich")
     pick = rows[::max(1, len(rows) // 10)][:10]
     imgs = []
     for n, (s, e, _) in enumerate(pick):
         f = W / f"k{n}.jpg"
         run("ffmpeg", "-v", "error", "-y", "-ss", f"{(s + e) / 2:.3f}", "-i", out, "-frames:v", "1",
             "-vf", "scale=360:-2", f)
+        if not f.exists():  # moc nam sau khi video het
+            bad.append(f"{s:.2f}s khong co khung hinh giua cau")
+            continue
         imgs.append(Image.open(f).convert("RGB"))
         f.unlink()
-    w, h = imgs[0].size
-    page = Image.new("RGB", (w * min(5, len(imgs)), h * ((len(imgs) + 4) // 5)))
-    for n, im in enumerate(imgs):
-        page.paste(im, (n % 5 * w, n // 5 * h))
-    page.save(W / "kiem.png")
+    (W / "kiem.png").unlink(missing_ok=True)
+    if imgs:
+        w, h = imgs[0].size
+        page = Image.new("RGB", (w * min(5, len(imgs)), h * ((len(imgs) + 4) // 5)))
+        for n, im in enumerate(imgs):
+            page.paste(im, (n % 5 * w, n // 5 * h))
+        page.save(W / "kiem.png")
     for b in bad:
         print("[CHU Y]", b)
     print(f"{'DAT' if not bad else 'CAN XEM'}; xem {W / 'kiem.png'}")

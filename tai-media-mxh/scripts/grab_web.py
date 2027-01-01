@@ -18,7 +18,7 @@ DOMAINS = {
     "instagram": ("instagram.com",),
     "facebook": ("facebook.com", "fb.watch"),
     "threads": ("threads.net", "threads.com"),
-    "kuaishou": ("kuaishou.com", "kwai.com"),
+    "kuaishou": ("kuaishou.com", "kwai.com", "chenzhongtech.com"),
     "douyin": ("douyin.com", "iesdouyin.com"),
 }
 

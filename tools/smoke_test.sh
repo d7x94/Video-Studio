@@ -1505,6 +1505,17 @@ assert "douyin_share.py" in lenh("https://v.douyin.com/x")[0][0]
 assert "gallery_dl" in lenh("https://www.tiktok.com/@a/photo/1")[0][0]
 assert "yt_dlp" in lenh("https://www.tiktok.com/@a/video/1")[0][0]
 assert len(lenh("https://www.instagram.com/p/x/")) == 2
+assert len(lenh("https://www.instagram.com/a/p/x/")) == 2
+for u in ("instagram.com/a/", "instagram.com/a/reels/", "facebook.com/a", "facebook.com/profile.php?id=1",
+          "facebook.com/a/photos", "tiktok.com/@a", "tiktok.com/@a/posts"):
+    u = "https://www." + u
+    assert tai.la_trang(u, tai.platform_of(u)), u
+for u in ("www.instagram.com/p/x/", "www.instagram.com/a/reel/x/", "www.instagram.com/stories/a/1/",
+          "www.facebook.com/photo/?fbid=1", "www.facebook.com/a/posts/1", "www.facebook.com/watch/?v=1",
+          "www.facebook.com/reel/1", "www.facebook.com/share/p/x/", "fb.watch/x/", "www.tiktok.com/@a/video/1",
+          "vt.tiktok.com/x/", "www.tiktok.com/t/x/", "v.douyin.com/x/"):
+    u = "https://" + u
+    assert not tai.la_trang(u, tai.platform_of(u)), u
 assert phude.ts(3661.5) == "01:01:01,500"
 assert phude.warnings([(0, 1, "a"), (1, 2, "b")], 5) == []
 assert len(phude.warnings([(0, 2, "a"), (1, 1.5, "x" * 90)], 5)) == 3
