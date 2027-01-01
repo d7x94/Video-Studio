@@ -1,6 +1,6 @@
 # Kho vat (`hq/kho-vat.js`)
 
-Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-30 và 31), gọi `VAT.ten(...)` trong `vN.js`. Tìm: `python3 $H api kho-vat.js` hoặc `api VAT.cay`. Nhìn thử: `node hq/xem_vat.js vat.jpg`; lệnh gọi đúng cách của từng hàm nằm trong `hq/xem_vat.js`. `x`, `g` là context canvas; `X, Y, s` là chỗ đặt và cỡ; hàm không có `X, Y` vẽ quanh gốc (0, 0), đặt bằng `translate`. Hàm có `C` là nền theo máy quay.
+Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-30, 31 và 2027-01-01), gọi `VAT.ten(...)` trong `vN.js`. Tìm: `python3 $H api kho-vat.js` hoặc `api VAT.cay`. Nhìn thử: `node hq/xem_vat.js vat.jpg`; lệnh gọi đúng cách của từng hàm nằm trong `hq/xem_vat.js`. `x`, `g` là context canvas; `X, Y, s` là chỗ đặt và cỡ; hàm không có `X, Y` vẽ quanh gốc (0, 0), đặt bằng `translate`. Hàm có `C` là nền theo máy quay.
 
 | Hàm | Là gì |
 |---|---|
@@ -88,3 +88,24 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.buongChaLa(g, x, y, s, t, k = 1, seed = 7)` | buồng quả chà là (k: độ dày quả 0..1, seed: kiểu xếp quả) |
 | `VAT.tauLa(g, x, y, a, len, rong, col, t = 0, ru = .5)` | một tàu lá chà là |
 | `VAT.masada(g, t, dx = 0)` | nền: cao nguyên Masada, Biển Chết |
+| `VAT.troiSaMac(g, c, m, t, o = {})` | nen: troi va cat sa mac theo may quay c; m = ngay, nang, chieu, dem, sang |
+| `VAT.cayKeo(g, kieu, X, Y, s, t, o = {})` | cay keo tan du; kieu = hai, mot, tru |
+| `VAT.cayKeoNga(g, X, Y, s)` | cay keo bi do nam tren cat |
+| `VAT.gocCayGay(g, X, Y, s)` | goc cay gay |
+| `VAT.lacDa(g, X, Y, s, ph, o = {})` | lac da mot buou cho hang, ph = pha buoc |
+| `VAT.doanLacDa(g, x0, t, s = 1, dung = false)` | doan ba con lac da noi day |
+| `VAT.tuareg(x, X, Y, s, o = {})` | nguoi trum khan kin mat, ve nguyen hinh (face, t, walk, sit, hl, hr, col) |
+| `VAT.muCoi(g, r, face)` | mu coi doi len actor, r = gia tri actor tra ve |
+| `VAT.xeTaiCu(g, X, Y, s, t, o = {})` | xe tai mui dai cu |
+| `VAT.cotSatTuong(g, X, Y, s, t)` | tuong cot sat gia cay |
+| `VAT.nhaBaoTang(g, X, Y, t)` | nha dat va mai che than cay |
+| `VAT.longDatRe(g, c, t, moRe)` | mat cat long dat, re cay moc toi mach nuoc, moRe 0..1 |
+| `VAT.cucNhay(g, x, y, r, t, seed, o = {})` | cuc nam nhay vang |
+| `VAT.yenMach(g, x, y, s, rot)` | vay yen mach |
+| `VAT.ongNhay(g, ds, w, col)` | ong nam nhay theo day diem |
+| `VAT.diaTokyo(g, o = {})` | dia thi nghiem co ban do Tokyo |
+| `VAT.mangNhay(g, t, k = 1, o = {})` | mang ong nam nhay hoan thien tren dia |
+| `VAT.banDoTau(g, t, k)` | so do tau dien, k 0..1 hien dan |
+| `VAT.tauDien(g, ds, k, s, mau)` | doan tau nho chay theo duong ds |
+| `VAT.phongThiNghiem(g, t, mau)` | nen phong thi nghiem mo |
+| `VAT.banGo(g, y)` | mat ban go |
