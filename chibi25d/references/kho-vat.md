@@ -109,3 +109,13 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.tauDien(g, ds, k, s, mau)` | doan tau nho chay theo duong ds |
 | `VAT.phongThiNghiem(g, t, mau)` | nen phong thi nghiem mo |
 | `VAT.banGo(g, y)` | mat ban go |
+| `VAT.hopCom(x, X, Y, r, o = {})` | hop com nhua nap mau: `i`, `rong`, `mo`, `nhan`, `rot` |
+| `VAT.napHop(x, X, Y, r, i, txt, o = {})` | nap hop nhin tu tren, co bang keo ghi chu (`k` 0..1 viet dan) |
+| `VAT.bangKeoGhi(x, cx, cy, w, h, txt, o = {})` | mieng bang keo giay co chu viet tay (`\|` xuong dong) |
+| `VAT.thungGui(x, o = {})` | thung carton gui xe: `mo` 0..1, `bung` 0..1 (bung day), `nhan`, `trong` |
+| `VAT.benXeQue(g, C, t, opt = {})` | nen: ben xe que ngay Tet (`bien`, `khongBien`) |
+| `VAT.gheCho(x)` | hang ghe cho |
+| `VAT.chauMai(x, s = 1)` | chau mai vang |
+| `VAT.sanTrongNha(g, C, c1, c2, vach)` | san gach trong nha theo may quay |
+| `VAT.tuLanhMini(x, mo = 0)` | tu lanh: 0 dong, 1 mo ngan da co hop, 2 mo ngan mat trong |
+| `VAT.quatCay(x, t)` | quat cay dang quay |
