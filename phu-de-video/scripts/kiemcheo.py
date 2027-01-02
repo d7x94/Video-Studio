@@ -53,7 +53,10 @@ def firered():
     return Path(p.stdout.strip().splitlines()[-1])
 
 def doan(work, dai):
-    """Toan bo, tung cau trong cau.txt, va cac khoang trong >= 1,5 giay."""
+    """Toan bo, tung nhom cau trong cau.txt, va cac khoang trong >= 1,5 giay.
+
+    Cau ngan (nhom chua du 3 giay) gop voi cau ke tiep cach duoi 1 giay, nhom toi da 6 giay: cat sat tung cau ngan
+    lam model nghe dinh chu cau ben canh hoac nghe sai."""
     cau = []
     p = work / "cau.txt"
     if p.is_file():
@@ -68,7 +71,13 @@ def doan(work, dai):
         if s - truoc >= 1.5:
             trong.append((truoc, s))
         truoc = max(truoc, e)
-    return [(0.0, dai)] + sorted(cau + trong)
+    nhom = []
+    for s, e in sorted(cau):
+        if nhom and nhom[-1][1] - nhom[-1][0] < 3 and s - nhom[-1][1] < 1 and e - nhom[-1][0] <= 6:
+            nhom[-1] = (nhom[-1][0], max(nhom[-1][1], e))
+        else:
+            nhom.append((s, e))
+    return [(0.0, dai)] + sorted(nhom + trong)
 
 def cat(am, s, e, toi_da):
     """Chia [s, e] thanh cac khuc <= toi_da giay, cat o cho nho tieng nhat trong 5 giay cuoi moi khuc."""

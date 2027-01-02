@@ -5,7 +5,7 @@ description: "Tải ảnh, video, livestream từ TikTok, Instagram, Facebook, T
 
 # Tải media từ TikTok, Instagram, Facebook, Threads, Kuaishou, Douyin
 
-Phiên bản skill: 0.1.0 (xem CHANGELOG.md).
+Phiên bản skill: 0.1.1 (xem CHANGELOG.md).
 
 Tham khảo repo https://github.com/d7x94/OmniDL (v20.3.29, commit 6ccea7b). Trả lời bằng tiếng Việt.
 
@@ -31,7 +31,7 @@ git clone https://github.com/d7x94/OmniDL
 
 Trên máy ảo, nếu thiếu yt-dlp thì cài theo lệnh trên, thêm `--break-system-packages`.
 
-Cần thêm FFmpeg trong PATH và Google Chrome (hoặc dùng `--channel msedge`). Windows có thể phải thay `python` bằng `py`. Khi lỗi, cập nhật các gói trên trước tiên. Các script nằm sẵn trong `scripts/` (mục 8). Máy ảo không có màn hình: `H` tự chạy ẩn (headless); `--login` và giải captcha chỉ làm được trên máy người dùng. Máy không có Chrome: chạy `python -m playwright install chromium` rồi thêm `--channel chromium`. `D` cần thêm `curl`; trên máy ảo cần mở tên miền `iesdouyin.com`, `bytedance.com`, `snssdk.com` và máy chủ video (thường `douyinvod.com`, `zjcdn.com`). `K` cần `curl`, `ffmpeg`; trên máy ảo cần mở `v.kuaishou.com` (link rút gọn), ít nhất một trang chia sẻ (`m.kuaishou.com` hoặc `v.m.chenzhongtech.com`) và máy chủ video `kwaicdn.com` (ảnh có thể ở `kwimgs.com`, `yximgs.com`).
+Cần thêm FFmpeg trong PATH và Google Chrome (hoặc dùng `--channel msedge`). Windows có thể phải thay `python` bằng `py`. Khi lỗi, cập nhật các gói trên trước tiên. Các script nằm sẵn trong `scripts/` (mục 8). Máy ảo không có màn hình: `H` tự chạy ẩn (headless); `--login` và giải captcha chỉ làm được trên máy người dùng. Máy không có Chrome: chạy `python -m playwright install chromium` rồi thêm `--channel chromium`. `D` cần thêm `curl`; trên máy ảo cần mở tên miền `iesdouyin.com`, `bytedance.com`, `snssdk.com` và máy chủ video (thường `douyinvod.com`, `zjcdn.com`). `K` cần `curl`, `ffmpeg`; trên máy ảo cần mở `v.kuaishou.com` (link rút gọn), ít nhất một trang chia sẻ (`m.kuaishou.com` hoặc `v.m.chenzhongtech.com`) và máy chủ video `kwaicdn.com` (ảnh có thể ở `kwimgs.com`, `yximgs.com`). Tên miền cụ thể bị chặn nằm ở dòng cuối của `tai.py` (`mang cua may chan ten mien`).
 
 ## 4. Chọn công cụ
 
