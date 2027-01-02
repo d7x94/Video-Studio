@@ -3,6 +3,7 @@
 ## [0.32.0] - 2027-01-02
 
 - `hq/kho-vat.js` thêm 10 hình từ video "Hộp thứ mười lăm" (đồ mẹ gửi từ quê): `hopCom`, `napHop`, `bangKeoGhi`, `thungGui` (thùng carton mở, bung đáy), `benXeQue`, `gheCho`, `chauMai`, `sanTrongNha`, `tuLanhMini`, `quatCay`. `xem_vat.js` có 3 ô mới.
+- Sửa 6 lỗi tay người dùng đánh dấu trên video đó: `ngonCam` vẽ một khối gọn thay cho bốn ống ngón; thêm `tayUp` (mu bàn tay úp); `references/hq.md` ghi ba lỗi tay cần tránh.
 
 ## [0.31.1] - 2027-01-02
 

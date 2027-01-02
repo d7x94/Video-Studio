@@ -206,4 +206,10 @@ const VIDEO = {
 
 Người phụ còn cứng tay; con vật chỉ có góc nghiêng (`references/con-vat.md`), mèo góc trước là `meo` trong `props.js`. Không nghe được tiếng: nói rõ khi báo cáo.
 
+Lỗi tay người xem đã bắt được, đừng lặp lại:
+
+- Nghe điện thoại: một bàn tay duy nhất. Vẽ máy trong `or` rồi gọi `ngonCam` ngay sau đó, đặt `kr: 'cam'`; không thêm `nam` và không tự vẽ ngón (thành hai lớp ngón chồng nhau). Tay kia bỏ `hl` cho buông.
+- Vuốt, xoa, áp lên mặt phẳng: `tayUp(g, x, y, s, rot, da, maoAo)` (thấy mu bàn tay). `veTay` `'xoe'` là lòng bàn tay ngửa, không dùng cho động tác này.
+- Nhân vật đứng xem: bỏ hẳn `hl`, `hr`. Tay đưa lên mặt đi đường cong vào phía trong thân; nội suy thẳng qua vai làm khuỷu bật ra.
+
 **Bàn tay cận cảnh**: `veTay(g, ten, o)`, cách dùng ở `references/hq-them.md`.

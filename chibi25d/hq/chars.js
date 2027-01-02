@@ -231,7 +231,21 @@ function namTay(g, x, y, r, rot, m, skin, lw) { g.save(); g.translate(x, y); g.r
   curve(g, -r * .34, -r * .5, -r * .02, -r * .36, r * .18, -r * .6, lw * .7, edge);
   g.restore(); }
 // ngonCam: ngon tay om do vat (ve sau do vat). truc = goc cua can/canh dang cam, m = 1: long ban tay ben trai
-function ngonCam(g, x, y, truc, r, skin, m, kep) { namTay(g, x, y, r * (kep ? .86 : 1.04), truc, m, skin); }
+function ngonCam(g, x, y, truc, r, skin, m, kep) { // mot khoi gon: long ban tay o -x, ngon khep om sang +x, ngon cai ap sat
+  g.save(); g.translate(x, y); g.rotate(truc); g.scale(m, 1); const e = toi(skin, .4), R_ = r * (kep ? .9 : 1.08), lw = Math.max(3.5, r * .13);
+  gop(g, [() => elP(g, -R_ * .32, R_ * .08, R_ * .6, R_ * .68), () => capP(g, -R_ * .25, R_ * .12, R_ * .56, R_ * .12, R_ * .92), () => capP(g, -R_ * .36, -R_ * .38, R_ * .2, -R_ * .62, R_ * .36)], skin, e, lw);
+  for (const k of [-.1, .22]) line(g, [[R_ * .3, R_ * k], [R_ * .88, R_ * k]], lw * .55, e);
+  g.restore(); }
+// tayUp: mu ban tay up xuong mat phang (vuot, xoa, ap len thung); goc toa do o dau ngon, canh tay ao mau 'ao' di xuong
+function tayUp(g, x, y, s, rot, da, ao) {
+  g.save(); g.translate(x, y); g.rotate(rot || 0); g.scale(s, s); const e = toi(da, .4);
+  g.beginPath(); g.moveTo(-34, 150); g.lineTo(34, 150); g.lineTo(62, 520); g.lineTo(-62, 520); g.closePath(); g.fillStyle = ao; g.fill(); St(g, 3, toi(ao, .45));
+  const L = [[-30, 18], [-10, 2], [11, 0], [31, 14]];
+  gop(g, [() => capP(g, 0, 92, 0, 158, 62), () => elP(g, 0, 88, 42, 46), ...L.map(([px, py]) => () => capP(g, px, 82, px * 1.04, py + 11, 22)), () => capP(g, -28, 112, -58, 62, 24)], da, e, 3.4);
+  for (const [a, b] of [[-20, 12], [0, 2], [21, 8]]) line(g, [[a, b + 14], [a * .96, 66]], 2.4, e);
+  for (const [px, py] of L) { R(g, px * 1.04 - 6, py + 4, 12, 17, 6, sang(da, .34)); St(g, 1.6, toi(da, .22)); }
+  g.save(); g.translate(-57, 63); g.rotate(-.62); R(g, -6, -6, 12, 16, 6, sang(da, .34)); St(g, 1.6, toi(da, .22)); g.restore();
+  g.restore(); }
 // ngonDo: ban tay ngua do day do vat (ve sau do vat). m = phia ngoai (-1|1)
 function ngonDo(g, x, y, r, skin, m) { g.save(); g.translate(x, y); g.scale(m, 1); const edge = toi(skin, .4);
   g.beginPath(); g.moveTo(-r * 1.0, r * .02); g.quadraticCurveTo(-r * .7, r * .72, r * .2, r * .66); g.quadraticCurveTo(r * .98, r * .55, r * 1.04, -r * .12); g.quadraticCurveTo(0, r * .3, -r * 1.0, r * .02); g.closePath(); g.fillStyle = skin; g.fill(); St(g, 3.5, edge);
