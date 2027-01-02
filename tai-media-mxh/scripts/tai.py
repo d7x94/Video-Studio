@@ -2,7 +2,7 @@
 """Tai mot bai don tu TikTok, Instagram, Facebook, Threads, Kuaishou, Douyin.
 Dung: python3 tai.py URL [-o OUT] [--cookies FILE]
 Chon cong cu theo nen tang, thu du phong, in "FILE <duong dan>" cho moi file moi."""
-import argparse, subprocess, sys
+import argparse, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -80,6 +80,16 @@ def snapshot(d):
     return {p: p.stat().st_mtime_ns for p in d.rglob("*") if p.is_file() and p.suffix not in (".part", ".ytdl")}
 
 
+def chay(cmd, chan):
+    """Chay lenh, van hien loi ra man hinh, gom ten mien bi mang chan vao tap chan."""
+    with subprocess.Popen(cmd, stderr=subprocess.PIPE, text=True, errors="replace") as p:
+        for line in p.stderr:
+            sys.stderr.write(line)
+            sys.stderr.flush()
+            chan.update(re.findall(r"\[CHAN MANG\] ([\w.-]+)", line))
+    return p.returncode
+
+
 def download(url, out, cookies=None):
     plat = platform_of(url)
     if not plat:
@@ -91,13 +101,17 @@ def download(url, out, cookies=None):
         sys.exit("[LOI] link trang ca nhan hoac danh sach: xem che do gioi han o muc 4 cua SKILL.md")
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    before = snapshot(out)
+    before, chan = snapshot(out), set()
     for group in plan(url, plat, out, cookies):
         for cmd in group:
-            if subprocess.run(cmd).returncode == 0:
+            if chay(cmd, chan) == 0:
                 break
             print("[CHU Y] lenh loi, thu cach tiep theo", file=sys.stderr)
-    return sorted(p for p, t in snapshot(out).items() if before.get(p) != t)
+    files = sorted(p for p, t in snapshot(out).items() if before.get(p) != t)
+    if chan and not files:
+        print("[LOI] mang cua may chan ten mien: " + ", ".join(sorted(chan)) + ". Mo cac ten mien nay roi chay lai.",
+              file=sys.stderr)
+    return files
 
 
 if __name__ == "__main__":

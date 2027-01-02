@@ -289,7 +289,10 @@ def snapshot(folder):
 
 
 def engine_browser(url, a, plat):
-    from playwright.sync_api import sync_playwright
+    try:
+        from playwright.sync_api import sync_playwright
+    except ModuleNotFoundError:
+        sys.exit("[LOI] chua cai playwright: xem muc 3 cua SKILL.md")
 
     responses, streams, blobs, media = [], [], [], []
     account = ts = None

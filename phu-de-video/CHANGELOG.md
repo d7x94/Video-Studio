@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0] - 2027-01-02
+
+- `kiem.png` rải đều tối đa 20 câu, luôn có câu cuối. Trước đây video 11 đến 19 câu chỉ soát 10 câu đầu.
+- `nghe` đo âm lượng, cảnh báo câu có mốc đầu sớm hơn tiếng thật từ 0,2 giây kèm mốc gợi ý.
+- Câu hơn một dòng được ngắt ở dấu câu hoặc chia hai dòng cân nhau; ` / ` trong bản dịch là chỗ ngắt tự đặt.
+- `kiemcheo.py` gộp các câu ngắn liền nhau trước khi nhận dạng.
+- Cảnh báo "dài quá 2 dòng" theo số dòng thật sau khi ngắt, không tính dấu ` / `.
+- `dung VIDEO`: cảnh báo và ngắt dòng tính theo đúng video đưa vào.
+- `SKILL.md`: gói cần cài khi đầu vào là link, cách xử lý khi mạng chặn tên miền.
+
+## [0.3.1] - 2027-01-02
+
+- `nghe` xóa `tieng.wav`, `cheo.txt`, `ra.txt` của video trước: trước đây nghe video câm trong thư mục cũ thì `kiemcheo.py` chép lời của video cũ.
+- Cảnh báo "dài quá 2 dòng" tính theo khổ hình: khổ dọc 9:16 chỉ chứa khoảng 20 ký tự mỗi dòng, mức 84 ký tự cũ để lọt câu 4 dòng.
+- `kiem` so với đúng video đã đưa vào `dung`, không phải luôn so với video lúc `nghe`.
+- Báo lỗi rõ khi thiếu file, file không có hình, chưa chạy `nghe` hoặc `dung`.
+
 ## [0.3.0] - 2027-01-02
 
 - `kiemcheo.py` dùng FireRedASR2-AED int8 (tải qua `lay_asr.py` của `video-studio`, cùng bản với chế độ dịch) thay bản CTC. Không còn mốc từng chữ của FireRed.

@@ -5,7 +5,7 @@ Can: curl, ffmpeg. Chi thu vien chuan. Ten file: douyin_@taiKhoan_ngayDang_ID[_s
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 "
       "(KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1")
@@ -29,15 +29,19 @@ def curl(url, *, data=None, headers=(), out=None, want_headers=False, timeout=30
     if data is not None:
         cmd += ["-X", "POST", "--data-binary", "@-"]
     cmd += ["-D", "-"] if want_headers else []
-    cmd += ["-o", str(out or "-"), "-w", "\n@@%{http_code}@@%{content_type}", url]
+    cmd += ["-o", str(out or "-"), "-w", "\n@@%{http_code}@@%{content_type}@@%{url_effective}", url]
     try:
         p = subprocess.run(cmd, input=data, capture_output=True, timeout=timeout + 10 if timeout else None)
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"curl qua thoi gian: {url[:80]}")
     if p.returncode:
-        raise RuntimeError(f"curl {p.returncode}: {p.stderr.decode(errors='replace')[:200]}")
+        err = p.stderr.decode(errors="replace").strip()
+        if "CONNECT tunnel failed" in err:  # tai.py doc dong nay; url cuoi vi curl co the da theo chuyen huong
+            cuoi = p.stdout.decode(errors="replace").rpartition("@@")[2].strip()
+            err += f" [CHAN MANG] {urlparse(cuoi or url).hostname}"
+        raise RuntimeError(f"curl {p.returncode}: {err[:300]}")
     body, _, tail = p.stdout.rpartition(b"\n@@")
-    code, _, ctype = tail.decode().partition("@@")
+    code, ctype, _ = tail.decode().split("@@", 2)
     if int(code) >= 400:
         raise RuntimeError(f"HTTP {code} {url[:80]}")
     return body.decode("utf-8", "replace") if out is None or want_headers else "", ctype.lower()

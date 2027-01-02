@@ -6,9 +6,9 @@
   python3 phude.py dung [VIDEO] [--le 0.14] [--ra OUT.mp4]  # ghi phu de cung vao hinh
   python3 phude.py kiem                                     # kiem video ra, xuat kiem.png de soat
 
-cau.txt: bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh
+cau.txt: bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh; " / " trong ban dich la cho ngat dong tu dat
 Can: ffmpeg, faster-whisper, numpy, Pillow; model tai qua lay_asr.py cua skill video-studio."""
-import argparse, json, os, re, subprocess, sys, tempfile, wave
+import argparse, json, os, re, subprocess, sys, tempfile, textwrap, wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,10 +33,14 @@ def goi(*cmd):
 
 
 def probe(video):
+    if not Path(video).is_file():
+        sys.exit(f"[LOI] khong thay file {video}")
     out = run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", video,
               capture_output=True, text=True).stdout
     d = json.loads(out)
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
+    v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
+    if not v:
+        sys.exit(f"[LOI] {video} khong co hinh")
     rot = next((x["rotation"] for x in v.get("side_data_list", []) if "rotation" in x), 0)
     w, h = v["width"], v["height"]
     if round(float(rot)) % 180 == 90:
@@ -85,6 +89,38 @@ def model_dir(name):
     return name  # faster-whisper tu tai
 
 
+def tieng_that(au, s, e, het):
+    """Giay tieng that bat dau trong tu dau [s, e] cua cau ket thuc o het; None neu moc dung hoac khong do duoc.
+
+    Whisper hay keo tu dau lui ve khoang lang truoc cau. Tim quang lang cuoi cung (thap hon dinh cau 15 dB)
+    nam o dau tu hoac dai tu 0,1 giay."""
+    import numpy as np
+    k = 800  # 50 ms
+
+    def muc(a, b):
+        x = au[int(a * 16000):int(b * 16000)]
+        # dem theo so mau that: tinh tu (b - a) co luc du mot mau vi sai so lam tron, reshape se loi
+        return 10 * np.log10((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(axis=1) + 1e-10)
+
+    het = min(het, len(au) / 16000)
+    e = min(e + 0.1, het)
+    if e - s < 0.3:
+        return None
+    lang = muc(s, e) < muc(s, het).max() - 15
+    dai, that = 0, None
+    for i, x in enumerate([*lang, False]):
+        if x:
+            dai += 1
+        else:
+            if dai and (dai == i or dai >= 2):
+                that = i
+            dai = 0
+    if that is None or that >= len(lang):
+        return None
+    that = s + that * 0.05 - 0.1  # chua 0,1 giay cho phu am dau nho tieng
+    return that if that - s >= 0.2 else None
+
+
 def nghe(a):
     W.mkdir(parents=True, exist_ok=True)
     if re.match(r"https?://", a.video):
@@ -100,6 +136,8 @@ def nghe(a):
     else:
         video = Path(a.video).resolve()
     info = probe(video)
+    for cu in ("tieng.wav", "cheo.txt", "ra.txt"):  # cua video truoc: de lai thi kiemcheo.py, kiem dung nham
+        (W / cu).unlink(missing_ok=True)
     (W / "nguon.txt").write_text(str(video))
     sheets(video, info["dur"])
     lines, rows = [f"# {video.name} {info['w']}x{info['h']} {info['dur']:.2f}s"], []
@@ -116,6 +154,9 @@ def nghe(a):
         for s in segs:
             lines.append(f"{s.start:.2f}|{s.end:.2f}|{s.text.strip()}|p={s.avg_logprob:.2f}")
             lines.append("    " + " ".join(f"{w.word.strip()}[{w.start:.2f}-{w.end:.2f} {w.probability:.1f}]" for w in s.words))
+            that = s.words and tieng_that(au, s.words[0].start, s.words[0].end, s.end)
+            if that:
+                lines.append(f"    [CHU Y] moc dau som: tieng that tu khoang {that:.2f}")
             rows.append(f"{s.start:.2f}|{s.end:.2f}||1")
     else:
         lines.append("# video khong co tieng")
@@ -130,6 +171,8 @@ def nghe(a):
 
 def read_cau():
     rows = []
+    if not (W / "cau.txt").exists():
+        sys.exit(f"[LOI] khong co {W / 'cau.txt'}: chay 'nghe' truoc")
     for n, line in enumerate((W / "cau.txt").read_text().splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
@@ -154,53 +197,86 @@ def ts(t):
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
-def warnings(rows, dur):
-    out = []
+def co_chu(w, h):
+    """Co chu theo khung cao 288 cua libass."""
+    return 14 if h >= w else 18
+
+
+def moi_dong(info):
+    """So ky tu moi dong: do tren hinh, khung 9:16 chua khoang 20; khung ngang giu muc 42."""
+    return min(42, int(522 * info["w"] / info["h"] / co_chu(info["w"], info["h"])))
+
+
+def ngat_dong(t, dai):
+    """Cau dai hon mot dong: ngat o dau cau neu co, khong thi chia hai dong can nhau. " / " la cho ngat tu dat."""
+    if " / " in t:
+        return "\n".join(x.strip() for x in t.split(" / "))
+    cho = [i for i, c in enumerate(t) if c == " " and i <= dai and len(t) - i - 1 <= dai]
+    if len(t) <= dai or not cho:
+        return t
+    i = min(cho, key=lambda i: abs(len(t) - 1 - 2 * i) - (12 if t[i - 1] in ",.;:!?" else 0))
+    return t[:i] + "\n" + t[i + 1:]
+
+
+def warnings(rows, info):
+    out, dur = [], info["dur"]
+    dai = moi_dong(info)
     for i, (s, e, t) in enumerate(rows):
         if i + 1 < len(rows) and e > rows[i + 1][0] + 0.005:
             out.append(f"{s:.2f}s chong moc voi cau sau")
-        if len(t) / (e - s) > 20:
-            out.append(f"{s:.2f}s doc khong kip ({len(t) / (e - s):.0f} ky tu/giay)")
-        if len(t) > 84:
-            out.append(f"{s:.2f}s dai qua 2 dong ({len(t)} ky tu)")
+        dong = ngat_dong(t, dai).split("\n")
+        so = len(" ".join(dong))  # khong tinh dau " / "
+        if so / (e - s) > 20:
+            out.append(f"{s:.2f}s doc khong kip ({so / (e - s):.0f} ky tu/giay)")
+        # con mot dong: khong chia duoc thanh hai, libass tu xuong dong theo tu
+        if len(dong) > 2 or len(dong) == 1 and len(textwrap.wrap(t, dai)) > 2:
+            out.append(f"{s:.2f}s dai qua 2 dong ({so} ky tu)")
+        elif len(dong) == 2 and max(map(len, dong)) > dai:
+            out.append(f"{s:.2f}s dong tu ngat dai qua {dai} ky tu")
         if s >= dur:
             out.append(f"{s:.2f}s bat dau sau khi video het")
     return out
 
 
-def ra(a=None):
+def ra(a=None, video=None):
     rows = read_cau()
     if not rows:
         sys.exit("[LOI] cau.txt chua co ban dich")
-    (W / "phude.srt").write_text("".join(f"{i}\n{ts(s)} --> {ts(e)}\n{t}\n\n" for i, (s, e, t) in enumerate(rows, 1)))
-    for w in warnings(rows, probe(source())["dur"]):
+    info = probe(video or source())
+    dai = moi_dong(info)
+    (W / "phude.srt").write_text("".join(f"{i}\n{ts(s)} --> {ts(e)}\n{ngat_dong(t, dai)}\n\n"
+                                         for i, (s, e, t) in enumerate(rows, 1)))
+    for w in warnings(rows, info):
         print("[CHU Y]", w)
     print(f"XONG {len(rows)} cau: {W / 'phude.srt'}")
 
 
 def dung(a):
-    ra()
     video = Path(a.video).resolve() if a.video else source()
+    ra(video=video)
     out = Path(a.ra).resolve() if a.ra else W / f"{video.stem}_phude-vi.mp4"
     if out == video:
         sys.exit("[LOI] khong ghi de video nguon")
     info = probe(video)
     # libass doi srt sang khung 384x288: MarginV tinh theo chieu cao 288
-    size = 14 if info["h"] >= info["w"] else 18
+    size = co_chu(info["w"], info["h"])
     style = (f"FontName=DejaVu Sans,Bold=1,FontSize={size},Outline=2,Shadow=0,"
              f"MarginV={round(a.le * 288)},MarginL=20,MarginR=20")
     # cwd=W de duong dan srt khong can escape trong bo loc
     run("ffmpeg", "-v", "error", "-y", "-i", video, "-vf", f"subtitles=phude.srt:force_style='{style}'",
         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", out, cwd=W)
-    (W / "ra.txt").write_text(str(out))
+    (W / "ra.txt").write_text(f"{out}\n{video}\n")
     print("XONG", out)
 
 
 def kiem(a):
-    out, src, rows = Path((W / "ra.txt").read_text()), source(), read_cau()
+    if not (W / "ra.txt").exists():
+        sys.exit("[LOI] chua co video ra: chay 'dung' truoc")
+    out, src = map(Path, (W / "ra.txt").read_text().splitlines())
+    rows = read_cau()
     i, o = probe(src), probe(out)
-    bad = warnings(rows, o["dur"])
+    bad = warnings(rows, o)
     if (i["w"], i["h"]) != (o["w"], o["h"]):
         bad.append(f"doi do phan giai {i['w']}x{i['h']} -> {o['w']}x{o['h']}")
     if o["codec"] != "h264":
@@ -212,7 +288,8 @@ def kiem(a):
     from PIL import Image
     if not rows:
         sys.exit("[LOI] cau.txt chua co ban dich")
-    pick = rows[::max(1, len(rows) // 10)][:10]
+    so = min(len(rows), 20)  # rai deu, luon co cau dau va cau cuoi
+    pick = [rows[round(i * (len(rows) - 1) / max(1, so - 1))] for i in range(so)]
     imgs = []
     for n, (s, e, _) in enumerate(pick):
         f = W / f"k{n}.jpg"

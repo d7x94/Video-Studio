@@ -24,7 +24,10 @@ def curl(url, *, out=None, max_time=60):
     p = subprocess.run(cmd + [url], capture_output=True, text=not out)
     if p.returncode:
         err = p.stderr if isinstance(p.stderr, str) else p.stderr.decode(errors="replace")
-        raise RuntimeError(f"curl {p.returncode}: {err.strip()[:200]}")
+        err = err.strip()
+        if "CONNECT tunnel failed" in err:  # tai.py doc dong nay
+            err += f" [CHAN MANG] {urlparse(url).hostname}"
+        raise RuntimeError(f"curl {p.returncode}: {err[:300]}")
     so = p.stdout if isinstance(p.stdout, str) else p.stdout.decode(errors="replace")
     body, _, tail = so.rpartition("\n@@")
     code, _, loc = tail.partition("@@")
