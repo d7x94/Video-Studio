@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.0] - 2027-01-02
+
+- `nghe` điền sẵn mốc tiếng thật vào `cau.txt`, giữ câu thêm 0,2 giây sau tiếng, tối thiểu 1,2 giây, không chồng câu sau. Mốc gốc của Whisper vẫn ở `nghe.txt`.
+- `cau.txt` ghi sẵn lời gốc và số ký tự tối đa cho từng câu (dòng `#`).
+
 ## [0.4.0] - 2027-01-02
 
 - `kiem.png` rải đều tối đa 20 câu, luôn có câu cuối. Trước đây video 11 đến 19 câu chỉ soát 10 câu đầu.
