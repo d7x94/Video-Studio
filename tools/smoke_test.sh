@@ -1517,8 +1517,13 @@ for u in ("www.instagram.com/p/x/", "www.instagram.com/a/reel/x/", "www.instagra
     u = "https://" + u
     assert not tai.la_trang(u, tai.platform_of(u)), u
 assert phude.ts(3661.5) == "01:01:01,500"
-assert phude.warnings([(0, 1, "a"), (1, 2, "b")], 5) == []
-assert len(phude.warnings([(0, 2, "a"), (1, 1.5, "x" * 90)], 5)) == 3
+ngang, doc = {"w": 1280, "h": 720, "dur": 5}, {"w": 720, "h": 1280, "dur": 5}
+assert phude.warnings([(0, 1, "a"), (1, 2, "b")], ngang) == []
+assert len(phude.warnings([(0, 2, "a"), (1, 1.5, "x" * 90)], ngang)) == 3
+assert not phude.warnings([(0, 5, "x" * 60)], ngang)
+assert len(phude.warnings([(0, 5, "x" * 60)], doc)) == 1
+assert phude.ngat_dong("Năm mới bình an, thuận lợi!", phude.moi_dong(doc)) == "Năm mới bình an,\nthuận lợi!"
+assert phude.ngat_dong("Năm mới / bình an", phude.moi_dong(doc)) == "Năm mới\nbình an"
 PY
 pass "phu-de-video, tai-media-mxh: chon cong cu theo link, moc srt, canh bao phu de"
 
