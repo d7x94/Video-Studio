@@ -1755,7 +1755,7 @@ function nhaGo(g, t, o = {}) { // trong nha go mien nui: vach van, cua, bep lua
   R(g, -1400, -1180, 2800, 44, 0, '#4a2c18'); R(g, -1400, -80, 2800, 30, 0, '#4a2c18');
   g.fillStyle = lg(g, 0, -50, 0, 900, ['#8a6038', '#4a2e1c']); g.fillRect(-1400, -50, 2800, 1300); for (let i = 0; i < 12; i++) line(g, [[-1400, -30 + i * i * 7 + i * 20], [1400, -30 + i * i * 7 + i * 20]], 4, 'rgba(30,14,6,.5)');
   // cua so nhin ra rung
-  R(g, 190, -860, 320, 360, 8, '#4a2c18'); g.fillStyle = lg(g, 0, -840, 0, -520, ['#c8e8e0', '#7fb89a']); g.fillRect(214, -836, 272, 312); for (let i = 0; i < 5; i++) E(g, 240 + i * 58, -560 - hash(i) * 50, 46, 60, '#4f8a5a'); line(g, [[350, -836], [350, -524]], 12, '#4a2c18');
+  R(g, 190, -860, 320, 360, 8, '#4a2c18'); g.fillStyle = lg(g, 0, -840, 0, -520, ['#c8e8e0', '#7fb89a']); g.fillRect(214, -836, 272, 312); g.save(); g.beginPath(); g.rect(214, -836, 272, 312); g.clip(); for (let i = 0; i < 5; i++) E(g, 240 + i * 58, -560 - hash(i) * 50, 46, 60, '#4f8a5a'); g.restore(); line(g, [[350, -836], [350, -524]], 12, '#4a2c18');
   // gio may, chum ngo
   for (let i = 0; i < 6; i++) { const px = -420 + i * 38; line(g, [[px, -1140], [px, -1070]], 3, '#caa86a'); E(g, px, -1030 + Math.sin(t + i) * 3, 15, 48, '#e8b43a'); for (let k = 0; k < 4; k++) line(g, [[px - 10, -1055 + k * 16], [px + 10, -1055 + k * 16]], 2, '#a87a1a'); }
 }

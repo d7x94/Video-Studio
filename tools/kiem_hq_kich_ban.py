@@ -37,6 +37,20 @@ with tempfile.TemporaryDirectory() as v:
     assert t["total"] == 18
     assert [(c["start"], c["visual_start"], c["visual_duration"]) for c in t["scenes"]] == [(0.2, 0.0, 6), (6, 6, 7), (13, 13, 5)], t
 
+# cue: khop nhu W_ trong main.js (cum nhieu tieng, moi kieu viet), doc ca canh.json
+with tempfile.TemporaryDirectory() as d:
+    v = f"{d}/v1"; Path(v).mkdir()
+    def cue():
+        with contextlib.redirect_stdout(io.StringIO()): return [x.split()[0] for x in hq.kiem_cue(v)]
+    Path(v, "moc-tu.json").write_text(json.dumps({"scenes": [{"words": [{"w": w} for w in "Cái nhà, cái cây.".split()]}]}))
+    Path(v + ".js").write_text("Q(1, 'cái nhà'); QE(1,\"cây\"); Q(1, 'cái', 2)\n// Q(1, 'bỏ')", encoding="utf-8")
+    assert cue() == []
+    Path(v + ".js").write_text("Q(1,'cái'); Q(1, 'nhà cây'); Q(2, 'cây'); Q(1, 'cái', 3)", encoding="utf-8")
+    assert cue() == ["NHIEU", "THIEU", "THIEU", "LAN"]
+    Path(v + ".js").unlink()
+    Path(v + ".canh.json").write_text(json.dumps({"goc": [{"t": "s1:cái#2>+0.5"}, {"t": "s1"}, {"t": "s1:mèo-0.2"}]}), encoding="utf-8")
+    assert cue() == ["THIEU"]
+
 # thoai: hu cau can thoai; co nguon thi khong bat buoc, cau trich phai kem link
 u = "https://a.example/bai"
 co = dict(hu_cau=False, nguon=[u])

@@ -213,7 +213,7 @@ Bẫy hay gặp: `TL` là tên engine đã dùng, đừng đặt biến trùng; 
 - Video chia đoạn khoảng 8 giây, giữ lại `vN/part*.mp4`. `HQ_DOAN=2,6` (đếm từ 0) chỉ dựng lại các đoạn đó (đoạn thiếu, hỏng hoặc sai số khung cũng tự dựng lại); `dong` không đụng các tệp này. Đổi lời, thời lượng hay mã ảnh hưởng cả video thì không đặt.
 - `duoi` (giây, 0 đến 3): giữ hình sau lời cuối cho một cú chốt chỉ có hình và tiếng động.
 - `HQ_LUONG` số đoạn dựng song song (mặc định 3 trên máy từ 4 nhân, 2 trên máy ít nhân hơn).
-- `python3 $H cue v1 v2` (sau `giong`) đối chiếu mọi `Q(cảnh,'tiếng'[,lần])` trong `vN.js` với `moc-tu.json`, in hết lỗi một lượt.
+- `python3 $H cue v1 v2` (sau `giong`) đối chiếu mọi `Q(cảnh,'tiếng'[,lần])` trong `vN.js` và mốc `"s1:tiếng#2"` trong `vN.canh.json` với `moc-tu.json`, in hết lỗi một lượt.
 - `python3 $H loi v1` vẽ thử ảnh bìa và mỗi 0,1 giây một khung, in khung ném lỗi (`giao` tự chạy trước khi render); `python3 $H ram v1 t0,t1` đo RAM. Không gọi thẳng `node .../render.js`: thiếu biến môi trường của studio.
 - Phụ đề: `subY` mặc định 1470; dòng hơi quá bề ngang thì tự thu chữ.
 

@@ -342,17 +342,30 @@ def xem(v, ts=None):
         for g in goc_lap(dau): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
 
 def kiem_cue(v):
-    """moi loi goi Q(canh,'tu'[,lan]) trong vN.js doi chieu moc-tu.json: bao het mot lan tu thieu, tu lap chua ghi lan"""
-    import unicodedata
-    n = lambda s: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", s.lower()))
-    m = json.loads(Path(v, "moc-tu.json").read_text(encoding="utf-8"))
-    loi = []
-    for x in re.finditer(r"\bQE?\((\d+), '([^']+)'(?:, (\d+))?\)", Path(v + ".js").read_text(encoding="utf-8")):
-        c, tu, lan = int(x[1]), n(x[2]), x[3]
-        co = sum(n(w["w"]) == tu for w in m["scenes"][c - 1]["words"]) if 0 < c <= len(m["scenes"]) else 0
-        if not co: loi.append(f"THIEU {x[0]}: canh {c} khong co tieng nay")
-        elif lan is None and co > 1: loi.append(f"NHIEU {x[0]}: {co} lan, ghi them so lan")
-        elif lan and int(lan) > co: loi.append(f"LAN {x[0]}: chi co {co} lan")
+    """moi moc tieng viet thang trong vN.js (Q, QE) va vN.canh.json ("s1:tieng#2") doi chieu moc-tu.json: bao het mot lan
+    tieng (cum) thieu, lap chua ghi lan. Cach khop giong W_ trong main.js"""
+    n = lambda s: re.sub(r"[\W_]", "", unicodedata.normalize("NFC", s.lower()))
+    canh = [[n(w["w"]) for w in c["words"]] for c in json.loads(Path(v, "moc-tu.json").read_text(encoding="utf-8"))["scenes"]]
+    js, kb = Path(f"{v}.js"), Path(f"{v}.canh.json")
+    if not js.exists() and not kb.exists(): sys.exit(f"[LOI] {v}: khong co {js} hay {kb}")
+    goi_, loi = [], []
+    if js.exists():
+        ma = re.sub(r"^\s*//.*$", "", js.read_text(encoding="utf-8"), flags=re.M)
+        goi_ += [(x[0], x[1], x[3], x[4]) for x in re.finditer(r"""\bQE?\(\s*(\d+)\s*,\s*(['"`])(.+?)\2\s*(?:,\s*(\d+)\s*)?\)""", ma)]
+    def duyet_(o):
+        if isinstance(o, str):
+            x = re.match(r"s(\d+):(.+?)(?:#(\d+))?>?(?:[+-]\d*\.?\d+)?$", o)
+            if x: goi_.append((x[0], x[1], x[2], x[3]))
+        else:
+            for y in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else ()): duyet_(y)
+    if kb.exists(): duyet_(json.loads(kb.read_text(encoding="utf-8")))
+    for goc, c, tu, lan in goi_:
+        c, k = int(c), [n(x) for x in tu.split(" ")]
+        ws = canh[c - 1] if 0 < c <= len(canh) else []
+        co = sum(ws[i:i + len(k)] == k for i in range(len(ws)))
+        if not co: loi.append(f"THIEU {goc}: canh {c} khong co tieng nay")
+        elif lan is None and co > 1: loi.append(f"NHIEU {goc}: {co} lan, ghi them so lan")
+        elif lan and int(lan) > co: loi.append(f"LAN {goc}: chi co {co} lan")
     for l in loi: print(v, l)
     return loi
 
