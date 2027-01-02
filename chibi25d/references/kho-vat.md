@@ -1,6 +1,6 @@
 # Kho vat (`hq/kho-vat.js`)
 
-Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-30, 31 và 2027-01-01), gọi `VAT.ten(...)` trong `vN.js`. Tìm: `python3 $H api kho-vat.js` hoặc `api VAT.cay`. Nhìn thử: `node hq/xem_vat.js vat.jpg`; lệnh gọi đúng cách của từng hàm nằm trong `hq/xem_vat.js`. `x`, `g` là context canvas; `X, Y, s` là chỗ đặt và cỡ; hàm không có `X, Y` vẽ quanh gốc (0, 0), đặt bằng `translate`. Hàm có `C` là nền theo máy quay.
+Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-30, 31, 2027-01-01 và 01-02), gọi `VAT.ten(...)` trong `vN.js`. Tìm: `python3 $H api kho-vat.js` hoặc `api VAT.cay`. Nhìn thử: `node hq/xem_vat.js vat.jpg`; lệnh gọi đúng cách của từng hàm nằm trong `hq/xem_vat.js`. `x`, `g` là context canvas; `X, Y, s` là chỗ đặt và cỡ; hàm không có `X, Y` vẽ quanh gốc (0, 0), đặt bằng `translate`. Hàm có `C` là nền theo máy quay.
 
 | Hàm | Là gì |
 |---|---|
@@ -119,3 +119,47 @@ Con vật, đồ vật, xe, cây, nền rút từ các video đã giao (2026-12-
 | `VAT.sanTrongNha(g, C, c1, c2, vach)` | san gach trong nha theo may quay |
 | `VAT.tuLanhMini(x, mo = 0)` | tu lanh: 0 dong, 1 mo ngan da co hop, 2 mo ngan mat trong |
 | `VAT.quatCay(x, t)` | quat cay dang quay |
+| `VAT.duaCay(g, x, y, h, lean, seed, t, o = {})` | cay dua than cong |
+| `VAT.coBui(g, x, y, s, col, t, seed = 1)` | bui co |
+| `VAT.tang(g, x, y, rx, ry, seed, col)` | tang da co mat sang toi |
+| `VAT.voOc(g, x, y, s, seed = 1, rot = 0, o = {})` | vo oc xoan |
+| `VAT.ocThan(g, x, y, s, t, o = {})` | than oc muon hon (cang, mat cuong) |
+| `VAT.ocMuon(g, x, y, s, t, o = {})` | oc muon hon ca vo |
+| `VAT.baiBien(g, C, t, o = {})` | nen: bai bien, cat, song |
+| `VAT.catGan(g, t, x0, x1, seed = 3, o = {})` | cat can canh co vo so |
+| `VAT.muiTenTo(g, x0, y0, x1, y1, k, col = '#ff5a3c', lw = 20, cong = -120)` | mui ten cong lon, ve dan theo k |
+| `VAT.rauMuongBien(g, x, y, s, t, seed = 1, o = {})` | bui rau muong bien hoa tim |
+| `VAT.cayBach(g, x, y, h, seed, t, o = {})` | cay bach dam lay co reu |
+| `VAT.coTrang(g, x, y, s, t, o = {})` | co trang dung hoac bay |
+| `VAT.gianKhoan(g, x, y, s, t, o = {})` | thap khoan tren phao |
+| `VAT.saLan(g, x, y, s, rot, o = {})` | sa lan |
+| `VAT.tauKeo(g, x, y, s, rot)` | tau keo |
+| `VAT.xoayNuoc(g, cx, cy, rx, ry, t, o = {})` | xoay nuoc nhin xeo |
+| `VAT.muiKhoanHoa(g, x, y, t)` | mui khoan |
+| `VAT.lucBinh(g, x, y, s, t, seed = 1)` | luc binh tien canh |
+| `VAT.lau(g, x, y, s, t, seed = 1)` | bui lau |
+| `VAT.giayHoa(g, x0, y0, w, h, seed = 2, o = {})` | giay dan tuong hoa |
+| `VAT.muoiThan(g, x0, y0, w, h, a = 1, seed = 4)` | lop bo hong tren tuong |
+| `VAT.loThan(g, x, y, s, t, o = {})` | lo suoi than gang |
+| `VAT.khoiDen(g, x, y, t, n = 10, o = {})` | khoi den bay len |
+| `VAT.cucBot(g, x, y, r, rot, o = {})` | cuc bot nan |
+| `VAT.hopBot(g, x, y, s, col, o = {})` | hop bot nan tron |
+| `VAT.ngoiSaoBot(g, x, y, r, col, rot = 0, n = 5)` | ngoi sao nan bang bot |
+| `VAT.timBot(g, x, y, r, col, rot = 0)` | trai tim nan bang bot |
+| `VAT.banGoTruoc(g, x, y, w, h, col = '#b9773e')` | ban go co mat truoc |
+| `VAT.dienThoaiBan(g, x, y, s, t, o = {})` | dien thoai quay so, reo duoc |
+| `VAT.ngua(g, x, y, s, t, o = {})` | ngua nhin nghieng, go mong (tap), nhin, cui, nod |
+| `VAT.muPhot(g, x, y, s, col = '#2a2430')` | mu phot |
+| `VAT.muPhuNu(g, x, y, s, col, hoa)` | mu phu nu co hoa |
+| `VAT.sungSaoLa(g, x, y, len, ang, col = '#2a1c14')` | mot chiec sung sao la |
+| `VAT.saoLa(g, x, y, s, t, o = {})` | con sao la; o.a < 1 mo ca con mot lan |
+| `VAT.hopSoSung(g, x, y, s, o = {})` | so treo vach co hai sung |
+| `VAT.rungGia(g, C, t, o = {})` | nen: rung co suong 3 lop |
+| `VAT.duongXi(g, x, y, s, t, seed = 1)` | bui duong xi |
+| `VAT.nhaGo(g, t, o = {})` | nen: trong nha go mien nui |
+| `VAT.mayBayAnh(g, x, y, s, t)` | may anh bay gan than cay |
+| `VAT.fale(g, x, y, s, t)` | nha fale Samoa |
+| `VAT.xuongCanh(g, x, y, s, t)` | xuong co canh |
+| `VAT.tauBuom(g, x, y, s, t, o = {})` | tau buom lai hoi nuoc 1890s |
+| `VAT.toLich(g, x, y, w, so, thu, o = {})` | to lich boc, tieu de tu thu chu |
+| `VAT.sanGach(g, C, t, o = {})` | nen: goc san gach co tuong, cua chuong |

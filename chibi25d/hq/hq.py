@@ -5,6 +5,7 @@
   thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (lam tay khi can)
   duyet v1.. (xem + soat)   cham kb.json (goi cho nguoi cham)   bia v1.. (chi dung lai anh bia)
   api [ten..]  (chu ky ham cua bo hq; 'api tieng' liet ke tieng dong, tieng nen)
+  cue v1.. (doi chieu moi Q() voi moc tieng, bao het loi mot lan)
   loi v1.. (quet khung nem loi; xuat, giao tu chay truoc khi render) | ram v1 t0,t1 (do RAM)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
@@ -340,6 +341,21 @@ def xem(v, ts=None):
         dau = [f for i, f in enumerate(fs) if i == 0 or moc[i][0] != moc[i - 1][0]]  # so goc voi goc: moi goc mot khung
         for g in goc_lap(dau): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
 
+def kiem_cue(v):
+    """moi loi goi Q(canh,'tu'[,lan]) trong vN.js doi chieu moc-tu.json: bao het mot lan tu thieu, tu lap chua ghi lan"""
+    import unicodedata
+    n = lambda s: re.sub(r"[^\w]", "", unicodedata.normalize("NFC", s.lower()))
+    m = json.loads(Path(v, "moc-tu.json").read_text(encoding="utf-8"))
+    loi = []
+    for x in re.finditer(r"\bQE?\((\d+), '([^']+)'(?:, (\d+))?\)", Path(v + ".js").read_text(encoding="utf-8")):
+        c, tu, lan = int(x[1]), n(x[2]), x[3]
+        co = sum(n(w["w"]) == tu for w in m["scenes"][c - 1]["words"]) if 0 < c <= len(m["scenes"]) else 0
+        if not co: loi.append(f"THIEU {x[0]}: canh {c} khong co tieng nay")
+        elif lan is None and co > 1: loi.append(f"NHIEU {x[0]}: {co} lan, ghi them so lan")
+        elif lan and int(lan) > co: loi.append(f"LAN {x[0]}: chi co {co} lan")
+    for l in loi: print(v, l)
+    return loi
+
 def soat(v):
     try: node(v, "soat")
     except subprocess.CalledProcessError as e:
@@ -555,6 +571,9 @@ if __name__ == "__main__":
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
     elif c == "dong": dong(a)
+    elif c == "cue":
+        if sum([bool(kiem_cue(v)) for v in a]): sys.exit(1)
+        print("cue khong loi")
     elif c == "loi":
         for v in a: node(v, "loi")
     elif c == "ram": node(a[0], "ram", a[1])
