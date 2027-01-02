@@ -222,20 +222,13 @@ function tayCham(g, nx, ny, ang, r, skin, ao) {
   hand(g, wx, wy, ang, r, skin, 'point', 1);
 }
 // namTay: ban tay nam quanh canh do vat. Goc o giua long ban tay; long ban tay o phia -x, bon ngon om sang +x, ngon cai o tren
-function namTay(g, x, y, r, rot, m, skin, lw) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(m, 1); const edge = toi(skin, .4); lw = lw || Math.max(3.5, r * .13);
-  const ys = [-.42, -.08, .26, .58];
-  const ds = [() => elP(g, -r * .3, r * .1, r * .62, r * .74), () => capP(g, -r * .42, -r * .42, r * .1, -r * .86, r * .44)];
-  ys.forEach((k, i) => ds.push(() => capP(g, -r * .3, r * k, r * (.62 - (i === 3 ? .16 : i === 0 ? .04 : 0)), r * k, r * .38)));
-  gop(g, ds, skin, edge, lw);
-  for (const k of [-.25, .09, .42]) line(g, [[r * .08, r * k], [r * (k > .3 ? .56 : .72), r * k]], lw * .7, edge);
-  curve(g, -r * .34, -r * .5, -r * .02, -r * .36, r * .18, -r * .6, lw * .7, edge);
+function namTay(g, x, y, r, rot, m, skin, lw) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(m, 1); const edge = toi(skin, .4), R_ = r * 1.04; lw = lw || Math.max(3.5, r * .13);
+  // mot khoi gon, khong ve bon ong ngon roi (nhin nho nhu ban chan)
+  gop(g, [() => elP(g, -R_ * .32, R_ * .08, R_ * .6, R_ * .68), () => capP(g, -R_ * .25, R_ * .12, R_ * .56, R_ * .12, R_ * .92), () => capP(g, -R_ * .36, -R_ * .38, R_ * .2, -R_ * .62, R_ * .36)], skin, edge, lw);
+  for (const k of [-.1, .22]) line(g, [[R_ * .3, R_ * k], [R_ * .88, R_ * k]], lw * .55, edge);
   g.restore(); }
 // ngonCam: ngon tay om do vat (ve sau do vat). truc = goc cua can/canh dang cam, m = 1: long ban tay ben trai
-function ngonCam(g, x, y, truc, r, skin, m, kep) { // mot khoi gon: long ban tay o -x, ngon khep om sang +x, ngon cai ap sat
-  g.save(); g.translate(x, y); g.rotate(truc); g.scale(m, 1); const e = toi(skin, .4), R_ = r * (kep ? .9 : 1.08), lw = Math.max(3.5, r * .13);
-  gop(g, [() => elP(g, -R_ * .32, R_ * .08, R_ * .6, R_ * .68), () => capP(g, -R_ * .25, R_ * .12, R_ * .56, R_ * .12, R_ * .92), () => capP(g, -R_ * .36, -R_ * .38, R_ * .2, -R_ * .62, R_ * .36)], skin, e, lw);
-  for (const k of [-.1, .22]) line(g, [[R_ * .3, R_ * k], [R_ * .88, R_ * k]], lw * .55, e);
-  g.restore(); }
+function ngonCam(g, x, y, truc, r, skin, m, kep) { namTay(g, x, y, r * (kep ? .86 : 1.04), truc, m, skin); }
 // tayUp: mu ban tay up xuong mat phang (vuot, xoa, ap len thung); goc toa do o dau ngon, canh tay ao mau 'ao' di xuong
 function tayUp(g, x, y, s, rot, da, ao) {
   g.save(); g.translate(x, y); g.rotate(rot || 0); g.scale(s, s); const e = toi(da, .4);
