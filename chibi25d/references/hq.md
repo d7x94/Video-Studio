@@ -43,9 +43,9 @@ Làm trước khi viết lời: nghĩ 5 ý cho mỗi video, chọn ý có đủ 
 
 Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, chỉ ra 3 câu yếu nhất và viết lại.
 
-## Phim thoại nhiều vai, một cú máy
+## Kiểu "Một Cú Máy" (phim thoại nhiều vai)
 
-Dùng khi người dùng xin nhân vật nói chuyện với nhau thay cho người kể, hoặc quay "one shot". Mẫu `vi-du/hq-thoai` (hai vai, một cú máy).
+Dùng khi người dùng gọi "Một Cú Máy", xin nhân vật nói chuyện với nhau thay cho người kể, hoặc quay "one shot". Mẫu `vi-du/hq-thoai` (hai vai, một cú máy).
 
 - `kb.json`: `"vai": {"me": ["Ngọc Linh", 1.0], "ti": ["Trúc Ly", 1.0]}` và `"thoai": ["me", "ti", ...]` (mỗi cảnh một vai, mỗi cảnh một lượt lời). Không cần ngoặc “ ”, không cảnh báo số cảnh. Tên giọng xem `python3 SKILL/scripts/tts.py --list-voices`. Giọng chưa đo tốc độ nên độ dài thật chỉ biết sau `giong`: lệch mục tiêu thì thêm bớt lời hoặc `lang`.
 - `lang` chèn giây không lời sau lượt thoại cho hành động và khoảng chờ; `nghi` (`{"3": 0.8}`) là khoảng ngừng trước lượt.

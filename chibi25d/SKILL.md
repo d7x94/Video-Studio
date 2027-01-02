@@ -1,6 +1,6 @@
 ---
 name: "chibi25d"
-description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat, boi canh ve bang ma (bo hq co thu vien nguoi, con vat, phuong tien gia dinh, mien que). Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu, thoai nhieu vai, quay mot cu may), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata), nhac nen chi chen khi can. Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang hoac series. Dung khi nguoi dung goi chibi25d hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
+description: "Quy trinh lam video TikTok 9:16 tieng Viet kieu chibi 2.5D: nhan vat, con vat, do vat, boi canh ve bang ma (bo hq co thu vien nguoi, con vat, phuong tien gia dinh, mien que). Mac dinh dung bo hq (canvas, may quay phoi canh, nhan vat khop tay, phu de sang tung tieng, giong VieNeu, kieu Mot Cu May: phim thoai nhieu vai, quay lien mot mach), mot lenh tu kich ban den goi giao (video, anh bia, phu de, metadata), nhac nen chi chen khi can. Luong SVG + HyperFrames cu chi dung cho du an co canh.js, hinh phang hoac series. Dung khi nguoi dung goi chibi25d, Mot Cu May, hoac muon video chibi nhan vat moi, canh co hanh dong va may quay bam theo."
 ---
 
 # chibi25d
@@ -27,7 +27,7 @@ Nhân vật đổ khối (`KHOI` trong `chibipy_ve.py`, `CHIBI25D_KHOI=0` để 
 
 ## Bộ dựng mặc định: hq
 
-Phim thoại nhiều vai, quay một cú máy: mục cùng tên trong `references/hq.md`. Mọi video mới dùng bộ `hq/` (không cần người dùng xin "chất lượng cao"): đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới. Nhân vật người lấy từ thư viện (`references/nhan-vat-hq.md`) rồi đổi màu, đồ, phụ kiện theo truyện; chỉ khai `nv()` mới khi thư viện không có người cần.
+Kiểu "Một Cú Máy" (phim thoại nhiều vai, quay liền một mạch): mục cùng tên trong `references/hq.md`. Mọi video mới dùng bộ `hq/` (không cần người dùng xin "chất lượng cao"): đọc `references/hq.md` rồi làm theo, **không đọc phần còn lại của file này** trừ "Luật không được bỏ". Bộ này dùng lại được giữa các lô, không viết thư viện mới. Nhân vật người lấy từ thư viện (`references/nhan-vat-hq.md`) rồi đổi màu, đồ, phụ kiện theo truyện; chỉ khai `nv()` mới khi thư viện không có người cần.
 
 Chỉ dùng luồng SVG + HyperFrames ở các mục dưới khi: mở lại dự án đã có `tools/canh.js`; người dùng xin hình phẳng; series nhiều tập chung nhân vật; video dài hơn 120 giây (hq nhận `muc_tieu` 60 đến 120). `canvas/` (`references/canvas.md`) chỉ để mở lại dự án cũ đã có `scene.js`.
 

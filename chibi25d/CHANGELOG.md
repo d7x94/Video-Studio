@@ -2,7 +2,7 @@
 
 ## [0.32.0] - 2027-01-02
 
-Rút từ video "Ba Tiếng Gõ" (phim thoại một cú máy), trước đó phải vá bằng script riêng.
+Kiểu mới "Một Cú Máy", rút từ video "Ba Tiếng Gõ", trước đó phải vá bằng script riêng.
 
 - `kb.json` nhận `vai` và `thoai`: mỗi cảnh một vai với giọng, tốc độ riêng. Phim thoại hư cấu không đòi ngoặc “ ”, không cảnh báo số cảnh.
 - `giong` ghi `mieng.json` (âm lượng giọng theo khung); `miengTo(t, cảnh)` cho nhân vật mở miệng khớp tiếng.
