@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.0] - 2027-01-02
+
+- `kiemcheo.py` dùng FireRedASR2-AED int8 (tải qua `lay_asr.py` của `video-studio`, cùng bản với chế độ dịch) thay bản CTC. Không còn mốc từng chữ của FireRed.
+
 ## [0.2.0] - 2027-01-01
 
 - Thêm `scripts/kiemcheo.py`: kiểm chéo bằng SenseVoice, FireRedASR2, tùy chọn TinyASR.

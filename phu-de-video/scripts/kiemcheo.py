@@ -9,10 +9,12 @@ import numpy as np
 BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
 MODELS = {
     "sensevoice": ("sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17", 1047870769, "f6b2a72ebcb1ac7a764d4cfccd886e6bcb2a95c4657c2199d0ba95ed4b9ea71a", {"zh", "en", "ja", "ko", "yue"}),
-    "firered2": ("sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", 520516278, "1da8b737ecc5e29f36759a4460c754863e7c919a4ba325aea187331fbfc83274", {"zh", "en"}),
 }
+# FireRedASR2-AED int8: tai qua lay_asr.py cua skill video-studio (GitHub Release cua repo, du phong HuggingFace,
+# kiem sha256; dung chung voi che do dich). AED khong tra moc tung chu, SenseVoice van co moc.
+LAY_ASR = Path(__file__).resolve().parent.parent.parent / "video-studio" / "scripts" / "lay_asr.py"
 CACHE = Path.home() / ".cache" / "phude-asr"
-TOI_DA = 30  # giay moi lan nhan dang: bo nho tang theo binh phuong do dai, doan dai lam script dung giua chung
+TOI_DA = 30  # giay (AED chi nhan toi da 60 giay) moi lan nhan dang: bo nho tang theo binh phuong do dai, doan dai lam script dung giua chung
 
 def lay(name, size, sha):
     d = CACHE / name
@@ -39,6 +41,14 @@ def lay(name, size, sha):
         (Path(tam) / name).rename(d)
     f.unlink()
     return d
+
+def firered():
+    if not LAY_ASR.is_file():
+        sys.exit(f"[LOI] khong thay {LAY_ASR}: cai skill video-studio canh skill phu-de-video")
+    p = subprocess.run([sys.executable, str(LAY_ASR), "firered2"], stdout=subprocess.PIPE, text=True)
+    if p.returncode:
+        sys.exit(p.returncode)
+    return Path(p.stdout.strip().splitlines()[-1])
 
 def doan(work, dai):
     """Toan bo, tung cau trong cau.txt, va cac khoang trong >= 1,5 giay."""
@@ -78,7 +88,7 @@ def nhan(r, am, s, e):
         st.accept_waveform(16000, am[i:j])
         r.decode_stream(st)
         x = st.result
-        loi.append(x.text.strip())
+        loi.append(x.text.replace("<sil>", "").strip())
         moc += [f"{t}@{i / 16000 + m:.2f}" for t, m in zip(x.tokens, x.timestamps)]
     return " ".join(filter(None, loi)), moc
 
@@ -97,21 +107,25 @@ def main():
     dai = len(am) / 16000
     ra = []
     import sherpa_onnx
-    for ten, (name, size, sha, langs) in MODELS.items():
+    for ten in ("sensevoice", "firered2"):
+        langs = MODELS[ten][3] if ten in MODELS else {"zh", "en"}
         if a.lang not in langs:
             ra.append(f"# {ten}: khong ho tro '{a.lang}', bo qua")
             continue
-        d = lay(name, size, sha)
-        kw = dict(model=str(d / "model.int8.onnx"), tokens=str(d / "tokens.txt"))
         if ten == "sensevoice":
-            r = sherpa_onnx.OfflineRecognizer.from_sense_voice(language=a.lang, use_itn=False, **kw)
+            d = lay(*MODELS[ten][:3])
+            r = sherpa_onnx.OfflineRecognizer.from_sense_voice(
+                model=str(d / "model.int8.onnx"), tokens=str(d / "tokens.txt"), language=a.lang, use_itn=False)
         else:
-            r = sherpa_onnx.OfflineRecognizer.from_fire_red_asr_ctc(**kw)
+            d = firered()
+            r = sherpa_onnx.OfflineRecognizer.from_fire_red_asr(
+                encoder=str(d / "encoder.int8.onnx"), decoder=str(d / "decoder.int8.onnx"),
+                tokens=str(d / "tokens.txt"), num_threads=2)
         ra.append(f"# {ten}")
         for i, (s, e) in enumerate(doan(a.work, dai)):
             loi, moc = nhan(r, am, s - 0.1, e + 0.1)
             ra.append(f"{s:.2f}|{e:.2f}|{loi}")
-            if i == 0:
+            if i == 0 and moc:
                 ra.append("  moc: " + " ".join(moc))
     if a.tiny:
         ra.append("# tinyasr (toan bo)")
