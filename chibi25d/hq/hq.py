@@ -5,6 +5,7 @@
   thu-giong v1 s02,s03 [so ban] | chon-giong v1 s02 3   (lam tay khi can)
   duyet v1.. (xem + soat)   cham kb.json (goi cho nguoi cham)   bia v1.. (chi dung lai anh bia)
   api [ten..]  (chu ky ham cua bo hq; 'api tieng' liet ke tieng dong, tieng nen)
+  cue v1.. (doi chieu moi Q() voi moc tieng, bao het loi mot lan)
   loi v1.. (quet khung nem loi; xuat, giao tu chay truoc khi render) | ram v1 t0,t1 (do RAM)
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
@@ -340,6 +341,34 @@ def xem(v, ts=None):
         dau = [f for i, f in enumerate(fs) if i == 0 or moc[i][0] != moc[i - 1][0]]  # so goc voi goc: moi goc mot khung
         for g in goc_lap(dau): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
 
+def kiem_cue(v):
+    """moi moc tieng viet thang trong vN.js (Q, QE) va vN.canh.json ("s1:tieng#2") doi chieu moc-tu.json: bao het mot lan
+    tieng (cum) thieu, lap chua ghi lan. Cach khop giong W_ trong main.js"""
+    n = lambda s: re.sub(r"[\W_]", "", unicodedata.normalize("NFC", s.lower()))
+    canh = [[n(w["w"]) for w in c["words"]] for c in json.loads(Path(v, "moc-tu.json").read_text(encoding="utf-8"))["scenes"]]
+    js, kb = Path(f"{v}.js"), Path(f"{v}.canh.json")
+    if not js.exists() and not kb.exists(): sys.exit(f"[LOI] {v}: khong co {js} hay {kb}")
+    goi_, loi = [], []
+    if js.exists():
+        ma = re.sub(r"^\s*//.*$", "", js.read_text(encoding="utf-8"), flags=re.M)
+        goi_ += [(x[0], x[1], x[3], x[4]) for x in re.finditer(r"""\bQE?\(\s*(\d+)\s*,\s*(['"`])(.+?)\2\s*(?:,\s*(\d+)\s*)?\)""", ma)]
+    def duyet_(o):
+        if isinstance(o, str):
+            x = re.match(r"s(\d+):(.+?)(?:#(\d+))?>?(?:[+-]\d*\.?\d+)?$", o)
+            if x: goi_.append((x[0], x[1], x[2], x[3]))
+        else:
+            for y in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else ()): duyet_(y)
+    if kb.exists(): duyet_(json.loads(kb.read_text(encoding="utf-8")))
+    for goc, c, tu, lan in goi_:
+        c, k = int(c), [n(x) for x in tu.split(" ")]
+        ws = canh[c - 1] if 0 < c <= len(canh) else []
+        co = sum(ws[i:i + len(k)] == k for i in range(len(ws)))
+        if not co: loi.append(f"THIEU {goc}: canh {c} khong co tieng nay")
+        elif lan is None and co > 1: loi.append(f"NHIEU {goc}: {co} lan, ghi them so lan")
+        elif lan and int(lan) > co: loi.append(f"LAN {goc}: chi co {co} lan")
+    for l in loi: print(v, l)
+    return loi
+
 def soat(v):
     try: node(v, "soat")
     except subprocess.CalledProcessError as e:
@@ -555,6 +584,9 @@ if __name__ == "__main__":
     elif c == "thu-nhac": thu_nhac(a[0], a[1])
     elif c == "xem-lo": xem_lo(a)
     elif c == "dong": dong(a)
+    elif c == "cue":
+        if sum([bool(kiem_cue(v)) for v in a]): sys.exit(1)
+        print("cue khong loi")
     elif c == "loi":
         for v in a: node(v, "loi")
     elif c == "ram": node(a[0], "ram", a[1])

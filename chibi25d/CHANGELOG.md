@@ -1,5 +1,11 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.34.0] - 2027-01-02
+
+- `hq/kho-vat.js` (`VAT.*`) thêm 44 hình từ lô 6 video ngày 02/01 (ốc mượn hồn, bãi biển, đầm lầy và giàn khoan, nhà thập niên 1930, ngựa, sao la, đảo Thái Bình Dương). Bảng tra `references/kho-vat.md`, xem thử `hq/xem_vat.js`.
+- Lệnh `hq.py cue vN`: đối chiếu mọi `Q(...)` với mốc tiếng, báo hết một lượt.
+- `references/hq.md` ghi bốn bẫy hay gặp (`TL`, `calm` nhắm mắt, `st.y`, làm mờ con vật nhiều mảnh).
+
 ## [0.33.0] - 2027-01-02
 
 Kiểu mới "Một Cú Máy", rút từ video "Ba Tiếng Gõ", trước đó phải vá bằng script riêng.
