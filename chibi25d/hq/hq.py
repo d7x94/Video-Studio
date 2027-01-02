@@ -303,10 +303,18 @@ def ghep(fs, ra, cot, w):
         S.paste(im, ((i % c) * w, (i // c) * h))
     S.save(ra, quality=90); print(ra)
 
+def rai_goc(g):
+    """[[dau, cuoi], ...] -> [(so goc, giay)]: moi goc mot moc; goc dai hon 10 s (mot cu may) thi khoang 5 s mot moc"""
+    ra = []
+    for i, (a, b) in enumerate(g):
+        n = round((b - a) / 5) if b - a > 10 else 1
+        ra += [(i, round(a + (b - a) * (k + 0.6) / n, 2)) for k in range(n)]
+    return ra
+
 def moc_goc(v):
-    """giua moi goc quay, de khong phai tu tinh giay"""
+    """moc xem cua moi goc quay, de khong phai tu tinh giay"""
     g = json.loads(node(v, "goc", stdout=subprocess.PIPE, text=True).stdout.strip().splitlines()[-1])
-    return [round(a + (b - a) * 0.6, 2) for a, b in g]
+    return rai_goc(g)
 
 def goc_lap(fs, nguong=0.33, it_nhat=3):
     """nhom goc trung khung hinh: ti le diem anh gan bang nhau (bo vung phu de) giua hai anh. Nguong do tren 3 video
@@ -326,10 +334,11 @@ def goc_lap(fs, nguong=0.33, it_nhat=3):
 
 def xem(v, ts=None):
     moi_goc = not ts
-    if moi_goc: ts = ",".join(map(str, moc_goc(v)))
+    if moi_goc: moc = moc_goc(v); ts = ",".join(str(t) for _, t in moc)
     fs = chup(v, ts); ghep(fs, f"{v}/xem.jpg", 6, 360)
     if moi_goc:
-        for g in goc_lap(fs): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
+        dau = [f for i, f in enumerate(fs) if i == 0 or moc[i][0] != moc[i - 1][0]]  # so goc voi goc: moi goc mot khung
+        for g in goc_lap(dau): print(f"[CANH BAO] {v} GOC-LAP o {len(g)} goc {','.join(map(str, g))}: doi co canh, huong may hoac noi dat may")
 
 def soat(v):
     try: node(v, "soat")
@@ -404,7 +413,7 @@ def xem_lo(vs):
     """mot tam cho ca lo: moi video mot hang gom 0,5 s va 4 goc trai deu"""
     fs = []
     for v in vs:
-        m = moc_goc(v); chon = [0.5] + [m[int(i * (len(m) - 1) / 4)] for i in range(1, 5)]
+        m = [t for _, t in moc_goc(v)]; chon = [0.5] + [m[int(i * (len(m) - 1) / 4)] for i in range(1, 5)]
         fs += chup(v, ",".join(map(str, chon)))[:5]
     ghep(fs, "xem-lo.jpg", 5, 270)
 

@@ -53,6 +53,8 @@ assert "VAI-SAI me" in loi(kb(8, 200, 4, vai={"me": ["x", 1.5]}, thoai=["me"] * 
 assert "VAI: khai ca" in loi(kb(8, 200, 4, thoai=["me"] * 8))
 assert hq.giong_canh(v, 1) == {"vai": "bo", "voice": "Hải Đăng", "speed": 1.1} and hq.giong_canh({}, 0) == {}
 assert hq.bien_do([0] * 1470 + [9000] * 2940) == [0.0, 1.0, 1.0] and hq.bien_do([]) == []
+# goc dai (mot cu may) phai ra nhieu khung xem, goc ngan giu mot khung
+assert hq.rai_goc([[0, 5], [5, 10]]) == [(0, 3.0), (1, 8.0)] and len(hq.rai_goc([[0, 58.7]])) == 12
 # so may nghe viet bang chu so khong bi tinh la sai; sai that van bi bat
 for doc, nghe in [("hai nghìn bảy trăm chặng", "2.700 chặng"), ("tám nghìn đô", "8 000 đô"), ("cuối năm một tám bảy tám", "cuối năm 1878"),
                   ("mười lăm phút", "15 phút"), ("hai mươi mốt, một trăm linh năm", "21, 105"), ("hai mươi tư ngàn", "24.000"),
