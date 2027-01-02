@@ -14,7 +14,9 @@ MODELS = {
 # kiem sha256; dung chung voi che do dich). AED khong tra moc tung chu, SenseVoice van co moc.
 LAY_ASR = Path(__file__).resolve().parent.parent.parent / "video-studio" / "scripts" / "lay_asr.py"
 CACHE = Path.home() / ".cache" / "phude-asr"
-TOI_DA = 30  # giay (AED chi nhan toi da 60 giay) moi lan nhan dang: bo nho tang theo binh phuong do dai, doan dai lam script dung giua chung
+# Giay toi da moi lan nhan dang: bo nho tang theo binh phuong do dai, doan dai lam script dung giua chung.
+# FireRed AED dung khuc ngan: khuc 30 giay co khoang lang dai thi AED bo han cau noi nho phia sau (thu 2027-01-02).
+TOI_DA = {"sensevoice": 30, "firered2": 10}
 
 def lay(name, size, sha):
     d = CACHE / name
@@ -68,11 +70,11 @@ def doan(work, dai):
         truoc = max(truoc, e)
     return [(0.0, dai)] + sorted(cau + trong)
 
-def cat(am, s, e):
-    """Chia [s, e] thanh cac khuc <= TOI_DA giay, cat o cho nho tieng nhat trong 5 giay cuoi moi khuc."""
+def cat(am, s, e, toi_da):
+    """Chia [s, e] thanh cac khuc <= toi_da giay, cat o cho nho tieng nhat trong 5 giay cuoi moi khuc."""
     i, het = int(max(s, 0) * 16000), min(int(e * 16000), len(am))
-    while het - i > TOI_DA * 16000:
-        j = i + (TOI_DA - 5) * 16000
+    while het - i > toi_da * 16000:
+        j = i + (toi_da - 5) * 16000
         o = (am[j:j + 5 * 16000].reshape(-1, 1600) ** 2).mean(axis=1)
         j += int(o.argmin()) * 1600 + 800
         yield i, j
@@ -80,10 +82,10 @@ def cat(am, s, e):
     if het > i:
         yield i, het
 
-def nhan(r, am, s, e):
+def nhan(r, am, s, e, toi_da):
     """Tra loi va moc tung chu (giay tinh tu dau video)."""
     loi, moc = [], []
-    for i, j in cat(am, s, e):
+    for i, j in cat(am, s, e, toi_da):
         st = r.create_stream()
         st.accept_waveform(16000, am[i:j])
         r.decode_stream(st)
@@ -123,7 +125,7 @@ def main():
                 tokens=str(d / "tokens.txt"), num_threads=2)
         ra.append(f"# {ten}")
         for i, (s, e) in enumerate(doan(a.work, dai)):
-            loi, moc = nhan(r, am, s - 0.1, e + 0.1)
+            loi, moc = nhan(r, am, s - 0.1, e + 0.1, TOI_DA[ten])
             ra.append(f"{s:.2f}|{e:.2f}|{loi}")
             if i == 0 and moc:
                 ra.append("  moc: " + " ".join(moc))
