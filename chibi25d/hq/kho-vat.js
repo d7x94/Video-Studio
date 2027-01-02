@@ -1404,7 +1404,8 @@ function sanTrongNha(g, C, c1, c2, vach) { // san gach trong nha theo may quay, 
 }
 function benXeQue(g, C, t, opt = {}) {
   troi(g, ['#69bdee', '#bfe4f4', '#ffeec6']); may(g, (260 + t * 9) % 1400 - 120, 300, 1.1, 4); may(g, (900 + t * 6) % 1400 - 120, 470, .85, 8);
-  layer(g, C, 'benxa', 2200, [-2600, -1300, 2600, 260], x => { doi(x, -230, 90, '#9cc6a0', '#6f9f86', 4, -2600, 2600);
+  layer(g, C, 'benxa', 2200, [-2600, -1300, 2600, 900], x => { doi(x, -230, 90, '#9cc6a0', '#6f9f86', 4, -2600, 2600, .004, 1200); // keo dai xuong duoi mep san, khong ho dai troi
+   
     const r = rng(3); for (let i = -13; i < 14; i++) { const px = i * 190 + r() * 60, w = 150 + r() * 60, h = 90 + r() * 50; R(x, px, -h - 50, w, h + 50, 4, ['#f2e2c4', '#f0d0a8', '#dfe6d8'][(i + 13) % 3]); x.beginPath(); x.moveTo(px - 22, -h - 50); x.lineTo(px + w / 2, -h - 125); x.lineTo(px + w + 22, -h - 50); x.closePath(); x.fillStyle = '#c4664a'; x.fill(); R(x, px + w * .38, -95, w * .24, 95, 3, '#7a5a48'); }
     for (let i = -9; i < 10; i++) cayDua(x, i * 270 + 90, -30, 330 + ((i * 7) % 5) * 45, i % 2 ? 60 : -60, 20 + i); }, { blur: 2.2 });
   layer(g, C, 'benmai' + (opt.khongBien ? '|-' : '|+' + (opt.bien || '')), 620, [-1500, -1300, 1500, 100], x => {
