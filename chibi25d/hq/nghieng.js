@@ -251,7 +251,7 @@ function doDauNghieng(g, ch, r, ten) {
 
 function veNghieng(g, ch, st) {
   const D = ch.D, Dg = dangNghieng(ch, st), { N, H, huong, w, k, bob, nghieng, len, br, hip, sh, S, Lc } = Dg;
-  const f = typeof st.expr === 'string' ? FACE[st.expr] : (st.expr || FACE.n), nguoi = ch.age === 'kid' ? 1.06 : 1;
+  const f = typeof st.expr === 'string' ? matTheo(st.expr) : (st.expr || FACE.n), nguoi = ch.age === 'kid' ? 1.06 : 1;
   const day = D.hw * .56 * nguoi; // be day than nhin nghieng
   g.save(); g.scale(huong, 1);
   // chan: gan = chan phia nguoi xem

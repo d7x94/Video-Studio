@@ -44,6 +44,17 @@ assert "THIEU-THOAI" in loi(kb(8, 200, 3)) and "THIEU-THOAI" not in loi(kb(8, 20
 q = kb(8, 200, 3, **co); q["lines"][1] = "Báo gọi là “khó nhất”."
 assert "TRICH-THIEU-NGUON" in loi(q) and "TRICH-THIEU-NGUON" not in loi(dict(q, trich={"Khó nhất": u}))
 assert "TRICH-THIEU-NGUON" in loi(dict(q, trich={"khó nhất": "https://khac.example/x"}))
+# phim thoai nhieu vai: giong theo canh, khong doi ngoac kep, khong canh bao so canh
+v = dict(vai={"me": ["Ngọc Linh", 1.06], "bo": ["Hải Đăng", 1.1]}, thoai=["me", "bo"] * 6)
+assert "VAI" not in loi(kb(12, 200, 4, **v)) and "THIEU-THOAI" not in loi(kb(12, 200, 4, **v)) and "SO-CANH" not in loi(kb(12, 200, 4, **v))
+assert "THOAI: 12 vai cho 8 canh" in loi(kb(8, 200, 4, **v))
+assert "THOAI-LA-VAI: ong" in loi(kb(8, 200, 4, vai=v["vai"], thoai=["ong"] * 8))
+assert "VAI-SAI me" in loi(kb(8, 200, 4, vai={"me": ["x", 1.5]}, thoai=["me"] * 8))
+assert "VAI: khai ca" in loi(kb(8, 200, 4, thoai=["me"] * 8))
+assert hq.giong_canh(v, 1) == {"vai": "bo", "voice": "Hải Đăng", "speed": 1.1} and hq.giong_canh({}, 0) == {}
+assert hq.bien_do([0] * 1470 + [9000] * 2940) == [0.0, 1.0, 1.0] and hq.bien_do([]) == []
+# goc dai (mot cu may) phai ra nhieu khung xem, goc ngan giu mot khung
+assert hq.rai_goc([[0, 5], [5, 10]]) == [(0, 3.0), (1, 8.0)] and len(hq.rai_goc([[0, 58.7]])) == 12
 # so may nghe viet bang chu so khong bi tinh la sai; sai that van bi bat
 for doc, nghe in [("hai nghìn bảy trăm chặng", "2.700 chặng"), ("tám nghìn đô", "8 000 đô"), ("cuối năm một tám bảy tám", "cuối năm 1878"),
                   ("mười lăm phút", "15 phút"), ("hai mươi mốt, một trăm linh năm", "21, 105"), ("hai mươi tư ngàn", "24.000"),

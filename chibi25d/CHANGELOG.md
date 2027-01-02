@@ -1,5 +1,17 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.33.0] - 2027-01-02
+
+Kiểu mới "Một Cú Máy", rút từ video "Ba Tiếng Gõ", trước đó phải vá bằng script riêng.
+
+- `kb.json` nhận `vai` và `thoai`: mỗi cảnh một vai với giọng, tốc độ riêng. Phim thoại hư cấu không đòi ngoặc “ ”, không cảnh báo số cảnh.
+- `giong` ghi `mieng.json` (âm lượng giọng theo khung); `miengTo(t, cảnh)` cho nhân vật mở miệng khớp tiếng.
+- `mayLien`, `veLien`: một đường máy liên tục theo mốc, tự nhòe khi đi nhanh; lúc `soat` chỉ vẽ một lần.
+- `VIDEO.mauVai`: màu phụ đề theo người nói.
+- `expr` sai tên báo rõ các tên có thật thay vì `reading 'look'`.
+- Mẫu `vi-du/hq-thoai`; kiểm cổng vai trong `tools/kiem_hq_kich_ban.py`.
+- `xem`, `duyet`, `xem-lo`: góc dài hơn 10 giây được chụp rải đều khoảng 5 giây một khung (trước đó video một cú máy chỉ ra một khung).
+
 ## [0.32.0] - 2027-01-02
 
 - `hq/kho-vat.js` thêm 10 hình từ video "Hộp thứ mười lăm" (đồ mẹ gửi từ quê): `hopCom`, `napHop`, `bangKeoGhi`, `thungGui` (thùng carton mở, bung đáy), `benXeQue`, `gheCho`, `chauMai`, `sanTrongNha`, `tuLanhMini`, `quatCay`. `xem_vat.js` có 3 ô mới.

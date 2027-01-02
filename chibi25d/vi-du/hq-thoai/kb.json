@@ -1,0 +1,20 @@
+{"v1": {
+ "slug": "mau-thoai-mot-cu-may", "title": "Miếng bánh|cuối cùng", "music": "nhe-nhang", "nhac": "khong", "hu_cau": true, "muc_tieu": 60,
+ "mo_ta": "Mẫu phim thoại hai vai, một cú máy.", "tags": "#chibi #phimngan",
+ "cot": {"mat": "miếng bánh cuối và lòng tin của mẹ", "hoi": "ai ăn miếng bánh", "lat": 5, "dap": 10},
+ "vai": {"me": ["Ngọc Linh", 1.0], "ti": ["Trúc Ly", 1.0]},
+ "thoai": ["me", "ti", "me", "ti", "me", "ti", "me", "ti", "me", "ti"],
+ "lang": {"1": 1, "2": 2.2, "3": 1, "4": 2.2, "6": 3, "8": 3.5, "10": 3},
+ "o": ["cú máy lao từ cái đĩa trống lên mặt mẹ", "lùi ra thấy cả căn bếp"],
+ "lines": [
+  "Tí ơi! Miếng bánh cuối cùng trên bàn vừa mới còn đây, bây giờ đâu mất rồi?",
+  "Con không biết đâu mẹ. Nãy giờ con ngồi học bài, con chưa hề đứng dậy một lần nào cả.",
+  "Thế sao trên mép con lại dính một vệt kem trắng tinh thế kia, con giải thích mẹ nghe?",
+  "Dạ, đó là kem đánh răng. Con đánh răng kỹ lắm, mẹ khen con đi.",
+  "Đánh răng lúc bốn giờ chiều à? Con lại đây cho mẹ ngửi thử xem nào.",
+  "Thôi được rồi, con lấy thật. Nhưng con chưa ăn một miếng nào hết mẹ ạ.",
+  "Không ăn thì bánh bay đi đâu? Con đừng nói là nó tự mọc chân rồi chạy đi chơi nhé.",
+  "Con cất vào tủ lạnh rồi, kèm tờ giấy con viết từ sáng nay đó mẹ.",
+  "Để mẹ xem nào. Tờ giấy ghi là phần của mẹ, đi làm về nhớ ăn.",
+  "Hôm nay sinh nhật mẹ mà. Con sợ bố thấy, bố lại ăn mất của mẹ."
+ ]}}

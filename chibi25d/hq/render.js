@@ -12,6 +12,8 @@ function html() {
     return `@font-face{font-family:BVP;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${range}}`;
   })).join('\n');
   const data = { moc: JSON.parse(fs.readFileSync(`${ROOT}/${V}/moc-tu.json`)), timeline: JSON.parse(fs.readFileSync(`${ROOT}/${V}/timeline.json`)) };
+  if (fs.existsSync(`${ROOT}/${V}/mieng.json`)) data.mieng = JSON.parse(fs.readFileSync(`${ROOT}/${V}/mieng.json`));
+  data.vai = JSON.parse(fs.readFileSync(`${ROOT}/${V}/scenes.json`)).scenes.map(s => s.vai || null);
   const canh = `${ROOT}/${V}.canh.json`, js = `${ROOT}/${V}.js`;
   const truoc = ['e.js', 'gl.js', 'trai-dat.js', 'chars.js', 'nhan-vat.js', 'nghieng.js', 'con-vat.js', 'xe.js', 'props.js', 'tay.js', 'kt.js', 'them.js', 'anh-sang.js', 'fx.js', 'dong-tac.js', 'canh-vat.js', 'tran.js', 'kho-canh.js', 'kho-vat.js'];
   let giua = [js];
