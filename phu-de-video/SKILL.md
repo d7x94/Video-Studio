@@ -5,7 +5,7 @@ description: "Làm phụ đề hoặc lồng tiếng cho video có sẵn hay lin
 
 # Phụ đề và lồng tiếng
 
-Phiên bản skill: 0.3.0 (xem CHANGELOG.md).
+Phiên bản skill: 0.3.1 (xem CHANGELOG.md).
 
 Dùng cho phụ đề nhanh. Video cần kiểm dịch kỹ (sức khỏe, thủ tục) dùng chế độ dịch của skill video-studio.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1] - 2027-01-02
+
+- `nghe` xóa `tieng.wav`, `cheo.txt`, `ra.txt` của video trước: trước đây nghe video câm trong thư mục cũ thì `kiemcheo.py` chép lời của video cũ.
+- Cảnh báo "dài quá 2 dòng" tính theo khổ hình: khổ dọc 9:16 chỉ chứa khoảng 20 ký tự mỗi dòng, mức 84 ký tự cũ để lọt câu 4 dòng.
+- `kiem` so với đúng video đã đưa vào `dung`, không phải luôn so với video lúc `nghe`.
+- Báo lỗi rõ khi thiếu file, file không có hình, chưa chạy `nghe` hoặc `dung`.
+
 ## [0.3.0] - 2027-01-02
 
 - `kiemcheo.py` dùng FireRedASR2-AED int8 (tải qua `lay_asr.py` của `video-studio`, cùng bản với chế độ dịch) thay bản CTC. Không còn mốc từng chữ của FireRed.

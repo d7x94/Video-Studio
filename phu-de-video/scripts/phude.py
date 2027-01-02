@@ -33,10 +33,14 @@ def goi(*cmd):
 
 
 def probe(video):
+    if not Path(video).is_file():
+        sys.exit(f"[LOI] khong thay file {video}")
     out = run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", video,
               capture_output=True, text=True).stdout
     d = json.loads(out)
-    v = next(s for s in d["streams"] if s["codec_type"] == "video")
+    v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
+    if not v:
+        sys.exit(f"[LOI] {video} khong co hinh")
     rot = next((x["rotation"] for x in v.get("side_data_list", []) if "rotation" in x), 0)
     w, h = v["width"], v["height"]
     if round(float(rot)) % 180 == 90:
@@ -100,6 +104,8 @@ def nghe(a):
     else:
         video = Path(a.video).resolve()
     info = probe(video)
+    for cu in ("tieng.wav", "cheo.txt", "ra.txt"):  # cua video truoc: de lai thi kiemcheo.py, kiem dung nham
+        (W / cu).unlink(missing_ok=True)
     (W / "nguon.txt").write_text(str(video))
     sheets(video, info["dur"])
     lines, rows = [f"# {video.name} {info['w']}x{info['h']} {info['dur']:.2f}s"], []
@@ -130,6 +136,8 @@ def nghe(a):
 
 def read_cau():
     rows = []
+    if not (W / "cau.txt").exists():
+        sys.exit(f"[LOI] khong co {W / 'cau.txt'}: chay 'nghe' truoc")
     for n, line in enumerate((W / "cau.txt").read_text().splitlines(), 1):
         if not line.strip() or line.startswith("#"):
             continue
@@ -154,14 +162,21 @@ def ts(t):
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
-def warnings(rows, dur):
-    out = []
+def co_chu(w, h):
+    """Co chu theo khung cao 288 cua libass."""
+    return 14 if h >= w else 18
+
+
+def warnings(rows, info):
+    out, dur = [], info["dur"]
+    # So ky tu vua 2 dong: do tren hinh, khung 9:16 chua khoang 20 ky tu moi dong; khung ngang giu muc 42
+    toi_da = 2 * min(42, int(522 * info["w"] / info["h"] / co_chu(info["w"], info["h"])))
     for i, (s, e, t) in enumerate(rows):
         if i + 1 < len(rows) and e > rows[i + 1][0] + 0.005:
             out.append(f"{s:.2f}s chong moc voi cau sau")
         if len(t) / (e - s) > 20:
             out.append(f"{s:.2f}s doc khong kip ({len(t) / (e - s):.0f} ky tu/giay)")
-        if len(t) > 84:
+        if len(t) > toi_da:
             out.append(f"{s:.2f}s dai qua 2 dong ({len(t)} ky tu)")
         if s >= dur:
             out.append(f"{s:.2f}s bat dau sau khi video het")
@@ -173,7 +188,7 @@ def ra(a=None):
     if not rows:
         sys.exit("[LOI] cau.txt chua co ban dich")
     (W / "phude.srt").write_text("".join(f"{i}\n{ts(s)} --> {ts(e)}\n{t}\n\n" for i, (s, e, t) in enumerate(rows, 1)))
-    for w in warnings(rows, probe(source())["dur"]):
+    for w in warnings(rows, probe(source())):
         print("[CHU Y]", w)
     print(f"XONG {len(rows)} cau: {W / 'phude.srt'}")
 
@@ -186,21 +201,24 @@ def dung(a):
         sys.exit("[LOI] khong ghi de video nguon")
     info = probe(video)
     # libass doi srt sang khung 384x288: MarginV tinh theo chieu cao 288
-    size = 14 if info["h"] >= info["w"] else 18
+    size = co_chu(info["w"], info["h"])
     style = (f"FontName=DejaVu Sans,Bold=1,FontSize={size},Outline=2,Shadow=0,"
              f"MarginV={round(a.le * 288)},MarginL=20,MarginR=20")
     # cwd=W de duong dan srt khong can escape trong bo loc
     run("ffmpeg", "-v", "error", "-y", "-i", video, "-vf", f"subtitles=phude.srt:force_style='{style}'",
         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", out, cwd=W)
-    (W / "ra.txt").write_text(str(out))
+    (W / "ra.txt").write_text(f"{out}\n{video}\n")
     print("XONG", out)
 
 
 def kiem(a):
-    out, src, rows = Path((W / "ra.txt").read_text()), source(), read_cau()
+    if not (W / "ra.txt").exists():
+        sys.exit("[LOI] chua co video ra: chay 'dung' truoc")
+    out, src = map(Path, (W / "ra.txt").read_text().splitlines())
+    rows = read_cau()
     i, o = probe(src), probe(out)
-    bad = warnings(rows, o["dur"])
+    bad = warnings(rows, o)
     if (i["w"], i["h"]) != (o["w"], o["h"]):
         bad.append(f"doi do phan giai {i['w']}x{i['h']} -> {o['w']}x{o['h']}")
     if o["codec"] != "h264":
