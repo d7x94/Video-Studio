@@ -2,7 +2,7 @@
 
 ## [0.32.0] - 2027-01-02
 
-- `hq/kho-vat.js` thêm 11 hình từ video "Hộp thứ mười lăm" (đồ mẹ gửi từ quê): `hopCom`, `napHop`, `bangKeoGhi`, `thungGui` (thùng carton mở, bung đáy), `benXeQue`, `gheCho`, `chauMai`, `sanTrongNha`, `tuLanhMini`, `quatCay`. `xem_vat.js` có 3 ô mới.
+- `hq/kho-vat.js` thêm 10 hình từ video "Hộp thứ mười lăm" (đồ mẹ gửi từ quê): `hopCom`, `napHop`, `bangKeoGhi`, `thungGui` (thùng carton mở, bung đáy), `benXeQue`, `gheCho`, `chauMai`, `sanTrongNha`, `tuLanhMini`, `quatCay`. `xem_vat.js` có 3 ô mới.
 
 ## [0.31.1] - 2027-01-02
 

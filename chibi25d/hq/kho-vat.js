@@ -1338,7 +1338,7 @@ Object.assign(M, { cucNhay: cuc, yenMach, ongNhay: ongVe, diaTokyo: dia, mangNha
 })();
 // ---------- do gui tu que: hop com, nap hop, thung carton, bang keo ghi chu, ben xe que, san trong nha, ghe cho, mai, tu lanh, quat  (video 'Hop thu muoi lam', 2027-01-02) ----------
 (() => {
-const CHU_TAY = '"Patrick Hand", "Itim", "Be Vietnam Pro", sans-serif';
+const CHU_TAY = 'BVP, sans-serif'; // phong duy nhat render.js nhung san
 // ---------- hop thuc an: nhua trong, nap mau co 2 khoa cai, nhan bang keo ----------
 const MON = [['#8a4a24', '#c98a3c'], ['#3f7a3a', '#88b04a'], ['#c8542e', '#f0a04a'], ['#d9c27a', '#f2e3a8']];
 function bangKeoGhi(x, cx, cy, w, h, txt, o = {}) {
@@ -1407,7 +1407,7 @@ function benXeQue(g, C, t, opt = {}) {
   layer(g, C, 'benxa', 2200, [-2600, -1300, 2600, 260], x => { doi(x, -230, 90, '#9cc6a0', '#6f9f86', 4, -2600, 2600);
     const r = rng(3); for (let i = -13; i < 14; i++) { const px = i * 190 + r() * 60, w = 150 + r() * 60, h = 90 + r() * 50; R(x, px, -h - 50, w, h + 50, 4, ['#f2e2c4', '#f0d0a8', '#dfe6d8'][(i + 13) % 3]); x.beginPath(); x.moveTo(px - 22, -h - 50); x.lineTo(px + w / 2, -h - 125); x.lineTo(px + w + 22, -h - 50); x.closePath(); x.fillStyle = '#c4664a'; x.fill(); R(x, px + w * .38, -95, w * .24, 95, 3, '#7a5a48'); }
     for (let i = -9; i < 10; i++) cayDua(x, i * 270 + 90, -30, 330 + ((i * 7) % 5) * 45, i % 2 ? 60 : -60, 20 + i); }, { blur: 2.2 });
-  layer(g, C, 'benmai', 620, [-1500, -1300, 1500, 100], x => {
+  layer(g, C, 'benmai' + (opt.khongBien ? '|-' : '|+' + (opt.bien || '')), 620, [-1500, -1300, 1500, 100], x => {
     for (const px of [-1050, -350, 350, 1050]) { R(x, px - 14, -640, 28, 640, 6, '#7a8794'); line(x, [[px - 6, -620], [px - 6, -20]], 6, rgba('#fff', .35)); }
     x.beginPath(); x.moveTo(-1500, -640); x.lineTo(1500, -640); x.lineTo(1440, -760); x.lineTo(-1440, -760); x.closePath(); x.fillStyle = '#3f7f86'; x.fill(); St(x, 7, '#24525a');
     for (let i = -28; i < 29; i++) line(x, [[i * 52, -752], [i * 52 + 4, -648]], 7, rgba('#0e3a40', .22));
