@@ -8,7 +8,7 @@
 
 cau.txt: bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh; " / " trong ban dich la cho ngat dong tu dat
 Can: ffmpeg, faster-whisper, numpy, Pillow; model tai qua lay_asr.py cua skill video-studio."""
-import argparse, json, os, re, subprocess, sys, tempfile, wave
+import argparse, json, os, re, subprocess, sys, tempfile, textwrap, wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -96,7 +96,12 @@ def tieng_that(au, s, e, het):
     nam o dau tu hoac dai tu 0,1 giay."""
     import numpy as np
     k = 800  # 50 ms
-    muc = lambda a, b: 10 * np.log10((au[int(a * 16000):int(b * 16000)][:int((b - a) * 20) * k].reshape(-1, k) ** 2).mean(axis=1) + 1e-10)
+
+    def muc(a, b):
+        x = au[int(a * 16000):int(b * 16000)]
+        # dem theo so mau that: tinh tu (b - a) co luc du mot mau vi sai so lam tron, reshape se loi
+        return 10 * np.log10((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(axis=1) + 1e-10)
+
     het = min(het, len(au) / 16000)
     e = min(e + 0.1, het)
     if e - s < 0.3:
@@ -219,11 +224,13 @@ def warnings(rows, info):
     for i, (s, e, t) in enumerate(rows):
         if i + 1 < len(rows) and e > rows[i + 1][0] + 0.005:
             out.append(f"{s:.2f}s chong moc voi cau sau")
-        if len(t) / (e - s) > 20:
-            out.append(f"{s:.2f}s doc khong kip ({len(t) / (e - s):.0f} ky tu/giay)")
         dong = ngat_dong(t, dai).split("\n")
-        if len(t) > 2 * dai or len(dong) > 2:
-            out.append(f"{s:.2f}s dai qua 2 dong ({len(t)} ky tu)")
+        so = len(" ".join(dong))  # khong tinh dau " / "
+        if so / (e - s) > 20:
+            out.append(f"{s:.2f}s doc khong kip ({so / (e - s):.0f} ky tu/giay)")
+        # con mot dong: khong chia duoc thanh hai, libass tu xuong dong theo tu
+        if len(dong) > 2 or len(dong) == 1 and len(textwrap.wrap(t, dai)) > 2:
+            out.append(f"{s:.2f}s dai qua 2 dong ({so} ky tu)")
         elif len(dong) == 2 and max(map(len, dong)) > dai:
             out.append(f"{s:.2f}s dong tu ngat dai qua {dai} ky tu")
         if s >= dur:

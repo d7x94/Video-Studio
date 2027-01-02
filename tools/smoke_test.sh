@@ -1524,6 +1524,12 @@ assert not phude.warnings([(0, 5, "x" * 60)], ngang)
 assert len(phude.warnings([(0, 5, "x" * 60)], doc)) == 1
 assert phude.ngat_dong("Năm mới bình an, thuận lợi!", phude.moi_dong(doc)) == "Năm mới bình an,\nthuận lợi!"
 assert phude.ngat_dong("Năm mới / bình an", phude.moi_dong(doc)) == "Năm mới\nbình an"
+import numpy as np
+phude.tieng_that(np.zeros(16000 * 8, np.float32), 5.18, 6.88, 7.41)  # so mau le, truoc day reshape loi
+# Hai dong vua du 20 ky tu thi khong bao; 39 ky tu nhung khong chia duoc hai dong thi phai bao
+for noi in (" ", " / "):
+    assert not phude.warnings([(0, 5, "a" * 20 + noi + "b" * 20)], doc)
+assert len(phude.warnings([(0, 5, "a" * 12 + " " + "b" * 13 + " " + "c" * 12)], doc)) == 1
 PY
 pass "phu-de-video, tai-media-mxh: chon cong cu theo link, moc srt, canh bao phu de"
 

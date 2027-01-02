@@ -6,6 +6,7 @@
 - `nghe` đo âm lượng, cảnh báo câu có mốc đầu sớm hơn tiếng thật từ 0,2 giây kèm mốc gợi ý.
 - Câu hơn một dòng được ngắt ở dấu câu hoặc chia hai dòng cân nhau; ` / ` trong bản dịch là chỗ ngắt tự đặt.
 - `kiemcheo.py` gộp các câu ngắn liền nhau trước khi nhận dạng.
+- Cảnh báo "dài quá 2 dòng" theo số dòng thật sau khi ngắt, không tính dấu ` / `.
 - `dung VIDEO`: cảnh báo và ngắt dòng tính theo đúng video đưa vào.
 - `SKILL.md`: gói cần cài khi đầu vào là link, cách xử lý khi mạng chặn tên miền.
 
