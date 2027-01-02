@@ -1542,6 +1542,11 @@ import kiemcheo
 with tempfile.TemporaryDirectory() as tam:
     (Path(tam) / "cau.txt").write_text("# toi da 9 ky tu: 1|2\n2|2.5||1\n2.6|3||1\n3.1|8||1\n12|13||1\n", encoding="utf-8")
     assert kiemcheo.doan(Path(tam), 15.0) == [(0.0, 15.0), (0.0, 2.0), (2.0, 8.0), (8.0, 12.0), (12.0, 13.0), (13.0, 15.0)]
+phude.tieng_that(np.zeros(16000 * 8, np.float32), 5.18, 6.88, 7.41)  # so mau le, truoc day reshape loi
+# Hai dong vua du 20 ky tu thi khong bao; 39 ky tu nhung khong chia duoc hai dong thi phai bao
+for noi in (" ", " / "):
+    assert not phude.warnings([(0, 5, "a" * 20 + noi + "b" * 20)], doc)
+assert len(phude.warnings([(0, 5, "a" * 12 + " " + "b" * 13 + " " + "c" * 12)], doc)) == 1
 PY
 pass "phu-de-video, tai-media-mxh: chon cong cu theo link, moc srt, canh bao phu de"
 
