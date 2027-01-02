@@ -1,5 +1,9 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.31.1] - 2027-01-02
+
+- Thêm `scripts/nghe_thu.py` (chép từ `video-studio`): `references/giong-doc.md` hướng dẫn chạy script này để kiểm cách đọc tên riêng nhưng skill thiếu file.
+
 ## [0.31.0] - 2027-01-01
 
 - `hq/kho-vat.js` (`VAT.*`) thêm 21 hình từ hai video giao ngày 01/01 (sa mạc Ténéré: cây keo, lạc đà, người trùm khăn, xe tải cũ, lòng đất có rễ; nấm nhầy: đĩa thí nghiệm, mạng ống, sơ đồ tàu). Bảng tra `references/kho-vat.md`, xem thử `hq/xem_vat.js`.
