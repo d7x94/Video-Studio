@@ -1524,6 +1524,24 @@ assert not phude.warnings([(0, 5, "x" * 60)], ngang)
 assert len(phude.warnings([(0, 5, "x" * 60)], doc)) == 1
 assert phude.ngat_dong("Năm mới bình an, thuận lợi!", phude.moi_dong(doc)) == "Năm mới bình an,\nthuận lợi!"
 assert phude.ngat_dong("Năm mới / bình an", phude.moi_dong(doc)) == "Năm mới\nbình an"
+# Moc dien san: keo dai cau ngan, khong chong cau sau, khong qua het video
+moc = phude.dien_moc([(1.0, 1.3), (2.0, 2.3), (2.6, 4.0), (9.5, 9.8)], 10.0)
+assert moc == [(1.0, 1.96), (2.0, 2.56), (2.6, 4.2), (9.5, 10.0)], moc
+assert phude.toi_da(0, 1, 20) == 20 and phude.toi_da(0, 9, 20) == 40
+for s, e in moc:  # dich dung bang gioi han thi khong bi canh bao
+    assert not phude.warnings([(s, e, "x" * phude.toi_da(s, e, phude.moi_dong(ngang)))], {**ngang, "dur": 10})
+# Do tieng that: im lang 1 giay, tieng 1 giay tu giay 1,0; Whisper dat moc dau som hoac dung
+import numpy as np
+tieng = np.sin(np.arange(16000) * 0.1).astype(np.float32) * 0.3
+au = np.concatenate([np.full(16000, 1e-4, np.float32), tieng, np.full(16000, 1e-4, np.float32)])
+assert abs(phude.tieng_that(au, 0.4, 1.3, 2.0) - 0.9) < 0.06
+assert phude.tieng_that(au, 1.0, 1.4, 2.0) is None
+assert phude.tieng_that(au, 2.9, 3.5, 3.5) is None
+import tempfile
+import kiemcheo
+with tempfile.TemporaryDirectory() as tam:
+    (Path(tam) / "cau.txt").write_text("# toi da 9 ky tu: 1|2\n2|2.5||1\n2.6|3||1\n3.1|8||1\n12|13||1\n", encoding="utf-8")
+    assert kiemcheo.doan(Path(tam), 15.0) == [(0.0, 15.0), (0.0, 2.0), (2.0, 8.0), (8.0, 12.0), (12.0, 13.0), (13.0, 15.0)]
 PY
 pass "phu-de-video, tai-media-mxh: chon cong cu theo link, moc srt, canh bao phu de"
 

@@ -6,13 +6,14 @@
   python3 phude.py dung [VIDEO] [--le 0.14] [--ra OUT.mp4]  # ghi phu de cung vao hinh
   python3 phude.py kiem                                     # kiem video ra, xuat kiem.png de soat
 
-cau.txt: bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh; " / " trong ban dich la cho ngat dong tu dat
+cau.txt: dong # la ghi chu (loi goc, so ky tu toi da); bat dau|ket thuc|ban dich|1 co nguoi noi, 0 chu tren hinh; " / " trong ban dich la cho ngat dong tu dat
 Can: ffmpeg, faster-whisper, numpy, Pillow; model tai qua lay_asr.py cua skill video-studio."""
 import argparse, json, os, re, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 W = Path(os.environ.get("PHUDE_W", "phude-w")).resolve()
+TOC_DO = 20  # ky tu moi giay, doc nhanh hon la khong kip
 
 
 def sibling(skill, rel):
@@ -116,6 +117,23 @@ def tieng_that(au, s, e, het):
     return that if that - s >= 0.2 else None
 
 
+def dien_moc(cau, het):
+    """Moc hien phu de tu [(bat dau, ket thuc)] da xep: giu them 0,2 giay sau tieng, toi thieu 1,2 giay cho kip doc,
+    khong lan sang cau sau, khong qua het video."""
+    ra = []
+    for i, (s, e) in enumerate(cau):
+        cuoi = min(max(e + 0.2, s + 1.2), het)
+        if i + 1 < len(cau):
+            cuoi = min(cuoi, cau[i + 1][0] - 0.04)
+        ra.append((round(s, 2), round(max(cuoi, s + 0.1), 2)))
+    return ra
+
+
+def toi_da(s, e, dai):
+    """So ky tu ban dich vua doc kip (TOC_DO) vua nam gon 2 dong."""
+    return min(int(TOC_DO * (e - s) + 1e-6), 2 * dai)
+
+
 def nghe(a):
     W.mkdir(parents=True, exist_ok=True)
     if re.match(r"https?://", a.video):
@@ -135,7 +153,7 @@ def nghe(a):
         (W / cu).unlink(missing_ok=True)
     (W / "nguon.txt").write_text(str(video))
     sheets(video, info["dur"])
-    lines, rows = [f"# {video.name} {info['w']}x{info['h']} {info['dur']:.2f}s"], []
+    lines, cau_nghe = [f"# {video.name} {info['w']}x{info['h']} {info['dur']:.2f}s"], []
     if info["audio"]:
         run("ffmpeg", "-v", "error", "-y", "-i", video, "-vn", "-ac", "1", "-ar", "16000", W / "tieng.wav")
         import numpy as np
@@ -151,14 +169,17 @@ def nghe(a):
             lines.append("    " + " ".join(f"{w.word.strip()}[{w.start:.2f}-{w.end:.2f} {w.probability:.1f}]" for w in s.words))
             that = s.words and tieng_that(au, s.words[0].start, s.words[0].end, s.end)
             if that:
-                lines.append(f"    [CHU Y] moc dau som: tieng that tu khoang {that:.2f}")
-            rows.append(f"{s.start:.2f}|{s.end:.2f}||1")
+                lines.append(f"    [CHU Y] moc dau som: tieng that tu khoang {that:.2f} (da dien vao cau.txt)")
+            cau_nghe.append((that or s.start, s.end, s.text.strip()))
     else:
         lines.append("# video khong co tieng")
     (W / "nghe.txt").write_text("\n".join(lines) + "\n")
     cau = W / "cau.txt"
     if cau.exists():
         cau.rename(W / "cau.txt.cu")
+    dai, rows = moi_dong(info), []
+    for (s, e), (_, _, loi) in zip(dien_moc([c[:2] for c in cau_nghe], info["dur"]), cau_nghe):
+        rows += [f"# toi da {toi_da(s, e, dai)} ky tu: {loi}", f"{s:.2f}|{e:.2f}||1"]
     cau.write_text("\n".join(rows) + "\n")
     print("\n".join(lines))
     print(f"XONG: dien {cau}; xem {W}/chu*.png neu video co chu san")
@@ -219,7 +240,7 @@ def warnings(rows, info):
     for i, (s, e, t) in enumerate(rows):
         if i + 1 < len(rows) and e > rows[i + 1][0] + 0.005:
             out.append(f"{s:.2f}s chong moc voi cau sau")
-        if len(t) / (e - s) > 20:
+        if len(t) > TOC_DO * (e - s) + 1e-6:
             out.append(f"{s:.2f}s doc khong kip ({len(t) / (e - s):.0f} ky tu/giay)")
         dong = ngat_dong(t, dai).split("\n")
         if len(t) > 2 * dai or len(dong) > 2:
