@@ -32,6 +32,8 @@ const FACE = {
   tender:  { e: 'soft', b: -.22, bl: 0, m: 'smile', look: [0, .2] },
   flat:    { e: 'o', b: .02, bl: 0, m: 'flat' }
 };
+// ten mat sai thi bao ro ten thay vi "reading 'look'"
+function matTheo(ten) { if (!FACE[ten]) throw new Error(`expr '${ten}' khong co; cac ten: ${Object.keys(FACE).join(' ')}`); return FACE[ten]; }
 
 // Khoi dau 2.5D: diem tren mat (ban nhin thang) dat len khoi cau det roi xoay theo huong nhin, chieu lai ra 2D.
 // turn -1..1 (1 la goc 3/4 nhin sang phai man hinh), nod duong la cui, am la ngang. turn = 0, nod = 0 thi giu nguyen hinh nhin thang.
@@ -449,7 +451,7 @@ function drawBody(g, ch, st) {
   // goc nghieng han (nghieng.js): moi co dung va di bo
   if (st.view === 'side') return veNghieng(g, ch, st);
   const D = ch.D, t = st.t, turn = clamp(st.face || 0, -1, 1), back = st.view === 'back';
-  const f = typeof st.expr === 'string' ? FACE[st.expr] : (st.expr || FACE.n);
+  const f = typeof st.expr === 'string' ? matTheo(st.expr) : (st.expr || FACE.n);
   const br = Math.sin(t * 2.4 + ch.seed * 2) * (st.still ? .3 : 1);
   const sit = st.sit || 0, crouch = st.crouch || 0;
   const drop = sit * (-D.hy2 - (st.seat ?? 26)) + crouch * -D.hy2 * .55;

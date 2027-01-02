@@ -1,5 +1,16 @@
 # Nhật ký thay đổi chibi25d
 
+## [0.32.0] - 2027-01-02
+
+Rút từ video "Ba Tiếng Gõ" (phim thoại một cú máy), trước đó phải vá bằng script riêng.
+
+- `kb.json` nhận `vai` và `thoai`: mỗi cảnh một vai với giọng, tốc độ riêng. Phim thoại hư cấu không đòi ngoặc “ ”, không cảnh báo số cảnh.
+- `giong` ghi `mieng.json` (âm lượng giọng theo khung); `miengTo(t, cảnh)` cho nhân vật mở miệng khớp tiếng.
+- `mayLien`, `veLien`: một đường máy liên tục theo mốc, tự nhòe khi đi nhanh; lúc `soat` chỉ vẽ một lần.
+- `VIDEO.mauVai`: màu phụ đề theo người nói.
+- `expr` sai tên báo rõ các tên có thật thay vì `reading 'look'`.
+- Mẫu `vi-du/hq-thoai`; kiểm cổng vai trong `tools/kiem_hq_kich_ban.py`.
+
 ## [0.31.1] - 2027-01-02
 
 - Thêm `scripts/nghe_thu.py` (chép từ `video-studio`): `references/giong-doc.md` hướng dẫn chạy script này để kiểm cách đọc tên riêng nhưng skill thiếu file.

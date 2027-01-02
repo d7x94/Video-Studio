@@ -13,6 +13,28 @@ const SC = s => s === 1 ? 0 : TL.scenes[s - 1].start - .3;
 // khau hinh khi noi cau trong ngoac cua canh s
 function noi(t, s) { let inq = false; for (const w of MOC[s - 1].words) { if (w.w.includes('“')) inq = true; if (inq && t >= w.s && t <= w.e + .03) { const d = Math.max(.12, w.e - w.s); return .25 + .75 * Math.abs(Math.sin((t - w.s) / d * Math.PI * Math.max(1, Math.round(d / .22)))); } if (w.w.includes('”')) inq = false; } return 0; }
 
+// do mo mieng 0..1 theo am luong giong that cua canh n (phim thoai); ngoai cau thi 0
+function miengTo(t, n) { const e = DATA.mieng && DATA.mieng[n - 1]; return (e && e[Math.floor((t - TL.scenes[n - 1].start) * 30)]) || 0; }
+// vai dang noi (kb.json "thoai") cua canh n
+const vaiCanh = n => (DATA.vai && DATA.vai[n - 1]) || null;
+
+// ---------- mot cu may: K = [[t, x, y, z], ...] tang dan theo t; z noi suy theo log de lao xa gan deu tay ----------
+function mayLien(t, K, rung = 5) {
+  let i = 0; while (i + 2 < K.length && t >= K[i + 1][0]) i++;
+  const a = K[i], b = K[i + 1] || a, k = sm(seg(t, a[0], Math.max(b[0], a[0] + 1e-3)));
+  const z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)), y = lerp(a[2], b[2], k) + noise(t * .5, 2) * rung / z;
+  return makeCam({ x: lerp(a[1], b[1], k) + noise(t * .55, 1) * rung / z, y, z, eye: y });
+}
+let _lien;
+// ve the gioi theo mot cu may; may di nhanh thi trung binh nhieu vi tri may (nhoe chuyen dong). Luc soat hinh chi ve mot lan.
+function veLien(g, t, K, ve) {
+  const C = mayLien(t, K), C0 = mayLien(Math.max(0, t - 1 / 60), K), C1 = mayLien(t + 1 / 60, K);
+  const p0 = proj(C0, C.x, C.y, 0), p1 = proj(C1, C.x, C.y, 0), v = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + Math.abs(C1.z / C0.z - 1) * 500;
+  if (v < 20 || typeof layMau === 'function') return ve(g, C, t);
+  if (!_lien) _lien = cv(W, H); const x = _lien.getContext('2d'), n = Math.min(14, 2 + Math.ceil(v * .5 / 7));
+  for (let i = 0; i < n; i++) { x.save(); x.clearRect(0, 0, W, H); ve(x, mayLien(t + (i / (n - 1) - .5) / 60, K), t); x.restore(); g.save(); g.globalAlpha = 1 / (i + 1); g.drawImage(_lien, 0, 0); g.restore(); }
+}
+
 const SHOTS = VIDEO.shots(Q, QE, SC).sort((a, b) => a.t - b.t);
 SHOTS.forEach((s, i) => s.end = i + 1 < SHOTS.length ? SHOTS[i + 1].t : TOTAL);
 
@@ -29,11 +51,11 @@ function _chiaVe(ve) {
   };
   thu(0, []); return best ? best.all : [ve];
 }
-MOC.forEach(sc => { const ws = sc.sub || sc.words; let ve = []; const ves = [];
+MOC.forEach((sc, canh) => { const ws = sc.sub || sc.words; let ve = []; const ves = [];
   ws.forEach((w, i) => { ve.push(w); if (/[,.;:!?…][”"]?$/.test(w.w) && !(w.w === ':') && !/^\d+$/.test(ws[i + 1] ? ws[i + 1].w : '') || i === ws.length - 1) { ves.push(ve); ve = []; } });
   // gop ve ngan voi ve sau neu chua ket cau
   for (let i = 0; i < ves.length - 1; i++) if (ves[i].length < 3 && !/[.!?…][”"]?$/.test(ves[i][ves[i].length - 1].w) && _daiCum(ves[i]) + _daiCum(ves[i + 1]) <= 30) { ves.splice(i, 2, [...ves[i], ...ves[i + 1]]); i--; }
-  ves.forEach(v => _chiaVe(v).forEach(c => CUM.push({ w: c, s: c[0].s, e: c[c.length - 1].e })));
+  ves.forEach(v => _chiaVe(v).forEach(c => CUM.push({ w: c, s: c[0].s, e: c[c.length - 1].e, canh: canh + 1 })));
 });
 CUM.forEach((c, i) => c.hide = Math.min(CUM[i + 1] ? CUM[i + 1].s : TOTAL, c.e + .45));
 // tieng thu i trong cum co dang sang khong: tat dung luc tieng sau bat, khong bao gio hai tieng cung sang
@@ -46,7 +68,7 @@ function phuDe(g, t) {
   for (const w of words) { if (x + w.wd > max && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(w); x += w.wd + sp; }
   const pop = .86 + .14 * back(seg(t, c.s - .06, c.s + .14));
   g.translate(W / 2, y0); g.scale(pop, pop);
-  const acc = VIDEO.accent || '#ffd84a';
+  const acc = (VIDEO.mauVai && VIDEO.mauVai[vaiCanh(c.canh)]) || VIDEO.accent || '#ffd84a';
   rows.forEach((r, ri) => { const tw = r.reduce((a, w) => a + w.wd, 0) + sp * (r.length - 1); let x = -tw / 2; const y = (ri - (rows.length - 1) / 2) * 92;
     for (const w of r) { const on = w.on; const said = t >= w.s - .03; const k = on ? 1 + .09 * Math.sin(Math.PI * seg(t, w.s, w.s + .22)) : 1;
       chu(g, w.w, x + w.wd / 2, y, size, { s: k, fill: on ? acc : said ? '#ffffff' : '#ece6f6', lw: 16, stroke: '#1d0f2e' }); x += w.wd + sp; } });

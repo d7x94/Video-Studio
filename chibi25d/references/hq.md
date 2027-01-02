@@ -43,6 +43,18 @@ Làm trước khi viết lời: nghĩ 5 ý cho mỗi video, chọn ý có đủ 
 
 Mỗi cảnh kết bằng một việc chưa xong. Trước khi lồng tiếng, chỉ ra 3 câu yếu nhất và viết lại.
 
+## Phim thoại nhiều vai, một cú máy
+
+Dùng khi người dùng xin nhân vật nói chuyện với nhau thay cho người kể, hoặc quay "one shot". Mẫu `vi-du/hq-thoai` (hai vai, một cú máy).
+
+- `kb.json`: `"vai": {"me": ["Ngọc Linh", 1.0], "ti": ["Trúc Ly", 1.0]}` và `"thoai": ["me", "ti", ...]` (mỗi cảnh một vai, mỗi cảnh một lượt lời). Không cần ngoặc “ ”, không cảnh báo số cảnh. Tên giọng xem `python3 SKILL/scripts/tts.py --list-voices`. Giọng chưa đo tốc độ nên độ dài thật chỉ biết sau `giong`: lệch mục tiêu thì thêm bớt lời hoặc `lang`.
+- `lang` chèn giây không lời sau lượt thoại cho hành động và khoảng chờ; `nghi` (`{"3": 0.8}`) là khoảng ngừng trước lượt.
+- Miệng: `talk: miengTo(t, n) + miengTo(t, m)` với n, m là các cảnh vai đó nói (theo âm lượng giọng thật, `mieng.json`).
+- Phụ đề: `VIDEO.mauVai: { me: '#ff9db0', ti: '#9cf0b8' }` tô tiếng đang đọc theo người nói. Chỉ màu thì người xem vẫn phải nhìn miệng và tay để biết ai nói: máy quay đi tới người đang nói.
+- Một cú máy: `shots` chỉ có một góc, `draw(g, t) { veLien(g, t, K, (g, C) => { ...vẽ thế giới... }); vignette(g); }`, `K = [[giây, x, y, z], ...]` tăng dần, mốc lấy từ `Q`, `QE`, `SC`. Máy đi nhanh tự nhòe chuyển động. Chữ, vignette vẽ ngoài `veLien`. Muốn giữ máy thì khai hai mốc cùng vị trí.
+- Thế giới phải vẽ đủ rộng cho mọi vị trí máy; mọi trạng thái (người đi, đồ rơi) là hàm của `t` vì không có cú cắt để đổi chỗ.
+- `soat` báo `MAT-NGOAI-KHUNG` cho người đang ngoài khung khi máy cận người khác: đúng ý thì bỏ qua. `TAY-GIAT` vẫn chặn `giao`.
+
 ## Video 60 đến 120 giây
 
 - `"muc_tieu": 100` (giây, 60 đến 120): khoảng tiếng cho phép tỉ lệ theo số giây có lời; bỏ cảnh báo số cảnh, `cot.lat` tính theo số cảnh (11 cảnh: 4 đến 7).

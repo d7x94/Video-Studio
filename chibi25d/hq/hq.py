@@ -9,7 +9,7 @@
   (le: xuat v1.. | goi kb.json)
 Bien moi truong: HQ_OUT (thu muc goi giao, mac dinh ./output), HQ_SO (so video da lam, de chong trung),
 HQ_TIENG_DONG (thu muc .wav tuy chon)."""
-import contextlib, difflib, io, json, os, re, subprocess, sys, glob, shutil, shlex, unicodedata
+import array, contextlib, difflib, io, json, os, re, subprocess, sys, glob, shutil, shlex, unicodedata
 from pathlib import Path
 L = Path(__file__).resolve().parent; SC = L.parent / "scripts"
 OUT = Path(os.environ.get("HQ_OUT") or "output").resolve()
@@ -44,6 +44,17 @@ def kiem_thoai(d, all_):
     trich = {chuan(k): v for k, v in (d.get("trich") or {}).items()}
     return [f'TRICH-THIEU-NGUON: “{c}” khai trong kb.json "trich" kem link thuoc "nguon", hoac bo ngoac kep va noi bang loi ke' for c in cau if trich.get(chuan(c)) not in nguon_cua(d)]
 
+def kiem_vai(d):
+    """phim thoai nhieu vai: kb.json "vai": {"me": ["Ngọc Linh", 1.06]}, "thoai": ["me", ...] moi canh mot vai"""
+    vai, th = d.get("vai"), d.get("thoai")
+    if vai is None and th is None: return []
+    if not (isinstance(vai, dict) and isinstance(th, list)): return ['VAI: khai ca "vai": {ten: [giong, toc do]} va "thoai": [ten vai tung canh]']
+    loi = [f'VAI-SAI {k}: can ["ten giong", toc do 0.85..1.15]' for k, v in vai.items() if not (isinstance(v, list) and len(v) == 2 and isinstance(v[0], str) and isinstance(v[1], (int, float)) and 0.85 <= v[1] <= 1.15)]
+    if len(th) != len(d["lines"]): loi.append(f"THOAI: {len(th)} vai cho {len(d['lines'])} canh")
+    la = sorted({str(x) for x in th if x not in vai})
+    if la: loi.append(f"THOAI-LA-VAI: {', '.join(la)} chua khai trong \"vai\"")
+    return loi
+
 def kiem_cot(d, lines):
     """cot truyen giu nguoi xem: kb.json "cot": {"mat": thu nhan vat co the mat, "hoi": dieu khan gia cho tra loi,
     "lat": canh co cu lat giua video (3..5; video dai: theo so canh), "dap": canh tra loi (ap chot hoac cuoi)}. "cot": false chi de dung lai du an cu."""
@@ -69,13 +80,15 @@ def kiem_kich_ban(k, d):
     it, nhieu = round(195 * noi / 60), round(245 * noi / 60)
     sent = [s.strip() for s in re.split(r"(?<=[.!?…])[”\"]?\s+", all_) if s.strip()]
     if not it <= n <= nhieu: loi.append(f"DO-DAI {n} tieng (can {it}..{nhieu} cho ~{muc} s" + (f", trong do {muc - noi:g} s khong loi" if lang else "") + ", toc do 0.87)")
-    if muc == 60 and len(lines) != 8: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
+    loi += kiem_vai(d)
+    thoai = bool(d.get("thoai"))  # moi canh la loi nhan vat
+    if muc == 60 and len(lines) != 8 and not thoai: canh.append(f"SO-CANH {len(lines)} (chuan 8)")
     if len(sent[0].split()) > (16 if d.get("cot") is False else 11): loi.append(f"MO-DAU cau dau {len(sent[0].split())} tieng (<=11, doc het trong khoang 3 giay): neu ngay thu sap mat hoac su viec la")
     loi += kiem_cot(d, lines)
     for s in sent:
         if len(s.split()) > 30: loi.append(f"CAU-DAI ({len(s.split())} tieng): {s[:50]}")
     if re.search(r"\bbạn\b[^“”]*\?", re.sub(r"“[^”]*”", "", all_), re.I): loi.append("HOI-NGUOI-XEM trong loi ke")
-    loi += kiem_thoai(d, all_)
+    if not (thoai and d.get("hu_cau") is True): loi += kiem_thoai(d, all_)
     nua_sau = " ".join(lines[len(lines) // 2:]).lower()
     if not re.search(r"ai dè|thì ra|hóa ra|nhưng|đâu có|ai ngờ|đúng là", nua_sau): loi.append("THIEU-CU-LAT o nua sau")
     if not re.search(r"rầm|cộc|bíp|rồ|kẹt|tách|ào|phì|lạch|rung|tối|ướt|lạnh|thơm|nóng", all_.lower()): canh.append("IT-GIAC-QUAN: them tieng/mui/nhiet cu the")
@@ -98,6 +111,12 @@ def kiem_kich_ban(k, d):
     if not loi: print(f"{k} kich ban OK: {n} tieng")
     return not loi
 
+def giong_canh(d, i):
+    """giong rieng cua canh i (dem tu 0) khi kb.json khai vai va thoai"""
+    if not d.get("thoai"): return {}
+    ten = d["thoai"][i]; g, s = d["vai"][ten]
+    return {"vai": ten, "voice": g, "speed": s}
+
 def kich_ban(f):
     V = json.loads(Path(f).read_text()); ok = True
     for k, d in V.items():
@@ -108,7 +127,7 @@ def kich_ban(f):
             for a, b in ht.items(): x = re.sub(re.escape(a), lambda m: b[0].upper() + b[1:] if m.group(0)[0].isupper() else b, x, flags=re.I)
             return x
         json.dump({"title": d["title"], "slug": d["slug"], "music": d.get("music", "vui"), "voice": d.get("voice", "Hải Đăng"), **({"nhac": d["nhac"]} if d.get("nhac") else {}), "speed": d.get("speed", 0.87), **({"duoi": d["duoi"]} if d.get("duoi") else {}), **({"lang": {f"s{int(c):02d}": s for c, s in d["lang"].items()}} if d.get("lang") else {}),
-            "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35)} for i, x in enumerate(d["lines"])]},
+            "scenes": [{"id": f"s{i+1:02d}", "narration": x, **({"subtitle": sub(x)} if sub(x) != x else {}), "on_screen": {}, "claims": [], "pause_before": (d.get("nghi") or {}).get(str(i + 1), 0 if i == 0 else 0.35), **giong_canh(d, i)} for i, x in enumerate(d["lines"])]},
             open(f"{k}/scenes.json", "w"), ensure_ascii=False, indent=1)
     sys.exit(0 if ok else 1)
 
@@ -126,10 +145,28 @@ def keo_duoi(v):
     t["total"] = round(t["total"] + don + duoi, 3); c["visual_duration"] = round(c["visual_duration"] + duoi, 3)
     f.write_text(json.dumps(t, ensure_ascii=False, indent=2))
 
+def bien_do(mau, nhip=1470):
+    """do mo mieng 0..1 moi 1/30 giay tu mau am 16 bit 44100 Hz"""
+    r = [(sum(x * x for x in mau[i:i + nhip]) / len(mau[i:i + nhip])) ** .5 for i in range(0, len(mau), nhip)]
+    if not r: return []
+    dinh = sorted(r)[int(len(r) * .92)] or 1
+    return [round(min(1.0, max(0.0, (x / dinh - .08) * 1.1)), 2) for x in r]
+
+def ghi_mieng(v):
+    """mieng.json: moi canh mot day do mo mieng, lay tu file giong dang dung"""
+    f = Path(f"{v}/scenes.json")
+    if not (f.exists() and any(c.get("vai") for c in json.loads(f.read_text()).get("scenes", []))): return
+    ra = []
+    for s in json.loads(Path(f"{v}/timeline.json").read_text())["scenes"]:
+        tho = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{v}/{s['audio']}", "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], check=True, capture_output=True).stdout
+        ra.append(bien_do(array.array("h", tho)))
+    Path(f"{v}/mieng.json").write_text(json.dumps(ra))
+
 def giong(vs):
     for v in vs:
         run(PY_, SC / "tts.py", f"{v}/scenes.json", v, stdout=subprocess.DEVNULL)
         keo_duoi(v)
+        ghi_mieng(v)
         run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
         print(v, "giong", json.load(open(f"{v}/timeline.json"))["total"], "s")
 
@@ -231,7 +268,7 @@ def chon_giong(v, sid, k):
     f = Path(f"{v}/audio/van-tay.json"); vt = json.loads(f.read_text()) if f.exists() else {}
     vt[sid] = json.loads(Path(f"{v}/thu-giong/audio/van-tay.json").read_text())[f"{sid}_{k}"]
     f.write_text(json.dumps(vt, ensure_ascii=False, indent=1, sort_keys=True))
-    run(PY_, SC / "tts.py", f"{v}/scenes.json", v, "--retime", stdout=subprocess.DEVNULL); keo_duoi(v)
+    run(PY_, SC / "tts.py", f"{v}/scenes.json", v, "--retime", stdout=subprocess.DEVNULL); keo_duoi(v); ghi_mieng(v)
     run(PY_, SC / "moc_tu.py", v, stdout=subprocess.DEVNULL)
     print(v, sid, "dung ban", k, "- tong", json.load(open(f"{v}/timeline.json"))["total"], "s")
 
